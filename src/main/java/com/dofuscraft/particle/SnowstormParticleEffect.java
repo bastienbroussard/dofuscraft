@@ -11,6 +11,8 @@ import net.minecraft.particle.ParticleEffect;
 import net.minecraft.particle.ParticleType;
 import net.minecraft.registry.Registries;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.World;
 import software.bernie.geckolib.core.animatable.GeoAnimatable;
 import software.bernie.geckolib.core.animation.AnimationController;
 
@@ -67,13 +69,28 @@ public record SnowstormParticleEffect(Identifier effect, int entityId) implement
 
     /** Plays an effect on an entity, client side (does nothing on the server). */
     public static void spawn(Entity entity, String effect) {
+        Identifier id = effectId(effect);
+        if (id != null) {
+            entity.getWorld().addParticle(new SnowstormParticleEffect(id, entity.getId()), entity.getX(), entity.getY(), entity.getZ(), 0, 0, 0);
+        }
+    }
+
+    /** Plays an effect at a position, attached to nothing, client side (does nothing on the server). */
+    public static void spawnAt(World world, String effect, Vec3d position) {
+        Identifier id = effectId(effect);
+        if (id != null) {
+            world.addParticle(new SnowstormParticleEffect(id, NO_ENTITY), position.x, position.y, position.z, 0, 0, 0);
+        }
+    }
+
+    /** A name without namespace, like {@code hand}, means {@code dofuscraft:hand}. */
+    private static Identifier effectId(String effect) {
         String name = effect.toLowerCase(Locale.ROOT);
         Identifier id = Identifier.tryParse(name.contains(":") ? name : DofusCraft.MOD_ID + ":" + name);
         if (id == null) {
-            DofusCraft.LOGGER.warn("Invalid Snowstorm effect name '{}' on {}", effect, entity);
-            return;
+            DofusCraft.LOGGER.warn("Invalid Snowstorm effect name '{}'", effect);
         }
-        entity.getWorld().addParticle(new SnowstormParticleEffect(id, entity.getId()), entity.getX(), entity.getY(), entity.getZ(), 0, 0, 0);
+        return id;
     }
 
     @Override

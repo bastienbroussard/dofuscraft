@@ -6,5 +6,10 @@ public enum EntityState {
     APPROACHING,
     ATTACKING,
     FLEEING,
-    ROARING
+    ROARING,
+    // lowering the head before a charge
+    PREPARING_CHARGE,
+    CHARGING,
+    // dazed after hitting a wall or an obstacle
+    STUNNED
 }

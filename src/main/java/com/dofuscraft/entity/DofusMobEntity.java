@@ -13,8 +13,11 @@ import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataTracker;
 import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.mob.PathAwareEntity;
+import net.minecraft.predicate.entity.EntityPredicates;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import net.tslat.smartbrainlib.util.BrainUtils;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -75,6 +78,38 @@ public abstract class DofusMobEntity extends PathAwareEntity {
 
     public void setDelayedEvent(int ticks, Runnable callback) {
         this.events.add(new EntityEvent(ticks, callback));
+    }
+
+    /** Turns the whole mob, body and head, to this yaw in degrees. */
+    public void setFacing(float yaw) {
+        this.setYaw(yaw);
+        this.setBodyYaw(yaw);
+        this.setHeadYaw(yaw);
+    }
+
+    /** The yaw in degrees of a horizontal direction, the opposite of {@code Vec3d.fromPolar(0, yaw)}. */
+    public static float yawOf(Vec3d direction) {
+        return (float) Math.toDegrees(Math.atan2(direction.z, direction.x)) - 90f;
+    }
+
+    public static float yawTowards(Vec3d from, Vec3d to) {
+        return yawOf(to.subtract(from));
+    }
+
+    /**
+     * The attack target in memory, as long as it can still be attacked: alive, in the same world, not in creative or
+     * spectator mode and closer than {@code maxDistance}. Otherwise it is forgotten and this returns null.
+     */
+    @Nullable
+    public LivingEntity getValidAttackTarget(double maxDistance) {
+        if (this.brain.getMemory(MemoryCell.ATTACK_TARGET) instanceof LivingEntity target
+                && target.isAlive() && target.getWorld() == this.getWorld()
+                && EntityPredicates.EXCEPT_CREATIVE_OR_SPECTATOR.test(target)
+                && target.squaredDistanceTo(this) <= maxDistance * maxDistance) {
+            return target;
+        }
+        this.brain.setMemory(MemoryCell.ATTACK_TARGET, null);
+        return null;
     }
 
     @Override

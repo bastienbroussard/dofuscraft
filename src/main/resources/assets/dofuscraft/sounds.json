@@ -24,6 +24,39 @@
       "dofuscraft:royal_gobball/roar"
     ]
   },
+  "royal_gobball_charge": {
+    "sounds": [
+      "dofuscraft:royal_gobball/voice/charge_1",
+      "dofuscraft:royal_gobball/voice/charge_2",
+      "dofuscraft:royal_gobball/voice/charge_3"
+    ]
+  },
+  "royal_gobball_run": {
+    "sounds": [
+      "dofuscraft:royal_gobball/gallop/gallop_1",
+      "dofuscraft:royal_gobball/gallop/gallop_2",
+      "dofuscraft:royal_gobball/gallop/gallop_3"
+    ]
+  },
+  "royal_gobball_charge_hit": {
+    "sounds": [
+      "dofuscraft:royal_gobball/hit/flesh_1",
+      "dofuscraft:royal_gobball/hit/flesh_2",
+      "dofuscraft:royal_gobball/hit/flesh_3"
+    ]
+  },
+  "royal_gobball_bump": {
+    "sounds": [
+      "dofuscraft:royal_gobball/attack/bump"
+    ]
+  },
+  "royal_gobball_hurt": {
+    "sounds": [
+      "dofuscraft:royal_gobball/voice/hurt_1",
+      "dofuscraft:royal_gobball/voice/hurt_2",
+      "dofuscraft:royal_gobball/voice/hurt_3"
+    ]
+  },
   "hand": {
     "sounds": [
       "dofuscraft:spell/xelor/hand"

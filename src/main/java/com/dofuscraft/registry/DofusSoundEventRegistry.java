@@ -12,6 +12,11 @@ public class DofusSoundEventRegistry {
     public static SoundEvent PIWI_HURT;
     public static SoundEvent PIWI_DEATH;
     public static SoundEvent ROYAL_GOBBALL_ROAR;
+    public static SoundEvent ROYAL_GOBBALL_CHARGE;
+    public static SoundEvent ROYAL_GOBBALL_RUN;
+    public static SoundEvent ROYAL_GOBBALL_CHARGE_HIT;
+    public static SoundEvent ROYAL_GOBBALL_BUMP;
+    public static SoundEvent ROYAL_GOBBALL_HURT;
 
     // spells
     public static SoundEvent HAND;
@@ -21,6 +26,11 @@ public class DofusSoundEventRegistry {
         PIWI_HURT = register("piwi_hurt");
         PIWI_DEATH = register("piwi_death");
         ROYAL_GOBBALL_ROAR = register("royal_gobball_roar");
+        ROYAL_GOBBALL_CHARGE = register("royal_gobball_charge");
+        ROYAL_GOBBALL_RUN = register("royal_gobball_run");
+        ROYAL_GOBBALL_CHARGE_HIT = register("royal_gobball_charge_hit");
+        ROYAL_GOBBALL_BUMP = register("royal_gobball_bump");
+        ROYAL_GOBBALL_HURT = register("royal_gobball_hurt");
         HAND = register("hand");
     }
 
