@@ -1,0 +1,10 @@
+{
+  "parent": "dofuscraft:block/gobball_statue",
+  "textures": {
+    "base": "minecraft:block/oak_planks",
+    "fleece": "minecraft:block/stripped_oak_log",
+    "horn": "minecraft:block/stripped_dark_oak_log",
+    "face": "dofuscraft:block/wooden_gobball_face",
+    "particle": "minecraft:block/stripped_oak_log"
+  }
+}

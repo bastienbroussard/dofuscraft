@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "dofuscraft:block/gobball_statue"
+    },
+    "facing=east": {
+      "model": "dofuscraft:block/gobball_statue",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "dofuscraft:block/gobball_statue",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "dofuscraft:block/gobball_statue",
+      "y": 270
+    }
+  }
+}

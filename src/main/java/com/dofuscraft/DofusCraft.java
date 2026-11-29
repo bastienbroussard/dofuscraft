@@ -2,6 +2,7 @@ package com.dofuscraft;
 
 import com.dofuscraft.particle.ShockwaveParticleEffect;
 import com.dofuscraft.particle.SnowstormParticleEffect;
+import com.dofuscraft.registry.DofusBlockRegistry;
 import com.dofuscraft.registry.DofusEntityRegistry;
 import com.dofuscraft.registry.DofusSoundEventRegistry;
 import net.fabricmc.api.ModInitializer;
@@ -24,6 +25,7 @@ public class DofusCraft implements ModInitializer {
 	@Override
 	public void onInitialize() {
 		DofusSoundEventRegistry.registerAll();
+		DofusBlockRegistry.registerAll();
 		DofusEntityRegistry.registerAttributes();
 		// register characteristic attributes
 		/*for (var characteristic : Characteristic.values()) {

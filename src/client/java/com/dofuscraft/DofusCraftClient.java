@@ -32,6 +32,7 @@ public class DofusCraftClient implements ClientModInitializer {
 	public void onInitializeClient() {
 		DofusEquipmentRendererRegistry.registerAll();
 		DofusEntityRendererRegistry.registerAll();
+		DofusBlockRendererRegistry.registerAll();
 		GeckoLibNetwork.registerClientReceiverPackets();
 
 		// Snowstorm (Blockbench) particle effects

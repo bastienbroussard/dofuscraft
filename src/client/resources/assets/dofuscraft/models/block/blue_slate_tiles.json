@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "dofuscraft:block/blue_slate_tiles"
+  }
+}

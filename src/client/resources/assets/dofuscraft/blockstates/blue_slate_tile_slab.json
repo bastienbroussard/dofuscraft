@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "dofuscraft:block/blue_slate_tile_slab"
+    },
+    "type=double": {
+      "model": "dofuscraft:block/blue_slate_tiles"
+    },
+    "type=top": {
+      "model": "dofuscraft:block/blue_slate_tile_slab_top"
+    }
+  }
+}
