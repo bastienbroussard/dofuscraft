@@ -3,10 +3,14 @@ Generates the gobball dungeon arena, a vanilla structure template:
 src/main/resources/data/dofuscraft/structures/gobball_arena.nbt
 
 In game, standing on flat ground (you end up in the middle, the floor replaces the ground block under your feet):
-    /place template dofuscraft:gobball_arena ~-25 ~-1 ~-25
+    /place template dofuscraft:gobball_arena ~-21 ~-1 ~-21
 
 Run with: python tools/structures/gobball_arena.py
 Only the standard library is needed. Change the layout below and run it again.
+
+The arena fits in a vanilla structure block (48 blocks max per side): placed at x y z, it can be edited in game and
+saved again with a structure block at x-1 y z-1, offset 1 0 1, size 43 18 43. Running this script again would
+overwrite those edits.
 """
 import gzip
 import math
@@ -20,10 +24,11 @@ OUTPUT = Path(__file__).resolve().parents[2] / "src/main/resources/data/dofuscra
 
 # --- layout -------------------------------------------------------------------------------------------------------
 # x goes east, z goes south, y up. y = 0 is the ground layer.
-SIZE_X, SIZE_Y, SIZE_Z = 51, 18, 51
-WALL_MIN, WALL_MAX = 7, 43  # the wall ring
-IN_MIN, IN_MAX = 8, 42  # the arena floor inside the walls
-GATE_XS = range(24, 27)  # opening in the south wall
+SIZE_X, SIZE_Y, SIZE_Z = 43, 18, 43
+WALL_MIN, WALL_MAX = 7, 35  # the wall ring
+IN_MIN, IN_MAX = 8, 34  # the arena floor inside the walls
+MIDDLE = (IN_MIN + IN_MAX) // 2
+GATE_XS = range(MIDDLE - 1, MIDDLE + 2)  # opening in the south wall
 WALL_TOP = 4  # wall blocks from y = 1 to WALL_TOP, tiles above
 
 # blocks of the mod
@@ -32,7 +37,6 @@ TILE_STAIRS = "dofuscraft:blue_slate_tile_stairs"
 TILE_SLAB = "dofuscraft:blue_slate_tile_slab"
 PLASTER = "dofuscraft:plaster"
 STATUE = "dofuscraft:gobball_statue"
-WOODEN_STATUE = "dofuscraft:wooden_gobball_statue"
 
 # trees around the arena: (log, leaves with their weights), weight of the tree type
 TREE_TYPES = [
@@ -130,7 +134,7 @@ def on_gate_path(x, z):
 
 
 def build_ground(s):
-    grass_noise = value_noise(SEED + 1, 6)
+    grass_noise = value_noise(130, 6)  # seed picked for a middle of beaten earth, grass along the walls
     dirt_noise = value_noise(SEED + 2, 4)
     for x in range(SIZE_X):
         for z in range(SIZE_Z):
@@ -139,17 +143,16 @@ def build_ground(s):
             elif on_gate_path(x, z) and min(GATE_XS) <= x <= max(GATE_XS):
                 s.set(x, 0, z, "dirt_path")
             elif in_arena(x, z):
+                # grass along the walls, beaten earth with sandy patches in the middle
                 edge = min(x - IN_MIN, IN_MAX - x, z - IN_MIN, IN_MAX - z)
-                grassiness = grass_noise(x, z) + max(0, 3 - edge) * 0.12
+                from_middle = max(abs(x - MIDDLE), abs(z - MIDDLE)) / (MIDDLE - IN_MIN)
+                grassiness = grass_noise(x, z) + max(0, 3 - edge) * 0.12 + (from_middle - 0.6) * 0.6
                 if grassiness > 0.5:
                     s.set(x, 0, z, "grass_block")
-                elif s.chance(0.04):
-                    s.set(x, 0, z, s.pick([("andesite", 2), ("tuff", 1)]))
                 else:
-                    shade = dirt_noise(x, z)
-                    s.set(x, 0, z, "packed_mud" if shade > 0.6 else "dirt_path" if shade < 0.38 else "coarse_dirt")
+                    s.set(x, 0, z, "dirt_path" if dirt_noise(x, z) < 0.4 else "packed_mud")
             else:
-                s.set(x, 0, z, "coarse_dirt" if s.chance(0.12) else "grass_block")
+                s.set(x, 0, z, "grass_block")
 
 
 def build_walls(s):
@@ -288,9 +291,9 @@ def build_canopy(s):
     s.set(16, 2, IN_MIN + 1, "spruce_pressure_plate")
 
 
-def build_tower(s):
-    """Watchtower over the south-west corner of the wall."""
-    x1, x2, z1, z2 = WALL_MIN - 2, WALL_MIN + 2, WALL_MAX - 2, WALL_MAX + 2
+def build_tower(s, cx, cz):
+    """Watchtower over the corner of the wall at cx, cz."""
+    x1, x2, z1, z2 = cx - 2, cx + 2, cz - 2, cz + 2
     for x in range(x1, x2 + 1):
         for z in range(z1, z2 + 1):
             edge = x in (x1, x2) or z in (z1, z2)
@@ -327,31 +330,33 @@ def build_tower(s):
 
 
 def build_props(s):
-    # gobball statues greeting whoever comes through the gate
-    for x, z, facing in ((20, 37, "north"), (29, 37, "north"), (11, 30, "east"), (39, 29, "west")):
-        s.set(x, 1, z, STATUE, facing=facing)
-    # wooden gobball obstacles, the middle of the arena stays free for the fight
-    for x, z, facing in ((15, 17, "south"), (34, 18, "west"), (24, 27, "north"), (21, 14, "south"),
-                         (30, 12, "south"), (37, 24, "west"), (16, 26, "east"), (32, 33, "north")):
-        s.set(x, 1, z, WOODEN_STATUE, facing=facing)
+    # gobball statues on smooth stone pedestals, in a ring around the middle of the arena: cover to hide behind when
+    # the royal gobball charges. Mirrored on both axes like a placement made by hand, each one looking at the middle
+    for dx, dz in ((-4, -7), (4, -7), (-8, 0), (8, 0), (-4, 7), (4, 7)):
+        if abs(dx) > abs(dz):
+            facing = "east" if dx < 0 else "west"
+        else:
+            facing = "south" if dz < 0 else "north"
+        s.set(MIDDLE + dx, 1, MIDDLE + dz, "smooth_stone")
+        s.set(MIDDLE + dx, 2, MIDDLE + dz, STATUE, facing=facing)
     # cart full of wool, in the north-east corner
-    for x in (36, 37):
+    for x in (29, 30):
         for z in range(11, 14):
             s.set(x, 1, z, "spruce_slab", type="top")
         s.set(x, 2, 11, "white_wool")
         s.set(x, 2, 12, "white_wool")
         s.set(x, 2, 13, "white_carpet")
         s.set(x, 1, 14, "spruce_fence")
-    s.set(35, 1, 12, "stripped_spruce_log", axis="x")
-    s.set(38, 1, 12, "stripped_spruce_log", axis="x")
+    s.set(28, 1, 12, "stripped_spruce_log", axis="x")
+    s.set(31, 1, 12, "stripped_spruce_log", axis="x")
     # tubs of wool
-    for x, z in ((21, IN_MIN + 1), (23, IN_MIN + 1)):
+    for x, z in ((22, IN_MIN + 1), (24, IN_MIN + 1)):
         s.set(x, 1, z, "cauldron")
         s.set(x, 2, z, "white_wool")
-    # wool heap
-    s.fill(10, 1, 36, 11, 1, 37, "white_wool")
-    s.set(10, 2, 36, "white_carpet")
-    for x, z in ((9, 36), (9, 37), (12, 37), (10, 38), (12, 36)):
+    # wool heap, in the south-west corner
+    s.fill(10, 1, 27, 11, 1, 28, "white_wool")
+    s.set(10, 2, 27, "white_carpet")
+    for x, z in ((9, 27), (9, 28), (12, 28), (10, 29), (12, 27)):
         s.set(x, 1, z, "white_carpet")
     # hay along the east wall
     s.set(IN_MAX, 1, 15, "hay_block", axis="z")
@@ -359,19 +364,14 @@ def build_props(s):
     s.set(IN_MAX, 2, 15, "hay_block", axis="z")
     s.set(IN_MAX - 1, 1, 16, "hay_block", axis="y")
     # barrels and crates
-    for x, y, z in ((41, 1, 35), (42, 1, 35), (42, 1, 36), (42, 2, 35)):
+    for x, y, z in ((IN_MAX, 1, 26), (IN_MAX, 1, 27), (IN_MAX - 1, 1, 27), (IN_MAX, 2, 27)):
         s.set(x, y, z, "barrel", facing="up")
-    for x, y, z in ((39, 1, 40), (40, 1, 40), (40, 2, 40), (IN_MIN, 1, 14)):
+    for x, y, z in ((28, 1, IN_MAX), (29, 1, IN_MAX), (29, 2, IN_MAX), (IN_MIN, 1, 14)):
         s.set(x, y, z, "composter")
     # pots and sacks
-    for x, z, facing in ((18, IN_MIN + 1, "south"), (40, 36, "west"), (IN_MIN + 1, 40, "east"),
-                         (IN_MIN, 15, "east"), (33, IN_MIN + 1, "south"), (41, 34, "west")):
+    for x, z, facing in ((18, IN_MIN + 1, "south"), (26, IN_MIN + 1, "south"), (IN_MIN, 15, "east"),
+                         (IN_MIN + 1, 31, "east"), (IN_MAX - 1, 28, "west"), (IN_MAX, 25, "west")):
         s.set(x, 1, z, "decorated_pot", facing=facing)
-    # boards leaning on the walls
-    for y in (1, 2):
-        s.set(26, y, IN_MIN, "spruce_trapdoor", facing="south", half="bottom", open="true")
-        s.set(27, y, IN_MIN, "spruce_trapdoor", facing="south", half="bottom", open="true")
-        s.set(IN_MIN, y, 21, "spruce_trapdoor", facing="east", half="bottom", open="true")
     # lantern posts on both sides of the gate
     for x in (min(GATE_XS) - 1, max(GATE_XS) + 1):
         s.set(x, 1, IN_MAX - 1, "spruce_fence")
@@ -391,14 +391,13 @@ def bush(s, x, z, height=1):
 
 def build_plants(s):
     # bushes and tall flowers along the walls
-    for x, z, height in ((IN_MIN, 24, 2), (IN_MIN, 25, 1), (IN_MIN + 1, 24, 1), (IN_MAX, 12, 2), (IN_MAX, 13, 1),
-                         (17, IN_MAX, 1), (18, IN_MAX, 2), (33, IN_MAX, 2), (34, IN_MAX, 1), (IN_MAX, 26, 1)):
+    for x, z, height in ((IN_MIN, 22, 2), (IN_MIN, 23, 1), (IN_MIN + 1, 22, 1), (IN_MAX, 12, 2), (IN_MAX, 13, 1),
+                         (13, IN_MAX, 1), (14, IN_MAX, 2), (IN_MAX, 21, 1)):
         bush(s, x, z, height)
     double_plant(s, 20, IN_MIN, "rose_bush")
-    double_plant(s, IN_MIN, 28, "large_fern")
-    double_plant(s, IN_MAX, 39, "peony")
+    double_plant(s, IN_MIN, 18, "large_fern")
+    double_plant(s, IN_MAX, 30, "peony")
     double_plant(s, IN_MIN, 11, "lilac")
-    double_plant(s, 30, IN_MAX, "rose_bush")
     # grass and flowers on every free grass block
     for x in range(SIZE_X):
         for z in range(SIZE_Z):
@@ -425,7 +424,9 @@ def build():
     build_ground(s)
     build_walls(s)
     build_canopy(s)
-    build_tower(s)
+    # both sides of the gate
+    build_tower(s, WALL_MIN, WALL_MAX)
+    build_tower(s, WALL_MAX, WALL_MAX)
     build_props(s)
     build_trees(s)
     build_plants(s)

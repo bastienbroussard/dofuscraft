@@ -1,7 +1,7 @@
 """
 Draws the block textures of the mod that are not made by hand:
 - blue_slate_tiles: Dofus-like blue slate roof tiles
-- gobball_statue_face / wooden_gobball_face: the face of the gobball statues (bone and carved wood)
+- gobball_statue_face: the face of the gobball statue
 
 Run with: python tools/textures/block_textures.py (needs Pillow). Change the palettes and run it again.
 """
@@ -74,5 +74,4 @@ if __name__ == "__main__":
     OUTPUT.mkdir(parents=True, exist_ok=True)
     slate_tiles(hex_color("#5E8DA6")).save(OUTPUT / "blue_slate_tiles.png")
     gobball_face(hex_color("#E6DCC3"), hex_color("#3A322C"), 3).save(OUTPUT / "gobball_statue_face.png")
-    gobball_face(hex_color("#B8945F"), hex_color("#3F2C1A"), 5).save(OUTPUT / "wooden_gobball_face.png")
     print("wrote", ", ".join(p.name for p in sorted(OUTPUT.glob("*.png"))))

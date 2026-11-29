@@ -31,8 +31,6 @@ public class DofusBlockRegistry {
     // decorations
     public static final Block GOBBALL_STATUE = register("gobball_statue",
             new GobballStatueBlock(FabricBlockSettings.copyOf(Blocks.STONE).nonOpaque()));
-    public static final Block WOODEN_GOBBALL_STATUE = register("wooden_gobball_statue",
-            new GobballStatueBlock(FabricBlockSettings.copyOf(Blocks.OAK_PLANKS).nonOpaque()));
 
     public static void registerAll() {
         // the blocks are registered when this class loads, this adds them to the creative inventory
@@ -44,7 +42,6 @@ public class DofusBlockRegistry {
         });
         ItemGroupEvents.modifyEntriesEvent(ItemGroups.FUNCTIONAL).register(entries -> {
             entries.add(GOBBALL_STATUE);
-            entries.add(WOODEN_GOBBALL_STATUE);
         });
     }
 
