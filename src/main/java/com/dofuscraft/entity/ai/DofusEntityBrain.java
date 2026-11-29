@@ -5,10 +5,14 @@ import com.dofuscraft.entity.DofusMobEntity;
 import com.mojang.datafixers.util.Pair;
 
 import java.util.HashMap;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 import static com.dofuscraft.entity.DofusMobEntity.STATE;
 
 public class DofusEntityBrain {
+    private static final Set<String> WARNED_MISSING_BEHAVIORS = ConcurrentHashMap.newKeySet();
+
     private final DofusMobEntity entity;
     private final HashMap<MemoryCell, Object> memories = new HashMap<>();
     private final HashMap<EntityState, Behavior> behaviors = new HashMap<>();
@@ -34,21 +38,31 @@ public class DofusEntityBrain {
         }
     }
 
+    public boolean hasBehavior(EntityState state) {
+        return this.behaviors.containsKey(state);
+    }
+
     public void tick() {
         var state = this.entity.getDataTracker().get(STATE);
         var behavior = this.behaviors.get(state);
+        var previousState = this.currentState;
+        var stateChanged = previousState != state;
+        // remembered even without behavior, so that coming back to the previous state starts it again
+        this.currentState = state;
 
         if (behavior == null) {
-            DofusCraft.LOGGER.warn("No behavior for state: " + state.toString());
+            // a state without behavior does nothing (e.g. an idle piwi): say it once per mob type, not every tick
+            if (stateChanged && WARNED_MISSING_BEHAVIORS.add(this.entity.getType().getUntranslatedName() + ":" + state)) {
+                DofusCraft.LOGGER.warn("No behavior for state {} of {}, it does nothing in this state", state, this.entity.getType().getUntranslatedName());
+            }
             return;
         }
 
-        if (this.currentState != state) {
+        if (stateChanged) {
             // stop the old behavior
-            /*if (this.currentState != null) {
-                this.behaviors.get(this.currentState).stop(this.entity);
+            /*if (previousState != null && this.behaviors.containsKey(previousState)) {
+                this.behaviors.get(previousState).stop(this.entity);
             }*/
-            this.currentState = state;
 
             // start the new behavior
             behavior.start(this.entity);

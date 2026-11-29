@@ -8,6 +8,8 @@ import net.minecraft.entity.ai.NoPenaltyTargeting;
 import net.minecraft.util.math.Vec3d;
 
 public class FleeTargetBehavior extends Behavior {
+    private static final int MAX_ATTEMPTS = 5;
+
     private int fleeDistance = 5;
 
     @Override
@@ -19,12 +21,16 @@ public class FleeTargetBehavior extends Behavior {
             return;
         }
 
+        // a cornered mob may have nowhere to go: give up after a few tries instead of freezing the server
         Vec3d walkTarget = null;
-        while (walkTarget == null) {
+        for (int attempt = 0; attempt < MAX_ATTEMPTS && walkTarget == null; attempt++) {
             walkTarget = NoPenaltyTargeting.findFrom(entity, this.fleeDistance, 10, attackTarget.getPos());
         }
 
-        entity.getNavigation().startMovingTo(walkTarget.x, walkTarget.y, walkTarget.z, 0.5f);
+        // without a target the navigation stays idle, so tick() ends the behavior right away
+        if (walkTarget != null) {
+            entity.getNavigation().startMovingTo(walkTarget.x, walkTarget.y, walkTarget.z, 0.5f);
+        }
     }
 
     @Override
