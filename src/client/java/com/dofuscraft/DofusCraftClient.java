@@ -1,15 +1,19 @@
 package com.dofuscraft;
 
+import com.dofuscraft.particle.SnowstormParticleEffect;
+import com.dofuscraft.particle.snowstorm.SnowstormEffects;
+import com.dofuscraft.particle.snowstorm.SnowstormEmitter;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.particle.v1.ParticleFactoryRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
+import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.particle.EndRodParticle;
 import net.minecraft.client.render.*;
 import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.resource.ResourceType;
 import net.minecraft.util.math.RotationAxis;
 import net.minecraft.util.math.Vec3d;
 import org.joml.Matrix4f;
@@ -23,7 +27,9 @@ public class DofusCraftClient implements ClientModInitializer {
 		DofusEntityRendererRegistry.registerAll();
 		GeckoLibNetwork.registerClientReceiverPackets();
 
-		ParticleFactoryRegistry.getInstance().register(DofusCraft.HAND, EndRodParticle.Factory::new);
+		// Snowstorm (Blockbench) particle effects
+		ResourceManagerHelper.get(ResourceType.CLIENT_RESOURCES).registerReloadListener(SnowstormEffects.INSTANCE);
+		ParticleFactoryRegistry.getInstance().register(SnowstormParticleEffect.TYPE, new SnowstormEmitter.Factory());
 
 		WorldRenderEvents.END.register(context -> {
 			var player = MinecraftClient.getInstance().player;

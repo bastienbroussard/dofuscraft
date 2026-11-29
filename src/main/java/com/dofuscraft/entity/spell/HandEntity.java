@@ -1,5 +1,6 @@
 package com.dofuscraft.entity.spell;
 
+import com.dofuscraft.particle.SnowstormParticleEffect;
 import net.minecraft.entity.EntityType;
 import net.minecraft.world.World;
 import software.bernie.geckolib.animatable.GeoEntity;
@@ -14,16 +15,17 @@ public class HandEntity extends SpellEntity implements GeoEntity {
 
     private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
 
+    // hand.model.execute lasts 2.58s, its particles are gone by then
+    private static final int LIFETIME_TICKS = 52;
+
     public HandEntity(EntityType<?> type, World world) {
-        super(type, world);
+        super(type, world, LIFETIME_TICKS);
     }
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         var controller = new AnimationController<>(this, "animations", animationState -> animationState.setAndContinue(ANIM))
-                .setParticleKeyframeHandler(state -> {
-
-                });
+                .setParticleKeyframeHandler(SnowstormParticleEffect.keyframeHandler());
 
         controllers.add(controller);
     }
