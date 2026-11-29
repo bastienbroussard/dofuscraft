@@ -1,5 +1,6 @@
 package com.dofuscraft;
 
+import com.dofuscraft.render.entity.RoyalGobballRockEntityRenderer;
 import com.dofuscraft.render.entity.TelegraphEntityRenderer;
 import com.dofuscraft.render.entity.model.mob.PiwiEntityModel;
 import com.dofuscraft.render.entity.model.mob.RoyalGobballEntityModel;
@@ -25,5 +26,6 @@ public class DofusEntityRendererRegistry {
         EntityRendererRegistry.register(PIWI, (context) -> new GeoEntityRenderer<>(context, new PiwiEntityModel()));
         EntityRendererRegistry.register(ROYAL_GOBBALL, (context) -> new GeoEntityRenderer<>(context, new RoyalGobballEntityModel())
                 .withScale(ROYAL_GOBBALL_SCALE));
+        EntityRendererRegistry.register(ROYAL_GOBBALL_ROCK, RoyalGobballRockEntityRenderer::new);
     }
 }

@@ -13,5 +13,7 @@ public enum EntityState {
     // dazed after hitting a wall or an obstacle
     STUNNED,
     // walking sideways relative to the target
-    STRAFING
+    STRAFING,
+    // digging the ground to throw what comes out
+    THROWING_ROCK
 }

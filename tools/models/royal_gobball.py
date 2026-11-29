@@ -510,8 +510,37 @@ def animations():
                    [(0, [0, 0, 0], None), (0.45, [18, 0, 0], O), (2.2, [18, 0, 0], None), (3.0, [0, 0, 0], S)]),
         },
     }
+    # after the one of the original model: plants its horns in the ground and digs, then flings up the rock it dug
+    # out (released at 0.92s, RoyalGobballEntity.ROCK_RELEASE_TICK)
+    dug_in, thrown = 105, -35
+    rock_throw = {
+        "length": 2.25, "loop": "once", "sounds": [(0.5, "rock_throw")],
+        "bones": {
+            "head": {"rotation": [(0, [0, 0, 0], None), (0.3, [-12, 0, 0], O), (0.7, [dug_in, 0, 0], I),
+                                  (0.75, [dug_in + 5, 8, 6], S), (0.8, [dug_in - 1, -8, -6], S), (0.85, [dug_in + 5, 6, 4], S),
+                                  (0.875, [dug_in, 0, 0], S), (0.9583, [thrown, -5, -8], None),
+                                  (1.25, [thrown + 10, -5, -8], S), (2.0, [0, 0, 0], S)]},
+            "jaw": {"rotation": [(0, [0, 0, 0], None), (0.875, [0, 0, 0], None), (0.9583, [40, 0, 0], None),
+                                 (1.5, [0, 0, 0], S)]},
+            "crown": {"rotation": [(0, [0, 0, 0], None), (0.875, [0, 0, 0], None), (0.9583, [-25, 0, 0], None),
+                                   (1.3, [8, 0, 0], S), (1.6, [0, 0, 0], S)]},
+            "body": {"rotation": [(0, [0, 0, 0], None), (0.3, [-4, 0, 0], O), (0.7, [14, 0, 0], I), (0.875, [14, 0, 0], None),
+                                  (0.9583, [-10, 0, 0], None), (1.6, [0, 0, 0], S)],
+                     "position": [(0, [0, 0, 0], None), (0.3, [0, 0, 1], O), (0.7, [0, -1.5, -1], I),
+                                  (0.875, [0, -1.5, -1], None), (0.9583, [0, 1, 0], None), (1.6, [0, 0, 0], S)],
+                     "scale": [(0, [1, 1, 1], None), (0.875, [1, 1, 1], None), (0.9583, [1.06, 1.06, 1.06], None),
+                               (1.05, [1, 1, 1], S)]},
+            "tail": {"rotation": [(0, [0, 0, 0], None), (0.875, [0, 0, 0], None), (0.9583, [-30, 0, 0], None),
+                                  (2.0, [0, 0, 0], S)]},
+            **legs([(0, [0, 0, 0], None), (0.7, [-18, 0, 0], I), (0.875, [-18, 0, 0], None), (0.9583, [-40, 0, 0], None),
+                    (1.4, [0, 0, 0], S)],
+                   [(0, [0, 0, 0], None), (0.7, [15, 0, 0], I), (0.875, [15, 0, 0], None), (0.9583, [-10, 0, 0], None),
+                    (1.4, [0, 0, 0], S)]),
+        },
+    }
     return {"animation.model.idle": idle, "animation.model.walk": walk, "animation.model.charge_windup": windup,
-            "animation.model.ram": ram, "animation.model.bump": bump, "animation.model.roar": roar}
+            "animation.model.ram": ram, "animation.model.bump": bump, "animation.model.roar": roar,
+            "animation.model.rock_throw": rock_throw}
 
 
 def point_at(model, pose, bone_name, point):

@@ -3,6 +3,7 @@ package com.dofuscraft.registry;
 import com.dofuscraft.DofusCraft;
 import com.dofuscraft.entity.PiwiEntity;
 import com.dofuscraft.entity.RoyalGobballEntity;
+import com.dofuscraft.entity.RoyalGobballRockEntity;
 import com.dofuscraft.entity.TelegraphEntity;
 import com.dofuscraft.entity.spell.HandEntity;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
@@ -21,8 +22,16 @@ public class DofusEntityRegistry {
 
     // mobs
     public static final EntityType<PiwiEntity> PIWI = register("piwi", 0.75f, 0.75f, PiwiEntity::new, SpawnGroup.CREATURE);
-    // its animations scale the model by 1.5: about 2.1 blocks wide and 2.5 tall in game
+    // its model is drawn 1.25 times bigger: about 2 blocks wide and 2.4 tall without the horns and the crown
     public static final EntityType<RoyalGobballEntity> ROYAL_GOBBALL = register("royal_gobball", 2f, 2.4f, RoyalGobballEntity::new, SpawnGroup.MONSTER);
+    // the clod of earth it throws, tracked like the vanilla thrown items
+    public static final EntityType<RoyalGobballRockEntity> ROYAL_GOBBALL_ROCK = Registry.register(Registries.ENTITY_TYPE,
+            new Identifier(DofusCraft.MOD_ID, "royal_gobball_rock"),
+            FabricEntityTypeBuilder.<RoyalGobballRockEntity>create(SpawnGroup.MISC, RoyalGobballRockEntity::new)
+                    .dimensions(EntityDimensions.fixed(0.9f, 0.9f))
+                    .trackRangeChunks(4)
+                    .trackedUpdateRate(10)
+                    .build());
 
     // spells
     public static final EntityType<HandEntity> HAND = register("hand", 1f, 1f, HandEntity::new, SpawnGroup.MISC);
