@@ -50,6 +50,11 @@
       "dofuscraft:royal_gobball/attack/rock_throw"
     ]
   },
+  "royal_gobball_stomp": {
+    "sounds": [
+      "dofuscraft:royal_gobball/attack/stomp"
+    ]
+  },
   "royal_gobball_charge_hit": {
     "sounds": [
       "dofuscraft:royal_gobball/hit/flesh_1",

@@ -538,9 +538,39 @@ def animations():
                     (1.4, [0, 0, 0], S)]),
         },
     }
+    # after the one of the original model: rears up, paws the air, then slams its hooves down at 1.25s
+    # (RoyalGobballEntity.STOMP_IMPACT_TICK); moved back and up while reared so that its hind legs stay in place
+    reared, slam = 1.1667, 1.25
+    stomp = {
+        "length": 2.0, "loop": "once", "sounds": [(0.8333, "stomp")],
+        "bones": {
+            "body": {"rotation": [(0, [0, 0, 0], None), (0.875, [-40, 0, 0], O), (reared, [-40, 0, 0], None),
+                                  (slam, [7.5, 0, 0], None), (2.0, [0, 0, 0], S)],
+                     "position": [(0, [0, 0, 0], None), (0.875, [0, 3, 4.5], O), (reared, [0, 3, 4.5], None),
+                                  (slam, [0, -1, 0], None), (2.0, [0, 0, 0], S)],
+                     "scale": [(0, [1, 1, 1], None), (reared, [1, 1, 1], None), (slam, [1.08, 0.94, 1.08], None),
+                               (1.3333, [1, 1, 1], S)]},
+            "head": {"rotation": [(0, [0, 0, 0], None), (0.875, [30, 0, 0], O), (reared, [30, 0, 0], None),
+                                  (slam, [15, 0, 0], None), (2.0, [0, 0, 0], S)]},
+            "jaw": {"rotation": [(0, [0, 0, 0], None), (0.875, [15, 0, 0], O), (reared, [15, 0, 0], None),
+                                 (slam, [40, 0, 0], None), (2.0, [0, 0, 0], S)]},
+            "crown": {"rotation": [(0, [0, 0, 0], None), (reared, [0, 0, 0], None), (slam, [12, 0, 0], None),
+                                   (1.4, [-8, 0, 0], S), (1.6, [0, 0, 0], S)]},
+            "tail": {"rotation": [(0, [0, 0, 0], None), (0.875, [30, 0, 0], O), (reared, [30, 0, 0], None),
+                                  (1.75, [0, 0, 0], S)]},
+            "leg_front_left": {"rotation": [(0, [0, 0, 0], None), (0.7917, [-60, 0, 0], O), (0.95, [-40, 0, 0], S),
+                                            (reared, [-60, 0, 0], S), (slam, [-10, 0, 0], None), (2.0, [0, 0, 0], S)]},
+            "leg_front_right": {"rotation": [(0, [0, 0, 0], None), (0.6, [-35, 0, 0], O), (1.0417, [-60, 0, 0], S),
+                                             (reared, [-60, 0, 0], None), (slam, [-10, 0, 0], None), (2.0, [0, 0, 0], S)]},
+            "leg_back_left": {"rotation": [(0, [0, 0, 0], None), (0.875, [40, 0, 0], O), (reared, [40, 0, 0], None),
+                                           (slam, [0, 0, 0], None), (2.0, [0, 0, 0], S)]},
+            "leg_back_right": {"rotation": [(0, [0, 0, 0], None), (0.875, [40, 0, 0], O), (reared, [40, 0, 0], None),
+                                            (slam, [0, 0, 0], None), (2.0, [0, 0, 0], S)]},
+        },
+    }
     return {"animation.model.idle": idle, "animation.model.walk": walk, "animation.model.charge_windup": windup,
             "animation.model.ram": ram, "animation.model.bump": bump, "animation.model.roar": roar,
-            "animation.model.rock_throw": rock_throw}
+            "animation.model.rock_throw": rock_throw, "animation.model.stomp": stomp}
 
 
 def point_at(model, pose, bone_name, point):

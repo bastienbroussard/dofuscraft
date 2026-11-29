@@ -1,6 +1,7 @@
 package com.dofuscraft.registry;
 
 import com.dofuscraft.DofusCraft;
+import com.dofuscraft.entity.GroundShockwaveEntity;
 import com.dofuscraft.entity.PiwiEntity;
 import com.dofuscraft.entity.RoyalGobballEntity;
 import com.dofuscraft.entity.RoyalGobballRockEntity;
@@ -31,6 +32,16 @@ public class DofusEntityRegistry {
                     .dimensions(EntityDimensions.fixed(0.9f, 0.9f))
                     .trackRangeChunks(4)
                     .trackedUpdateRate(10)
+                    .disableSaving()
+                    .build());
+    // the shockwave its stomp sends along the ground: lives a few seconds, never saved
+    public static final EntityType<GroundShockwaveEntity> GROUND_SHOCKWAVE = Registry.register(Registries.ENTITY_TYPE,
+            new Identifier(DofusCraft.MOD_ID, "ground_shockwave"),
+            FabricEntityTypeBuilder.<GroundShockwaveEntity>create(SpawnGroup.MISC, GroundShockwaveEntity::new)
+                    .dimensions(EntityDimensions.fixed(1f, 0.5f))
+                    .trackRangeChunks(8)
+                    .disableSaving()
+                    .fireImmune()
                     .build());
 
     // spells

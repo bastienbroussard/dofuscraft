@@ -4,7 +4,9 @@ import com.dofuscraft.entity.ai.EntityState;
 import com.dofuscraft.entity.ai.brain.behavior.ChargeBehavior;
 import com.dofuscraft.entity.ai.brain.behavior.FindTargetBehavior;
 import com.dofuscraft.entity.ai.brain.behavior.PrepareChargeBehavior;
+import com.dofuscraft.entity.ai.MemoryCell;
 import com.dofuscraft.entity.ai.brain.behavior.RockThrowBehavior;
+import com.dofuscraft.entity.ai.brain.behavior.StompBehavior;
 import com.dofuscraft.entity.ai.brain.behavior.StrafeBehavior;
 import com.dofuscraft.entity.ai.brain.behavior.WaitBehavior;
 import com.dofuscraft.particle.ShockwaveParticleEffect;
@@ -15,6 +17,8 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
 import net.minecraft.entity.attribute.EntityAttributes;
+import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
@@ -35,6 +39,7 @@ public class RoyalGobballEntity extends DofusMobEntity implements GeoEntity {
     private static final RawAnimation RAM_ANIM = RawAnimation.begin().thenLoop("animation.model.ram");
     private static final RawAnimation BUMP_ANIM = RawAnimation.begin().thenPlay("animation.model.bump");
     private static final RawAnimation ROCK_THROW_ANIM = RawAnimation.begin().thenPlay("animation.model.rock_throw");
+    private static final RawAnimation STOMP_ANIM = RawAnimation.begin().thenPlay("animation.model.stomp");
     // blends one animation into the next, e.g. from the lowered head of the windup to the ram
     private static final int ANIMATION_TRANSITION_TICKS = 2;
 
@@ -63,10 +68,9 @@ public class RoyalGobballEntity extends DofusMobEntity implements GeoEntity {
     private static final float BUMP_IMPACT_PITCH = 0.75f;
 
     // sometimes, instead of charging, it digs the ground with its horns and throws what comes out, more often when
-    // its target hides from it, never when it is close
+    // its target hides from it, never when it is close (CLOSE_DISTANCE)
     private static final double ROCK_THROW_CHANCE = 0.35;
     private static final double ROCK_THROW_CHANCE_HIDDEN = 0.6;
-    private static final double MIN_ROCK_THROW_DISTANCE = 5;
     // animation.model.rock_throw: the horns dig from 0.7s to 0.9s, the head flings the rock up at 0.92s, the sound
     // starts at 0.5s; on the server 2 ticks later, the time for the clients to start the animation
     private static final int ROCK_THROW_TICKS = 44;
@@ -78,6 +82,29 @@ public class RoyalGobballEntity extends DofusMobEntity implements GeoEntity {
     private static final double ROCK_RELEASE_DISTANCE = 1.5;
     private static final double ROCK_RELEASE_HEIGHT = 1.3;
 
+    // the stomp keeps players from staying close to it: it rears up and slams the ground, hurting what is around it,
+    // and a shockwave runs along the ground across the arena, to jump over. Mostly used close, sometimes from afar,
+    // and sometimes right away when hit by a player next to it while it steps aside
+    private static final double STOMP_CHANCE_CLOSE = 0.65;
+    private static final double STOMP_CHANCE_FAR = 0.15;
+    private static final double STOMP_WHEN_HIT_CHANCE = 0.5;
+    private static final double CLOSE_DISTANCE = 5;
+    // animation.model.stomp: slams the ground at 1.25s, the sound starts at 0.83s; on the server 2 ticks later
+    private static final int STOMP_TICKS = 42;
+    private static final int STOMP_IMPACT_TICK = 27;
+    private static final int STOMP_SOUND_TICK = 19;
+    private static final double STOMP_RADIUS = 4.5;
+    private static final float STOMP_DAMAGE = 7;
+    private static final double STOMP_KNOCKBACK = 1;
+    private static final double STOMP_KNOCKBACK_UP = 0.5;
+    // blocks per tick: about 2s to cross the arena
+    private static final float WAVE_SPEED = 0.45f;
+    private static final float WAVE_MAX_RADIUS = 20;
+    private static final float WAVE_DAMAGE = 4;
+    private static final double WAVE_KNOCKBACK = 0.4;
+    private static final double WAVE_KNOCKBACK_UP = 0.4;
+    private static final ShockwaveParticleEffect STOMP_SHOCKWAVE = new ShockwaveParticleEffect((float) STOMP_RADIUS, 1f, 10, 1f, 2, 3);
+
     // not used for now: the royal gobball will roar when players come into the arena
     // animation.model.roar lasts 3s, its "roar" sound keyframe is at 0.5417s
     private static final int ROAR_TICKS = 60;
@@ -87,6 +114,7 @@ public class RoyalGobballEntity extends DofusMobEntity implements GeoEntity {
     private static final byte ROAR_STATUS = 100;
     private static final byte BUMP_STATUS = 101;
     private static final byte HIT_STATUS = 102;
+    private static final byte STOMP_STATUS = 103;
     // 3 rings of air reaching 7 blocks over the ~2s of the roar sound, and a strong shake nearby
     private static final ShockwaveParticleEffect ROAR_SHOCKWAVE = new ShockwaveParticleEffect(7f, 1f, 22, 0.8f, 4, 3);
     private static final String ROAR_DUST_EFFECT = "royal_gobball_roar_dust";
@@ -159,6 +187,13 @@ public class RoyalGobballEntity extends DofusMobEntity implements GeoEntity {
                         .onStart(entity -> entity.setDelayedEvent(ROCK_SOUND_TICK,
                                 () -> playSound(entity, DofusSoundEventRegistry.ROYAL_GOBBALL_ROCK_THROW, 2f)))
                         .onStop(entity -> setState(entity, EntityState.STRAFING))),
+                Pair.of(EntityState.STOMPING, new StompBehavior(STOMP_TICKS, STOMP_IMPACT_TICK)
+                        .area(STOMP_RADIUS, STOMP_DAMAGE, STOMP_KNOCKBACK, STOMP_KNOCKBACK_UP)
+                        .wave(WAVE_SPEED, WAVE_MAX_RADIUS, WAVE_DAMAGE, WAVE_KNOCKBACK, WAVE_KNOCKBACK_UP)
+                        .onImpact(entity -> entity.getWorld().sendEntityStatus(entity, STOMP_STATUS))
+                        .onStart(entity -> entity.setDelayedEvent(STOMP_SOUND_TICK,
+                                () -> playSound(entity, DofusSoundEventRegistry.ROYAL_GOBBALL_STOMP, 2.5f)))
+                        .onStop(entity -> setState(entity, EntityState.STRAFING))),
                 Pair.of(EntityState.ROARING, new WaitBehavior(ROAR_TICKS)
                         .onStart(entity -> entity.setDelayedEvent(ROAR_SOUND_TICK, () -> {
                             playSound(entity, DofusSoundEventRegistry.ROYAL_GOBBALL_ROAR, 2f);
@@ -172,17 +207,37 @@ public class RoyalGobballEntity extends DofusMobEntity implements GeoEntity {
         entity.getDataTracker().set(STATE, state);
     }
 
-    /** Charge or rock throw, see ROCK_THROW_CHANCE; back to looking for a target once it has none. */
+    /**
+     * Close to its target: stomp or charge. Farther: rock throw, sometimes a stomp, otherwise a charge (see the
+     * chances above). Back to looking for a target once it has none.
+     */
     private static EntityState nextAttack(DofusMobEntity entity) {
         LivingEntity target = entity.getValidAttackTarget(LOSE_TARGET_DISTANCE);
         if (target == null) {
             return EntityState.IDLING;
         }
-        if (entity.distanceTo(target) < MIN_ROCK_THROW_DISTANCE) {
-            return EntityState.PREPARING_CHARGE;
+        double roll = entity.getRandom().nextDouble();
+        if (entity.distanceTo(target) < CLOSE_DISTANCE) {
+            return roll < STOMP_CHANCE_CLOSE ? EntityState.STOMPING : EntityState.PREPARING_CHARGE;
         }
-        double chance = entity.canSee(target) ? ROCK_THROW_CHANCE : ROCK_THROW_CHANCE_HIDDEN;
-        return entity.getRandom().nextDouble() < chance ? EntityState.THROWING_ROCK : EntityState.PREPARING_CHARGE;
+        double rockChance = entity.canSee(target) ? ROCK_THROW_CHANCE : ROCK_THROW_CHANCE_HIDDEN;
+        if (roll < rockChance) {
+            return EntityState.THROWING_ROCK;
+        }
+        return roll < rockChance + STOMP_CHANCE_FAR ? EntityState.STOMPING : EntityState.PREPARING_CHARGE;
+    }
+
+    @Override
+    public boolean damage(DamageSource source, float amount) {
+        boolean damaged = super.damage(source, amount);
+        // hit by a player next to it while it steps aside: answers with a stomp right away, sometimes
+        if (damaged && !this.getWorld().isClient && this.dataTracker.get(STATE) == EntityState.STRAFING
+                && source.getAttacker() instanceof PlayerEntity player && this.distanceTo(player) < CLOSE_DISTANCE
+                && this.random.nextDouble() < STOMP_WHEN_HIT_CHANCE) {
+            this.brain.setMemory(MemoryCell.ATTACK_TARGET, player);
+            setState(this, EntityState.STOMPING);
+        }
+        return damaged;
     }
 
     /** Played by the server so that everyone nearby hears it, even without seeing the animation. */
@@ -200,7 +255,7 @@ public class RoyalGobballEntity extends DofusMobEntity implements GeoEntity {
 
         var state = this.dataTracker.get(STATE);
         if (state == EntityState.PREPARING_CHARGE || state == EntityState.CHARGING || state == EntityState.STUNNED
-                || state == EntityState.THROWING_ROCK) {
+                || state == EntityState.THROWING_ROCK || state == EntityState.STOMPING) {
             // the whole body faces where it aims, the client would otherwise turn it slowly behind the head
             this.setBodyYaw(this.getYaw());
             this.setHeadYaw(this.getYaw());
@@ -230,6 +285,11 @@ public class RoyalGobballEntity extends DofusMobEntity implements GeoEntity {
                 Vec3d front = this.getPos().add(forward.multiply(FACE_DISTANCE)).add(0, FACE_HEIGHT, 0);
                 this.getWorld().addParticle(HIT_SHOCKWAVE, front.x, front.y, front.z, 0, 0, 0);
             }
+            case STOMP_STATUS -> {
+                // rings of air over the area it hits, a strong shake, and dust blown away on the ground
+                this.getWorld().addParticle(STOMP_SHOCKWAVE, this.getX(), this.getY() + 0.5, this.getZ(), 0, 0, 0);
+                SnowstormParticleEffect.spawn(this, ROAR_DUST_EFFECT);
+            }
             default -> super.handleStatus(status);
         }
     }
@@ -243,6 +303,7 @@ public class RoyalGobballEntity extends DofusMobEntity implements GeoEntity {
                 case STUNNED -> animationState.setAndContinue(BUMP_ANIM);
                 case ROARING -> animationState.setAndContinue(ROAR_ANIM);
                 case THROWING_ROCK -> animationState.setAndContinue(ROCK_THROW_ANIM);
+                case STOMPING -> animationState.setAndContinue(STOMP_ANIM);
                 default -> animationState.setAndContinue(animationState.isMoving() ? WALK_ANIM : IDLE_ANIM);
             };
         }).setSoundKeyframeHandler(event -> {

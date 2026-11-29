@@ -15,5 +15,7 @@ public enum EntityState {
     // walking sideways relative to the target
     STRAFING,
     // digging the ground to throw what comes out
-    THROWING_ROCK
+    THROWING_ROCK,
+    // rearing up to slam the ground
+    STOMPING
 }
