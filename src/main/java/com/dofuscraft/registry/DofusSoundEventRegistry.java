@@ -14,8 +14,8 @@ public class DofusSoundEventRegistry {
     public static SoundEvent ROYAL_GOBBALL_ROAR;
     public static SoundEvent ROYAL_GOBBALL_CHARGE;
     public static SoundEvent ROYAL_GOBBALL_RUN;
+    public static SoundEvent ROYAL_GOBBALL_WALK;
     public static SoundEvent ROYAL_GOBBALL_CHARGE_HIT;
-    public static SoundEvent ROYAL_GOBBALL_BUMP;
     public static SoundEvent ROYAL_GOBBALL_HURT;
 
     // spells
@@ -28,8 +28,8 @@ public class DofusSoundEventRegistry {
         ROYAL_GOBBALL_ROAR = register("royal_gobball_roar");
         ROYAL_GOBBALL_CHARGE = register("royal_gobball_charge");
         ROYAL_GOBBALL_RUN = register("royal_gobball_run");
+        ROYAL_GOBBALL_WALK = register("royal_gobball_walk");
         ROYAL_GOBBALL_CHARGE_HIT = register("royal_gobball_charge_hit");
-        ROYAL_GOBBALL_BUMP = register("royal_gobball_bump");
         ROYAL_GOBBALL_HURT = register("royal_gobball_hurt");
         HAND = register("hand");
     }

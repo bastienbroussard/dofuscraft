@@ -10,6 +10,10 @@ import software.bernie.geckolib.renderer.GeoEntityRenderer;
 import static com.dofuscraft.registry.DofusEntityRegistry.*;
 
 public class DofusEntityRendererRegistry {
+    // the royal gobball model is made at one texel per pixel and drawn bigger to fill its hitbox,
+    // see tools/models/royal_gobball.py
+    private static final float ROYAL_GOBBALL_SCALE = 1.25f;
+
     public static void registerAll() {
         // misc
         EntityRendererRegistry.register(TELEGRAPH, TelegraphEntityRenderer::new);
@@ -19,6 +23,7 @@ public class DofusEntityRendererRegistry {
 
         // mobs
         EntityRendererRegistry.register(PIWI, (context) -> new GeoEntityRenderer<>(context, new PiwiEntityModel()));
-        EntityRendererRegistry.register(ROYAL_GOBBALL, (context) -> new GeoEntityRenderer<>(context, new RoyalGobballEntityModel()));
+        EntityRendererRegistry.register(ROYAL_GOBBALL, (context) -> new GeoEntityRenderer<>(context, new RoyalGobballEntityModel())
+                .withScale(ROYAL_GOBBALL_SCALE));
     }
 }

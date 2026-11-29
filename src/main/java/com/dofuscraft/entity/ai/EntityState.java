@@ -11,5 +11,7 @@ public enum EntityState {
     PREPARING_CHARGE,
     CHARGING,
     // dazed after hitting a wall or an obstacle
-    STUNNED
+    STUNNED,
+    // walking sideways relative to the target
+    STRAFING
 }

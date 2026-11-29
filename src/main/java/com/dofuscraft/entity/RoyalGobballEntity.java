@@ -4,6 +4,7 @@ import com.dofuscraft.entity.ai.EntityState;
 import com.dofuscraft.entity.ai.brain.behavior.ChargeBehavior;
 import com.dofuscraft.entity.ai.brain.behavior.FindTargetBehavior;
 import com.dofuscraft.entity.ai.brain.behavior.PrepareChargeBehavior;
+import com.dofuscraft.entity.ai.brain.behavior.StrafeBehavior;
 import com.dofuscraft.entity.ai.brain.behavior.WaitBehavior;
 import com.dofuscraft.particle.ShockwaveParticleEffect;
 import com.dofuscraft.particle.SnowstormParticleEffect;
@@ -14,6 +15,7 @@ import net.minecraft.entity.attribute.DefaultAttributeContainer;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import software.bernie.geckolib.animatable.GeoEntity;
@@ -25,14 +27,13 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 
 public class RoyalGobballEntity extends DofusMobEntity implements GeoEntity {
     private static final RawAnimation IDLE_ANIM = RawAnimation.begin().thenLoop("animation.model.idle");
+    private static final RawAnimation WALK_ANIM = RawAnimation.begin().thenLoop("animation.model.walk");
     private static final RawAnimation ROAR_ANIM = RawAnimation.begin().thenPlay("animation.model.roar");
     private static final RawAnimation CHARGE_WINDUP_ANIM = RawAnimation.begin().thenPlayAndHold("animation.model.charge_windup");
     private static final RawAnimation RAM_ANIM = RawAnimation.begin().thenLoop("animation.model.ram");
     private static final RawAnimation BUMP_ANIM = RawAnimation.begin().thenPlay("animation.model.bump");
     // blends one animation into the next, e.g. from the lowered head of the windup to the ram
     private static final int ANIMATION_TRANSITION_TICKS = 2;
-    // animation.model.ram played faster, for its strides to match the speed of the charge
-    private static final float RAM_ANIMATION_SPEED = 2f;
 
     // charges the closest player within this distance (not in creative or spectator mode), until it is this far
     private static final int TARGET_RADIUS = 24;
@@ -48,9 +49,15 @@ public class RoyalGobballEntity extends DofusMobEntity implements GeoEntity {
     private static final double CHARGE_KNOCKBACK_UP = 0.45;
     // dazed after running into something, animation.model.bump lasts 1.2s
     private static final int STUN_TICKS = 24;
-    // between two charges
-    private static final int MIN_REST_TICKS = 15;
-    private static final int MAX_REST_TICKS = 30;
+    // after a charge it steps a little sideways relative to its target, never towards it, then prepares the next one
+    // right away: it only stands still to lower its head and when dazed. Hiding behind the same statue is not enough.
+    // about 1 block per second (2.2 x speed² per tick), animation.model.walk is made for it
+    private static final double WALK_SPEED = 0.15;
+    private static final double MIN_STRAFE_DISTANCE = 1.5;
+    private static final double MAX_STRAFE_DISTANCE = 3;
+    private static final int MAX_STRAFE_TICKS = 60;
+    // a sound of Minecraft: the goat ramming into something, lower for a big beast
+    private static final float BUMP_IMPACT_PITCH = 0.75f;
 
     // not used for now: the royal gobball will roar when players come into the arena
     // animation.model.roar lasts 3s, its "roar" sound keyframe is at 0.5417s
@@ -64,17 +71,20 @@ public class RoyalGobballEntity extends DofusMobEntity implements GeoEntity {
     // 3 rings of air reaching 7 blocks over the ~2s of the roar sound, and a strong shake nearby
     private static final ShockwaveParticleEffect ROAR_SHOCKWAVE = new ShockwaveParticleEffect(7f, 1f, 22, 0.8f, 4, 3);
     private static final String ROAR_DUST_EFFECT = "royal_gobball_roar_dust";
-    // where the mouth is while the rings start (0.54s to 1s of animation.model.roar), in blocks from the feet:
-    // the gobball rears up (body -52.5°) so it goes from (0.5 forward, 2.1 up) to (0.3, 2.8), with the 1.5 root scale.
-    // to update if the roar animation changes
-    private static final double MOUTH_DISTANCE = 0.4;
-    private static final double MOUTH_HEIGHT = 2.4;
+    // points of the model, in blocks forward and up from the feet, printed by tools/models/royal_gobball.py:
+    // to update if the model or its animations change.
+    // the mouth while the rings start (0.54s to 1s of animation.model.roar, reared up)
+    private static final double MOUTH_DISTANCE = 1.25;
+    private static final double MOUTH_HEIGHT = 2.35;
+    // the front of the head, and above the crown while dazed (animation.model.bump)
+    private static final double FACE_DISTANCE = 1.4;
+    private static final double FACE_HEIGHT = 1.2;
+    private static final double HEAD_DISTANCE = 1.1;
+    private static final double DIZZY_HEIGHT = 2.6;
     // running into a wall: a short ring and a shake, dust, and stars above its head while it is dazed
     private static final ShockwaveParticleEffect BUMP_SHOCKWAVE = new ShockwaveParticleEffect(3f, 0.6f, 12, 0.7f, 1, 0);
     private static final String BUMP_DUST_EFFECT = "royal_gobball_bump_dust";
     private static final String DIZZY_EFFECT = "royal_gobball_dizzy";
-    private static final double HEAD_DISTANCE = 0.6;
-    private static final double DIZZY_HEIGHT = 2.9;
     // hitting a player
     private static final ShockwaveParticleEffect HIT_SHOCKWAVE = new ShockwaveParticleEffect(2.5f, 0.5f, 10, 0.6f, 1, 0);
 
@@ -87,7 +97,8 @@ public class RoyalGobballEntity extends DofusMobEntity implements GeoEntity {
     public static DefaultAttributeContainer.Builder createRoyalGobballAttributes() {
         return createMobAttributes()
                 .add(EntityAttributes.GENERIC_MAX_HEALTH, 100)
-                .add(EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE, 1);
+                .add(EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE, 1)
+                .add(EntityAttributes.GENERIC_MOVEMENT_SPEED, WALK_SPEED);
     }
 
     @Override
@@ -110,16 +121,18 @@ public class RoyalGobballEntity extends DofusMobEntity implements GeoEntity {
                         })
                         .onBump(entity -> {
                             // the impact, and the gobball crying out in pain
-                            playSound(entity, DofusSoundEventRegistry.ROYAL_GOBBALL_BUMP, 2f);
+                            playSound(entity, SoundEvents.ENTITY_GOAT_RAM_IMPACT, 2f, BUMP_IMPACT_PITCH);
                             playSound(entity, DofusSoundEventRegistry.ROYAL_GOBBALL_HURT, 1.5f);
                             entity.getWorld().sendEntityStatus(entity, BUMP_STATUS);
                             setState(entity, EntityState.STUNNED);
                         })
                         .onStart(entity -> playSound(entity, DofusSoundEventRegistry.ROYAL_GOBBALL_CHARGE, 2f))
-                        .onStop(entity -> setState(entity, EntityState.WAITING))),
+                        .onStop(entity -> setState(entity, EntityState.STRAFING))),
                 Pair.of(EntityState.STUNNED, new WaitBehavior(STUN_TICKS)
-                        .onStop(entity -> setState(entity, EntityState.WAITING))),
-                Pair.of(EntityState.WAITING, new WaitBehavior(MIN_REST_TICKS, MAX_REST_TICKS)
+                        .onStop(entity -> setState(entity, EntityState.STRAFING))),
+                Pair.of(EntityState.STRAFING, new StrafeBehavior()
+                        .distance(MIN_STRAFE_DISTANCE, MAX_STRAFE_DISTANCE)
+                        .maxDuration(MAX_STRAFE_TICKS)
                         .onStop(entity -> setState(entity, entity.getValidAttackTarget(LOSE_TARGET_DISTANCE) != null
                                 ? EntityState.PREPARING_CHARGE : EntityState.IDLING))),
                 Pair.of(EntityState.ROARING, new WaitBehavior(ROAR_TICKS)
@@ -137,7 +150,11 @@ public class RoyalGobballEntity extends DofusMobEntity implements GeoEntity {
 
     /** Played by the server so that everyone nearby hears it, even without seeing the animation. */
     private static void playSound(DofusMobEntity entity, SoundEvent sound, float volume) {
-        entity.getWorld().playSound(null, entity.getX(), entity.getY(), entity.getZ(), sound, SoundCategory.HOSTILE, volume, 1f);
+        playSound(entity, sound, volume, 1f);
+    }
+
+    private static void playSound(DofusMobEntity entity, SoundEvent sound, float volume, float pitch) {
+        entity.getWorld().playSound(null, entity.getX(), entity.getY(), entity.getZ(), sound, SoundCategory.HOSTILE, volume, pitch);
     }
 
     @Override
@@ -164,7 +181,7 @@ public class RoyalGobballEntity extends DofusMobEntity implements GeoEntity {
                 SnowstormParticleEffect.spawn(this, ROAR_DUST_EFFECT);
             }
             case BUMP_STATUS -> {
-                Vec3d impact = this.getPos().add(forward.multiply(this.getWidth() / 2 + 0.2)).add(0, 1.1, 0);
+                Vec3d impact = this.getPos().add(forward.multiply(FACE_DISTANCE)).add(0, FACE_HEIGHT, 0);
                 this.getWorld().addParticle(BUMP_SHOCKWAVE, impact.x, impact.y, impact.z, 0, 0, 0);
                 SnowstormParticleEffect.spawnAt(this.getWorld(), BUMP_DUST_EFFECT, impact);
                 // it doesn't move while dazed, the stars can stay where they start
@@ -172,7 +189,7 @@ public class RoyalGobballEntity extends DofusMobEntity implements GeoEntity {
                 SnowstormParticleEffect.spawnAt(this.getWorld(), DIZZY_EFFECT, head);
             }
             case HIT_STATUS -> {
-                Vec3d front = this.getPos().add(forward.multiply(this.getWidth() / 2 + 0.3)).add(0, 1, 0);
+                Vec3d front = this.getPos().add(forward.multiply(FACE_DISTANCE)).add(0, FACE_HEIGHT, 0);
                 this.getWorld().addParticle(HIT_SHOCKWAVE, front.x, front.y, front.z, 0, 0, 0);
             }
             default -> super.handleStatus(status);
@@ -182,24 +199,29 @@ public class RoyalGobballEntity extends DofusMobEntity implements GeoEntity {
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         var animationController = new AnimationController<>(this, "animations", ANIMATION_TRANSITION_TICKS, animationState -> {
-            var state = this.dataTracker.get(STATE);
-            animationState.setControllerSpeed(state == EntityState.CHARGING ? RAM_ANIMATION_SPEED : 1f);
-            return switch (state) {
+            return switch (this.dataTracker.get(STATE)) {
                 case PREPARING_CHARGE -> animationState.setAndContinue(CHARGE_WINDUP_ANIM);
                 case CHARGING -> animationState.setAndContinue(RAM_ANIM);
                 case STUNNED -> animationState.setAndContinue(BUMP_ANIM);
                 case ROARING -> animationState.setAndContinue(ROAR_ANIM);
-                default -> animationState.setAndContinue(IDLE_ANIM);
+                default -> animationState.setAndContinue(animationState.isMoving() ? WALK_ANIM : IDLE_ANIM);
             };
         }).setSoundKeyframeHandler(event -> {
-            // hooves of animation.model.ram, played by the client in time with the animation.
+            // hooves of animation.model.ram and animation.model.walk, played by the client in time with the animation.
             // The other sounds are played by the AI on the server, see initBrain
-            if ("run".equals(event.getKeyframeData().getSound())) {
-                this.getWorld().playSound(this.getX(), this.getY(), this.getZ(), DofusSoundEventRegistry.ROYAL_GOBBALL_RUN,
-                        SoundCategory.HOSTILE, 1f, 0.9f + this.random.nextFloat() * 0.2f, false);
+            String sound = event.getKeyframeData().getSound();
+            if ("run".equals(sound)) {
+                this.playHoofSound(DofusSoundEventRegistry.ROYAL_GOBBALL_RUN, 1f);
+            } else if ("walk".equals(sound)) {
+                this.playHoofSound(DofusSoundEventRegistry.ROYAL_GOBBALL_WALK, 0.7f);
             }
         });
         controllers.add(animationController);
+    }
+
+    private void playHoofSound(SoundEvent sound, float volume) {
+        this.getWorld().playSound(this.getX(), this.getY(), this.getZ(), sound, SoundCategory.HOSTILE, volume,
+                0.9f + this.random.nextFloat() * 0.2f, false);
     }
 
     @Override
