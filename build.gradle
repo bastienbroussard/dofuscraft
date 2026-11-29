@@ -19,11 +19,6 @@ repositories {
 			includeGroup("com.eliotlash.mclib")
 		}
 	}
-
-	maven {
-		name = "SmartBrainLib (SBL) Maven Repo"
-		url = "https://dl.cloudsmith.io/public/tslat/sbl/maven/"
-	}
 }
 
 loom {
@@ -43,7 +38,6 @@ dependencies {
 	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
 	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
 	modImplementation "software.bernie.geckolib:geckolib-fabric-${project.minecraft_version}:${project.geckolib_version}"
-	modImplementation "net.tslat.smartbrainlib:SmartBrainLib-fabric-${project.minecraft_version}:${project.sbl_version}"
 }
 
 processResources {
