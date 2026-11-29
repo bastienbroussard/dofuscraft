@@ -1,6 +1,8 @@
 package com.dofuscraft;
 
+import com.dofuscraft.particle.ShockwaveParticleEffect;
 import com.dofuscraft.particle.SnowstormParticleEffect;
+import com.dofuscraft.registry.DofusEntityRegistry;
 import com.dofuscraft.registry.DofusSoundEventRegistry;
 import net.fabricmc.api.ModInitializer;
 import net.minecraft.entity.attribute.EntityAttribute;
@@ -22,6 +24,7 @@ public class DofusCraft implements ModInitializer {
 	@Override
 	public void onInitialize() {
 		DofusSoundEventRegistry.registerAll();
+		DofusEntityRegistry.registerAttributes();
 		// register characteristic attributes
 		/*for (var characteristic : Characteristic.values()) {
 			var attribute = new ClampedEntityAttribute(characteristic.getTranslationKey(), 0, 0, Integer.MAX_VALUE);
@@ -31,5 +34,6 @@ public class DofusCraft implements ModInitializer {
 
 		// particles
 		Registry.register(Registries.PARTICLE_TYPE, new Identifier(MOD_ID, "snowstorm"), SnowstormParticleEffect.TYPE);
+		Registry.register(Registries.PARTICLE_TYPE, new Identifier(MOD_ID, "shockwave"), ShockwaveParticleEffect.TYPE);
 	}
 }

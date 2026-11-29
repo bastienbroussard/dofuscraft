@@ -11,6 +11,7 @@ public class DofusSoundEventRegistry {
     public static SoundEvent PIWI_ATTACK;
     public static SoundEvent PIWI_HURT;
     public static SoundEvent PIWI_DEATH;
+    public static SoundEvent ROYAL_GOBBALL_ROAR;
 
     // spells
     public static SoundEvent HAND;
@@ -19,6 +20,7 @@ public class DofusSoundEventRegistry {
         PIWI_ATTACK = register("piwi_attack");
         PIWI_HURT = register("piwi_hurt");
         PIWI_DEATH = register("piwi_death");
+        ROYAL_GOBBALL_ROAR = register("royal_gobball_roar");
         HAND = register("hand");
     }
 

@@ -79,7 +79,8 @@ public abstract class DofusMobEntity extends PathAwareEntity {
 
     @Override
     public boolean damage(DamageSource source, float amount) {
-        if (this.dataTracker.get(STATE) == EntityState.IDLING) {
+        // mobs that can't fight back yet (no APPROACHING behavior) keep doing what they do
+        if (this.dataTracker.get(STATE) == EntityState.IDLING && this.brain.hasBehavior(EntityState.APPROACHING)) {
             if (source.getAttacker() instanceof LivingEntity attacker && attacker.isAlive() && attacker.getWorld() == this.getWorld()) {
                 this.brain.setMemory(MemoryCell.ATTACK_TARGET, attacker);
                 this.dataTracker.set(STATE, EntityState.APPROACHING);

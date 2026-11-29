@@ -1,19 +1,26 @@
 package com.dofuscraft;
 
+import com.dofuscraft.particle.ShockwaveParticle;
+import com.dofuscraft.particle.ShockwaveParticleEffect;
 import com.dofuscraft.particle.SnowstormParticleEffect;
 import com.dofuscraft.particle.snowstorm.SnowstormEffects;
 import com.dofuscraft.particle.snowstorm.SnowstormEmitter;
+import com.dofuscraft.render.effect.ScreenShake;
+import com.dofuscraft.render.effect.Shockwaves;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.particle.v1.ParticleFactoryRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.CoreShaderRegistrationCallback;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.*;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.resource.ResourceType;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.math.RotationAxis;
 import net.minecraft.util.math.Vec3d;
 import org.joml.Matrix4f;
@@ -30,6 +37,21 @@ public class DofusCraftClient implements ClientModInitializer {
 		// Snowstorm (Blockbench) particle effects
 		ResourceManagerHelper.get(ResourceType.CLIENT_RESOURCES).registerReloadListener(SnowstormEffects.INSTANCE);
 		ParticleFactoryRegistry.getInstance().register(SnowstormParticleEffect.TYPE, new SnowstormEmitter.Factory());
+
+		// shockwaves: air distortion and screen shake (e.g. the royal gobball roar)
+		ParticleFactoryRegistry.getInstance().register(ShockwaveParticleEffect.TYPE, new ShockwaveParticle.Factory());
+		CoreShaderRegistrationCallback.EVENT.register(context ->
+				context.register(new Identifier(DofusCraft.MOD_ID, "shockwave"), VertexFormats.POSITION_TEXTURE, Shockwaves::setProgram));
+		WorldRenderEvents.END.register(Shockwaves::render);
+		ClientTickEvents.END_CLIENT_TICK.register(client -> {
+			if (client.world == null) {
+				ScreenShake.clear();
+				Shockwaves.clear();
+			} else if (!client.isPaused()) {
+				ScreenShake.tick();
+				Shockwaves.tick();
+			}
+		});
 
 		WorldRenderEvents.END.register(context -> {
 			var player = MinecraftClient.getInstance().player;

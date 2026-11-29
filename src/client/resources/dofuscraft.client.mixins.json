@@ -11,7 +11,8 @@
     "ScreenHandlerMixin",
     "ArmorStandEntityRendererMixin",
     "HeldItemRendererMixin",
-    "AbstractClientPlayerEntityMixin"
+    "AbstractClientPlayerEntityMixin",
+    "GameRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 1

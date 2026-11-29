@@ -5,5 +5,6 @@ public enum EntityState {
     WAITING,
     APPROACHING,
     ATTACKING,
-    FLEEING
+    FLEEING,
+    ROARING
 }

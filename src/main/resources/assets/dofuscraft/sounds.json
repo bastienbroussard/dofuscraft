@@ -19,6 +19,11 @@
       "dofuscraft:piwi/death_2"
     ]
   },
+  "royal_gobball_roar": {
+    "sounds": [
+      "dofuscraft:royal_gobball/roar"
+    ]
+  },
   "hand": {
     "sounds": [
       "dofuscraft:spell/xelor/hand"
