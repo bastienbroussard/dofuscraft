@@ -29,6 +29,10 @@ public class SnowstormEmitter extends NoRenderParticle {
     private static final double MAX_SPAWN_DISTANCE = 64.0;
 
     static final String EMITTER_AGE = "variable.emitter_age";
+    static final String[] DIRECTION = {"variable.direction_x", "variable.direction_y", "variable.direction_z"};
+    // blocks per second the emitter moved during the last tick, following its entity: e.g. to spread a trail along
+    // the way a fast entity went since the last tick
+    static final String[] EMITTER_VELOCITY = {"variable.emitter_velocity_x", "variable.emitter_velocity_y", "variable.emitter_velocity_z"};
     static final String EMITTER_LIFETIME = "variable.emitter_lifetime";
     static final String[] EMITTER_RANDOMS = {
             "variable.emitter_random_1", "variable.emitter_random_2", "variable.emitter_random_3", "variable.emitter_random_4"
@@ -48,6 +52,16 @@ public class SnowstormEmitter extends NoRenderParticle {
     private int liveParticles = 0;
 
     public SnowstormEmitter(ClientWorld world, double x, double y, double z, SnowstormEffect effect, @Nullable Entity entity) {
+        this(world, x, y, z, effect, entity, 0, 0, 0);
+    }
+
+    /**
+     * @param directionX a direction given with the effect (the speed of the particle in world.addParticle and
+     *                   ServerWorld.spawnParticles with a count of 0), normalized and readable by the effect as
+     *                   variable.direction_x, _y and _z, e.g. for "direction" in its emitter shape
+     */
+    public SnowstormEmitter(ClientWorld world, double x, double y, double z, SnowstormEffect effect, @Nullable Entity entity,
+                            double directionX, double directionY, double directionZ) {
         super(world, x, y, z);
         this.effect = effect;
         this.entity = entity;
@@ -56,6 +70,11 @@ public class SnowstormEmitter extends NoRenderParticle {
         for (String random : EMITTER_RANDOMS) {
             this.context.set(random, this.random.nextDouble());
         }
+        double length = Math.sqrt(directionX * directionX + directionY * directionY + directionZ * directionZ);
+        double scale = length > 1e-6 ? 1 / length : 0;
+        this.context.set(DIRECTION[0], directionX * scale);
+        this.context.set(DIRECTION[1], directionY * scale);
+        this.context.set(DIRECTION[2], directionZ * scale);
         this.context.set(EMITTER_AGE, 0);
         this.effect.emitterCreation.evaluate(this.context);
         this.startLoop();
@@ -74,7 +93,11 @@ public class SnowstormEmitter extends NoRenderParticle {
                 this.markDead();
                 return;
             }
+            double lastX = this.x, lastY = this.y, lastZ = this.z;
             this.setPos(this.entity.getX(), this.entity.getY(), this.entity.getZ());
+            this.context.set(EMITTER_VELOCITY[0], (this.x - lastX) / SECONDS_PER_TICK);
+            this.context.set(EMITTER_VELOCITY[1], (this.y - lastY) / SECONDS_PER_TICK);
+            this.context.set(EMITTER_VELOCITY[2], (this.z - lastZ) / SECONDS_PER_TICK);
         } else if (this.effect.lifetimeType != SnowstormEffect.LifetimeType.ONCE && this.age > MAX_UNATTACHED_TICKS) {
             this.markDead();
             return;
@@ -267,7 +290,7 @@ public class SnowstormEmitter extends NoRenderParticle {
                 return null;
             }
             Entity entity = parameters.entityId() != SnowstormParticleEffect.NO_ENTITY ? world.getEntityById(parameters.entityId()) : null;
-            return new SnowstormEmitter(world, x, y, z, effect, entity);
+            return new SnowstormEmitter(world, x, y, z, effect, entity, velocityX, velocityY, velocityZ);
         }
     }
 }

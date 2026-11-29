@@ -7,6 +7,7 @@ import com.dofuscraft.entity.RoyalGobballEntity;
 import com.dofuscraft.entity.RoyalGobballRockEntity;
 import com.dofuscraft.entity.TelegraphEntity;
 import com.dofuscraft.entity.spell.HandEntity;
+import com.dofuscraft.entity.spell.RetreatArrowEntity;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricEntityTypeBuilder;
 import net.minecraft.entity.Entity;
@@ -46,6 +47,15 @@ public class DofusEntityRegistry {
 
     // spells
     public static final EntityType<HandEntity> HAND = register("hand", 1f, 1f, HandEntity::new, SpawnGroup.MISC);
+    // the arrow of the Flèche de Recul, tracked like the vanilla arrows: the client moves it between updates
+    public static final EntityType<RetreatArrowEntity> RETREAT_ARROW = Registry.register(Registries.ENTITY_TYPE,
+            new Identifier(DofusCraft.MOD_ID, "retreat_arrow"),
+            FabricEntityTypeBuilder.<RetreatArrowEntity>create(SpawnGroup.MISC, RetreatArrowEntity::new)
+                    .dimensions(EntityDimensions.fixed(0.5f, 0.5f))
+                    .trackRangeChunks(4)
+                    .trackedUpdateRate(20)
+                    .disableSaving()
+                    .build());
 
     /**
      * Called by the common initializer: attributes must also exist on a dedicated server.

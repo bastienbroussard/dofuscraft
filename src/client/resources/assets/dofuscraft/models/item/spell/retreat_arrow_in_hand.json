@@ -1,0 +1,25 @@
+{
+  "parent": "minecraft:item/bow",
+  "overrides": [
+    {
+      "predicate": {
+        "pulling": 1
+      },
+      "model": "dofuscraft:item/spell/retreat_arrow_pulling_0"
+    },
+    {
+      "predicate": {
+        "pulling": 1,
+        "pull": 0.65
+      },
+      "model": "dofuscraft:item/spell/retreat_arrow_pulling_1"
+    },
+    {
+      "predicate": {
+        "pulling": 1,
+        "pull": 0.9
+      },
+      "model": "dofuscraft:item/spell/retreat_arrow_pulling_2"
+    }
+  ]
+}

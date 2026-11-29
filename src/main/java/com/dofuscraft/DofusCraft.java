@@ -4,6 +4,7 @@ import com.dofuscraft.particle.ShockwaveParticleEffect;
 import com.dofuscraft.particle.SnowstormParticleEffect;
 import com.dofuscraft.registry.DofusBlockRegistry;
 import com.dofuscraft.registry.DofusEntityRegistry;
+import com.dofuscraft.registry.DofusItemRegistry;
 import com.dofuscraft.registry.DofusSoundEventRegistry;
 import net.fabricmc.api.ModInitializer;
 import net.minecraft.entity.attribute.EntityAttribute;
@@ -25,6 +26,8 @@ public class DofusCraft implements ModInitializer {
 	@Override
 	public void onInitialize() {
 		DofusSoundEventRegistry.registerAll();
+		// also on a dedicated server, where nothing else loads the item registry
+		DofusItemRegistry.registerAll();
 		DofusBlockRegistry.registerAll();
 		DofusEntityRegistry.registerAttributes();
 		// register characteristic attributes

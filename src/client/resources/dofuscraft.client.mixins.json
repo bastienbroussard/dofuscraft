@@ -12,7 +12,8 @@
     "ArmorStandEntityRendererMixin",
     "HeldItemRendererMixin",
     "AbstractClientPlayerEntityMixin",
-    "GameRendererMixin"
+    "GameRendererMixin",
+    "ItemRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 1

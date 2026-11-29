@@ -73,5 +73,20 @@
     "sounds": [
       "dofuscraft:spell/xelor/hand"
     ]
+  },
+  "retreat_arrow_draw": {
+    "sounds": [
+      "dofuscraft:spell/cra/retreat_arrow_draw"
+    ]
+  },
+  "retreat_arrow_shoot": {
+    "sounds": [
+      "dofuscraft:spell/cra/retreat_arrow_shoot"
+    ]
+  },
+  "retreat_arrow_impact": {
+    "sounds": [
+      "dofuscraft:spell/cra/retreat_arrow_impact"
+    ]
   }
 }

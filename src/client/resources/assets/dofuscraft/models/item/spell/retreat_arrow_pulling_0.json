@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/bow",
+  "textures": {
+    "layer0": "dofuscraft:item/spell/retreat_arrow_pulling_0"
+  }
+}

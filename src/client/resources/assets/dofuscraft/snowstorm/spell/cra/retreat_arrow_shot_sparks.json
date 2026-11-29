@@ -1,0 +1,64 @@
+{
+	"format_version": "1.10.0",
+	"particle_effect": {
+		"description": {
+			"identifier": "dofuscraft:retreat_arrow_shot_sparks",
+			"basic_render_parameters": {
+				"material": "particles_blend",
+				"texture": "textures/particle/retreat_arrow"
+			}
+		},
+		"components": {
+			"minecraft:emitter_rate_instant": {
+				"num_particles": 8
+			},
+			"minecraft:emitter_lifetime_once": {
+				"active_time": 0.05
+			},
+			"minecraft:emitter_shape_sphere": {
+				"radius": 0.1,
+				"direction": [
+					"variable.direction_x + math.random(-0.35, 0.35)",
+					"variable.direction_y + math.random(-0.35, 0.35)",
+					"variable.direction_z + math.random(-0.35, 0.35)"
+				]
+			},
+			"minecraft:particle_lifetime_expression": {
+				"max_lifetime": "math.random(0.3, 0.5)"
+			},
+			"minecraft:particle_initial_speed": "math.random(4, 8)",
+			"minecraft:particle_motion_dynamic": {
+				"linear_drag_coefficient": 5
+			},
+			"minecraft:particle_appearance_billboard": {
+				"size": [
+					"(0.03 + 0.03 * variable.particle_random_2) * (1 - variable.particle_age / variable.particle_lifetime)",
+					"(0.03 + 0.03 * variable.particle_random_2) * (1 - variable.particle_age / variable.particle_lifetime)"
+				],
+				"facing_camera_mode": "rotate_xyz",
+				"uv": {
+					"texture_width": 64,
+					"texture_height": 32,
+					"uv": [
+						0,
+						0
+					],
+					"uv_size": [
+						8,
+						8
+					]
+				}
+			},
+			"minecraft:particle_appearance_tinting": {
+				"color": {
+					"interpolant": "variable.particle_age / variable.particle_lifetime",
+					"gradient": {
+						"0.0": "#FFFFFFFF",
+						"0.5": "#E0D8FFB0",
+						"1.0": "#0080E060"
+					}
+				}
+			}
+		}
+	}
+}

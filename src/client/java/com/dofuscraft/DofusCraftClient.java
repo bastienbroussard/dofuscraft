@@ -7,6 +7,7 @@ import com.dofuscraft.particle.snowstorm.SnowstormEffects;
 import com.dofuscraft.particle.snowstorm.SnowstormEmitter;
 import com.dofuscraft.render.effect.ScreenShake;
 import com.dofuscraft.render.effect.Shockwaves;
+import com.dofuscraft.render.item.BowSpellItemRendering;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.api.EnvType;
@@ -33,6 +34,8 @@ public class DofusCraftClient implements ClientModInitializer {
 		DofusEquipmentRendererRegistry.registerAll();
 		DofusEntityRendererRegistry.registerAll();
 		DofusBlockRendererRegistry.registerAll();
+		// spells shot with a bow: a bow in the hand, their icon elsewhere
+		BowSpellItemRendering.registerAll();
 		GeckoLibNetwork.registerClientReceiverPackets();
 
 		// Snowstorm (Blockbench) particle effects

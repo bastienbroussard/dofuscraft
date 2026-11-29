@@ -10,9 +10,12 @@ import net.minecraft.network.PacketByteBuf;
 import net.minecraft.particle.ParticleEffect;
 import net.minecraft.particle.ParticleType;
 import net.minecraft.registry.Registries;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
+import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.core.animatable.GeoAnimatable;
 import software.bernie.geckolib.core.animation.AnimationController;
 
@@ -77,9 +80,49 @@ public record SnowstormParticleEffect(Identifier effect, int entityId) implement
 
     /** Plays an effect at a position, attached to nothing, client side (does nothing on the server). */
     public static void spawnAt(World world, String effect, Vec3d position) {
+        spawnAt(world, effect, position, Vec3d.ZERO);
+    }
+
+    /**
+     * Plays an effect at a position, attached to nothing, client side, with a direction the effect can read as
+     * variable.direction_x, _y and _z.
+     */
+    public static void spawnAt(World world, String effect, Vec3d position, Vec3d direction) {
         Identifier id = effectId(effect);
         if (id != null) {
-            world.addParticle(new SnowstormParticleEffect(id, NO_ENTITY), position.x, position.y, position.z, 0, 0, 0);
+            world.addParticle(new SnowstormParticleEffect(id, NO_ENTITY), position.x, position.y, position.z,
+                    direction.x, direction.y, direction.z);
+        }
+    }
+
+    /**
+     * Plays an effect for the players around, from the server, attached to an entity or to nothing (null), with a
+     * direction the effect can read as variable.direction_x, _y and _z (e.g. "direction" of its emitter shape).
+     */
+    public static void spawn(ServerWorld world, String effect, Vec3d position, @Nullable Entity attachedTo, Vec3d direction) {
+        Identifier id = effectId(effect);
+        if (id != null) {
+            // with a count of 0 the speed is sent as it is: the client gets the direction as the speed of the particle
+            world.spawnParticles(new SnowstormParticleEffect(id, attachedTo != null ? attachedTo.getId() : NO_ENTITY),
+                    position.x, position.y, position.z, 0, direction.x, direction.y, direction.z, 1);
+        }
+    }
+
+    /**
+     * Like {@link #spawn(ServerWorld, String, Vec3d, Entity, Vec3d)} attached to nothing, for the players around but
+     * one: e.g. the one who plays it on its own client, where it knows better where to play it.
+     */
+    public static void spawnForOthers(ServerWorld world, String effect, Vec3d position, Vec3d direction, Entity except) {
+        Identifier id = effectId(effect);
+        if (id == null) {
+            return;
+        }
+        SnowstormParticleEffect particle = new SnowstormParticleEffect(id, NO_ENTITY);
+        for (ServerPlayerEntity player : world.getPlayers()) {
+            if (player != except) {
+                world.spawnParticles(player, particle, false, position.x, position.y, position.z, 0,
+                        direction.x, direction.y, direction.z, 1);
+            }
         }
     }
 

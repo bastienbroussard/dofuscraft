@@ -1,6 +1,7 @@
 package com.dofuscraft.registry;
 
 import com.dofuscraft.*;
+import com.dofuscraft.entity.spell.RetreatArrowEntity;
 import net.fabricmc.fabric.api.item.v1.FabricItemSettings;
 import net.minecraft.item.Item;
 import net.minecraft.registry.Registries;
@@ -223,6 +224,16 @@ public class DofusItemRegistry {
 
     // spells
     public static final Item SPELLITEM_HAND = register("hand", new SpellItem());
+    // Cra: drawn and shot like a bow, half a second before the next one; green energy gathers on the head of the
+    // arrow while drawing and bursts out of the bow when shot (Dofus 3: casting animation AnimAttaque919)
+    public static final Item SPELLITEM_RETREAT_ARROW = register("retreat_arrow", new BowSpellItem(RetreatArrowEntity::shoot,
+            () -> DofusSoundEventRegistry.RETREAT_ARROW_DRAW, () -> DofusSoundEventRegistry.RETREAT_ARROW_SHOOT, 10,
+            new BowSpellItem.Effects("retreat_arrow_drawing",
+                    "retreat_arrow_shot_burst", "retreat_arrow_shot_wind", "retreat_arrow_shot_sparks")));
+
+    /** Registers the items, which happens when this class loads: called by the common initializer. */
+    public static void registerAll() {
+    }
 
     private static DofusEquipmentItem register(String name, DofusEquipmentItem item) {
         return Registry.register(

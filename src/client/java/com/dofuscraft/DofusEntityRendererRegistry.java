@@ -1,6 +1,7 @@
 package com.dofuscraft;
 
 import com.dofuscraft.render.entity.GroundShockwaveEntityRenderer;
+import com.dofuscraft.render.entity.RetreatArrowEntityRenderer;
 import com.dofuscraft.render.entity.RoyalGobballRockEntityRenderer;
 import com.dofuscraft.render.entity.TelegraphEntityRenderer;
 import com.dofuscraft.render.entity.model.mob.PiwiEntityModel;
@@ -22,6 +23,7 @@ public class DofusEntityRendererRegistry {
 
         // spells
         EntityRendererRegistry.register(HAND, (context) -> new GeoEntityRenderer<>(context, new HandEntityModel()));
+        EntityRendererRegistry.register(RETREAT_ARROW, RetreatArrowEntityRenderer::new);
 
         // mobs
         EntityRendererRegistry.register(PIWI, (context) -> new GeoEntityRenderer<>(context, new PiwiEntityModel()));

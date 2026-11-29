@@ -22,6 +22,9 @@ public class DofusSoundEventRegistry {
 
     // spells
     public static SoundEvent HAND;
+    public static SoundEvent RETREAT_ARROW_DRAW;
+    public static SoundEvent RETREAT_ARROW_SHOOT;
+    public static SoundEvent RETREAT_ARROW_IMPACT;
 
     public static void registerAll() {
         PIWI_ATTACK = register("piwi_attack");
@@ -36,6 +39,9 @@ public class DofusSoundEventRegistry {
         ROYAL_GOBBALL_CHARGE_HIT = register("royal_gobball_charge_hit");
         ROYAL_GOBBALL_HURT = register("royal_gobball_hurt");
         HAND = register("hand");
+        RETREAT_ARROW_DRAW = register("retreat_arrow_draw");
+        RETREAT_ARROW_SHOOT = register("retreat_arrow_shoot");
+        RETREAT_ARROW_IMPACT = register("retreat_arrow_impact");
     }
 
     private static SoundEvent register(String name) {
