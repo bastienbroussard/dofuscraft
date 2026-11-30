@@ -1,8 +1,8 @@
 package com.dofuscraft.mixin;
 
+import com.dofuscraft.Characteristic;
 import com.dofuscraft.DofusEquipment;
 import com.dofuscraft.entity.DofusMobEntity;
-import com.dofuscraft.registry.DofusAttributeRegistry;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
@@ -18,10 +18,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(Player.class)
 public abstract class PlayerEntityMixin {
-    // the action points to cast spells, see ActionPoints
+    // the characteristics of Dofus, the action points to cast spells included
     @ModifyReturnValue(method = "createAttributes", at = @At("RETURN"))
-    private static AttributeSupplier.Builder dofuscraft$addActionPoints(AttributeSupplier.Builder attributes) {
-        return attributes.add(DofusAttributeRegistry.ACTION_POINTS);
+    private static AttributeSupplier.Builder dofuscraft$addCharacteristics(AttributeSupplier.Builder attributes) {
+        for (Characteristic characteristic : Characteristic.values()) {
+            attributes.add(characteristic.getAttribute());
+        }
+        return attributes;
     }
 
     // the Dofus equipment drops with the rest of the inventory (else it is kept on respawn, see DofusEquipment)

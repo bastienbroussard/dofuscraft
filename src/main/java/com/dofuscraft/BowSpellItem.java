@@ -2,6 +2,8 @@ package com.dofuscraft;
 
 import com.dofuscraft.particle.SnowstormParticleEffect;
 import com.dofuscraft.spell.ActionPoints;
+import com.dofuscraft.spell.Spell;
+import com.dofuscraft.spell.SpellTooltip;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
@@ -34,10 +36,13 @@ import java.util.function.Supplier;
  * (see BowSpellItemRendering on the client, which also plays its effects on the head of the arrow).
  */
 public class BowSpellItem extends Item {
-    /** Makes the projectile of the spell, aimed and launched; pull goes from 0.1 (barely drawn) to 1 (fully drawn). */
+    /**
+     * Makes the projectile of a rank of the spell, aimed and launched; pull goes from 0.1 (barely drawn) to 1 (fully
+     * drawn).
+     */
     @FunctionalInterface
     public interface Shot {
-        Projectile shoot(Level world, LivingEntity shooter, float pull);
+        Projectile shoot(Level world, LivingEntity shooter, float pull, Spell.Rank rank);
     }
 
     /**
@@ -66,15 +71,15 @@ public class BowSpellItem extends Item {
     // read when used: the sound events may not be registered yet when the item is made
     private final Supplier<SoundEvent> drawSound;
     private final Supplier<SoundEvent> shootSound;
-    private final int actionPoints;
+    private final Spell spell;
     private final Effects effects;
 
-    public BowSpellItem(Item.Properties settings, Shot shot, Supplier<SoundEvent> drawSound, Supplier<SoundEvent> shootSound, int actionPoints, Effects effects) {
+    public BowSpellItem(Item.Properties settings, Shot shot, Supplier<SoundEvent> drawSound, Supplier<SoundEvent> shootSound, Spell spell, Effects effects) {
         super(settings.stacksTo(1));
         this.shot = shot;
         this.drawSound = drawSound;
         this.shootSound = shootSound;
-        this.actionPoints = actionPoints;
+        this.spell = spell;
         this.effects = effects;
     }
 
@@ -84,7 +89,7 @@ public class BowSpellItem extends Item {
 
     @Override
     public InteractionResult use(Level world, Player user, InteractionHand hand) {
-        if (!ActionPoints.canAfford(user, this.actionPoints)) {
+        if (!ActionPoints.canAfford(user, this.spell.rank(user.getItemInHand(hand)).actionPoints())) {
             if (world.isClientSide()) {
                 ActionPoints.refused.accept(user);
             }
@@ -98,11 +103,12 @@ public class BowSpellItem extends Item {
     @Override
     public boolean releaseUsing(ItemStack stack, Level world, LivingEntity user, int remainingUseTicks) {
         float pull = BowItem.getPowerForTime(this.getUseDuration(stack, user) - remainingUseTicks);
-        if (pull < MIN_PULL || user instanceof Player player && !ActionPoints.spend(player, this.actionPoints)) {
+        Spell.Rank rank = this.spell.rank(stack);
+        if (pull < MIN_PULL || user instanceof Player player && !ActionPoints.spend(player, rank.actionPoints())) {
             return false;
         }
         if (world instanceof ServerLevel serverWorld) {
-            world.addFreshEntity(this.shot.shoot(world, user, pull));
+            world.addFreshEntity(this.shot.shoot(world, user, pull, rank));
             Vec3 at = arrowHead(user);
             Vec3 direction = user.getViewVector(1);
             for (String effect : this.effects.shot()) {
@@ -134,7 +140,7 @@ public class BowSpellItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display, Consumer<Component> builder, TooltipFlag flag) {
-        builder.accept(ActionPoints.costTooltip(this.actionPoints));
+        SpellTooltip.append(this.spell, this.spell.rank(stack), builder);
     }
 
     @Override

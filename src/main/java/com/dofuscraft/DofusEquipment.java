@@ -44,7 +44,14 @@ public final class DofusEquipment {
         return stacks != null && slot < stacks.size() ? stacks.get(slot) : ItemStack.EMPTY;
     }
 
+    /**
+     * Puts on a stack, on the server rolling its effects first if it has none yet (from the creative inventory or a
+     * command: the crafted ones were rolled then), and changing the characteristics of a player.
+     */
     public static void set(LivingEntity entity, int slot, ItemStack stack) {
+        if (!entity.level().isClientSide()) {
+            DofusEquipmentItem.roll(stack, entity.getRandom());
+        }
         List<ItemStack> stacks = new ArrayList<>(Collections.nCopies(SLOTS, ItemStack.EMPTY));
         List<ItemStack> worn = entity.getAttached(ATTACHMENT);
         if (worn != null) {
@@ -54,6 +61,28 @@ public final class DofusEquipment {
         }
         stacks.set(slot, stack);
         entity.setAttached(ATTACHMENT, stacks);
+        if (entity instanceof Player player) {
+            EquipmentCharacteristics.update(player);
+        }
+    }
+
+    /**
+     * Rolls the effects of what the entity wears that has none yet, on the server: put on before they were rolled
+     * there (their roll was only done by the client before).
+     */
+    public static void rollWorn(LivingEntity entity) {
+        List<ItemStack> worn = entity.getAttached(ATTACHMENT);
+        if (worn == null || entity.level().isClientSide()
+                || worn.stream().noneMatch(stack -> stack.getItem() instanceof DofusEquipmentItem && DofusEquipmentItem.getRolledEffects(stack) == null)) {
+            return;
+        }
+        List<ItemStack> rolled = new ArrayList<>();
+        for (ItemStack stack : worn) {
+            ItemStack copy = stack.copy();
+            DofusEquipmentItem.roll(copy, entity.getRandom());
+            rolled.add(copy);
+        }
+        entity.setAttached(ATTACHMENT, rolled);
     }
 
     /** Takes off everything the entity wears, giving each stack to the consumer, e.g. to drop it. */
@@ -61,6 +90,9 @@ public final class DofusEquipment {
         List<ItemStack> stacks = entity.removeAttached(ATTACHMENT);
         if (stacks != null) {
             stacks.stream().filter(stack -> !stack.isEmpty()).forEach(consumer);
+        }
+        if (entity instanceof Player player) {
+            EquipmentCharacteristics.update(player);
         }
     }
 
@@ -122,6 +154,9 @@ public final class DofusEquipment {
         @Override
         public void clearContent() {
             this.entity.removeAttached(ATTACHMENT);
+            if (this.entity instanceof Player player) {
+                EquipmentCharacteristics.update(player);
+            }
         }
     }
 }

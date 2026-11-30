@@ -1,7 +1,9 @@
 package com.dofuscraft.mixin.client;
 
+import com.dofuscraft.render.screen.CharacteristicsPanel;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import org.spongepowered.asm.mixin.Mixin;
@@ -15,5 +17,17 @@ public abstract class InventoryScreenMixin {
     @Inject(at = @At("HEAD"), method = "extractLabels", cancellable = true)
     public void drawForeground(GuiGraphicsExtractor context, int mouseX, int mouseY, CallbackInfo callback) {
         callback.cancel();
+    }
+
+    // the characteristics at its left, where the recipe book was
+    @Inject(at = @At("TAIL"), method = "extractBackground")
+    private void dofuscraft$drawCharacteristics(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick, CallbackInfo callback) {
+        var player = Minecraft.getInstance().player;
+        if (player == null) {
+            return;
+        }
+        var screen = (ContainerScreenAccessor) this;
+        CharacteristicsPanel.draw(graphics, player, screen.dofuscraft$getLeftPos(), screen.dofuscraft$getTopPos(),
+                screen.dofuscraft$getImageHeight(), mouseX, mouseY);
     }
 }

@@ -2,6 +2,7 @@ package com.dofuscraft.registry;
 
 import com.dofuscraft.*;
 import com.dofuscraft.entity.spell.RetreatArrowEntity;
+import com.dofuscraft.spell.Spell;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -227,10 +228,10 @@ public class DofusItemRegistry {
     // spells
     // Xelor, Aiguille: 2 action points like in Dofus 3
     public static final Item SPELLITEM_HAND = register("hand", settings -> new SpellItem(settings, 2));
-    // Cra: drawn and shot like a bow, 3 action points like in Dofus 3; green energy gathers on the head of the arrow
+    // Cra: drawn and shot like a bow, its cost and damage from Dofus 3; green energy gathers on the head of the arrow
     // while drawing and bursts out of the bow when shot (Dofus 3: casting animation AnimAttaque919)
     public static final Item SPELLITEM_RETREAT_ARROW = register("retreat_arrow", settings -> new BowSpellItem(settings, RetreatArrowEntity::shoot,
-            () -> DofusSoundEventRegistry.RETREAT_ARROW_DRAW, () -> DofusSoundEventRegistry.RETREAT_ARROW_SHOOT, 3,
+            () -> DofusSoundEventRegistry.RETREAT_ARROW_DRAW, () -> DofusSoundEventRegistry.RETREAT_ARROW_SHOOT, Spell.RETREAT_ARROW,
             new BowSpellItem.Effects("retreat_arrow_drawing",
                     "retreat_arrow_shot_burst", "retreat_arrow_shot_wind", "retreat_arrow_shot_sparks")));
 

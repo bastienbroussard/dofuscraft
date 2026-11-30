@@ -5,8 +5,11 @@
   "client": [
     "PlayerScreenHandlerMixin",
     "InventoryScreenMixin",
+    "ContainerScreenAccessor",
+    "RecipeBookMixin",
+    "RecipeBookComponentMixin",
+    "RecipeToastMixin",
     "PlayerEntityRendererMixin",
-    "ScreenHandlerMixin",
     "ArmorStandEntityRendererMixin",
     "LivingEntityRendererMixin",
     "HeldItemRendererMixin",

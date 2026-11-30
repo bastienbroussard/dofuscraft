@@ -13,6 +13,7 @@ import com.dofuscraft.render.effect.Shockwaves;
 import com.dofuscraft.render.entity.MobLabels;
 import com.dofuscraft.render.hud.ActionPointsHud;
 import com.dofuscraft.render.item.BowSpellItemRendering;
+import com.dofuscraft.spell.SpellTooltip;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.api.EnvType;
@@ -65,6 +66,9 @@ public class DofusCraftClient implements ClientModInitializer {
 
 		ClientTickEvents.END_CLIENT_TICK.register(DofusCraftClient::updateSpellTelegraph);
 		LevelRenderEvents.COLLECT_SUBMITS.register(DofusCraftClient::renderSpellTelegraph);
+
+		// the damage of the spells in their tooltips, with the characteristics of the player reading them
+		SpellTooltip.viewer = () -> Minecraft.getInstance().player;
 
 		// the action points, in place of the experience bar
 		ActionPointsHud.register();

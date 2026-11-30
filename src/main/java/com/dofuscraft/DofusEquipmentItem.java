@@ -8,6 +8,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.contents.PlainTextContents;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
@@ -20,7 +22,7 @@ import java.util.function.Consumer;
 
 public class DofusEquipmentItem extends Item {
     // the values rolled for its effects when crafted, in the custom data of the stack (its NBT before 1.20.5, moved
-    // there as it is by Minecraft)
+    // there as it is by Minecraft). Until then, its tooltip gives what they can be
     public static final String ROLLED_EFFECTS = "effects";
 
     private final DofusEquipmentType type;
@@ -67,6 +69,29 @@ public class DofusEquipmentItem extends Item {
 
             tooltip.accept(text);
         }
+    }
+
+    /** Rolls its effects when crafted, on the server, which sends them to the client. */
+    @Override
+    public void onCraftedBy(ItemStack stack, Player player) {
+        super.onCraftedBy(stack, player);
+        if (!player.level().isClientSide()) {
+            roll(stack, player.getRandom());
+        }
+    }
+
+    /** Rolls the values of the effects of a stack between their minimum and maximum, unless already done. */
+    public static void roll(ItemStack stack, RandomSource random) {
+        if (!(stack.getItem() instanceof DofusEquipmentItem item) || getRolledEffects(stack) != null) {
+            return;
+        }
+        CustomData.update(DataComponents.CUSTOM_DATA, stack, data -> {
+            CompoundTag effects = new CompoundTag();
+            for (EquipmentEffect effect : item.getEffects()) {
+                effects.putInt(effect.getEffect().getName(), random.nextIntBetweenInclusive(effect.getMinValue(), effect.getMaxValue()));
+            }
+            data.put(ROLLED_EFFECTS, effects);
+        });
     }
 
     /** The values rolled for the effects of a stack, by name, or null if it has none (not crafted). */
