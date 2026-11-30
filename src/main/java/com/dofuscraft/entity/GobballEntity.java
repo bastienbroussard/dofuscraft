@@ -5,6 +5,7 @@ import com.dofuscraft.entity.ai.brain.behavior.BiteBehavior;
 import com.dofuscraft.entity.ai.brain.behavior.ChaseBehavior;
 import com.dofuscraft.entity.ai.brain.behavior.FindTargetBehavior;
 import com.dofuscraft.registry.DofusSoundEventRegistry;
+import com.dofuscraft.spell.Spell;
 import com.geckolib.animatable.GeoEntity;
 import com.geckolib.animatable.instance.AnimatableInstanceCache;
 import com.geckolib.animatable.manager.AnimatableManager;
@@ -21,10 +22,12 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.Level;
 
+import java.util.List;
+
 /**
- * Not very dangerous: it runs at the closest player and bites it once close enough. It opens its mouth for a moment
- * before biting, still running: a player sprinting away is out of reach when it snaps shut, one standing or walking
- * is bitten.
+ * The gobball of Dofus: it runs at the closest player and bites it once close enough, if it has the action points for
+ * its spell (else it waits for them there). It opens its mouth for a moment before biting, still running: a player
+ * sprinting away is out of reach when it snaps shut, one standing or walking is bitten.
  */
 public class GobballEntity extends DofusMobEntity implements GeoEntity {
     private static final RawAnimation IDLE_ANIM = RawAnimation.begin().thenLoop("animation.model.idle");
@@ -60,10 +63,19 @@ public class GobballEntity extends DofusMobEntity implements GeoEntity {
     private static final double ATTACK_VOICE_CHANCE = 0.4;
     private static final double BITE_REACH = 1;
     private static final float BITE_HALF_ANGLE = 60;
-    private static final float BITE_DAMAGE = 2;
     private static final double BITE_KNOCKBACK = 0.4;
 
-    private static final int MAX_HEALTH = 16;
+    /**
+     * The gobball of Astrub in Dofus 3 (monster 101): level 22 to 30, its bite of Fire (Spell.GOBBALL_BITE) costs 3 of
+     * its action points. It has 6 instead of 5, so that it bites twice in a row and then every 3 seconds. Weak to Fire
+     * and Water, it resists Earth and Air.
+     */
+    private static final List<MobGrade> GRADES = List.of(
+            new MobGrade(22, 170, 6, 88, 88, 88, 88, 66, 1, 11, -14, -9, 16),
+            new MobGrade(24, 190, 6, 96, 96, 96, 96, 72, 2, 12, -13, -8, 17),
+            new MobGrade(26, 220, 6, 104, 104, 104, 104, 78, 3, 13, -12, -7, 18),
+            new MobGrade(28, 250, 6, 112, 112, 112, 112, 84, 4, 14, -11, -6, 19),
+            new MobGrade(30, 280, 6, 120, 120, 120, 120, 90, 5, 15, -10, -5, 20));
 
     private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
 
@@ -72,13 +84,36 @@ public class GobballEntity extends DofusMobEntity implements GeoEntity {
     }
 
     public static AttributeSupplier.Builder createGobballAttributes() {
-        return createMobAttributes()
-                .add(Attributes.MAX_HEALTH, MAX_HEALTH)
+        return createDofusMobAttributes()
+                .add(Attributes.MAX_HEALTH, GRADES.getFirst().health())
                 .add(Attributes.MOVEMENT_SPEED, MOVEMENT_SPEED);
     }
 
     @Override
+    protected List<MobGrade> getGrades() {
+        return GRADES;
+    }
+
+    @Override
     protected void initBrain() {
+        BiteBehavior bite = new BiteBehavior(BITE_TICKS, BITE_TICK)
+                .advance(BITE_ADVANCE_SPEED)
+                .reach(BITE_REACH, BITE_HALF_ANGLE)
+                .spell(Spell.GOBBALL_BITE, BITE_KNOCKBACK)
+                .onBite((entity, bitten) -> {
+                    if (bitten) {
+                        playSound(entity, DofusSoundEventRegistry.GOBBALL_BITE_HIT, 0.8f);
+                    }
+                });
+        bite.onStart(entity -> {
+                    ((GobballEntity) entity).triggerAnim(BITE_CONTROLLER, BITE_TRIGGER);
+                    playSound(entity, DofusSoundEventRegistry.GOBBALL_BITE, 1f);
+                    if (entity.getRandom().nextDouble() < ATTACK_VOICE_CHANCE) {
+                        playSound(entity, DofusSoundEventRegistry.GOBBALL_ATTACK, 0.8f);
+                    }
+                })
+                .onStop(entity -> setState(entity, entity.getValidAttackTarget(LOSE_TARGET_DISTANCE) != null
+                        ? EntityState.APPROACHING : EntityState.IDLING));
         this.brain.setBehaviors(
                 Pair.of(EntityState.IDLING, new FindTargetBehavior(TARGET_RADIUS)
                         .wander(WANDER_SPEED, MIN_WANDER_DELAY, MAX_WANDER_DELAY)
@@ -87,26 +122,10 @@ public class GobballEntity extends DofusMobEntity implements GeoEntity {
                         .speed(CHASE_SPEED)
                         .reach(BITE_START_DISTANCE)
                         .loseDistance(LOSE_TARGET_DISTANCE)
-                        .onStop(entity -> setState(entity, entity.getValidAttackTarget(LOSE_TARGET_DISTANCE) != null
-                                ? EntityState.ATTACKING : EntityState.IDLING))),
-                Pair.of(EntityState.ATTACKING, new BiteBehavior(BITE_TICKS, BITE_TICK)
-                        .advance(BITE_ADVANCE_SPEED)
-                        .reach(BITE_REACH, BITE_HALF_ANGLE)
-                        .damage(BITE_DAMAGE, BITE_KNOCKBACK)
-                        .onBite((entity, bitten) -> {
-                            if (bitten) {
-                                playSound(entity, DofusSoundEventRegistry.GOBBALL_BITE_HIT, 0.8f);
-                            }
-                        })
-                        .onStart(entity -> {
-                            ((GobballEntity) entity).triggerAnim(BITE_CONTROLLER, BITE_TRIGGER);
-                            playSound(entity, DofusSoundEventRegistry.GOBBALL_BITE, 1f);
-                            if (entity.getRandom().nextDouble() < ATTACK_VOICE_CHANCE) {
-                                playSound(entity, DofusSoundEventRegistry.GOBBALL_ATTACK, 0.8f);
-                            }
-                        })
-                        .onStop(entity -> setState(entity, entity.getValidAttackTarget(LOSE_TARGET_DISTANCE) != null
-                                ? EntityState.APPROACHING : EntityState.IDLING)))
+                        // close enough: it bites if it has the action points, else waits there for them
+                        .onStop(entity -> setState(entity, entity.getValidAttackTarget(LOSE_TARGET_DISTANCE) == null
+                                ? EntityState.IDLING : bite.canStart(entity) ? EntityState.ATTACKING : EntityState.APPROACHING))),
+                Pair.of(EntityState.ATTACKING, bite)
         );
     }
 

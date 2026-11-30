@@ -12,6 +12,8 @@ import com.dofuscraft.entity.ai.brain.behavior.WaitBehavior;
 import com.dofuscraft.particle.ShockwaveParticleEffect;
 import com.dofuscraft.particle.SnowstormParticleEffect;
 import com.dofuscraft.registry.DofusSoundEventRegistry;
+import com.dofuscraft.spell.ActionPoints;
+import com.dofuscraft.spell.Spell;
 import com.geckolib.animatable.GeoEntity;
 import com.geckolib.animatable.instance.AnimatableInstanceCache;
 import com.geckolib.animatable.manager.AnimatableManager;
@@ -32,6 +34,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.List;
+
 public class RoyalGobballEntity extends DofusMobEntity implements GeoEntity {
     private static final RawAnimation IDLE_ANIM = RawAnimation.begin().thenLoop("animation.model.idle");
     private static final RawAnimation WALK_ANIM = RawAnimation.begin().thenLoop("animation.model.walk");
@@ -44,6 +48,17 @@ public class RoyalGobballEntity extends DofusMobEntity implements GeoEntity {
     // blends one animation into the next, e.g. from the lowered head of the windup to the ram
     private static final int ANIMATION_TRANSITION_TICKS = 2;
 
+    /**
+     * The royal gobball of Dofus 3 (monster 147): level 30, 7 action points for its attacks (see Spell: they are made
+     * up), and resisting all the elements, Neutral the most.
+     */
+    private static final List<MobGrade> GRADES = List.of(
+            new MobGrade(30, 610, 7, 120, 120, 120, 120, 120, 35, 20, 20, 25, 5),
+            new MobGrade(30, 690, 7, 120, 120, 120, 120, 120, 35, 20, 20, 25, 5),
+            new MobGrade(30, 760, 7, 120, 120, 120, 120, 120, 35, 20, 20, 25, 5),
+            new MobGrade(30, 830, 7, 120, 120, 120, 120, 120, 35, 20, 20, 25, 5),
+            new MobGrade(30, 900, 7, 120, 120, 120, 120, 120, 35, 20, 20, 25, 5));
+
     // charges the closest player within this distance (not in creative or spectator mode), until it is this far
     private static final int TARGET_RADIUS = 24;
     private static final int LOSE_TARGET_DISTANCE = 40;
@@ -53,7 +68,6 @@ public class RoyalGobballEntity extends DofusMobEntity implements GeoEntity {
     private static final double CHARGE_SPEED = 0.5;
     private static final float CHARGE_TURN_RATE = 6;
     private static final int CHARGE_MAX_TICKS = 80;
-    private static final float CHARGE_DAMAGE = 8;
     private static final double CHARGE_KNOCKBACK = 1.1;
     private static final double CHARGE_KNOCKBACK_UP = 0.45;
     // dazed after running into something, animation.model.bump lasts 1.2s
@@ -95,13 +109,11 @@ public class RoyalGobballEntity extends DofusMobEntity implements GeoEntity {
     private static final int STOMP_IMPACT_TICK = 27;
     private static final int STOMP_SOUND_TICK = 19;
     private static final double STOMP_RADIUS = 4.5;
-    private static final float STOMP_DAMAGE = 7;
     private static final double STOMP_KNOCKBACK = 1;
     private static final double STOMP_KNOCKBACK_UP = 0.5;
     // blocks per tick: about 2s to cross the arena
     private static final float WAVE_SPEED = 0.45f;
     private static final float WAVE_MAX_RADIUS = 20;
-    private static final float WAVE_DAMAGE = 4;
     private static final double WAVE_KNOCKBACK = 0.4;
     private static final double WAVE_KNOCKBACK_UP = 0.4;
     private static final ShockwaveParticleEffect STOMP_SHOCKWAVE = new ShockwaveParticleEffect((float) STOMP_RADIUS, 1f, 10, 1f, 2, 3);
@@ -143,10 +155,15 @@ public class RoyalGobballEntity extends DofusMobEntity implements GeoEntity {
     }
 
     public static AttributeSupplier.Builder createRoyalGobballAttributes() {
-        return createMobAttributes()
-                .add(Attributes.MAX_HEALTH, 100)
+        return createDofusMobAttributes()
+                .add(Attributes.MAX_HEALTH, GRADES.getFirst().health())
                 .add(Attributes.KNOCKBACK_RESISTANCE, 1)
                 .add(Attributes.MOVEMENT_SPEED, WALK_SPEED);
+    }
+
+    @Override
+    protected List<MobGrade> getGrades() {
+        return GRADES;
     }
 
     @Override
@@ -155,13 +172,14 @@ public class RoyalGobballEntity extends DofusMobEntity implements GeoEntity {
                 Pair.of(EntityState.IDLING, new FindTargetBehavior(TARGET_RADIUS)
                         .onStop(entity -> setState(entity, nextAttack(entity)))),
                 Pair.of(EntityState.PREPARING_CHARGE, new PrepareChargeBehavior(WINDUP_TICKS)
+                        .onStart(entity -> ActionPoints.spend(entity, Spell.ROYAL_GOBBALL_CHARGE.actionPoints()))
                         .onStop(entity -> setState(entity, entity.getValidAttackTarget(LOSE_TARGET_DISTANCE) != null
                                 ? EntityState.CHARGING : EntityState.IDLING))),
                 Pair.of(EntityState.CHARGING, new ChargeBehavior()
                         .speed(CHARGE_SPEED)
                         .turnRate(CHARGE_TURN_RATE)
                         .maxDuration(CHARGE_MAX_TICKS)
-                        .damage(CHARGE_DAMAGE)
+                        .spell(Spell.ROYAL_GOBBALL_CHARGE)
                         .knockback(CHARGE_KNOCKBACK, CHARGE_KNOCKBACK_UP)
                         .onHit((entity, victim) -> {
                             playSound(entity, DofusSoundEventRegistry.ROYAL_GOBBALL_CHARGE_HIT, 1.5f);
@@ -185,15 +203,19 @@ public class RoyalGobballEntity extends DofusMobEntity implements GeoEntity {
                 Pair.of(EntityState.THROWING_ROCK, new RockThrowBehavior(ROCK_THROW_TICKS, ROCK_RELEASE_TICK)
                         .digging(ROCK_DIG_FROM_TICK, ROCK_DIG_TO_TICK)
                         .releasePoint(ROCK_RELEASE_DISTANCE, ROCK_RELEASE_HEIGHT)
-                        .onStart(entity -> entity.setDelayedEvent(ROCK_SOUND_TICK,
-                                () -> playSound(entity, DofusSoundEventRegistry.ROYAL_GOBBALL_ROCK_THROW, 2f)))
+                        .onStart(entity -> {
+                            ActionPoints.spend(entity, Spell.ROYAL_GOBBALL_CLOD.actionPoints());
+                            entity.setDelayedEvent(ROCK_SOUND_TICK, () -> playSound(entity, DofusSoundEventRegistry.ROYAL_GOBBALL_ROCK_THROW, 2f));
+                        })
                         .onStop(entity -> setState(entity, EntityState.STRAFING))),
                 Pair.of(EntityState.STOMPING, new StompBehavior(STOMP_TICKS, STOMP_IMPACT_TICK)
-                        .area(STOMP_RADIUS, STOMP_DAMAGE, STOMP_KNOCKBACK, STOMP_KNOCKBACK_UP)
-                        .wave(WAVE_SPEED, WAVE_MAX_RADIUS, WAVE_DAMAGE, WAVE_KNOCKBACK, WAVE_KNOCKBACK_UP)
+                        .area(STOMP_RADIUS, Spell.ROYAL_GOBBALL_STOMP, STOMP_KNOCKBACK, STOMP_KNOCKBACK_UP)
+                        .wave(WAVE_SPEED, WAVE_MAX_RADIUS, Spell.ROYAL_GOBBALL_SHOCKWAVE, WAVE_KNOCKBACK, WAVE_KNOCKBACK_UP)
                         .onImpact(entity -> entity.level().broadcastEntityEvent(entity, STOMP_STATUS))
-                        .onStart(entity -> entity.setDelayedEvent(STOMP_SOUND_TICK,
-                                () -> playSound(entity, DofusSoundEventRegistry.ROYAL_GOBBALL_STOMP, 2.5f)))
+                        .onStart(entity -> {
+                            ActionPoints.spend(entity, Spell.ROYAL_GOBBALL_STOMP.actionPoints());
+                            entity.setDelayedEvent(STOMP_SOUND_TICK, () -> playSound(entity, DofusSoundEventRegistry.ROYAL_GOBBALL_STOMP, 2.5f));
+                        })
                         .onStop(entity -> setState(entity, EntityState.STRAFING))),
                 Pair.of(EntityState.ROARING, new WaitBehavior(ROAR_TICKS)
                         .onStart(entity -> entity.setDelayedEvent(ROAR_SOUND_TICK, () -> {
@@ -210,13 +232,19 @@ public class RoyalGobballEntity extends DofusMobEntity implements GeoEntity {
 
     /**
      * Close to its target: stomp or charge. Farther: rock throw, sometimes a stomp, otherwise a charge (see the
-     * chances above). Back to looking for a target once it has none.
+     * chances above). Without the action points for it, it steps aside again while they come back. Back to looking
+     * for a target once it has none.
      */
     private static EntityState nextAttack(DofusMobEntity entity) {
         LivingEntity target = entity.getValidAttackTarget(LOSE_TARGET_DISTANCE);
         if (target == null) {
             return EntityState.IDLING;
         }
+        EntityState attack = chooseAttack(entity, target);
+        return ActionPoints.canAfford(entity, spellOf(attack).actionPoints()) ? attack : EntityState.STRAFING;
+    }
+
+    private static EntityState chooseAttack(DofusMobEntity entity, LivingEntity target) {
         double roll = entity.getRandom().nextDouble();
         if (entity.distanceTo(target) < CLOSE_DISTANCE) {
             return roll < STOMP_CHANCE_CLOSE ? EntityState.STOMPING : EntityState.PREPARING_CHARGE;
@@ -228,13 +256,22 @@ public class RoyalGobballEntity extends DofusMobEntity implements GeoEntity {
         return roll < rockChance + STOMP_CHANCE_FAR ? EntityState.STOMPING : EntityState.PREPARING_CHARGE;
     }
 
+    private static Spell spellOf(EntityState attack) {
+        return switch (attack) {
+            case THROWING_ROCK -> Spell.ROYAL_GOBBALL_CLOD;
+            case STOMPING -> Spell.ROYAL_GOBBALL_STOMP;
+            default -> Spell.ROYAL_GOBBALL_CHARGE;
+        };
+    }
+
     @Override
     public boolean hurtServer(ServerLevel world, DamageSource source, float amount) {
         boolean damaged = super.hurtServer(world, source, amount);
         // hit by a player next to it while it steps aside: answers with a stomp right away, sometimes
         if (damaged && this.entityData.get(STATE) == EntityState.STRAFING
                 && source.getEntity() instanceof Player player && this.distanceTo(player) < CLOSE_DISTANCE
-                && this.random.nextDouble() < STOMP_WHEN_HIT_CHANCE) {
+                && this.random.nextDouble() < STOMP_WHEN_HIT_CHANCE
+                && ActionPoints.canAfford(this, Spell.ROYAL_GOBBALL_STOMP.actionPoints())) {
             this.brain.setMemory(MemoryCell.ATTACK_TARGET, player);
             setState(this, EntityState.STOMPING);
         }

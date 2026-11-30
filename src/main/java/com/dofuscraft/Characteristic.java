@@ -8,9 +8,10 @@ import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 
 /**
- * The characteristics of Dofus, each an attribute of the players (see DofusAttributeRegistry): given by their
- * equipment (see EquipmentCharacteristics), they make their spells stronger (see SpellDamage). Their names are the
- * keys of the values rolled on the equipment: never to be changed.
+ * The characteristics of Dofus, each an attribute of the players (see DofusAttributeRegistry) and of the Dofus mobs:
+ * given to the players by their equipment (see EquipmentCharacteristics) and to the mobs by their grade (see MobGrade),
+ * they make their spells stronger and their damage weaker (see SpellDamage). Their names are the keys of the values
+ * rolled on the equipment: never to be changed.
  */
 public enum Characteristic {
     VITALITY("vitality"),
@@ -28,7 +29,19 @@ public enum Characteristic {
     FIRE_DAMAGE("fire_damage"),
     WATER_DAMAGE("water_damage"),
     AIR_DAMAGE("air_damage"),
-    CRITICAL_DAMAGE("critical_damage");
+    CRITICAL_DAMAGE("critical_damage"),
+    // in percent of the damage of their element taken off, more taken when negative
+    NEUTRAL_RESISTANCE("neutral_resistance"),
+    EARTH_RESISTANCE("earth_resistance"),
+    FIRE_RESISTANCE("fire_resistance"),
+    WATER_RESISTANCE("water_resistance"),
+    AIR_RESISTANCE("air_resistance"),
+    // taken off the damage of their element before the percentage, more taken when negative
+    NEUTRAL_FIXED_RESISTANCE("neutral_fixed_resistance"),
+    EARTH_FIXED_RESISTANCE("earth_fixed_resistance"),
+    FIRE_FIXED_RESISTANCE("fire_fixed_resistance"),
+    WATER_FIXED_RESISTANCE("water_fixed_resistance"),
+    AIR_FIXED_RESISTANCE("air_fixed_resistance");
 
     private final String name;
     private final double defaultValue;
@@ -67,11 +80,12 @@ public enum Characteristic {
 
     public ChatFormatting getColor() {
         return switch (this) {
-            case STRENGTH, EARTH_DAMAGE -> ChatFormatting.GOLD;
-            case CHANCE, WATER_DAMAGE -> ChatFormatting.BLUE;
+            case STRENGTH, EARTH_DAMAGE, EARTH_RESISTANCE, EARTH_FIXED_RESISTANCE -> ChatFormatting.GOLD;
+            case CHANCE, WATER_DAMAGE, WATER_RESISTANCE, WATER_FIXED_RESISTANCE -> ChatFormatting.BLUE;
             case WISDOM -> ChatFormatting.DARK_PURPLE;
-            case INTELLIGENCE, FIRE_DAMAGE -> ChatFormatting.RED;
-            case AGILITY, AIR_DAMAGE -> ChatFormatting.GREEN;
+            case INTELLIGENCE, FIRE_DAMAGE, FIRE_RESISTANCE, FIRE_FIXED_RESISTANCE -> ChatFormatting.RED;
+            case AGILITY, AIR_DAMAGE, AIR_RESISTANCE, AIR_FIXED_RESISTANCE -> ChatFormatting.GREEN;
+            case NEUTRAL_DAMAGE, NEUTRAL_RESISTANCE, NEUTRAL_FIXED_RESISTANCE -> ChatFormatting.GRAY;
             case ACTION_POINTS -> ChatFormatting.AQUA;
             default -> ChatFormatting.WHITE;
         };

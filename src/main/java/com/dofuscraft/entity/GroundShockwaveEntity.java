@@ -1,6 +1,8 @@
 package com.dofuscraft.entity;
 
 import com.dofuscraft.registry.DofusEntityRegistry;
+import com.dofuscraft.spell.Spell;
+import com.dofuscraft.spell.SpellDamage;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -49,7 +51,8 @@ public class GroundShockwaveEntity extends Entity {
     @Nullable
     private LivingEntity owner;
     private final Set<UUID> hitEntities = new HashSet<>();
-    private float damage;
+    // what it does to what it hits, cast by its owner
+    private Spell spell = Spell.ROYAL_GOBBALL_SHOCKWAVE;
     private double knockback;
     private double knockbackUp;
 
@@ -62,11 +65,11 @@ public class GroundShockwaveEntity extends Entity {
      * @param alreadyHit entities it leaves alone, e.g. already hit by the attack that made it
      */
     public GroundShockwaveEntity(Level world, LivingEntity owner, Vec3 position, float startRadius, float speed, float maxRadius,
-                                 float damage, double knockback, double knockbackUp, Collection<UUID> alreadyHit) {
+                                 Spell spell, double knockback, double knockbackUp, Collection<UUID> alreadyHit) {
         this(DofusEntityRegistry.GROUND_SHOCKWAVE, world);
         this.setPos(position);
         this.owner = owner;
-        this.damage = damage;
+        this.spell = spell;
         this.knockback = knockback;
         this.knockbackUp = knockbackUp;
         this.hitEntities.addAll(alreadyHit);
@@ -126,7 +129,7 @@ public class GroundShockwaveEntity extends Entity {
 
     private void hit(LivingEntity victim, double distance) {
         var source = this.owner != null ? this.damageSources().mobAttack(this.owner) : this.damageSources().generic();
-        victim.hurtServer((ServerLevel) this.level(), source, this.damage);
+        SpellDamage.cast(this.owner, victim, this.spell, source);
         Vec3 away = distance > 1e-3 ? new Vec3(victim.getX() - this.getX(), 0, victim.getZ() - this.getZ()).normalize() : Vec3.ZERO;
         double strength = 1 - Mth.clamp(victim.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE), 0, 1);
         victim.setDeltaMovement(away.x * this.knockback * strength, this.knockbackUp * strength, away.z * this.knockback * strength);

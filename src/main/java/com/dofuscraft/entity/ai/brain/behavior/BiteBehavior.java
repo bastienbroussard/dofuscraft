@@ -3,7 +3,9 @@ package com.dofuscraft.entity.ai.brain.behavior;
 import com.dofuscraft.entity.DofusMobEntity;
 import com.dofuscraft.entity.ai.Behavior;
 import com.dofuscraft.entity.ai.MemoryCell;
-import net.minecraft.server.level.ServerLevel;
+import com.dofuscraft.spell.ActionPoints;
+import com.dofuscraft.spell.Spell;
+import com.dofuscraft.spell.SpellDamage;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -14,8 +16,9 @@ import java.util.function.BiConsumer;
 /**
  * A bite that can be dodged: the mob opens its mouth while it keeps going towards its target ({@link #advance}, or
  * stands and turns towards it), then snaps it shut at {@code biteTick}. Only what is still in front of it and within
- * {@link #reach} then is bitten: a target that ran away fast enough in the meantime is missed. It stands still after
- * that, until it stops after {@code duration} ticks.
+ * {@link #reach} then is bitten, by its spell: a target that ran away fast enough in the meantime is missed. It stands
+ * still after that, until it stops after {@code duration} ticks. The spell costs its action points as it starts
+ * ({@link #canStart} tells if it has enough).
  */
 public class BiteBehavior extends Behavior {
     // the path to a moving target is worked out again this often
@@ -29,7 +32,7 @@ public class BiteBehavior extends Behavior {
     private double reach = 1;
     // half of the angle in front of it that it bites, in degrees
     private float halfAngle = 60;
-    private float damage = 2;
+    private Spell spell = Spell.GOBBALL_BITE;
     private double knockback = 0.4;
     private BiConsumer<DofusMobEntity, Boolean> onBiteCallback;
 
@@ -53,10 +56,16 @@ public class BiteBehavior extends Behavior {
         return this;
     }
 
-    public BiteBehavior damage(float damage, double knockback) {
-        this.damage = damage;
+    /** What the bite does, with the characteristics of the mob, and how far it pushes back. */
+    public BiteBehavior spell(Spell spell, double knockback) {
+        this.spell = spell;
         this.knockback = knockback;
         return this;
+    }
+
+    /** Whether the mob has the action points to bite. */
+    public boolean canStart(DofusMobEntity entity) {
+        return ActionPoints.canAfford(entity, this.spell.actionPoints());
     }
 
     /** Called when the mouth snaps shut, with whether it bit its target. */
@@ -69,6 +78,7 @@ public class BiteBehavior extends Behavior {
     public void start(DofusMobEntity entity) {
         super.start(entity);
         this.ticks = 0;
+        ActionPoints.spend(entity, this.spell.actionPoints());
         if (this.advanceSpeed <= 0) {
             entity.getNavigation().stop();
         }
@@ -116,7 +126,7 @@ public class BiteBehavior extends Behavior {
     }
 
     private void bite(DofusMobEntity entity, LivingEntity target) {
-        target.hurtServer((ServerLevel) entity.level(), entity.damageSources().mobAttack(entity), this.damage);
+        SpellDamage.cast(entity, target, this.spell, entity.damageSources().mobAttack(entity));
         // pushed back where the bite comes from, replacing the small knockback of the damage
         Vec3 away = new Vec3(target.getX() - entity.getX(), 0, target.getZ() - entity.getZ());
         away = away.lengthSqr() > 1e-4 ? away.normalize() : Vec3.directionFromRotation(0, entity.getYRot());

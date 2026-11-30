@@ -2,6 +2,8 @@ package com.dofuscraft.entity;
 
 import com.dofuscraft.particle.ShockwaveParticleEffect;
 import com.dofuscraft.registry.DofusEntityRegistry;
+import com.dofuscraft.spell.Spell;
+import com.dofuscraft.spell.SpellDamage;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -33,7 +35,6 @@ public class RoyalGobballRockEntity extends ThrowableProjectile {
     // heavier than a snowball (0.03); thrown entities also lose 1% of their speed every tick
     public static final float GRAVITY = 0.05f;
     private static final double DRAG = 0.99;
-    private static final float DAMAGE = 6;
     // what is this close to where it lands is hit
     private static final double RADIUS = 1.5;
     private static final double KNOCKBACK = 0.7;
@@ -108,7 +109,8 @@ public class RoyalGobballRockEntity extends ThrowableProjectile {
         var victims = world.getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(RADIUS), entity -> entity != thrower
                 && entity.isAlive() && EntitySelector.NO_CREATIVE_OR_SPECTATOR.test(entity));
         for (LivingEntity victim : victims) {
-            victim.hurtServer(world, source, DAMAGE);
+            // the spell of the royal gobball, with its characteristics
+            SpellDamage.cast(thrower instanceof LivingEntity living ? living : null, victim, Spell.ROYAL_GOBBALL_CLOD, source);
             // pushed away from where it landed, replacing the small knockback of the damage
             Vec3 away = new Vec3(victim.getX() - at.x, 0, victim.getZ() - at.z);
             away = away.lengthSqr() > 1e-4 ? away.normalize() : this.getDeltaMovement().multiply(1, 0, 1).normalize();

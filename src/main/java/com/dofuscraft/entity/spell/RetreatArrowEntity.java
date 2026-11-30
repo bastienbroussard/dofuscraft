@@ -1,6 +1,5 @@
 package com.dofuscraft.entity.spell;
 
-import com.dofuscraft.entity.DofusMobEntity;
 import com.dofuscraft.particle.ShockwaveParticleEffect;
 import com.dofuscraft.particle.SnowstormParticleEffect;
 import com.dofuscraft.registry.DofusEntityRegistry;
@@ -127,10 +126,10 @@ public class RetreatArrowEntity extends ThrowableProjectile {
 
     private void hit(ServerLevel world, LivingEntity victim, Vec3 direction) {
         Entity shooter = this.getOwner();
-        // the characteristics of the shooter make it stronger: the ones of a player, its equipment
-        SpellDamage.Hit hit = shooter instanceof LivingEntity caster
-                ? SpellDamage.roll(caster, Spell.RETREAT_ARROW.element(), this.rank, this.random)
-                : new SpellDamage.Hit(false, this.random.nextIntBetweenInclusive(this.rank.minDamage(), this.rank.maxDamage()));
+        // the characteristics of the shooter make it stronger (the ones of a player, its equipment), the resistances of
+        // the victim weaker
+        SpellDamage.Hit hit = SpellDamage.cast(shooter instanceof LivingEntity caster ? caster : null, victim,
+                Spell.RETREAT_ARROW.element(), this.rank, this.damageSources().source(DamageTypes.ARROW, this, shooter), this.random);
         if (hit.critical()) {
             // the stars of the critical hits of Minecraft, following the victim
             if (shooter instanceof Player player) {
@@ -138,11 +137,7 @@ public class RetreatArrowEntity extends ThrowableProjectile {
             } else {
                 world.sendParticles(ParticleTypes.CRIT, victim.getX(), victim.getY(0.5), victim.getZ(), 15, 0.4, 0.5, 0.4, 0.3);
             }
-            if (victim instanceof DofusMobEntity mob) {
-                mob.markCriticalHit();
-            }
         }
-        victim.hurtServer(world, this.damageSources().source(DamageTypes.ARROW, this, shooter), hit.damage());
 
         // pushed back the way the arrow flew, replacing the small knockback of the damage
         Vec3 push = new Vec3(direction.x, 0, direction.z);

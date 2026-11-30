@@ -1,5 +1,6 @@
 package com.dofuscraft.entity;
 
+import com.dofuscraft.Characteristic;
 import com.dofuscraft.entity.ai.DofusEntityBrain;
 import com.dofuscraft.entity.ai.EntityEvent;
 import com.dofuscraft.entity.ai.EntityState;
@@ -7,6 +8,7 @@ import com.dofuscraft.entity.ai.MemoryCell;
 import com.dofuscraft.network.DamageNumberPayload;
 import com.dofuscraft.registry.DofusTrackedDataHandlerRegistry;
 import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
@@ -15,7 +17,10 @@ import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
@@ -23,13 +28,24 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 
+/**
+ * A mob of Dofus: its AI is a brain going from a behavior to the next (see DofusEntityBrain), and it has the
+ * characteristics of Dofus (see Characteristic) and action points to cast its spells. A monster of Dofus gets one of
+ * its grades at random when it appears ({@link #getGrades}, or {grade:3} when summoned): its level, shown above it,
+ * its health, characteristics and resistances.
+ */
 public abstract class DofusMobEntity extends PathfinderMob {
     public static final EntityDataAccessor<EntityState> STATE;
+    // the level of its grade, for the clients: 0 without one
+    public static final EntityDataAccessor<Integer> LEVEL;
+    private static final String GRADE = "grade";
 
     protected final DofusEntityBrain brain = new DofusEntityBrain(this);
     private final List<EntityEvent> events = new ArrayList<>();
     // game time of a critical hit about to be dealt to it, see markCriticalHit
     private long criticalHitTime = -1;
+    // from 1, 0 before it gets one
+    private int grade;
 
     protected DofusMobEntity(EntityType<? extends DofusMobEntity> entityType, Level world) {
         super(entityType, world);
@@ -39,12 +55,74 @@ public abstract class DofusMobEntity extends PathfinderMob {
         }
     }
 
+    /** The attributes of a mob with the characteristics of Dofus, its action points included. */
+    public static AttributeSupplier.Builder createDofusMobAttributes() {
+        AttributeSupplier.Builder attributes = createMobAttributes();
+        for (Characteristic characteristic : Characteristic.values()) {
+            attributes.add(characteristic.getAttribute());
+        }
+        return attributes;
+    }
+
+    /** The grades it can have, as in Dofus: none for a mob that isn't a monster of Dofus. */
+    protected List<MobGrade> getGrades() {
+        return List.of();
+    }
+
+    /** The level of its grade, 0 without one. */
+    public int getDofusLevel() {
+        return this.entityData.get(LEVEL);
+    }
+
+    /** Gives it a grade, from 1, with all its health. */
+    public void setGrade(int grade) {
+        List<MobGrade> grades = this.getGrades();
+        if (grades.isEmpty()) {
+            return;
+        }
+        this.grade = Mth.clamp(grade, 1, grades.size());
+        MobGrade values = grades.get(this.grade - 1);
+        values.apply(this);
+        this.entityData.set(LEVEL, values.level());
+        this.setHealth(this.getMaxHealth());
+    }
+
+    @Override
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        if (this.grade > 0) {
+            output.putInt(GRADE, this.grade);
+        }
+    }
+
+    @Override
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        int grade = input.getIntOr(GRADE, 0);
+        List<MobGrade> grades = this.getGrades();
+        if (grade > 0 && !grades.isEmpty()) {
+            MobGrade values = grades.get(Mth.clamp(grade, 1, grades.size()) - 1);
+            if (values.isApplied(this)) {
+                // saved with it: its health too
+                this.grade = Mth.clamp(grade, 1, grades.size());
+                this.entityData.set(LEVEL, values.level());
+            } else {
+                // summoned with {grade:3}
+                this.setGrade(grade);
+            }
+        }
+    }
+
     @Override
     public void tick() {
         super.tick();
 
         // handle ai
         if (!this.level().isClientSide()) {
+            // a grade at random when it appears, or when loaded from before it had one
+            if (this.grade == 0 && !this.getGrades().isEmpty()) {
+                this.setGrade(1 + this.random.nextInt(this.getGrades().size()));
+            }
             this.brain.tick();
         }
 
@@ -68,6 +146,7 @@ public abstract class DofusMobEntity extends PathfinderMob {
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(STATE, EntityState.IDLING);
+        builder.define(LEVEL, 0);
     }
 
     protected void initBrain() {
@@ -145,5 +224,6 @@ public abstract class DofusMobEntity extends PathfinderMob {
 
     static {
         STATE = SynchedEntityData.defineId(DofusMobEntity.class, DofusTrackedDataHandlerRegistry.STATE);
+        LEVEL = SynchedEntityData.defineId(DofusMobEntity.class, EntityDataSerializers.INT);
     }
 }

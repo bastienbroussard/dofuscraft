@@ -1,14 +1,19 @@
 package com.dofuscraft.spell;
 
 import com.dofuscraft.Characteristic;
+import com.dofuscraft.entity.DofusMobEntity;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * The damage of the spells, like in Dofus: the value rolled for the spell, increased by the characteristic of its
  * element and the power of the caster in percent, plus its fixed damage of the element (and its critical damage on a
- * critical hit). The resistances of the target, to come, will then take a fixed amount off and then a percentage.
+ * critical hit); then the target takes its resistances to the element off it, its fixed resistance first, then its
+ * resistance in percent (both take more off when negative). Never below 0, rounded down once, at the end.
  */
 public final class SpellDamage {
     private SpellDamage() {
@@ -18,25 +23,50 @@ public final class SpellDamage {
     public record Hit(boolean critical, int damage) {
     }
 
-    /** Rolls a hit of a rank of a spell cast by an entity. */
-    public static Hit roll(LivingEntity caster, Element element, Spell.Rank rank, RandomSource random) {
+    /**
+     * Hits a target with a spell cast by an entity (none when it is gone, e.g. the thrower of a rock unloaded: no
+     * characteristics then), with the first rank of the spell: the one of the mobs.
+     */
+    public static Hit cast(@Nullable LivingEntity caster, LivingEntity target, Spell spell, DamageSource source) {
+        return cast(caster, target, spell.element(), spell.ranks().getFirst(), source, target.getRandom());
+    }
+
+    public static Hit cast(@Nullable LivingEntity caster, LivingEntity target, Element element, Spell.Rank rank, DamageSource source,
+                           RandomSource random) {
         boolean critical = random.nextInt(100) < criticalChance(caster, rank);
         int base = critical
                 ? random.nextIntBetweenInclusive(rank.minCriticalDamage(), rank.maxCriticalDamage())
                 : random.nextIntBetweenInclusive(rank.minDamage(), rank.maxDamage());
-        return new Hit(critical, damage(caster, element, base, critical));
+        int fixedResistance = element.getFixedResistance().getValue(target);
+        float resistance = Math.min(100, element.getResistance().getValue(target));
+        float afterFixed = Math.max(0, rawDamage(caster, element, base, critical) - fixedResistance);
+        int damage = Mth.floor(afterFixed * (1 - resistance / 100));
+        if (critical && target instanceof DofusMobEntity mob) {
+            mob.markCriticalHit();
+        }
+        if (target.level() instanceof ServerLevel level) {
+            target.hurtServer(level, source, damage);
+        }
+        return new Hit(critical, damage);
     }
 
     /** In percent: the one of the spell plus the Critical characteristic of the caster. */
-    public static int criticalChance(LivingEntity caster, Spell.Rank rank) {
-        return Mth.clamp(rank.criticalChance() + Characteristic.CRITICAL.getValue(caster), 0, 100);
+    public static int criticalChance(@Nullable LivingEntity caster, Spell.Rank rank) {
+        return Mth.clamp(rank.criticalChance() + (caster != null ? Characteristic.CRITICAL.getValue(caster) : 0), 0, 100);
     }
 
-    /** What a value of the spell does when cast by this entity: also what its tooltip shows. */
-    public static int damage(LivingEntity caster, Element element, int base, boolean critical) {
+    /** What a value of the spell does when cast by this entity, before the resistances: what its tooltip shows. */
+    public static int damage(@Nullable LivingEntity caster, Element element, int base, boolean critical) {
+        return Math.max(0, Mth.floor(rawDamage(caster, element, base, critical)));
+    }
+
+    private static float rawDamage(@Nullable LivingEntity caster, Element element, int base, boolean critical) {
+        if (caster == null) {
+            return base;
+        }
         // negative characteristics can bring the bonus down to nothing, not below
         float multiplier = Math.max(0, 1 + (element.getStat().getValue(caster) + Characteristic.POWER.getValue(caster)) / 100f);
         int fixed = element.getDamage().getValue(caster) + (critical ? Characteristic.CRITICAL_DAMAGE.getValue(caster) : 0);
-        return Math.max(0, Mth.floor(base * multiplier + fixed));
+        return base * multiplier + fixed;
     }
 }

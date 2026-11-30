@@ -12,12 +12,14 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.player.Player;
 
 import java.util.function.Consumer;
 
 /**
- * The action points (PA) of the players, spent to cast spells. They come back over time on a bar cut in as many
+ * The action points (PA) of the players and the Dofus mobs, spent to cast spells. They come back over time on a bar cut in as many
  * sectors as the player has points: each sector filled is a point to spend. The bar always fills at the same speed, so
  * that the more points, the faster each comes back. Spells are free in creative mode.
  * <p>
@@ -50,46 +52,48 @@ public final class ActionPoints {
     public static void register() {
     }
 
-    /** How many points the player has when its bar is full. */
-    public static int max(Player player) {
-        return Math.max(0, (int) player.getAttributeValue(DofusAttributeRegistry.ACTION_POINTS));
+    /** How many points the entity has when its bar is full: none if it can't have any. */
+    public static int max(LivingEntity entity) {
+        AttributeInstance instance = entity.getAttribute(DofusAttributeRegistry.ACTION_POINTS);
+        return instance != null ? Math.max(0, (int) instance.getValue()) : 0;
     }
 
     /** How full its bar is, from 0 to 1, partialTick for the client drawing it. */
-    public static float fill(Player player, float partialTick) {
-        State state = player.getAttachedOrElse(STATE, FULL);
+    public static float fill(LivingEntity entity, float partialTick) {
+        State state = entity.getAttachedOrElse(STATE, FULL);
         // from another world with a later time: as if it had just been spent
-        float elapsed = Math.max(0, player.level().getGameTime() - state.gameTime() + partialTick);
+        float elapsed = Math.max(0, entity.level().getGameTime() - state.gameTime() + partialTick);
         return Math.min(1, state.fill() + elapsed / FILL_TICKS);
     }
 
     /** The points it can spend: its sectors filled. */
-    public static int available(Player player) {
-        return Mth.floor(fill(player, 0) * max(player) + 1e-4f);
+    public static int available(LivingEntity entity) {
+        return Mth.floor(fill(entity, 0) * max(entity) + 1e-4f);
     }
 
-    public static boolean isFree(Player player) {
-        return player.getAbilities().instabuild;
+    /** A player in creative mode. */
+    public static boolean isFree(LivingEntity entity) {
+        return entity instanceof Player player && player.getAbilities().instabuild;
     }
 
-    public static boolean canAfford(Player player, int cost) {
-        return isFree(player) || available(player) >= cost;
+    public static boolean canAfford(LivingEntity entity, int cost) {
+        return isFree(entity) || available(entity) >= cost;
     }
 
     /**
      * Spends points if it has enough, on the server (the client only checks): the sectors being filled keep filling
      * from where they were.
      */
-    public static boolean spend(Player player, int cost) {
-        if (isFree(player)) {
+    public static boolean spend(LivingEntity entity, int cost) {
+        if (isFree(entity) || cost == 0) {
             return true;
         }
-        int max = max(player);
-        if (max == 0 || available(player) < cost) {
+        int max = max(entity);
+        if (max == 0 || available(entity) < cost) {
             return false;
         }
-        if (!player.level().isClientSide()) {
-            player.setAttached(STATE, new State(fill(player, 0) - (float) cost / max, player.level().getGameTime()));
+        if (!entity.level().isClientSide()) {
+            entity.setAttached(STATE, new State(fill(entity, 0) - (float) cost / max, entity.level().getGameTime()));
         }
         return true;
     }

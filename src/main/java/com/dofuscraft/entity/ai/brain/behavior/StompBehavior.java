@@ -4,6 +4,8 @@ import com.dofuscraft.entity.DofusMobEntity;
 import com.dofuscraft.entity.GroundShockwaveEntity;
 import com.dofuscraft.entity.ai.Behavior;
 import com.dofuscraft.entity.ai.MemoryCell;
+import com.dofuscraft.spell.Spell;
+import com.dofuscraft.spell.SpellDamage;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -30,13 +32,13 @@ public class StompBehavior extends Behavior {
     private final int impactTick;
     private float turnSpeed = 10;
     private double radius = 4.5;
-    private float damage = 7;
+    private Spell spell = Spell.ROYAL_GOBBALL_STOMP;
     private double knockback = 1;
     private double knockbackUp = 0.5;
     private float waveStartRadius = 1.5f;
     private float waveSpeed = 0.45f;
     private float waveMaxRadius = 20;
-    private float waveDamage = 4;
+    private Spell waveSpell = Spell.ROYAL_GOBBALL_SHOCKWAVE;
     private double waveKnockback = 0.4;
     private double waveKnockbackUp = 0.4;
     private Consumer<DofusMobEntity> onImpactCallback;
@@ -84,7 +86,7 @@ public class StompBehavior extends Behavior {
                 continue;
             }
             hit.add(victim.getUUID());
-            victim.hurtServer((ServerLevel) entity.level(), entity.damageSources().mobAttack(entity), this.damage);
+            SpellDamage.cast(entity, victim, this.spell, entity.damageSources().mobAttack(entity));
             away = away.lengthSqr() > 1e-4 ? away.normalize() : Vec3.directionFromRotation(0, entity.getYRot());
             double strength = 1 - Mth.clamp(victim.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE), 0, 1);
             victim.setDeltaMovement(away.x * this.knockback * strength, this.knockbackUp * strength, away.z * this.knockback * strength);
@@ -98,27 +100,27 @@ public class StompBehavior extends Behavior {
                         entity.getZ(), 60, this.radius * 0.4, 0.1, this.radius * 0.4, 0.3);
             }
             world.addFreshEntity(new GroundShockwaveEntity(world, entity, entity.position(), this.waveStartRadius, this.waveSpeed,
-                    this.waveMaxRadius, this.waveDamage, this.waveKnockback, this.waveKnockbackUp, hit));
+                    this.waveMaxRadius, this.waveSpell, this.waveKnockback, this.waveKnockbackUp, hit));
         }
         if (this.onImpactCallback != null) {
             this.onImpactCallback.accept(entity);
         }
     }
 
-    /** What is hit around it when it lands, in blocks from its middle. */
-    public StompBehavior area(double radius, float damage, double knockback, double knockbackUp) {
+    /** What is hit around it when it lands, in blocks from its middle, and with what spell. */
+    public StompBehavior area(double radius, Spell spell, double knockback, double knockbackUp) {
         this.radius = radius;
-        this.damage = damage;
+        this.spell = spell;
         this.knockback = knockback;
         this.knockbackUp = knockbackUp;
         return this;
     }
 
     /** The wave along the ground: blocks per tick, up to maxRadius blocks. */
-    public StompBehavior wave(float speed, float maxRadius, float damage, double knockback, double knockbackUp) {
+    public StompBehavior wave(float speed, float maxRadius, Spell spell, double knockback, double knockbackUp) {
         this.waveSpeed = speed;
         this.waveMaxRadius = maxRadius;
-        this.waveDamage = damage;
+        this.waveSpell = spell;
         this.waveKnockback = knockback;
         this.waveKnockbackUp = knockbackUp;
         return this;

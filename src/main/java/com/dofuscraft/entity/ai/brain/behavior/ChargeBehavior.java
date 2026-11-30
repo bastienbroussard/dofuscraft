@@ -3,6 +3,8 @@ package com.dofuscraft.entity.ai.brain.behavior;
 import com.dofuscraft.entity.DofusMobEntity;
 import com.dofuscraft.entity.ai.Behavior;
 import com.dofuscraft.entity.ai.MemoryCell;
+import com.dofuscraft.spell.Spell;
+import com.dofuscraft.spell.SpellDamage;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -46,7 +48,7 @@ public class ChargeBehavior extends Behavior {
     private double speed = 0.45;
     private float turnRate = 0;
     private int maxDuration = 60;
-    private float damage = 6;
+    private Spell spell = Spell.ROYAL_GOBBALL_CHARGE;
     private double knockback = 1;
     private double knockbackUp = 0.4;
     private Consumer<DofusMobEntity> onBumpCallback;
@@ -155,7 +157,7 @@ public class ChargeBehavior extends Behavior {
     }
 
     private void hit(DofusMobEntity entity, LivingEntity victim) {
-        victim.hurtServer((ServerLevel) entity.level(), entity.damageSources().mobAttack(entity), this.damage);
+        SpellDamage.cast(entity, victim, this.spell, entity.damageSources().mobAttack(entity));
 
         // thrown forward and away from the charge, replacing the small knockback of the damage
         Vec3 away = new Vec3(victim.getX() - entity.getX(), 0, victim.getZ() - entity.getZ());
@@ -239,8 +241,9 @@ public class ChargeBehavior extends Behavior {
         return this;
     }
 
-    public ChargeBehavior damage(float damage) {
-        this.damage = damage;
+    /** What hitting something does, with the characteristics of the mob. */
+    public ChargeBehavior spell(Spell spell) {
+        this.spell = spell;
         return this;
     }
 

@@ -5,6 +5,7 @@ import com.dofuscraft.render.hud.WorldProjection;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.network.chat.Component;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
@@ -156,7 +157,10 @@ public final class MobLabels {
         pose.translate(at.x(), at.y());
         pose.scale(scale, scale);
 
-        FormattedCharSequence name = mob.getName().getVisualOrderText();
+        // with its level, like in Dofus
+        Component label = mob.getDofusLevel() > 0
+                ? Component.translatable("dofuscraft.mob.name_level", mob.getName(), mob.getDofusLevel()) : mob.getName();
+        FormattedCharSequence name = label.getVisualOrderText();
         int nameWidth = font.width(name);
         pose.pushMatrix();
         pose.translate(-nameWidth / 2f, NAME_Y);
