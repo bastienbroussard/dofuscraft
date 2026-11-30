@@ -46,5 +46,7 @@ public class DofusCraft implements ModInitializer {
 		// spells cost action points, the experience of Minecraft is no longer spent
 		ActionPoints.register();
 		VanillaExperience.register();
+		// the health comes back on its own, whatever the hunger
+		HealthRegeneration.register();
 	}
 }

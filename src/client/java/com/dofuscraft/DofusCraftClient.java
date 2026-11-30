@@ -12,6 +12,7 @@ import com.dofuscraft.render.effect.ScreenShake;
 import com.dofuscraft.render.effect.Shockwaves;
 import com.dofuscraft.render.entity.MobLabels;
 import com.dofuscraft.render.hud.ActionPointsHud;
+import com.dofuscraft.render.hud.HealthHud;
 import com.dofuscraft.render.item.BowSpellItemRendering;
 import com.dofuscraft.spell.SpellTooltip;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -73,6 +74,9 @@ public class DofusCraftClient implements ClientModInitializer {
 		// the action points, in place of the experience bar
 		ActionPointsHud.register();
 		ClientTickEvents.END_CLIENT_TICK.register(ActionPointsHud::tick);
+		// and the health in health points above them, instead of the hearts
+		HealthHud.register();
+		ClientTickEvents.END_CLIENT_TICK.register(HealthHud::tick);
 
 		// the name and health of the mobs looked at or hurt
 		ClientTickEvents.END_CLIENT_TICK.register(MobLabels::tick);

@@ -5,6 +5,7 @@
 	"mixins": [
 		"ArmorStandEntityMixin",
 		"ExperienceOrbMixin",
+		"FoodDataMixin",
 		"PlayerEntityMixin"
 	],
 	"injectors": {

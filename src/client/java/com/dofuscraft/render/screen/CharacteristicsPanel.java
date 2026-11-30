@@ -20,8 +20,8 @@ import static com.dofuscraft.Characteristic.*;
 
 /**
  * The characteristics of the player, at the left of its inventory, laid out like the window of Dofus 3: the main ones
- * in a column of blocks (vitality, the four elements, wisdom), the others beside it, and the fixed damage below. With
- * the colors and the icons of Dofus 3 (Standard theme). Hovering one gives its name.
+ * in a column of blocks (its health points with its vitality, the four elements, wisdom), the others beside it, and the
+ * fixed damage below. With the colors and the icons of Dofus 3 (Standard theme). Hovering one gives its name.
  */
 public final class CharacteristicsPanel {
     public static final int WIDTH = 140;
@@ -84,7 +84,9 @@ public final class CharacteristicsPanel {
         for (int row = 0; row < MAIN.length; row++) {
             int y = top + BLOCKS_Y + row * ROW + 1;
             icon(graphics, MAIN[row], left + PADDING + 2, y);
-            graphics.text(font, String.valueOf(MAIN[row].getValue(player)), left + PADDING + ICON + 5, y + 1, VALUE, false);
+            // like in Dofus, the heart shows the health points, the vitality included
+            int value = MAIN[row] == VITALITY ? Mth.ceil(player.getMaxHealth()) : MAIN[row].getValue(player);
+            graphics.text(font, String.valueOf(value), left + PADDING + ICON + 5, y + 1, VALUE, false);
             if (inside(mouseX, mouseY, left + PADDING, y - 1, BLOCKS_WIDTH, ROW)) {
                 hovered = MAIN[row];
             }
@@ -148,15 +150,16 @@ public final class CharacteristicsPanel {
         };
     }
 
-    /** Its full name, and for the vitality the health it gives. */
+    /** Its full name, and for the heart the health points of the player and the vitality among them. */
     private static List<FormattedCharSequence> tooltip(Characteristic characteristic, Player player) {
-        Component name = Component.translatable(characteristic.getTranslationKey()).withStyle(characteristic.getColor());
         if (characteristic != VITALITY) {
-            return List.of(name.getVisualOrderText());
+            return List.of(Component.translatable(characteristic.getTranslationKey()).withStyle(characteristic.getColor()).getVisualOrderText());
         }
         Component health = Component.translatable("dofuscraft.characteristics.health", Mth.ceil(player.getHealth()), Mth.ceil(player.getMaxHealth()))
+                .withStyle(ChatFormatting.RED);
+        Component vitality = Component.translatable("dofuscraft.characteristics.vitality", VITALITY.getValue(player))
                 .withStyle(ChatFormatting.GRAY);
-        return List.of(name.getVisualOrderText(), health.getVisualOrderText());
+        return List.of(health.getVisualOrderText(), vitality.getVisualOrderText());
     }
 
     private static void line(GuiGraphicsExtractor graphics, int left, int y) {
