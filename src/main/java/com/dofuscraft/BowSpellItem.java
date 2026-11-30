@@ -1,23 +1,23 @@
 package com.dofuscraft;
 
 import com.dofuscraft.particle.SnowstormParticleEffect;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.entity.projectile.ProjectileEntity;
-import net.minecraft.item.BowItem;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.consume.UseAction;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvent;
-import net.minecraft.stat.Stats;
-import net.minecraft.util.ActionResult;
-import net.minecraft.util.Arm;
-import net.minecraft.util.Hand;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.World;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.stats.Stats;
+import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.item.BowItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemUseAnimation;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.function.BiConsumer;
@@ -32,7 +32,7 @@ public class BowSpellItem extends Item {
     /** Makes the projectile of the spell, aimed and launched; pull goes from 0.1 (barely drawn) to 1 (fully drawn). */
     @FunctionalInterface
     public interface Shot {
-        ProjectileEntity shoot(World world, LivingEntity shooter, float pull);
+        Projectile shoot(Level world, LivingEntity shooter, float pull);
     }
 
     /**
@@ -64,8 +64,8 @@ public class BowSpellItem extends Item {
     private final int cooldownTicks;
     private final Effects effects;
 
-    public BowSpellItem(Item.Settings settings, Shot shot, Supplier<SoundEvent> drawSound, Supplier<SoundEvent> shootSound, int cooldownTicks, Effects effects) {
-        super(settings.maxCount(1));
+    public BowSpellItem(Item.Properties settings, Shot shot, Supplier<SoundEvent> drawSound, Supplier<SoundEvent> shootSound, int cooldownTicks, Effects effects) {
+        super(settings.stacksTo(1));
         this.shot = shot;
         this.drawSound = drawSound;
         this.shootSound = shootSound;
@@ -78,32 +78,32 @@ public class BowSpellItem extends Item {
     }
 
     @Override
-    public ActionResult use(World world, PlayerEntity user, Hand hand) {
-        user.setCurrentHand(hand);
-        world.playSound(null, user.getX(), user.getY(), user.getZ(), this.drawSound.get(), SoundCategory.PLAYERS, 1f, 1f);
-        return ActionResult.CONSUME;
+    public InteractionResult use(Level world, Player user, InteractionHand hand) {
+        user.startUsingItem(hand);
+        world.playSound(null, user.getX(), user.getY(), user.getZ(), this.drawSound.get(), SoundSource.PLAYERS, 1f, 1f);
+        return InteractionResult.CONSUME;
     }
 
     @Override
-    public boolean onStoppedUsing(ItemStack stack, World world, LivingEntity user, int remainingUseTicks) {
-        float pull = BowItem.getPullProgress(this.getMaxUseTime(stack, user) - remainingUseTicks);
+    public boolean releaseUsing(ItemStack stack, Level world, LivingEntity user, int remainingUseTicks) {
+        float pull = BowItem.getPowerForTime(this.getUseDuration(stack, user) - remainingUseTicks);
         if (pull < MIN_PULL) {
             return false;
         }
-        if (world instanceof ServerWorld serverWorld) {
-            world.spawnEntity(this.shot.shoot(world, user, pull));
-            Vec3d at = arrowHead(user);
-            Vec3d direction = user.getRotationVec(1);
+        if (world instanceof ServerLevel serverWorld) {
+            world.addFreshEntity(this.shot.shoot(world, user, pull));
+            Vec3 at = arrowHead(user);
+            Vec3 direction = user.getViewVector(1);
             for (String effect : this.effects.shot()) {
                 SnowstormParticleEffect.spawnForOthers(serverWorld, effect, at, direction, user);
             }
         } else {
             clientShot.accept(user, this.effects);
         }
-        world.playSound(null, user.getX(), user.getY(), user.getZ(), this.shootSound.get(), SoundCategory.PLAYERS, 1f, 1f);
-        if (user instanceof PlayerEntity player) {
-            player.getItemCooldownManager().set(stack, this.cooldownTicks);
-            player.incrementStat(Stats.USED.getOrCreateStat(this));
+        world.playSound(null, user.getX(), user.getY(), user.getZ(), this.shootSound.get(), SoundSource.PLAYERS, 1f, 1f);
+        if (user instanceof Player player) {
+            player.getCooldowns().addCooldown(stack, this.cooldownTicks);
+            player.awardStat(Stats.ITEM_USED.get(this));
         }
         return true;
     }
@@ -112,23 +112,23 @@ public class BowSpellItem extends Item {
      * Where the head of the arrow of an entity drawing a bow roughly is, seen from the outside. The client knows better
      * where it draws it, see BowSpellItemRendering.
      */
-    public static Vec3d arrowHead(LivingEntity user) {
-        Vec3d look = user.getRotationVec(1);
-        float yaw = user.getBodyYaw() * MathHelper.RADIANS_PER_DEGREE;
+    public static Vec3 arrowHead(LivingEntity user) {
+        Vec3 look = user.getViewVector(1);
+        float yaw = user.getVisualRotationYInDegrees() * Mth.DEG_TO_RAD;
         // the hand holding the bow: the main hand when drawing
-        double side = user.getMainArm() == Arm.RIGHT ? SHOULDER_SIDE : -SHOULDER_SIDE;
-        return user.getEyePos()
-                .add(-MathHelper.cos(yaw) * side, -SHOULDER_BELOW, -MathHelper.sin(yaw) * side)
-                .add(look.multiply(ARROW_HEAD_AHEAD));
+        double side = user.getMainArm() == HumanoidArm.RIGHT ? SHOULDER_SIDE : -SHOULDER_SIDE;
+        return user.getEyePosition()
+                .add(-Mth.cos(yaw) * side, -SHOULDER_BELOW, -Mth.sin(yaw) * side)
+                .add(look.scale(ARROW_HEAD_AHEAD));
     }
 
     @Override
-    public UseAction getUseAction(ItemStack stack) {
-        return UseAction.BOW;
+    public ItemUseAnimation getUseAnimation(ItemStack stack) {
+        return ItemUseAnimation.BOW;
     }
 
     @Override
-    public int getMaxUseTime(ItemStack stack, LivingEntity user) {
+    public int getUseDuration(ItemStack stack, LivingEntity user) {
         return MAX_USE_TICKS;
     }
 }

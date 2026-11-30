@@ -3,9 +3,9 @@ package com.dofuscraft.entity.ai.brain.behavior;
 import com.dofuscraft.entity.DofusMobEntity;
 import com.dofuscraft.entity.ai.Behavior;
 import com.dofuscraft.entity.ai.MemoryCell;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.ai.NoPenaltyTargeting;
-import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.util.DefaultRandomPos;
+import net.minecraft.world.phys.Vec3;
 
 public class FleeTargetBehavior extends Behavior {
     private static final int MAX_ATTEMPTS = 5;
@@ -22,14 +22,14 @@ public class FleeTargetBehavior extends Behavior {
         }
 
         // a cornered mob may have nowhere to go: give up after a few tries instead of freezing the server
-        Vec3d walkTarget = null;
+        Vec3 walkTarget = null;
         for (int attempt = 0; attempt < MAX_ATTEMPTS && walkTarget == null; attempt++) {
-            walkTarget = NoPenaltyTargeting.findFrom(entity, this.fleeDistance, 10, attackTarget.getEntityPos());
+            walkTarget = DefaultRandomPos.getPosAway(entity, this.fleeDistance, 10, attackTarget.position());
         }
 
         // without a target the navigation stays idle, so tick() ends the behavior right away
         if (walkTarget != null) {
-            entity.getNavigation().startMovingTo(walkTarget.x, walkTarget.y, walkTarget.z, 0.5f);
+            entity.getNavigation().moveTo(walkTarget.x, walkTarget.y, walkTarget.z, 0.5f);
         }
     }
 
@@ -37,7 +37,7 @@ public class FleeTargetBehavior extends Behavior {
     public void tick(DofusMobEntity entity) {
         super.tick(entity);
 
-        if (entity.getNavigation().isIdle()) {
+        if (entity.getNavigation().isDone()) {
             this.stop(entity);
         }
     }

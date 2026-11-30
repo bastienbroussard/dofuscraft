@@ -1,11 +1,11 @@
 package com.dofuscraft.render.effect;
 
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.RotationAxis;
+import net.minecraft.client.Minecraft;
+import net.minecraft.util.Mth;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -26,7 +26,7 @@ public final class ScreenShake {
         float envelope(float tickDelta) {
             float time = this.age[0] + tickDelta;
             float rampUp = Math.min(1f, time / RAMP_UP_TICKS);
-            float fade = 1f - MathHelper.clamp(time / this.duration, 0f, 1f);
+            float fade = 1f - Mth.clamp(time / this.duration, 0f, 1f);
             return this.intensity * rampUp * fade * fade;
         }
     }
@@ -55,7 +55,7 @@ public final class ScreenShake {
         SHAKES.clear();
     }
 
-    public static void apply(MatrixStack matrices, float tickDelta) {
+    public static void apply(PoseStack matrices, float tickDelta) {
         if (SHAKES.isEmpty()) {
             return;
         }
@@ -64,7 +64,7 @@ public final class ScreenShake {
         for (Shake shake : SHAKES) {
             intensity = Math.max(intensity, shake.envelope(tickDelta));
         }
-        float scale = MinecraftClient.getInstance().options.getDistortionEffectScale().getValue().floatValue();
+        float scale = Minecraft.getInstance().options.screenEffectScale().get().floatValue();
         // squared, so that weak shakes stay subtle
         float amount = intensity * intensity * scale;
         if (amount <= 0) {
@@ -72,15 +72,15 @@ public final class ScreenShake {
         }
 
         float t = time + tickDelta;
-        matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(MAX_PITCH * amount * noise(t, 0f)));
-        matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(MAX_YAW * amount * noise(t, 17.3f)));
-        matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(MAX_ROLL * amount * noise(t, 41.9f)));
+        matrices.mulPose(Axis.XP.rotationDegrees(MAX_PITCH * amount * noise(t, 0f)));
+        matrices.mulPose(Axis.YP.rotationDegrees(MAX_YAW * amount * noise(t, 17.3f)));
+        matrices.mulPose(Axis.ZP.rotationDegrees(MAX_ROLL * amount * noise(t, 41.9f)));
     }
 
     /** Smooth pseudo-random value between -1 and 1, a few shakes per second. */
     private static float noise(float t, float seed) {
-        return 0.5f * MathHelper.sin(t * 2.1f + seed)
-                + 0.3f * MathHelper.sin(t * 3.7f + seed * 1.7f)
-                + 0.2f * MathHelper.sin(t * 6.3f + seed * 2.3f);
+        return 0.5f * Mth.sin(t * 2.1f + seed)
+                + 0.3f * Mth.sin(t * 3.7f + seed * 1.7f)
+                + 0.2f * Mth.sin(t * 6.3f + seed * 2.3f);
     }
 }

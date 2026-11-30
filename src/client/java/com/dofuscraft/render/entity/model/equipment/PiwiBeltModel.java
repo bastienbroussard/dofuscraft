@@ -3,35 +3,41 @@ package com.dofuscraft.render.entity.model.equipment;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.*;
-import net.minecraft.client.render.entity.model.BipedEntityModel;
-import net.minecraft.client.render.entity.model.EntityModelPartNames;
-import net.minecraft.client.render.entity.state.BipedEntityRenderState;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.model.geom.PartNames;
+import net.minecraft.client.model.geom.PartPose;
+import net.minecraft.client.model.geom.builders.CubeDeformation;
+import net.minecraft.client.model.geom.builders.CubeListBuilder;
+import net.minecraft.client.model.geom.builders.LayerDefinition;
+import net.minecraft.client.model.geom.builders.MeshDefinition;
+import net.minecraft.client.model.geom.builders.PartDefinition;
+import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 
 @Environment(EnvType.CLIENT)
-public class PiwiBeltModel extends BipedEntityModel<BipedEntityRenderState> {
+public class PiwiBeltModel extends HumanoidModel<HumanoidRenderState> {
 	public PiwiBeltModel(ModelPart root) {
 		super(root);
-		this.setVisible(false);
+		this.setAllVisible(false);
 		this.body.visible = true;
 	}
 
-	public static TexturedModelData getTexturedModelData() {
-		ModelData modelData = BipedEntityModel.getModelData(Dilation.NONE, 0F);
-		ModelPartData modelPartData = modelData.getRoot();
-		ModelPartData Body = modelPartData.addChild(EntityModelPartNames.BODY, ModelPartBuilder.create()
-						.uv(8, 0).cuboid(-4.0F, 8.5F, -2.0F, 8.0F, 1.0F, 4.0F),
-				ModelTransform.origin(0.0F, 0.0F, 0.0F));
+	public static LayerDefinition getTexturedModelData() {
+		MeshDefinition modelData = HumanoidModel.createMesh(CubeDeformation.NONE, 0F);
+		PartDefinition modelPartData = modelData.getRoot();
+		PartDefinition Body = modelPartData.addOrReplaceChild(PartNames.BODY, CubeListBuilder.create()
+						.texOffs(8, 0).addBox(-4.0F, 8.5F, -2.0F, 8.0F, 1.0F, 4.0F),
+				PartPose.offset(0.0F, 0.0F, 0.0F));
 
-		ModelPartData beltPivot = Body.addChild("belt_pivot", ModelPartBuilder.create(), ModelTransform.origin(1.0F, 9F, -3.5F));
+		PartDefinition beltPivot = Body.addOrReplaceChild("belt_pivot", CubeListBuilder.create(), PartPose.offset(1.0F, 9F, -3.5F));
 
-		beltPivot.addChild("knot_1", ModelPartBuilder.create()
-						.uv(0, 0).cuboid(-1.0F, -3.0F, 1.1F, 1.0F, 3.0F, 1.0F),
-				ModelTransform.of(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 2.618F));
+		beltPivot.addOrReplaceChild("knot_1", CubeListBuilder.create()
+						.texOffs(0, 0).addBox(-1.0F, -3.0F, 1.1F, 1.0F, 3.0F, 1.0F),
+				PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 2.618F));
 
-		beltPivot.addChild("knot_2", ModelPartBuilder.create()
-						.uv(0, 0).cuboid(-1.0F, -3.0F, 1.0F, 1.0F, 3.0F, 1.0F),
-				ModelTransform.of(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, -2.618F));
+		beltPivot.addOrReplaceChild("knot_2", CubeListBuilder.create()
+						.texOffs(0, 0).addBox(-1.0F, -3.0F, 1.0F, 1.0F, 3.0F, 1.0F),
+				PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, -2.618F));
 
-		return TexturedModelData.of(modelData, 32, 8);
+		return LayerDefinition.create(modelData, 32, 8);
 	}
 }

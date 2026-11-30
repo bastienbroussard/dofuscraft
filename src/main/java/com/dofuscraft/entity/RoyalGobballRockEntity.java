@@ -2,33 +2,33 @@ package com.dofuscraft.entity;
 
 import com.dofuscraft.particle.ShockwaveParticleEffect;
 import com.dofuscraft.registry.DofusEntityRegistry;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.Blocks;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.attribute.EntityAttributes;
-import net.minecraft.entity.data.DataTracker;
-import net.minecraft.entity.data.TrackedData;
-import net.minecraft.entity.data.TrackedDataHandlerRegistry;
-import net.minecraft.entity.projectile.thrown.ThrownEntity;
-import net.minecraft.particle.BlockStateParticleEffect;
-import net.minecraft.particle.ParticleTypes;
-import net.minecraft.predicate.entity.EntityPredicates;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.util.hit.HitResult;
-import net.minecraft.util.math.Box;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.World;
+import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySelector;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.projectile.ThrowableProjectile;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * Clod of earth dug out and thrown by the royal gobball: flies in an arc, then breaks apart where it lands, hurting
  * and pushing away what is close. Nothing is taken from the ground: it only looks like the block it was dug from.
  */
-public class RoyalGobballRockEntity extends ThrownEntity {
-    private static final TrackedData<BlockState> BLOCK = DataTracker.registerData(RoyalGobballRockEntity.class, TrackedDataHandlerRegistry.BLOCK_STATE);
+public class RoyalGobballRockEntity extends ThrowableProjectile {
+    private static final EntityDataAccessor<BlockState> BLOCK = SynchedEntityData.defineId(RoyalGobballRockEntity.class, EntityDataSerializers.BLOCK_STATE);
 
     // heavier than a snowball (0.03); thrown entities also lose 1% of their speed every tick
     public static final float GRAVITY = 0.05f;
@@ -42,28 +42,28 @@ public class RoyalGobballRockEntity extends ThrownEntity {
     private static final int MAX_AGE = 100;
     private static final ShockwaveParticleEffect IMPACT_SHOCKWAVE = new ShockwaveParticleEffect(2.5f, 0.5f, 10, 0.5f, 1, 0);
 
-    public RoyalGobballRockEntity(EntityType<? extends RoyalGobballRockEntity> type, World world) {
+    public RoyalGobballRockEntity(EntityType<? extends RoyalGobballRockEntity> type, Level world) {
         super(type, world);
     }
 
-    public RoyalGobballRockEntity(World world, LivingEntity thrower, Vec3d position, BlockState block) {
+    public RoyalGobballRockEntity(Level world, LivingEntity thrower, Vec3 position, BlockState block) {
         super(DofusEntityRegistry.ROYAL_GOBBALL_ROCK, position.x, position.y, position.z, world);
         this.setOwner(thrower);
-        this.dataTracker.set(BLOCK, block);
+        this.entityData.set(BLOCK, block);
     }
 
     @Override
-    protected void initDataTracker(DataTracker.Builder builder) {
-        builder.add(BLOCK, Blocks.COARSE_DIRT.getDefaultState());
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        builder.define(BLOCK, Blocks.COARSE_DIRT.defaultBlockState());
     }
 
     /** The block it looks like. */
     public BlockState getBlockState() {
-        return this.dataTracker.get(BLOCK);
+        return this.entityData.get(BLOCK);
     }
 
     @Override
-    protected double getGravity() {
+    protected double getDefaultGravity() {
         return GRAVITY;
     }
 
@@ -72,54 +72,54 @@ public class RoyalGobballRockEntity extends ThrownEntity {
      * its speed, then its speed is multiplied by the drag and loses the gravity: after t ticks it went
      * v * S - g / (1 - drag) * (t - S) with S = (1 - drag^t) / (1 - drag).
      */
-    public static Vec3d launchVelocity(Vec3d from, Vec3d to, int ticks) {
+    public static Vec3 launchVelocity(Vec3 from, Vec3 to, int ticks) {
         double s = (1 - Math.pow(DRAG, ticks)) / (1 - DRAG);
         double fall = GRAVITY / (1 - DRAG) * (ticks - s);
-        Vec3d distance = to.subtract(from);
-        return new Vec3d(distance.x / s, (distance.y + fall) / s, distance.z / s);
+        Vec3 distance = to.subtract(from);
+        return new Vec3(distance.x / s, (distance.y + fall) / s, distance.z / s);
     }
 
     @Override
     public void tick() {
         super.tick();
-        if (this.getEntityWorld().isClient()) {
+        if (this.level().isClientSide()) {
             // bits of earth falling off behind it
-            this.getEntityWorld().addParticleClient(new BlockStateParticleEffect(ParticleTypes.BLOCK, this.getBlockState()),
+            this.level().addParticle(new BlockParticleOption(ParticleTypes.BLOCK, this.getBlockState()),
                     this.getX() + (this.random.nextDouble() - 0.5) * 0.6, this.getY() + this.random.nextDouble() * 0.6,
                     this.getZ() + (this.random.nextDouble() - 0.5) * 0.6, 0, 0, 0);
-        } else if (this.age > MAX_AGE) {
+        } else if (this.tickCount > MAX_AGE) {
             this.discard();
         }
     }
 
     @Override
-    protected void onCollision(HitResult hitResult) {
-        super.onCollision(hitResult);
-        if (!this.getEntityWorld().isClient() && !this.isRemoved()) {
-            this.breakApart(hitResult.getPos());
+    protected void onHit(HitResult hitResult) {
+        super.onHit(hitResult);
+        if (!this.level().isClientSide() && !this.isRemoved()) {
+            this.breakApart(hitResult.getLocation());
             this.discard();
         }
     }
 
-    private void breakApart(Vec3d at) {
-        ServerWorld world = (ServerWorld) this.getEntityWorld();
+    private void breakApart(Vec3 at) {
+        ServerLevel world = (ServerLevel) this.level();
         Entity thrower = this.getOwner();
-        var source = this.getDamageSources().mobProjectile(this, thrower instanceof LivingEntity living ? living : null);
-        var victims = world.getEntitiesByClass(LivingEntity.class, new Box(at, at).expand(RADIUS), entity -> entity != thrower
-                && entity.isAlive() && EntityPredicates.EXCEPT_CREATIVE_OR_SPECTATOR.test(entity));
+        var source = this.damageSources().mobProjectile(this, thrower instanceof LivingEntity living ? living : null);
+        var victims = world.getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(RADIUS), entity -> entity != thrower
+                && entity.isAlive() && EntitySelector.NO_CREATIVE_OR_SPECTATOR.test(entity));
         for (LivingEntity victim : victims) {
-            victim.damage(world, source, DAMAGE);
+            victim.hurtServer(world, source, DAMAGE);
             // pushed away from where it landed, replacing the small knockback of the damage
-            Vec3d away = new Vec3d(victim.getX() - at.x, 0, victim.getZ() - at.z);
-            away = away.lengthSquared() > 1e-4 ? away.normalize() : this.getVelocity().multiply(1, 0, 1).normalize();
-            double strength = 1 - MathHelper.clamp(victim.getAttributeValue(EntityAttributes.KNOCKBACK_RESISTANCE), 0, 1);
-            victim.setVelocity(away.x * KNOCKBACK * strength, KNOCKBACK_UP * strength, away.z * KNOCKBACK * strength);
-            victim.velocityDirty = true;
+            Vec3 away = new Vec3(victim.getX() - at.x, 0, victim.getZ() - at.z);
+            away = away.lengthSqr() > 1e-4 ? away.normalize() : this.getDeltaMovement().multiply(1, 0, 1).normalize();
+            double strength = 1 - Mth.clamp(victim.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE), 0, 1);
+            victim.setDeltaMovement(away.x * KNOCKBACK * strength, KNOCKBACK_UP * strength, away.z * KNOCKBACK * strength);
+            victim.needsSync = true;
         }
 
         BlockState block = this.getBlockState();
-        world.spawnParticles(new BlockStateParticleEffect(ParticleTypes.BLOCK, block), at.x, at.y + 0.2, at.z, 50, 0.4, 0.3, 0.4, 0.2);
-        world.spawnParticles(IMPACT_SHOCKWAVE, at.x, at.y + 0.5, at.z, 1, 0, 0, 0, 0);
-        world.playSound(null, at.x, at.y, at.z, block.getSoundGroup().getBreakSound(), SoundCategory.HOSTILE, 1.5f, 0.6f);
+        world.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, block), at.x, at.y + 0.2, at.z, 50, 0.4, 0.3, 0.4, 0.2);
+        world.sendParticles(IMPACT_SHOCKWAVE, at.x, at.y + 0.5, at.z, 1, 0, 0, 0, 0);
+        world.playSound(null, at.x, at.y, at.z, block.getSoundType().getBreakSound(), SoundSource.HOSTILE, 1.5f, 0.6f);
     }
 }

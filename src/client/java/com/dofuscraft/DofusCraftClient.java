@@ -9,6 +9,8 @@ import com.dofuscraft.particle.snowstorm.SnowstormParticleRenderer;
 import com.dofuscraft.render.effect.ScreenShake;
 import com.dofuscraft.render.effect.Shockwaves;
 import com.dofuscraft.render.item.BowSpellItemRendering;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -18,14 +20,12 @@ import net.fabricmc.fabric.api.client.particle.v1.ParticleRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
 import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.RenderLayers;
-import net.minecraft.client.render.VertexConsumer;
-import net.minecraft.client.render.VertexConsumerProvider;
-import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.resource.ResourceType;
-import net.minecraft.util.math.Vec3d;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.server.packs.PackType;
+import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 
 @Environment(EnvType.CLIENT)
@@ -39,7 +39,7 @@ public class DofusCraftClient implements ClientModInitializer {
 		BowSpellItemRendering.registerAll();
 
 		// Snowstorm (Blockbench) particle effects
-		ResourceManagerHelper.get(ResourceType.CLIENT_RESOURCES).registerReloadListener(SnowstormEffects.INSTANCE);
+		ResourceManagerHelper.get(PackType.CLIENT_RESOURCES).registerReloadListener(SnowstormEffects.INSTANCE);
 		ParticleFactoryRegistry.getInstance().register(SnowstormParticleEffect.TYPE, new SnowstormEmitter.Factory());
 		ParticleRendererRegistry.register(SnowstormParticleRenderer.SHEET, SnowstormParticleRenderer::new);
 
@@ -48,7 +48,7 @@ public class DofusCraftClient implements ClientModInitializer {
 		WorldRenderEvents.END_EXTRACTION.register(Shockwaves::extract);
 		WorldRenderEvents.END_MAIN.register(Shockwaves::render);
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
-			if (client.world == null) {
+			if (client.level == null) {
 				ScreenShake.clear();
 				Shockwaves.clear();
 			} else if (!client.isPaused()) {
@@ -62,7 +62,7 @@ public class DofusCraftClient implements ClientModInitializer {
 
 	// where the spell in hand would land: a disc on the ground
 	private static void renderSpellTelegraph(WorldRenderContext context) {
-		var player = MinecraftClient.getInstance().player;
+		var player = Minecraft.getInstance().player;
 		if (player == null) {
 			return;
 		}
@@ -73,23 +73,23 @@ public class DofusCraftClient implements ClientModInitializer {
 		}
 
 		// the world is drawn around the camera, the view rotation is applied apart
-		Vec3d transformedPosition = telegraphEntity.getEntityPos().subtract(context.worldState().cameraRenderState.pos);
-		MatrixStack matrixStack = context.matrices();
-		matrixStack.push();
+		Vec3 transformedPosition = telegraphEntity.position().subtract(context.worldState().cameraRenderState.pos);
+		PoseStack matrixStack = context.matrices();
+		matrixStack.pushPose();
 		matrixStack.translate(transformedPosition.x, transformedPosition.y, transformedPosition.z);
-		Matrix4f positionMatrix = matrixStack.peek().getPositionMatrix();
+		Matrix4f positionMatrix = matrixStack.last().pose();
 
-		RenderLayer layer = RenderLayers.debugTriangleFan();
+		RenderType layer = RenderTypes.debugTriangleFan();
 		VertexConsumer buffer = context.consumers().getBuffer(layer);
-		buffer.vertex(positionMatrix, 0, 0.02f, 0).color(0f, 1f, 0f, 1f);
+		buffer.addVertex(positionMatrix, 0, 0.02f, 0).setColor(0f, 1f, 0f, 1f);
 		for (double i = Math.PI; i >= -Math.PI; i -= Math.PI / 20) {
-			var target = new Vec3d(Math.cos(i), 0.02f, Math.sin(i)).multiply(0.5).toVector3f();
-			buffer.vertex(positionMatrix, target.x, target.y, target.z).color(0f, 1f, 0f, 0.5f);
+			var target = new Vec3(Math.cos(i), 0.02f, Math.sin(i)).scale(0.5).toVector3f();
+			buffer.addVertex(positionMatrix, target.x, target.y, target.z).setColor(0f, 1f, 0f, 0.5f);
 		}
-		matrixStack.pop();
+		matrixStack.popPose();
 		// a fan of its own: drawn before anything else is added to it
-		if (context.consumers() instanceof VertexConsumerProvider.Immediate immediate) {
-			immediate.draw(layer);
+		if (context.consumers() instanceof MultiBufferSource.BufferSource immediate) {
+			immediate.endBatch(layer);
 		}
 	}
 }

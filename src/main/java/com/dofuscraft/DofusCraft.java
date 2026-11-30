@@ -7,10 +7,10 @@ import com.dofuscraft.registry.DofusEntityRegistry;
 import com.dofuscraft.registry.DofusItemRegistry;
 import com.dofuscraft.registry.DofusSoundEventRegistry;
 import net.fabricmc.api.ModInitializer;
-import net.minecraft.entity.attribute.EntityAttribute;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
-import net.minecraft.util.Identifier;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.ai.attributes.Attribute;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -21,7 +21,7 @@ public class DofusCraft implements ModInitializer {
 	public static final String MOD_ID = "dofuscraft";
     public static final Logger LOGGER = LoggerFactory.getLogger("dofuscraft");
 
-	public static final Map<Characteristic, EntityAttribute> ATTRIBUTES = new HashMap<>();
+	public static final Map<Characteristic, Attribute> ATTRIBUTES = new HashMap<>();
 
 	@Override
 	public void onInitialize() {
@@ -39,7 +39,7 @@ public class DofusCraft implements ModInitializer {
 		}*/
 
 		// particles
-		Registry.register(Registries.PARTICLE_TYPE, Identifier.of(MOD_ID, "snowstorm"), SnowstormParticleEffect.TYPE);
-		Registry.register(Registries.PARTICLE_TYPE, Identifier.of(MOD_ID, "shockwave"), ShockwaveParticleEffect.TYPE);
+		Registry.register(BuiltInRegistries.PARTICLE_TYPE, Identifier.fromNamespaceAndPath(MOD_ID, "snowstorm"), SnowstormParticleEffect.TYPE);
+		Registry.register(BuiltInRegistries.PARTICLE_TYPE, Identifier.fromNamespaceAndPath(MOD_ID, "shockwave"), ShockwaveParticleEffect.TYPE);
 	}
 }

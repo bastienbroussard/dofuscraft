@@ -4,10 +4,10 @@ import com.dofuscraft.DofusCraft;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.resource.SimpleSynchronousResourceReloadListener;
-import net.minecraft.resource.Resource;
-import net.minecraft.resource.ResourceManager;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.JsonHelper;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.packs.resources.Resource;
+import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.util.GsonHelper;
 import org.jetbrains.annotations.Nullable;
 
 import java.io.Reader;
@@ -33,16 +33,16 @@ public final class SnowstormEffects implements SimpleSynchronousResourceReloadLi
 
     @Override
     public Identifier getFabricId() {
-        return Identifier.of(DofusCraft.MOD_ID, "snowstorm_effects");
+        return Identifier.fromNamespaceAndPath(DofusCraft.MOD_ID, "snowstorm_effects");
     }
 
     @Override
-    public void reload(ResourceManager manager) {
+    public void onResourceManagerReload(ResourceManager manager) {
         Map<Identifier, SnowstormEffect> loaded = new HashMap<>();
-        for (Map.Entry<Identifier, Resource> entry : manager.findResources(DIRECTORY, id -> id.getPath().endsWith(".json")).entrySet()) {
+        for (Map.Entry<Identifier, Resource> entry : manager.listResources(DIRECTORY, id -> id.getPath().endsWith(".json")).entrySet()) {
             Identifier file = entry.getKey();
-            try (Reader reader = entry.getValue().getReader()) {
-                SnowstormEffect effect = SnowstormEffect.parse(file, JsonHelper.deserialize(reader));
+            try (Reader reader = entry.getValue().openAsReader()) {
+                SnowstormEffect effect = SnowstormEffect.parse(file, GsonHelper.parse(reader));
                 if (loaded.put(effect.id(), effect) != null) {
                     DofusCraft.LOGGER.warn("Snowstorm effect {} is defined twice, using {}", effect.id(), file);
                 }

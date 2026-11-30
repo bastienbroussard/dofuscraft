@@ -1,10 +1,10 @@
 package com.dofuscraft.registry;
 
 import com.dofuscraft.DofusCraft;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
-import net.minecraft.sound.SoundEvent;
-import net.minecraft.util.Identifier;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.sounds.SoundEvent;
 
 public class DofusSoundEventRegistry {
     // mobs
@@ -45,8 +45,8 @@ public class DofusSoundEventRegistry {
     }
 
     private static SoundEvent register(String name) {
-        var identifier = Identifier.of(DofusCraft.MOD_ID, name);
-        var soundEvent = SoundEvent.of(identifier);
-        return Registry.register(Registries.SOUND_EVENT, identifier, soundEvent);
+        var identifier = Identifier.fromNamespaceAndPath(DofusCraft.MOD_ID, name);
+        var soundEvent = SoundEvent.createVariableRangeEvent(identifier);
+        return Registry.register(BuiltInRegistries.SOUND_EVENT, identifier, soundEvent);
     }
 }

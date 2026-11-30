@@ -4,11 +4,11 @@ import com.dofuscraft.DofusCraft;
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.texture.MissingSprite;
-import net.minecraft.client.texture.Sprite;
-import net.minecraft.client.texture.SpriteAtlasTexture;
-import net.minecraft.util.Identifier;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
+import net.minecraft.client.renderer.texture.TextureAtlas;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -23,7 +23,7 @@ final class SnowstormTexture {
     private static final String PARTICLE_FOLDER = "textures/particle/";
 
     @Nullable
-    private static SpriteAtlasTexture atlas;
+    private static TextureAtlas atlas;
 
     private final Identifier effectId;
     private final String texture;
@@ -62,7 +62,7 @@ final class SnowstormTexture {
             String name = path.substring(PARTICLE_FOLDER.length());
             // without a namespace: the effect's own textures first, then the vanilla ones
             for (String candidate : namespace != null ? List.of(namespace) : List.of(effectId.getNamespace(), "minecraft")) {
-                Identifier id = Identifier.of(candidate, name);
+                Identifier id = Identifier.fromNamespaceAndPath(candidate, name);
                 if (id != null) {
                     candidates.add(id);
                 }
@@ -77,9 +77,9 @@ final class SnowstormTexture {
      * Finds the sprite for an area of the texture given in 0..1 coordinates, and writes its atlas coordinates
      * to {@code out} as (minU, minV, maxU, maxV).
      */
-    Sprite resolve(float u0, float v0, float u1, float v1, float[] out) {
-        SpriteAtlasTexture atlas = getAtlas();
-        Sprite sprite;
+    TextureAtlasSprite resolve(float u0, float v0, float u1, float v1, float[] out) {
+        TextureAtlas atlas = getAtlas();
+        TextureAtlasSprite sprite;
         if (this.bedrockAtlas) {
             // the cell holding the center of the area
             int column = (int) Math.floor((u0 + u1) * 0.5f * BedrockParticleAtlas.GRID);
@@ -90,7 +90,7 @@ final class SnowstormTexture {
                     DofusCraft.LOGGER.warn("Snowstorm effect {}: no Java sprite for cell ({}, {}) of {}, use your own texture in {}",
                             this.effectId, column, row, BedrockParticleAtlas.TEXTURE, PARTICLE_FOLDER);
                 }
-                id = MissingSprite.getMissingSpriteId();
+                id = MissingTextureAtlasSprite.getLocation();
             }
             sprite = atlas.getSprite(id);
             u0 = u0 * BedrockParticleAtlas.GRID - column;
@@ -101,14 +101,14 @@ final class SnowstormTexture {
             sprite = atlas.getSprite(this.resolveCustom(atlas));
         }
 
-        out[0] = sprite.getFrameU(u0);
-        out[1] = sprite.getFrameV(v0);
-        out[2] = sprite.getFrameU(u1);
-        out[3] = sprite.getFrameV(v1);
+        out[0] = sprite.getU(u0);
+        out[1] = sprite.getV(v0);
+        out[2] = sprite.getU(u1);
+        out[3] = sprite.getV(v1);
         return sprite;
     }
 
-    private Identifier resolveCustom(SpriteAtlasTexture atlas) {
+    private Identifier resolveCustom(TextureAtlas atlas) {
         if (this.resolved != null) {
             return this.resolved;
         }
@@ -123,17 +123,17 @@ final class SnowstormTexture {
             DofusCraft.LOGGER.warn("Snowstorm effect {}: texture '{}' not found in the particle atlas (tried {})",
                     this.effectId, this.texture, this.candidates);
         }
-        return MissingSprite.getMissingSpriteId();
+        return MissingTextureAtlasSprite.getLocation();
     }
 
-    private static boolean isMissing(Sprite sprite) {
-        return sprite.getContents().getId().equals(MissingSprite.getMissingSpriteId());
+    private static boolean isMissing(TextureAtlasSprite sprite) {
+        return sprite.contents().name().equals(MissingTextureAtlasSprite.getLocation());
     }
 
-    private static SpriteAtlasTexture getAtlas() {
+    private static TextureAtlas getAtlas() {
         if (atlas == null) {
             // created once by the particle manager and refilled on each resource reload
-            atlas = (SpriteAtlasTexture) MinecraftClient.getInstance().getTextureManager().getTexture(SpriteAtlasTexture.PARTICLE_ATLAS_TEXTURE);
+            atlas = (TextureAtlas) Minecraft.getInstance().getTextureManager().getTexture(TextureAtlas.LOCATION_PARTICLES);
         }
         return atlas;
     }

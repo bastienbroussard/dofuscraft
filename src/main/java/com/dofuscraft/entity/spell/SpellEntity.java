@@ -1,13 +1,13 @@
 package com.dofuscraft.entity.spell;
 
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.data.DataTracker;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.storage.ReadView;
-import net.minecraft.storage.WriteView;
-import net.minecraft.world.World;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 
 public class SpellEntity extends Entity {
     /**
@@ -16,7 +16,7 @@ public class SpellEntity extends Entity {
      */
     private final int lifetimeTicks;
 
-    public SpellEntity(EntityType<?> type, World world, int lifetimeTicks) {
+    public SpellEntity(EntityType<?> type, Level world, int lifetimeTicks) {
         super(type, world);
         this.lifetimeTicks = lifetimeTicks;
     }
@@ -26,25 +26,25 @@ public class SpellEntity extends Entity {
         super.tick();
 
         // particles already spawned by the spell keep living on the client after this
-        if (!this.getEntityWorld().isClient() && this.age >= this.lifetimeTicks) {
+        if (!this.level().isClientSide() && this.tickCount >= this.lifetimeTicks) {
             this.discard();
         }
     }
 
     @Override
-    protected void initDataTracker(DataTracker.Builder builder) {
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
     }
 
     @Override
-    public boolean damage(ServerWorld world, DamageSource source, float amount) {
+    public boolean hurtServer(ServerLevel world, DamageSource source, float amount) {
         return false;
     }
 
     @Override
-    protected void readCustomData(ReadView view) {
+    protected void readAdditionalSaveData(ValueInput view) {
     }
 
     @Override
-    protected void writeCustomData(WriteView view) {
+    protected void addAdditionalSaveData(ValueOutput view) {
     }
 }

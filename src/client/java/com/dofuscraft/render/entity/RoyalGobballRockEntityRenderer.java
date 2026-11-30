@@ -1,18 +1,18 @@
 package com.dofuscraft.render.entity;
 
 import com.dofuscraft.entity.RoyalGobballRockEntity;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.Blocks;
-import net.minecraft.client.render.OverlayTexture;
-import net.minecraft.client.render.command.OrderedRenderCommandQueue;
-import net.minecraft.client.render.entity.EntityRenderer;
-import net.minecraft.client.render.entity.EntityRendererFactory;
-import net.minecraft.client.render.entity.state.EntityRenderState;
-import net.minecraft.client.render.state.CameraRenderState;
-import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.util.math.RotationAxis;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.entity.EntityRenderer;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.state.CameraRenderState;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * The clod of earth thrown by the royal gobball: the block it was dug from with a stone stuck to it, tumbling.
@@ -24,11 +24,11 @@ public class RoyalGobballRockEntityRenderer extends EntityRenderer<RoyalGobballR
     private static final float TUMBLE_DEGREES_PER_TICK = 18;
 
     public static class State extends EntityRenderState {
-        BlockState block = Blocks.DIRT.getDefaultState();
+        BlockState block = Blocks.DIRT.defaultBlockState();
         float yaw;
     }
 
-    public RoyalGobballRockEntityRenderer(EntityRendererFactory.Context context) {
+    public RoyalGobballRockEntityRenderer(EntityRendererProvider.Context context) {
         super(context);
         this.shadowRadius = 0.35f;
     }
@@ -39,37 +39,37 @@ public class RoyalGobballRockEntityRenderer extends EntityRenderer<RoyalGobballR
     }
 
     @Override
-    public void updateRenderState(RoyalGobballRockEntity rock, State state, float tickDelta) {
-        super.updateRenderState(rock, state, tickDelta);
+    public void extractRenderState(RoyalGobballRockEntity rock, State state, float tickDelta) {
+        super.extractRenderState(rock, state, tickDelta);
         state.block = rock.getBlockState();
-        state.yaw = rock.getYaw();
+        state.yaw = rock.getYRot();
     }
 
     @Override
-    public void render(State state, MatrixStack matrices, OrderedRenderCommandQueue queue, CameraRenderState camera) {
-        float tumble = state.age * TUMBLE_DEGREES_PER_TICK;
-        matrices.push();
-        matrices.translate(0, state.height / 2, 0);
-        matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(state.yaw));
-        matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(tumble));
-        matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(tumble * 0.4f));
+    public void submit(State state, PoseStack matrices, SubmitNodeCollector queue, CameraRenderState camera) {
+        float tumble = state.ageInTicks * TUMBLE_DEGREES_PER_TICK;
+        matrices.pushPose();
+        matrices.translate(0, state.boundingBoxHeight / 2, 0);
+        matrices.mulPose(Axis.YP.rotationDegrees(state.yaw));
+        matrices.mulPose(Axis.XP.rotationDegrees(tumble));
+        matrices.mulPose(Axis.ZP.rotationDegrees(tumble * 0.4f));
 
-        matrices.push();
+        matrices.pushPose();
         matrices.scale(EARTH_SCALE, EARTH_SCALE, EARTH_SCALE);
         matrices.translate(-0.5, -0.5, -0.5);
-        queue.submitBlock(matrices, state.block, state.light, OverlayTexture.DEFAULT_UV, state.outlineColor);
-        matrices.pop();
+        queue.submitBlock(matrices, state.block, state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);
+        matrices.popPose();
 
         // a stone sticking out of the earth, so that it doesn't look like a plain block
-        matrices.push();
+        matrices.pushPose();
         matrices.translate(0.22, 0.2, -0.18);
-        matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(35));
+        matrices.mulPose(Axis.YP.rotationDegrees(35));
         matrices.scale(STONE_SCALE, STONE_SCALE, STONE_SCALE);
         matrices.translate(-0.5, -0.5, -0.5);
-        queue.submitBlock(matrices, Blocks.COBBLESTONE.getDefaultState(), state.light, OverlayTexture.DEFAULT_UV, state.outlineColor);
-        matrices.pop();
+        queue.submitBlock(matrices, Blocks.COBBLESTONE.defaultBlockState(), state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);
+        matrices.popPose();
 
-        matrices.pop();
-        super.render(state, matrices, queue, camera);
+        matrices.popPose();
+        super.submit(state, matrices, queue, camera);
     }
 }

@@ -23,7 +23,7 @@ public class WaitBehavior extends Behavior {
     public void start(DofusMobEntity entity) {
         super.start(entity);
 
-        int delay = entity.getRandom().nextBetween(this.minDelay, this.maxDelay);
+        int delay = entity.getRandom().nextIntBetweenInclusive(this.minDelay, this.maxDelay);
         entity.setDelayedEvent(delay, () -> this.stop(entity));
     }
 }

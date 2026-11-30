@@ -2,13 +2,13 @@ package com.dofuscraft.registry;
 
 import com.dofuscraft.*;
 import com.dofuscraft.entity.spell.RetreatArrowEntity;
-import net.minecraft.item.Item;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
-import net.minecraft.registry.RegistryKey;
-import net.minecraft.registry.RegistryKeys;
-import net.minecraft.sound.SoundEvents;
-import net.minecraft.util.Identifier;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.item.Item;
 
 import java.util.Arrays;
 import java.util.function.Function;
@@ -22,7 +22,7 @@ public class DofusItemRegistry {
                     new EquipmentEffect(Characteristic.VITALITY, 16, 20),
                     new EquipmentEffect(Characteristic.EARTH_DAMAGE, 1, 1)
             ),
-            SoundEvents.ITEM_ARMOR_EQUIP_LEATHER));
+            SoundEvents.ARMOR_EQUIP_LEATHER));
     public static final DofusEquipmentItem RED_PIWI_HAT = register("red_piwi_hat", settings -> new DofusEquipmentItem(settings,
             DofusEquipmentType.HAT,
             12,
@@ -30,7 +30,7 @@ public class DofusItemRegistry {
                     new EquipmentEffect(Characteristic.WISDOM, 7, 10),
                     new EquipmentEffect(Characteristic.FIRE_DAMAGE, 1, 1)
             ),
-            SoundEvents.ITEM_ARMOR_EQUIP_LEATHER));
+            SoundEvents.ARMOR_EQUIP_LEATHER));
     public static final DofusEquipmentItem BLUE_PIWI_HAT = register("blue_piwi_hat", settings -> new DofusEquipmentItem(settings,
             DofusEquipmentType.HAT,
             11,
@@ -38,7 +38,7 @@ public class DofusItemRegistry {
                     new EquipmentEffect(Characteristic.CHANCE, 16, 20),
                     new EquipmentEffect(Characteristic.CRITICAL, 2, 3)
             ),
-            SoundEvents.ITEM_ARMOR_EQUIP_LEATHER));
+            SoundEvents.ARMOR_EQUIP_LEATHER));
     public static final DofusEquipmentItem GREEN_PIWI_HAT = register("green_piwi_hat", settings -> new DofusEquipmentItem(settings,
             DofusEquipmentType.HAT,
             8,
@@ -46,7 +46,7 @@ public class DofusItemRegistry {
                     new EquipmentEffect(Characteristic.VITALITY, 16, 20),
                     new EquipmentEffect(Characteristic.SUMMON, 1, 1)
             ),
-            SoundEvents.ITEM_ARMOR_EQUIP_LEATHER));
+            SoundEvents.ARMOR_EQUIP_LEATHER));
 
     // capes
     public static final DofusEquipmentItem YELLOW_PIWI_CAPE = register("yellow_piwi_cape", settings -> new DofusEquipmentItem(settings,
@@ -56,7 +56,7 @@ public class DofusItemRegistry {
                     new EquipmentEffect(Characteristic.STRENGTH, 16, 20),
                     new EquipmentEffect(Characteristic.EARTH_DAMAGE, 1, 1)
             ),
-            SoundEvents.ITEM_ARMOR_EQUIP_LEATHER));
+            SoundEvents.ARMOR_EQUIP_LEATHER));
     public static final DofusEquipmentItem RED_PIWI_CAPE = register("red_piwi_cape", settings -> new DofusEquipmentItem(settings,
             DofusEquipmentType.CLOAK,
             8,
@@ -64,7 +64,7 @@ public class DofusItemRegistry {
                     new EquipmentEffect(Characteristic.VITALITY, 16, 20),
                     new EquipmentEffect(Characteristic.SUMMON, 1, 1)
             ),
-            SoundEvents.ITEM_ARMOR_EQUIP_LEATHER));
+            SoundEvents.ARMOR_EQUIP_LEATHER));
     public static final DofusEquipmentItem BLUE_PIWI_CAPE = register("blue_piwi_cape", settings -> new DofusEquipmentItem(settings,
             DofusEquipmentType.CLOAK,
             7,
@@ -72,7 +72,7 @@ public class DofusItemRegistry {
                     new EquipmentEffect(Characteristic.VITALITY, 16, 20),
                     new EquipmentEffect(Characteristic.WATER_DAMAGE, 1, 1)
             ),
-            SoundEvents.ITEM_ARMOR_EQUIP_LEATHER));
+            SoundEvents.ARMOR_EQUIP_LEATHER));
     public static final DofusEquipmentItem GREEN_PIWI_CAPE = register("green_piwi_cape", settings -> new DofusEquipmentItem(settings,
             DofusEquipmentType.CLOAK,
             10,
@@ -80,7 +80,7 @@ public class DofusItemRegistry {
                     new EquipmentEffect(Characteristic.AGILITY, 16, 20),
                     new EquipmentEffect(Characteristic.VITALITY, 16, 20)
             ),
-            SoundEvents.ITEM_ARMOR_EQUIP_LEATHER));
+            SoundEvents.ARMOR_EQUIP_LEATHER));
 
     // amulets
     public static final DofusEquipmentItem YELLOW_PIWI_AMULET = register("yellow_piwi_amulet", settings -> new DofusEquipmentItem(settings,
@@ -90,7 +90,7 @@ public class DofusItemRegistry {
                     new EquipmentEffect(Characteristic.WISDOM, 7, 10),
                     new EquipmentEffect(Characteristic.EARTH_DAMAGE, 1, 1)
             ),
-            SoundEvents.ITEM_ARMOR_EQUIP_GOLD));
+            SoundEvents.ARMOR_EQUIP_GOLD));
     public static final DofusEquipmentItem RED_PIWI_AMULET = register("red_piwi_amulet", settings -> new DofusEquipmentItem(settings,
             DofusEquipmentType.AMULET,
             11,
@@ -98,7 +98,7 @@ public class DofusItemRegistry {
                     new EquipmentEffect(Characteristic.INTELLIGENCE, 16, 20),
                     new EquipmentEffect(Characteristic.CRITICAL, 2, 3)
             ),
-            SoundEvents.ITEM_ARMOR_EQUIP_GOLD));
+            SoundEvents.ARMOR_EQUIP_GOLD));
     public static final DofusEquipmentItem BLUE_PIWI_AMULET = register("blue_piwi_amulet", settings -> new DofusEquipmentItem(settings,
             DofusEquipmentType.AMULET,
             10,
@@ -106,7 +106,7 @@ public class DofusItemRegistry {
                     new EquipmentEffect(Characteristic.CHANCE, 16, 20),
                     new EquipmentEffect(Characteristic.VITALITY, 16, 20)
             ),
-            SoundEvents.ITEM_ARMOR_EQUIP_GOLD));
+            SoundEvents.ARMOR_EQUIP_GOLD));
     public static final DofusEquipmentItem GREEN_PIWI_AMULET = register("green_piwi_amulet", settings -> new DofusEquipmentItem(settings,
             DofusEquipmentType.AMULET,
             7,
@@ -114,7 +114,7 @@ public class DofusItemRegistry {
                     new EquipmentEffect(Characteristic.VITALITY, 16, 20),
                     new EquipmentEffect(Characteristic.AIR_DAMAGE, 1, 1)
             ),
-            SoundEvents.ITEM_ARMOR_EQUIP_GOLD));
+            SoundEvents.ARMOR_EQUIP_GOLD));
 
     // rings
     public static final DofusEquipmentItem YELLOW_PIWI_RING = register("yellow_piwi_ring", settings -> new DofusEquipmentItem(settings,
@@ -124,7 +124,7 @@ public class DofusItemRegistry {
                     new EquipmentEffect(Characteristic.STRENGTH, 16, 20),
                     new EquipmentEffect(Characteristic.CRITICAL, 2, 3)
             ),
-            SoundEvents.ITEM_ARMOR_EQUIP_GOLD));
+            SoundEvents.ARMOR_EQUIP_GOLD));
     public static final DofusEquipmentItem RED_PIWI_RING = register("red_piwi_ring", settings -> new DofusEquipmentItem(settings,
             DofusEquipmentType.RING,
             10,
@@ -132,7 +132,7 @@ public class DofusItemRegistry {
                     new EquipmentEffect(Characteristic.INTELLIGENCE, 16, 20),
                     new EquipmentEffect(Characteristic.VITALITY, 16, 20)
             ),
-            SoundEvents.ITEM_ARMOR_EQUIP_GOLD));
+            SoundEvents.ARMOR_EQUIP_GOLD));
     public static final DofusEquipmentItem BLUE_PIWI_RING = register("blue_piwi_ring", settings -> new DofusEquipmentItem(settings,
             DofusEquipmentType.RING,
             9,
@@ -140,7 +140,7 @@ public class DofusItemRegistry {
                     new EquipmentEffect(Characteristic.CHANCE, 16, 20),
                     new EquipmentEffect(Characteristic.WATER_DAMAGE, 1, 1)
             ),
-            SoundEvents.ITEM_ARMOR_EQUIP_GOLD));
+            SoundEvents.ARMOR_EQUIP_GOLD));
     public static final DofusEquipmentItem GREEN_PIWI_RING = register("green_piwi_ring", settings -> new DofusEquipmentItem(settings,
             DofusEquipmentType.RING,
             12,
@@ -148,7 +148,7 @@ public class DofusItemRegistry {
                     new EquipmentEffect(Characteristic.WISDOM, 7, 10),
                     new EquipmentEffect(Characteristic.AIR_DAMAGE, 1, 1)
             ),
-            SoundEvents.ITEM_ARMOR_EQUIP_GOLD));
+            SoundEvents.ARMOR_EQUIP_GOLD));
 
     // belts
     public static final DofusEquipmentItem YELLOW_PIWI_BELT = register("yellow_piwi_belt", settings -> new DofusEquipmentItem(settings,
@@ -158,7 +158,7 @@ public class DofusItemRegistry {
                     new EquipmentEffect(Characteristic.VITALITY, 16, 20),
                     new EquipmentEffect(Characteristic.SUMMON, 1, 1)
             ),
-            SoundEvents.ITEM_ARMOR_EQUIP_LEATHER));
+            SoundEvents.ARMOR_EQUIP_LEATHER));
     public static final DofusEquipmentItem RED_PIWI_BELT = register("red_piwi_belt", settings -> new DofusEquipmentItem(settings,
             DofusEquipmentType.BELT,
             7,
@@ -166,7 +166,7 @@ public class DofusItemRegistry {
                     new EquipmentEffect(Characteristic.VITALITY, 16, 20),
                     new EquipmentEffect(Characteristic.FIRE_DAMAGE, 1, 1)
             ),
-            SoundEvents.ITEM_ARMOR_EQUIP_LEATHER));
+            SoundEvents.ARMOR_EQUIP_LEATHER));
     public static final DofusEquipmentItem BLUE_PIWI_BELT = register("blue_piwi_belt", settings -> new DofusEquipmentItem(settings,
             DofusEquipmentType.BELT,
             12,
@@ -174,7 +174,7 @@ public class DofusItemRegistry {
                     new EquipmentEffect(Characteristic.WISDOM, 7, 10),
                     new EquipmentEffect(Characteristic.WATER_DAMAGE, 1, 1)
             ),
-            SoundEvents.ITEM_ARMOR_EQUIP_LEATHER));
+            SoundEvents.ARMOR_EQUIP_LEATHER));
     public static final DofusEquipmentItem GREEN_PIWI_BELT = register("green_piwi_belt", settings -> new DofusEquipmentItem(settings,
             DofusEquipmentType.BELT,
             9,
@@ -182,7 +182,7 @@ public class DofusItemRegistry {
                     new EquipmentEffect(Characteristic.AGILITY, 16, 20),
                     new EquipmentEffect(Characteristic.AIR_DAMAGE, 1, 1)
             ),
-            SoundEvents.ITEM_ARMOR_EQUIP_LEATHER));
+            SoundEvents.ARMOR_EQUIP_LEATHER));
 
     // boots
     public static final DofusEquipmentItem YELLOW_PIWI_SANDALS = register("yellow_piwi_sandals", settings -> new DofusEquipmentItem(settings,
@@ -192,7 +192,7 @@ public class DofusItemRegistry {
                     new EquipmentEffect(Characteristic.STRENGTH, 16, 20),
                     new EquipmentEffect(Characteristic.VITALITY, 16, 20)
             ),
-            SoundEvents.ITEM_ARMOR_EQUIP_LEATHER));
+            SoundEvents.ARMOR_EQUIP_LEATHER));
     public static final DofusEquipmentItem RED_PIWI_SANDALS = register("red_piwi_sandals", settings -> new DofusEquipmentItem(settings,
             DofusEquipmentType.BOOTS,
             9,
@@ -200,7 +200,7 @@ public class DofusItemRegistry {
                     new EquipmentEffect(Characteristic.INTELLIGENCE, 16, 20),
                     new EquipmentEffect(Characteristic.FIRE_DAMAGE, 1, 1)
             ),
-            SoundEvents.ITEM_ARMOR_EQUIP_LEATHER));
+            SoundEvents.ARMOR_EQUIP_LEATHER));
     public static final DofusEquipmentItem BLUE_PIWI_SANDALS = register("blue_piwi_sandals", settings -> new DofusEquipmentItem(settings,
             DofusEquipmentType.BOOTS,
             8,
@@ -208,7 +208,7 @@ public class DofusItemRegistry {
                     new EquipmentEffect(Characteristic.VITALITY, 16, 20),
                     new EquipmentEffect(Characteristic.SUMMON, 1, 1)
             ),
-            SoundEvents.ITEM_ARMOR_EQUIP_LEATHER));
+            SoundEvents.ARMOR_EQUIP_LEATHER));
     public static final DofusEquipmentItem GREEN_PIWI_SANDALS = register("green_piwi_sandals", settings -> new DofusEquipmentItem(settings,
             DofusEquipmentType.BOOTS,
             11,
@@ -216,7 +216,7 @@ public class DofusItemRegistry {
                     new EquipmentEffect(Characteristic.AGILITY, 16, 20),
                     new EquipmentEffect(Characteristic.CRITICAL, 2, 3)
             ),
-            SoundEvents.ITEM_ARMOR_EQUIP_LEATHER));
+            SoundEvents.ARMOR_EQUIP_LEATHER));
 
     // drops
     public static final Item YELLOW_PIWI_FEATHER = register("yellow_piwi_feather", Item::new);
@@ -238,8 +238,8 @@ public class DofusItemRegistry {
     }
 
     // the settings given to an item know its id, which it needs from its constructor on
-    private static <T extends Item> T register(String name, Function<Item.Settings, T> factory) {
-        RegistryKey<Item> key = RegistryKey.of(RegistryKeys.ITEM, Identifier.of(DofusCraft.MOD_ID, name));
-        return Registry.register(Registries.ITEM, key, factory.apply(new Item.Settings().registryKey(key)));
+    private static <T extends Item> T register(String name, Function<Item.Properties, T> factory) {
+        ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(DofusCraft.MOD_ID, name));
+        return Registry.register(BuiltInRegistries.ITEM, key, factory.apply(new Item.Properties().setId(key)));
     }
 }

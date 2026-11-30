@@ -3,7 +3,7 @@ package com.dofuscraft.particle.snowstorm;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.util.Identifier;
+import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -51,7 +51,7 @@ final class BedrockParticleAtlas {
     }
 
     private static void cell(int column, int row, String sprite) {
-        CELLS.put(row * GRID + column, Identifier.of("minecraft", sprite));
+        CELLS.put(row * GRID + column, Identifier.fromNamespaceAndPath("minecraft", sprite));
     }
 
     private static void sequence(int column, int row, String prefix, int count) {

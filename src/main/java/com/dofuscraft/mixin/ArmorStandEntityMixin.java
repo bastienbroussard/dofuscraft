@@ -3,16 +3,16 @@ package com.dofuscraft.mixin;
 import com.dofuscraft.DofusEquipment;
 import com.dofuscraft.DofusEquipmentItem;
 import com.dofuscraft.DofusEquipmentType;
-import net.minecraft.block.Block;
-import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.decoration.ArmorStandEntity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.ActionResult;
-import net.minecraft.util.Hand;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.event.GameEvent;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -21,18 +21,18 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-@Mixin(ArmorStandEntity.class)
+@Mixin(ArmorStand.class)
 public abstract class ArmorStandEntityMixin {
     @Shadow public abstract void setShowArms(boolean showArms);
 
     @Inject(at = @At("HEAD"), method = "interactAt", cancellable = true)
-    public void interactAt(PlayerEntity player, Vec3d hitPos, Hand hand, CallbackInfoReturnable<ActionResult> callback) {
-        if (hand != Hand.MAIN_HAND) {
-            callback.setReturnValue(ActionResult.PASS);
+    public void interactAt(Player player, Vec3 hitPos, InteractionHand hand, CallbackInfoReturnable<InteractionResult> callback) {
+        if (hand != InteractionHand.MAIN_HAND) {
+            callback.setReturnValue(InteractionResult.PASS);
             return;
         }
 
-        ItemStack itemStack = player.getStackInHand(hand);
+        ItemStack itemStack = player.getItemInHand(hand);
         if (itemStack.isEmpty()) {
             // hand is empty: try to retrieve armor from armor stand
             var potentialTypes = this.dofusCraft$getArmorItemFromHitPos(hitPos);
@@ -44,29 +44,29 @@ public abstract class ArmorStandEntityMixin {
                     break;
                 }
             }
-            callback.setReturnValue(unequipped ? ActionResult.SUCCESS : ActionResult.FAIL);
+            callback.setReturnValue(unequipped ? InteractionResult.SUCCESS : InteractionResult.FAIL);
         } else {
             // hand contains something: try to put armor in hand onto armor stand
             var item = itemStack.getItem();
             if (item instanceof DofusEquipmentItem equipmentItem) {
                 if (!DofusEquipment.get(this.dofusCraft$self(), equipmentItem.getType().getId()).isEmpty()) {
                     // armor stand does already have an item of this type
-                    callback.setReturnValue(ActionResult.FAIL);
+                    callback.setReturnValue(InteractionResult.FAIL);
                 }
                 else {
                     // armor stand does not have an item of this type: we can safely equip it
                     this.dofusCraft$equip(player, equipmentItem.getType(), itemStack);
-                    callback.setReturnValue(ActionResult.SUCCESS);
+                    callback.setReturnValue(InteractionResult.SUCCESS);
                 }
             } else {
                 // item in hand is not an equipment item: does nothing
-                callback.setReturnValue(ActionResult.FAIL);
+                callback.setReturnValue(InteractionResult.FAIL);
             }
         }
     }
 
     @Unique
-    private DofusEquipmentType[] dofusCraft$getArmorItemFromHitPos(Vec3d hitPos) {
+    private DofusEquipmentType[] dofusCraft$getArmorItemFromHitPos(Vec3 hitPos) {
         if (hitPos.y < 0.6) {
             return new DofusEquipmentType[] { DofusEquipmentType.BOOTS };
         }
@@ -82,7 +82,7 @@ public abstract class ArmorStandEntityMixin {
     }
 
     @Unique
-    private void dofusCraft$equip(PlayerEntity player, DofusEquipmentType equipmentType, ItemStack handStack) {
+    private void dofusCraft$equip(Player player, DofusEquipmentType equipmentType, ItemStack handStack) {
         // put item on armor stand
         var item = (DofusEquipmentItem) handStack.getItem();
         DofusEquipment.set(this.dofusCraft$self(), equipmentType.getId(), handStack);
@@ -93,19 +93,19 @@ public abstract class ArmorStandEntityMixin {
         }
 
         // remove item from player hand
-        player.setStackInHand(Hand.MAIN_HAND, ItemStack.EMPTY);
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
 
         // play sound an emit game event
-        var entity = ((ArmorStandEntity)(Object)this);
-        if (!entity.getEntityWorld().isClient() && !entity.isSpectator()) {
-            entity.getEntityWorld().playSound(null, entity.getX(), entity.getY(), entity.getZ(),
-                    item.getEquipSound(), entity.getSoundCategory(), 1.0f, 1.0f);
-            entity.emitGameEvent(GameEvent.EQUIP);
+        var entity = ((ArmorStand)(Object)this);
+        if (!entity.level().isClientSide() && !entity.isSpectator()) {
+            entity.level().playSound(null, entity.getX(), entity.getY(), entity.getZ(),
+                    item.getEquipSound(), entity.getSoundSource(), 1.0f, 1.0f);
+            entity.gameEvent(GameEvent.EQUIP);
         }
     }
 
     @Unique
-    private void dofusCraft$unequip(PlayerEntity player, DofusEquipmentType equipmentType, ItemStack handStack) {
+    private void dofusCraft$unequip(Player player, DofusEquipmentType equipmentType, ItemStack handStack) {
         // remove item from armor stand
         var armorStandStack = DofusEquipment.get(this.dofusCraft$self(), equipmentType.getId());
         DofusEquipment.set(this.dofusCraft$self(), equipmentType.getId(), handStack);
@@ -116,22 +116,22 @@ public abstract class ArmorStandEntityMixin {
         }
 
         // add item to player hand
-        player.setStackInHand(Hand.MAIN_HAND, armorStandStack);
+        player.setItemInHand(InteractionHand.MAIN_HAND, armorStandStack);
 
         // emit game event
-        var entity = ((ArmorStandEntity)(Object)this);
-        entity.emitGameEvent(GameEvent.UNEQUIP);
+        var entity = ((ArmorStand)(Object)this);
+        entity.gameEvent(GameEvent.UNEQUIP);
     }
 
     // its Dofus equipment drops when it breaks, like its armor
-    @Inject(at = @At("TAIL"), method = "onBreak")
-    private void dofusCraft$dropEquipment(ServerWorld world, DamageSource damageSource, CallbackInfo callback) {
+    @Inject(at = @At("TAIL"), method = "brokenByAnything")
+    private void dofusCraft$dropEquipment(ServerLevel world, DamageSource damageSource, CallbackInfo callback) {
         var entity = this.dofusCraft$self();
-        DofusEquipment.takeAll(entity, stack -> Block.dropStack(entity.getEntityWorld(), entity.getBlockPos().up(), stack));
+        DofusEquipment.takeAll(entity, stack -> Block.popResource(entity.level(), entity.blockPosition().above(), stack));
     }
 
     @Unique
-    private ArmorStandEntity dofusCraft$self() {
-        return (ArmorStandEntity) (Object) this;
+    private ArmorStand dofusCraft$self() {
+        return (ArmorStand) (Object) this;
     }
 }

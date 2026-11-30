@@ -5,34 +5,32 @@ import com.dofuscraft.entity.ai.EntityEvent;
 import com.dofuscraft.entity.ai.EntityState;
 import com.dofuscraft.entity.ai.MemoryCell;
 import com.dofuscraft.registry.DofusTrackedDataHandlerRegistry;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.ai.brain.MemoryModuleType;
-import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.data.DataTracker;
-import net.minecraft.entity.data.TrackedData;
-import net.minecraft.entity.mob.PathAwareEntity;
-import net.minecraft.predicate.entity.EntityPredicates;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.World;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.EntitySelector;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 
-public abstract class DofusMobEntity extends PathAwareEntity {
-    public static final TrackedData<EntityState> STATE;
+public abstract class DofusMobEntity extends PathfinderMob {
+    public static final EntityDataAccessor<EntityState> STATE;
 
     protected final DofusEntityBrain brain = new DofusEntityBrain(this);
     private final List<EntityEvent> events = new ArrayList<>();
 
-    protected DofusMobEntity(EntityType<? extends DofusMobEntity> entityType, World world) {
+    protected DofusMobEntity(EntityType<? extends DofusMobEntity> entityType, Level world) {
         super(entityType, world);
 
-        if (!world.isClient()) {
+        if (!world.isClientSide()) {
             this.initBrain();
         }
     }
@@ -42,12 +40,12 @@ public abstract class DofusMobEntity extends PathAwareEntity {
         super.tick();
 
         // handle ai
-        if (!this.getEntityWorld().isClient()) {
+        if (!this.level().isClientSide()) {
             this.brain.tick();
         }
 
         // handle events
-        if (!this.getEntityWorld().isClient()) {
+        if (!this.level().isClientSide()) {
             var triggeredEvents = new ArrayList<EntityEvent>();
 
             for (var event : this.events) {
@@ -63,9 +61,9 @@ public abstract class DofusMobEntity extends PathAwareEntity {
     }
 
     @Override
-    protected void initDataTracker(DataTracker.Builder builder) {
-        super.initDataTracker(builder);
-        builder.add(STATE, EntityState.IDLING);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(STATE, EntityState.IDLING);
     }
 
     protected void initBrain() {
@@ -82,17 +80,17 @@ public abstract class DofusMobEntity extends PathAwareEntity {
 
     /** Turns the whole mob, body and head, to this yaw in degrees. */
     public void setFacing(float yaw) {
-        this.setYaw(yaw);
-        this.setBodyYaw(yaw);
-        this.setHeadYaw(yaw);
+        this.setYRot(yaw);
+        this.setYBodyRot(yaw);
+        this.setYHeadRot(yaw);
     }
 
-    /** The yaw in degrees of a horizontal direction, the opposite of {@code Vec3d.fromPolar(0, yaw)}. */
-    public static float yawOf(Vec3d direction) {
+    /** The yaw in degrees of a horizontal direction, the opposite of {@code Vec3.directionFromRotation(0, yaw)}. */
+    public static float yawOf(Vec3 direction) {
         return (float) Math.toDegrees(Math.atan2(direction.z, direction.x)) - 90f;
     }
 
-    public static float yawTowards(Vec3d from, Vec3d to) {
+    public static float yawTowards(Vec3 from, Vec3 to) {
         return yawOf(to.subtract(from));
     }
 
@@ -103,9 +101,9 @@ public abstract class DofusMobEntity extends PathAwareEntity {
     @Nullable
     public LivingEntity getValidAttackTarget(double maxDistance) {
         if (this.brain.getMemory(MemoryCell.ATTACK_TARGET) instanceof LivingEntity target
-                && target.isAlive() && target.getEntityWorld() == this.getEntityWorld()
-                && EntityPredicates.EXCEPT_CREATIVE_OR_SPECTATOR.test(target)
-                && target.squaredDistanceTo(this) <= maxDistance * maxDistance) {
+                && target.isAlive() && target.level() == this.level()
+                && EntitySelector.NO_CREATIVE_OR_SPECTATOR.test(target)
+                && target.distanceToSqr(this) <= maxDistance * maxDistance) {
             return target;
         }
         this.brain.setMemory(MemoryCell.ATTACK_TARGET, null);
@@ -113,19 +111,19 @@ public abstract class DofusMobEntity extends PathAwareEntity {
     }
 
     @Override
-    public boolean damage(ServerWorld world, DamageSource source, float amount) {
+    public boolean hurtServer(ServerLevel world, DamageSource source, float amount) {
         // mobs that can't fight back yet (no APPROACHING behavior) keep doing what they do
-        if (this.dataTracker.get(STATE) == EntityState.IDLING && this.brain.hasBehavior(EntityState.APPROACHING)) {
-            if (source.getAttacker() instanceof LivingEntity attacker && attacker.isAlive() && attacker.getEntityWorld() == this.getEntityWorld()) {
+        if (this.entityData.get(STATE) == EntityState.IDLING && this.brain.hasBehavior(EntityState.APPROACHING)) {
+            if (source.getEntity() instanceof LivingEntity attacker && attacker.isAlive() && attacker.level() == this.level()) {
                 this.brain.setMemory(MemoryCell.ATTACK_TARGET, attacker);
-                this.dataTracker.set(STATE, EntityState.APPROACHING);
+                this.entityData.set(STATE, EntityState.APPROACHING);
             }
         }
 
-        return super.damage(world, source, amount);
+        return super.hurtServer(world, source, amount);
     }
 
     static {
-        STATE = DataTracker.registerData(DofusMobEntity.class, DofusTrackedDataHandlerRegistry.STATE);
+        STATE = SynchedEntityData.defineId(DofusMobEntity.class, DofusTrackedDataHandlerRegistry.STATE);
     }
 }

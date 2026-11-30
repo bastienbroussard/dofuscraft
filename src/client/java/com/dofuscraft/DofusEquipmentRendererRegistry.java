@@ -5,7 +5,7 @@ import com.dofuscraft.render.entity.DofusEquipmentRenderer;
 import com.dofuscraft.render.entity.model.equipment.*;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.item.Item;
+import net.minecraft.world.item.Item;
 
 import java.util.*;
 
@@ -16,71 +16,71 @@ public class DofusEquipmentRendererRegistry {
     public static void registerAll() {
         // hats
         register(DofusItemRegistry.YELLOW_PIWI_HAT, new DofusEquipmentRenderer(
-                "yellow_piwi_hat", () -> new PiwiHatModel(PiwiHatModel.getTexturedModelData().createModel())));
+                "yellow_piwi_hat", () -> new PiwiHatModel(PiwiHatModel.getTexturedModelData().bakeRoot())));
         register(DofusItemRegistry.RED_PIWI_HAT, new DofusEquipmentRenderer(
-                "red_piwi_hat", () -> new PiwiHatModel(PiwiHatModel.getTexturedModelData().createModel())));
+                "red_piwi_hat", () -> new PiwiHatModel(PiwiHatModel.getTexturedModelData().bakeRoot())));
         register(DofusItemRegistry.BLUE_PIWI_HAT, new DofusEquipmentRenderer(
-                "blue_piwi_hat", () -> new PiwiHatModel(PiwiHatModel.getTexturedModelData().createModel())));
+                "blue_piwi_hat", () -> new PiwiHatModel(PiwiHatModel.getTexturedModelData().bakeRoot())));
         register(DofusItemRegistry.GREEN_PIWI_HAT, new DofusEquipmentRenderer(
-                "green_piwi_hat", () -> new PiwiHatModel(PiwiHatModel.getTexturedModelData().createModel())));
+                "green_piwi_hat", () -> new PiwiHatModel(PiwiHatModel.getTexturedModelData().bakeRoot())));
 
         // cloaks
         register(DofusItemRegistry.YELLOW_PIWI_CAPE, new DofusEquipmentRenderer(
-                "yellow_piwi_cape", () -> new PiwiCapeModel(PiwiCapeModel.getTexturedModelData().createModel())));
+                "yellow_piwi_cape", () -> new PiwiCapeModel(PiwiCapeModel.getTexturedModelData().bakeRoot())));
         register(DofusItemRegistry.RED_PIWI_CAPE, new DofusEquipmentRenderer(
-                "red_piwi_cape", () -> new PiwiCapeModel(PiwiCapeModel.getTexturedModelData().createModel())));
+                "red_piwi_cape", () -> new PiwiCapeModel(PiwiCapeModel.getTexturedModelData().bakeRoot())));
         register(DofusItemRegistry.BLUE_PIWI_CAPE, new DofusEquipmentRenderer(
-                "blue_piwi_cape", () -> new PiwiCapeModel(PiwiCapeModel.getTexturedModelData().createModel())));
+                "blue_piwi_cape", () -> new PiwiCapeModel(PiwiCapeModel.getTexturedModelData().bakeRoot())));
         register(DofusItemRegistry.GREEN_PIWI_CAPE, new DofusEquipmentRenderer(
-                "green_piwi_cape", () -> new PiwiCapeModel(PiwiCapeModel.getTexturedModelData().createModel())));
+                "green_piwi_cape", () -> new PiwiCapeModel(PiwiCapeModel.getTexturedModelData().bakeRoot())));
 
         // amulets
         register(DofusItemRegistry.YELLOW_PIWI_AMULET, new DofusEquipmentRenderer(
-                "yellow_piwi_amulet", () -> new PiwiAmuletModel(PiwiAmuletModel.getTexturedModelData().createModel())));
+                "yellow_piwi_amulet", () -> new PiwiAmuletModel(PiwiAmuletModel.getTexturedModelData().bakeRoot())));
         register(DofusItemRegistry.RED_PIWI_AMULET, new DofusEquipmentRenderer(
-                "red_piwi_amulet", () -> new PiwiAmuletModel(PiwiAmuletModel.getTexturedModelData().createModel())));
+                "red_piwi_amulet", () -> new PiwiAmuletModel(PiwiAmuletModel.getTexturedModelData().bakeRoot())));
         register(DofusItemRegistry.BLUE_PIWI_AMULET, new DofusEquipmentRenderer(
-                "blue_piwi_amulet", () -> new PiwiAmuletModel(PiwiAmuletModel.getTexturedModelData().createModel())));
+                "blue_piwi_amulet", () -> new PiwiAmuletModel(PiwiAmuletModel.getTexturedModelData().bakeRoot())));
         register(DofusItemRegistry.GREEN_PIWI_AMULET, new DofusEquipmentRenderer(
-                "green_piwi_amulet", () -> new PiwiAmuletModel(PiwiAmuletModel.getTexturedModelData().createModel())));
+                "green_piwi_amulet", () -> new PiwiAmuletModel(PiwiAmuletModel.getTexturedModelData().bakeRoot())));
 
         // rings
         register(DofusItemRegistry.YELLOW_PIWI_RING, new DofusEquipmentRenderer(
-                "yellow_piwi_ring", () -> new PiwiRingModel(PiwiRingModel.getTexturedModelData().createModel())));
+                "yellow_piwi_ring", () -> new PiwiRingModel(PiwiRingModel.getTexturedModelData().bakeRoot())));
         register(DofusItemRegistry.YELLOW_PIWI_RING, new DofusEquipmentRenderer(
-                "yellow_piwi_ring_slim", () -> new PiwiRingModel(PiwiRingModel.getSlimTexturedModelData().createModel())));
+                "yellow_piwi_ring_slim", () -> new PiwiRingModel(PiwiRingModel.getSlimTexturedModelData().bakeRoot())));
         register(DofusItemRegistry.RED_PIWI_RING, new DofusEquipmentRenderer(
-                "red_piwi_ring", () -> new PiwiRingModel(PiwiRingModel.getTexturedModelData().createModel())));
+                "red_piwi_ring", () -> new PiwiRingModel(PiwiRingModel.getTexturedModelData().bakeRoot())));
         register(DofusItemRegistry.RED_PIWI_RING, new DofusEquipmentRenderer(
-                "red_piwi_ring_slim", () -> new PiwiRingModel(PiwiRingModel.getSlimTexturedModelData().createModel())));
+                "red_piwi_ring_slim", () -> new PiwiRingModel(PiwiRingModel.getSlimTexturedModelData().bakeRoot())));
         register(DofusItemRegistry.BLUE_PIWI_RING, new DofusEquipmentRenderer(
-                "blue_piwi_ring", () -> new PiwiRingModel(PiwiRingModel.getTexturedModelData().createModel())));
+                "blue_piwi_ring", () -> new PiwiRingModel(PiwiRingModel.getTexturedModelData().bakeRoot())));
         register(DofusItemRegistry.BLUE_PIWI_RING, new DofusEquipmentRenderer(
-                "blue_piwi_ring_slim", () -> new PiwiRingModel(PiwiRingModel.getSlimTexturedModelData().createModel())));
+                "blue_piwi_ring_slim", () -> new PiwiRingModel(PiwiRingModel.getSlimTexturedModelData().bakeRoot())));
         register(DofusItemRegistry.GREEN_PIWI_RING, new DofusEquipmentRenderer(
-                "green_piwi_ring", () -> new PiwiRingModel(PiwiRingModel.getTexturedModelData().createModel())));
+                "green_piwi_ring", () -> new PiwiRingModel(PiwiRingModel.getTexturedModelData().bakeRoot())));
         register(DofusItemRegistry.GREEN_PIWI_RING, new DofusEquipmentRenderer(
-                "green_piwi_ring_slim", () -> new PiwiRingModel(PiwiRingModel.getSlimTexturedModelData().createModel())));
+                "green_piwi_ring_slim", () -> new PiwiRingModel(PiwiRingModel.getSlimTexturedModelData().bakeRoot())));
 
         // belts
         register(DofusItemRegistry.YELLOW_PIWI_BELT, new DofusEquipmentRenderer(
-                "yellow_piwi_belt", () -> new PiwiBeltModel(PiwiBeltModel.getTexturedModelData().createModel())));
+                "yellow_piwi_belt", () -> new PiwiBeltModel(PiwiBeltModel.getTexturedModelData().bakeRoot())));
         register(DofusItemRegistry.RED_PIWI_BELT, new DofusEquipmentRenderer(
-                "red_piwi_belt", () -> new PiwiBeltModel(PiwiBeltModel.getTexturedModelData().createModel())));
+                "red_piwi_belt", () -> new PiwiBeltModel(PiwiBeltModel.getTexturedModelData().bakeRoot())));
         register(DofusItemRegistry.BLUE_PIWI_BELT, new DofusEquipmentRenderer(
-                "blue_piwi_belt", () -> new PiwiBeltModel(PiwiBeltModel.getTexturedModelData().createModel())));
+                "blue_piwi_belt", () -> new PiwiBeltModel(PiwiBeltModel.getTexturedModelData().bakeRoot())));
         register(DofusItemRegistry.GREEN_PIWI_BELT, new DofusEquipmentRenderer(
-                "green_piwi_belt", () -> new PiwiBeltModel(PiwiBeltModel.getTexturedModelData().createModel())));
+                "green_piwi_belt", () -> new PiwiBeltModel(PiwiBeltModel.getTexturedModelData().bakeRoot())));
 
         // boots
         register(DofusItemRegistry.YELLOW_PIWI_SANDALS, new DofusEquipmentRenderer(
-                "yellow_piwi_sandals", () -> new PiwiSandalsModel(PiwiSandalsModel.getTexturedModelData().createModel())));
+                "yellow_piwi_sandals", () -> new PiwiSandalsModel(PiwiSandalsModel.getTexturedModelData().bakeRoot())));
         register(DofusItemRegistry.RED_PIWI_SANDALS, new DofusEquipmentRenderer(
-                "red_piwi_sandals", () -> new PiwiSandalsModel(PiwiSandalsModel.getTexturedModelData().createModel())));
+                "red_piwi_sandals", () -> new PiwiSandalsModel(PiwiSandalsModel.getTexturedModelData().bakeRoot())));
         register(DofusItemRegistry.BLUE_PIWI_SANDALS, new DofusEquipmentRenderer(
-                "blue_piwi_sandals", () -> new PiwiSandalsModel(PiwiSandalsModel.getTexturedModelData().createModel())));
+                "blue_piwi_sandals", () -> new PiwiSandalsModel(PiwiSandalsModel.getTexturedModelData().bakeRoot())));
         register(DofusItemRegistry.GREEN_PIWI_SANDALS, new DofusEquipmentRenderer(
-                "green_piwi_sandals", () -> new PiwiSandalsModel(PiwiSandalsModel.getTexturedModelData().createModel())));
+                "green_piwi_sandals", () -> new PiwiSandalsModel(PiwiSandalsModel.getTexturedModelData().bakeRoot())));
     }
 
     private static void register(Item item, DofusEquipmentRenderer renderer) {

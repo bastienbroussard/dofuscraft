@@ -3,11 +3,11 @@ package com.dofuscraft;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.inventory.Inventory;
-import net.minecraft.item.ItemStack;
-import net.minecraft.util.Identifier;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.Container;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -27,9 +27,9 @@ public final class DofusEquipment {
     // never changed in place but replaced by a new list, so that the change is saved and sent to the players around.
     // Kept on death with keepInventory: else dropped first, see PlayerEntityMixin
     public static final AttachmentType<List<ItemStack>> ATTACHMENT = AttachmentRegistry.create(
-            Identifier.of(DofusCraft.MOD_ID, "equipment"), builder -> builder
+            Identifier.fromNamespaceAndPath(DofusCraft.MOD_ID, "equipment"), builder -> builder
                     .persistent(ItemStack.OPTIONAL_CODEC.listOf())
-                    .syncWith(ItemStack.OPTIONAL_LIST_PACKET_CODEC, AttachmentSyncPredicate.all())
+                    .syncWith(ItemStack.OPTIONAL_LIST_STREAM_CODEC, AttachmentSyncPredicate.all())
                     .copyOnDeath());
 
     private DofusEquipment() {
@@ -65,13 +65,13 @@ public final class DofusEquipment {
     }
 
     /** The slots of an entity as an inventory, for the slots of a screen. */
-    public static Inventory inventory(LivingEntity entity) {
+    public static Container inventory(LivingEntity entity) {
         return new View(entity);
     }
 
-    private record View(LivingEntity entity) implements Inventory {
+    private record View(LivingEntity entity) implements Container {
         @Override
-        public int size() {
+        public int getContainerSize() {
             return SLOTS;
         }
 
@@ -82,12 +82,12 @@ public final class DofusEquipment {
         }
 
         @Override
-        public ItemStack getStack(int slot) {
+        public ItemStack getItem(int slot) {
             return get(this.entity, slot);
         }
 
         @Override
-        public ItemStack removeStack(int slot, int amount) {
+        public ItemStack removeItem(int slot, int amount) {
             ItemStack stack = get(this.entity, slot);
             if (stack.isEmpty() || amount <= 0) {
                 return ItemStack.EMPTY;
@@ -99,28 +99,28 @@ public final class DofusEquipment {
         }
 
         @Override
-        public ItemStack removeStack(int slot) {
+        public ItemStack removeItemNoUpdate(int slot) {
             ItemStack stack = get(this.entity, slot);
             set(this.entity, slot, ItemStack.EMPTY);
             return stack;
         }
 
         @Override
-        public void setStack(int slot, ItemStack stack) {
+        public void setItem(int slot, ItemStack stack) {
             set(this.entity, slot, stack);
         }
 
         @Override
-        public void markDirty() {
+        public void setChanged() {
         }
 
         @Override
-        public boolean canPlayerUse(PlayerEntity player) {
+        public boolean stillValid(Player player) {
             return true;
         }
 
         @Override
-        public void clear() {
+        public void clearContent() {
             this.entity.removeAttached(ATTACHMENT);
         }
     }

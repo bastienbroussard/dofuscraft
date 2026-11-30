@@ -43,7 +43,7 @@ public class DofusEntityBrain {
     }
 
     public void tick() {
-        var state = this.entity.getDataTracker().get(STATE);
+        var state = this.entity.getEntityData().get(STATE);
         var behavior = this.behaviors.get(state);
         var previousState = this.currentState;
         var stateChanged = previousState != state;
@@ -52,8 +52,8 @@ public class DofusEntityBrain {
 
         if (behavior == null) {
             // a state without behavior does nothing (e.g. an idle piwi): say it once per mob type, not every tick
-            if (stateChanged && WARNED_MISSING_BEHAVIORS.add(this.entity.getType().getUntranslatedName() + ":" + state)) {
-                DofusCraft.LOGGER.warn("No behavior for state {} of {}, it does nothing in this state", state, this.entity.getType().getUntranslatedName());
+            if (stateChanged && WARNED_MISSING_BEHAVIORS.add(this.entity.getType().toShortString() + ":" + state)) {
+                DofusCraft.LOGGER.warn("No behavior for state {} of {}, it does nothing in this state", state, this.entity.getType().toShortString());
             }
             return;
         }

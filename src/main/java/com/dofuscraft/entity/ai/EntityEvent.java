@@ -1,7 +1,5 @@
 package com.dofuscraft.entity.ai;
 
-import net.minecraft.entity.Entity;
-
 import java.util.function.Consumer;
 
 public class EntityEvent {

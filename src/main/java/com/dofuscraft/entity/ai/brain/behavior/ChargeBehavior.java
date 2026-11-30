@@ -3,17 +3,17 @@ package com.dofuscraft.entity.ai.brain.behavior;
 import com.dofuscraft.entity.DofusMobEntity;
 import com.dofuscraft.entity.ai.Behavior;
 import com.dofuscraft.entity.ai.MemoryCell;
-import net.minecraft.block.BlockRenderType;
-import net.minecraft.block.BlockState;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.attribute.EntityAttributes;
-import net.minecraft.particle.BlockStateParticleEffect;
-import net.minecraft.particle.ParticleTypes;
-import net.minecraft.predicate.entity.EntityPredicates;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.Vec3d;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.EntitySelector;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.level.block.RenderShape;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.HashSet;
@@ -54,8 +54,8 @@ public class ChargeBehavior extends Behavior {
 
     // the charge in progress
     private final Set<UUID> hitEntities = new HashSet<>();
-    private Vec3d direction = Vec3d.ZERO;
-    private Vec3d pushedDirection = Vec3d.ZERO;
+    private Vec3 direction = Vec3.ZERO;
+    private Vec3 pushedDirection = Vec3.ZERO;
     private int ticks;
     private int followThroughTicks;
     private boolean steering;
@@ -72,8 +72,8 @@ public class ChargeBehavior extends Behavior {
         this.ended = false;
 
         LivingEntity target = this.target(entity);
-        float yaw = target != null ? DofusMobEntity.yawTowards(entity.getEntityPos(), target.getEntityPos()) : entity.getYaw();
-        this.direction = Vec3d.fromPolar(0, yaw);
+        float yaw = target != null ? DofusMobEntity.yawTowards(entity.position(), target.position()) : entity.getYRot();
+        this.direction = Vec3.directionFromRotation(0, yaw);
         entity.getNavigation().stop();
         entity.setFacing(yaw);
         this.push(entity);
@@ -90,7 +90,7 @@ public class ChargeBehavior extends Behavior {
 
         // the mob moved at the start of this tick, with the speed given last tick
         if (this.ticks > 1 && entity.horizontalCollision) {
-            double progress = (entity.getX() - entity.lastX) * this.pushedDirection.x + (entity.getZ() - entity.lastZ) * this.pushedDirection.z;
+            double progress = (entity.getX() - entity.xo) * this.pushedDirection.x + (entity.getZ() - entity.zo) * this.pushedDirection.z;
             if (progress < this.speed * BUMP_PROGRESS) {
                 this.bump(entity);
                 return;
@@ -121,31 +121,31 @@ public class ChargeBehavior extends Behavior {
     }
 
     private void push(DofusMobEntity entity) {
-        entity.setVelocity(this.direction.x * this.speed, entity.getVelocity().y, this.direction.z * this.speed);
+        entity.setDeltaMovement(this.direction.x * this.speed, entity.getDeltaMovement().y, this.direction.z * this.speed);
         this.pushedDirection = this.direction;
     }
 
     /** Turns towards where the target is now, at most {@link #turnRate} degrees, until it got past it. */
     private void steer(DofusMobEntity entity, LivingEntity target) {
-        Vec3d toTarget = new Vec3d(target.getX() - entity.getX(), 0, target.getZ() - entity.getZ());
-        if (toTarget.lengthSquared() < 1e-4) {
+        Vec3 toTarget = new Vec3(target.getX() - entity.getX(), 0, target.getZ() - entity.getZ());
+        if (toTarget.lengthSqr() < 1e-4) {
             return;
         }
-        if (toTarget.dotProduct(this.direction) < 0) {
+        if (toTarget.dot(this.direction) < 0) {
             // behind it: missed, it doesn't turn around
             this.steering = false;
             return;
         }
-        float yaw = MathHelper.stepUnwrappedAngleTowards(DofusMobEntity.yawOf(this.direction), DofusMobEntity.yawOf(toTarget), this.turnRate);
-        this.direction = Vec3d.fromPolar(0, yaw);
+        float yaw = Mth.approachDegrees(DofusMobEntity.yawOf(this.direction), DofusMobEntity.yawOf(toTarget), this.turnRate);
+        this.direction = Vec3.directionFromRotation(0, yaw);
     }
 
     private void hitEntitiesInTheWay(DofusMobEntity entity, @Nullable LivingEntity target) {
-        var box = entity.getBoundingBox().expand(HIT_MARGIN, 0, HIT_MARGIN);
-        var victims = entity.getEntityWorld().getEntitiesByClass(LivingEntity.class, box, other -> other != entity && other.isAlive()
-                && EntityPredicates.EXCEPT_CREATIVE_OR_SPECTATOR.test(other) && !this.hitEntities.contains(other.getUuid()));
+        var box = entity.getBoundingBox().inflate(HIT_MARGIN, 0, HIT_MARGIN);
+        var victims = entity.level().getEntitiesOfClass(LivingEntity.class, box, other -> other != entity && other.isAlive()
+                && EntitySelector.NO_CREATIVE_OR_SPECTATOR.test(other) && !this.hitEntities.contains(other.getUUID()));
         for (LivingEntity victim : victims) {
-            this.hitEntities.add(victim.getUuid());
+            this.hitEntities.add(victim.getUUID());
             this.hit(entity, victim);
             if (victim == target) {
                 this.steering = false;
@@ -155,15 +155,15 @@ public class ChargeBehavior extends Behavior {
     }
 
     private void hit(DofusMobEntity entity, LivingEntity victim) {
-        victim.damage((ServerWorld) entity.getEntityWorld(), entity.getDamageSources().mobAttack(entity), this.damage);
+        victim.hurtServer((ServerLevel) entity.level(), entity.damageSources().mobAttack(entity), this.damage);
 
         // thrown forward and away from the charge, replacing the small knockback of the damage
-        Vec3d away = new Vec3d(victim.getX() - entity.getX(), 0, victim.getZ() - entity.getZ());
-        Vec3d push = away.lengthSquared() > 1e-4 ? this.direction.add(away.normalize().multiply(0.5)).normalize() : this.direction;
-        double strength = 1 - MathHelper.clamp(victim.getAttributeValue(EntityAttributes.KNOCKBACK_RESISTANCE), 0, 1);
-        victim.setVelocity(push.x * this.knockback * strength, Math.max(victim.getVelocity().y, this.knockbackUp * strength), push.z * this.knockback * strength);
+        Vec3 away = new Vec3(victim.getX() - entity.getX(), 0, victim.getZ() - entity.getZ());
+        Vec3 push = away.lengthSqr() > 1e-4 ? this.direction.add(away.normalize().scale(0.5)).normalize() : this.direction;
+        double strength = 1 - Mth.clamp(victim.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE), 0, 1);
+        victim.setDeltaMovement(push.x * this.knockback * strength, Math.max(victim.getDeltaMovement().y, this.knockbackUp * strength), push.z * this.knockback * strength);
         // sends the new speed to the client, which moves players
-        victim.velocityDirty = true;
+        victim.needsSync = true;
 
         if (this.onHitCallback != null) {
             this.onHitCallback.accept(entity, victim);
@@ -172,14 +172,14 @@ public class ChargeBehavior extends Behavior {
 
     private void bump(DofusMobEntity entity) {
         this.ended = true;
-        entity.setVelocity(-this.pushedDirection.x * BUMP_RECOIL, BUMP_RECOIL_UP, -this.pushedDirection.z * BUMP_RECOIL);
+        entity.setDeltaMovement(-this.pushedDirection.x * BUMP_RECOIL, BUMP_RECOIL_UP, -this.pushedDirection.z * BUMP_RECOIL);
 
         // bits of what it ran into
         BlockPos obstacle = this.findObstacle(entity);
-        if (obstacle != null && entity.getEntityWorld() instanceof ServerWorld world) {
+        if (obstacle != null && entity.level() instanceof ServerLevel world) {
             BlockState state = world.getBlockState(obstacle);
-            Vec3d impact = Vec3d.ofCenter(obstacle).subtract(this.pushedDirection.multiply(0.5));
-            world.spawnParticles(new BlockStateParticleEffect(ParticleTypes.BLOCK, state), impact.x, impact.y, impact.z, 40, 0.3, 0.4, 0.3, 0.15);
+            Vec3 impact = Vec3.atCenterOf(obstacle).subtract(this.pushedDirection.scale(0.5));
+            world.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, state), impact.x, impact.y, impact.z, 40, 0.3, 0.4, 0.3, 0.15);
         }
 
         if (this.onBumpCallback != null) {
@@ -190,15 +190,15 @@ public class ChargeBehavior extends Behavior {
     /** The block it ran into: in front of it, at the height of its legs, body or head, or on its sides. */
     @Nullable
     private BlockPos findObstacle(DofusMobEntity entity) {
-        var world = entity.getEntityWorld();
-        Vec3d front = entity.getEntityPos().add(this.pushedDirection.multiply(entity.getWidth() / 2 + 0.3));
-        Vec3d side = new Vec3d(-this.pushedDirection.z, 0, this.pushedDirection.x).multiply(entity.getWidth() * 0.4);
+        var world = entity.level();
+        Vec3 front = entity.position().add(this.pushedDirection.scale(entity.getBbWidth() / 2 + 0.3));
+        Vec3 side = new Vec3(-this.pushedDirection.z, 0, this.pushedDirection.x).scale(entity.getBbWidth() * 0.4);
         for (double offset : new double[]{0, -1, 1}) {
             for (double height : new double[]{0.4, 1.2, 2.0}) {
-                if (height >= entity.getHeight()) {
+                if (height >= entity.getBbHeight()) {
                     continue;
                 }
-                BlockPos pos = BlockPos.ofFloored(front.add(side.multiply(offset)).add(0, height, 0));
+                BlockPos pos = BlockPos.containing(front.add(side.scale(offset)).add(0, height, 0));
                 if (!world.getBlockState(pos).getCollisionShape(world, pos).isEmpty()) {
                     return pos;
                 }
@@ -209,17 +209,17 @@ public class ChargeBehavior extends Behavior {
 
     /** Clods of the ground thrown up behind it. */
     private void kickUpDust(DofusMobEntity entity) {
-        if (!entity.isOnGround() || !(entity.getEntityWorld() instanceof ServerWorld world)) {
+        if (!entity.onGround() || !(entity.level() instanceof ServerLevel world)) {
             return;
         }
-        BlockPos below = BlockPos.ofFloored(entity.getX(), entity.getY() - 0.2, entity.getZ());
+        BlockPos below = BlockPos.containing(entity.getX(), entity.getY() - 0.2, entity.getZ());
         BlockState ground = world.getBlockState(below);
-        if (ground.getRenderType() == BlockRenderType.INVISIBLE) {
+        if (ground.getRenderShape() == RenderShape.INVISIBLE) {
             return;
         }
-        Vec3d behind = entity.getEntityPos().subtract(this.direction.multiply(entity.getWidth() * 0.4));
-        double spread = entity.getWidth() * 0.3;
-        world.spawnParticles(new BlockStateParticleEffect(ParticleTypes.BLOCK, ground), behind.x, behind.y + 0.1, behind.z, 3, spread, 0.05, spread, 0.15);
+        Vec3 behind = entity.position().subtract(this.direction.scale(entity.getBbWidth() * 0.4));
+        double spread = entity.getBbWidth() * 0.3;
+        world.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, ground), behind.x, behind.y + 0.1, behind.z, 3, spread, 0.05, spread, 0.15);
     }
 
     /** Blocks per tick (a sprinting player runs at 0.28). */

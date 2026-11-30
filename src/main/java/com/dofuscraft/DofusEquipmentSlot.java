@@ -1,24 +1,23 @@
 package com.dofuscraft;
 
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.inventory.Inventory;
-import net.minecraft.item.ItemStack;
-import net.minecraft.screen.slot.Slot;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.collection.DefaultedList;
-import net.minecraft.world.event.GameEvent;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.Container;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.gameevent.GameEvent;
 
 import java.util.Iterator;
 
 public class DofusEquipmentSlot extends Slot {
-    public static final Identifier EMPTY_HAT_SLOT_TEXTURE = Identifier.of(DofusCraft.MOD_ID, "container/slot/hat");
-    public static final Identifier EMPTY_CLOAK_SLOT_TEXTURE = Identifier.of(DofusCraft.MOD_ID, "container/slot/cloak");
-    public static final Identifier EMPTY_AMULET_SLOT_TEXTURE = Identifier.of(DofusCraft.MOD_ID, "container/slot/amulet");
-    public static final Identifier EMPTY_RING_SLOT_TEXTURE = Identifier.of(DofusCraft.MOD_ID, "container/slot/ring");
-    public static final Identifier EMPTY_BELT_SLOT_TEXTURE = Identifier.of(DofusCraft.MOD_ID, "container/slot/belt");
-    public static final Identifier EMPTY_BOOTS_SLOT_TEXTURE = Identifier.of(DofusCraft.MOD_ID, "container/slot/boots");
+    public static final Identifier EMPTY_HAT_SLOT_TEXTURE = Identifier.fromNamespaceAndPath(DofusCraft.MOD_ID, "container/slot/hat");
+    public static final Identifier EMPTY_CLOAK_SLOT_TEXTURE = Identifier.fromNamespaceAndPath(DofusCraft.MOD_ID, "container/slot/cloak");
+    public static final Identifier EMPTY_AMULET_SLOT_TEXTURE = Identifier.fromNamespaceAndPath(DofusCraft.MOD_ID, "container/slot/amulet");
+    public static final Identifier EMPTY_RING_SLOT_TEXTURE = Identifier.fromNamespaceAndPath(DofusCraft.MOD_ID, "container/slot/ring");
+    public static final Identifier EMPTY_BELT_SLOT_TEXTURE = Identifier.fromNamespaceAndPath(DofusCraft.MOD_ID, "container/slot/belt");
+    public static final Identifier EMPTY_BOOTS_SLOT_TEXTURE = Identifier.fromNamespaceAndPath(DofusCraft.MOD_ID, "container/slot/boots");
 
-    private final PlayerEntity owner;
+    private final Player owner;
 
     @Override
     public String toString() {
@@ -27,33 +26,33 @@ public class DofusEquipmentSlot extends Slot {
 
     private final DofusEquipmentType slotType;
 
-    public DofusEquipmentSlot(Inventory inventory, PlayerEntity owner, int index, int x, int y, DofusEquipmentType slotType) {
+    public DofusEquipmentSlot(Container inventory, Player owner, int index, int x, int y, DofusEquipmentType slotType) {
         super(inventory, index, x, y);
         this.owner = owner;
         this.slotType = slotType;
     }
 
     @Override
-    public void setStack(ItemStack stack, ItemStack previousStack) {
-        super.setStack(stack, previousStack);
-        if (this.hasStack()) {
+    public void setByPlayer(ItemStack stack, ItemStack previousStack) {
+        super.setByPlayer(stack, previousStack);
+        if (this.hasItem()) {
             var item = (DofusEquipmentItem) stack.getItem();
-            this.owner.getEntityWorld().playSound(null, this.owner.getX(), this.owner.getY(), this.owner.getZ(),
-                    item.getEquipSound(), this.owner.getSoundCategory(), 1.0f, 1.0f);
-            this.owner.emitGameEvent(GameEvent.EQUIP);
+            this.owner.level().playSound(null, this.owner.getX(), this.owner.getY(), this.owner.getZ(),
+                    item.getEquipSound(), this.owner.getSoundSource(), 1.0f, 1.0f);
+            this.owner.gameEvent(GameEvent.EQUIP);
         }
         else {
-            this.owner.emitGameEvent(GameEvent.UNEQUIP);
+            this.owner.gameEvent(GameEvent.UNEQUIP);
         }
     }
 
     @Override
-    public int getMaxItemCount() {
+    public int getMaxStackSize() {
         return 1;
     }
 
     @Override
-    public boolean canInsert(ItemStack stack) {
+    public boolean mayPlace(ItemStack stack) {
         var item = stack.getItem();
         if (item instanceof DofusEquipmentItem dofusEquipmentItem) {
             return dofusEquipmentItem.getType() == this.slotType;
@@ -64,7 +63,7 @@ public class DofusEquipmentSlot extends Slot {
     }
 
     @Override
-    public Identifier getBackgroundSprite() {
+    public Identifier getNoItemIcon() {
         Identifier textureIdentifier = null;
         switch (this.slotType) {
             case HAT -> textureIdentifier = EMPTY_HAT_SLOT_TEXTURE;

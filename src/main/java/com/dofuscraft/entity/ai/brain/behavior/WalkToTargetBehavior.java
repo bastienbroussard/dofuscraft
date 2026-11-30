@@ -3,7 +3,7 @@ package com.dofuscraft.entity.ai.brain.behavior;
 import com.dofuscraft.entity.DofusMobEntity;
 import com.dofuscraft.entity.ai.Behavior;
 import com.dofuscraft.entity.ai.MemoryCell;
-import net.minecraft.entity.LivingEntity;
+import net.minecraft.world.entity.LivingEntity;
 
 public class WalkToTargetBehavior extends Behavior {
     private int closeEnoughDistance = 3;
@@ -17,11 +17,11 @@ public class WalkToTargetBehavior extends Behavior {
             return;
         }
 
-        if (attackTarget.getBlockPos().getManhattanDistance(entity.getBlockPos()) <= this.closeEnoughDistance) {
+        if (attackTarget.blockPosition().distManhattan(entity.blockPosition()) <= this.closeEnoughDistance) {
             this.stop(entity);
         }
         else {
-            entity.getNavigation().startMovingTo(attackTarget, 0.5f);
+            entity.getNavigation().moveTo(attackTarget, 0.5f);
         }
     }
 

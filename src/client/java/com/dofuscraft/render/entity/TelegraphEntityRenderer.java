@@ -1,19 +1,19 @@
 package com.dofuscraft.render.entity;
 
 import com.dofuscraft.entity.TelegraphEntity;
+import com.mojang.blaze3d.vertex.PoseStack;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.command.OrderedRenderCommandQueue;
-import net.minecraft.client.render.entity.EntityRenderer;
-import net.minecraft.client.render.entity.EntityRendererFactory;
-import net.minecraft.client.render.entity.state.EntityRenderState;
-import net.minecraft.client.render.state.CameraRenderState;
-import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.entity.EntityRenderer;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.state.CameraRenderState;
 
 /** Draws nothing for now: the telegraph of the player is drawn by DofusCraftClient. */
 @Environment(EnvType.CLIENT)
 public class TelegraphEntityRenderer extends EntityRenderer<TelegraphEntity, EntityRenderState> {
-    public TelegraphEntityRenderer(EntityRendererFactory.Context context) {
+    public TelegraphEntityRenderer(EntityRendererProvider.Context context) {
         super(context);
     }
 
@@ -23,7 +23,7 @@ public class TelegraphEntityRenderer extends EntityRenderer<TelegraphEntity, Ent
     }
 
     @Override
-    public void render(EntityRenderState state, MatrixStack matrices, OrderedRenderCommandQueue queue, CameraRenderState camera) {
+    public void submit(EntityRenderState state, PoseStack matrices, SubmitNodeCollector queue, CameraRenderState camera) {
         // a cone in front of its owner, before 1.21.2:
 //        var renderLayer = RenderLayer.of("triangle", VertexFormats.POSITION_COLOR, VertexFormat.DrawMode.TRIANGLE_FAN,
 //                DEFAULT_BUFFER_SIZE, RenderLayer.of(RenderLayer.COLOR_PROGRAM));
@@ -42,6 +42,6 @@ public class TelegraphEntityRenderer extends EntityRenderer<TelegraphEntity, Ent
 //            var target = new Vec3d(Math.cos(angle + i), 0.01f, Math.sin(angle + i)).multiply(range).toVector3f();
 //            buffer.vertex(positionMatrix, target.x, target.y, target.z).color(1f, 0f, 0f, alpha).next();
 //        }
-        super.render(state, matrices, queue, camera);
+        super.submit(state, matrices, queue, camera);
     }
 }

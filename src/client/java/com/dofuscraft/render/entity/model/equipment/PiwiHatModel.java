@@ -3,28 +3,34 @@ package com.dofuscraft.render.entity.model.equipment;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.*;
-import net.minecraft.client.render.entity.model.BipedEntityModel;
-import net.minecraft.client.render.entity.model.EntityModelPartNames;
-import net.minecraft.client.render.entity.state.BipedEntityRenderState;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.model.geom.PartNames;
+import net.minecraft.client.model.geom.PartPose;
+import net.minecraft.client.model.geom.builders.CubeDeformation;
+import net.minecraft.client.model.geom.builders.CubeListBuilder;
+import net.minecraft.client.model.geom.builders.LayerDefinition;
+import net.minecraft.client.model.geom.builders.MeshDefinition;
+import net.minecraft.client.model.geom.builders.PartDefinition;
+import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 
 @Environment(EnvType.CLIENT)
-public class PiwiHatModel extends BipedEntityModel<BipedEntityRenderState> {
+public class PiwiHatModel extends HumanoidModel<HumanoidRenderState> {
     public PiwiHatModel(ModelPart root) {
         super(root);
-        this.setVisible(false);
+        this.setAllVisible(false);
         this.head.visible = true;
     }
 
-    public static TexturedModelData getTexturedModelData() {
-        ModelData modelData = BipedEntityModel.getModelData(Dilation.NONE, 0F);
-        ModelPartData modelPartData = modelData.getRoot();
-        ModelPartData head = modelPartData.addChild(EntityModelPartNames.HEAD, ModelPartBuilder.create()
-                        .uv(0, 0).cuboid(-4.0F, -8.0F, -4.0F, 8.0F, 8.0F, 8.0F)
-                        .uv(1, 3).cuboid(-1.0F, -6.0F, -5.0F, 2.0F, 1.0F, 1.0F)
-                        .uv(24, 1).cuboid(-1.0F, -12.0F, -1.0F, 2.0F, 4.0F, 2.0F),
-                ModelTransform.NONE);
+    public static LayerDefinition getTexturedModelData() {
+        MeshDefinition modelData = HumanoidModel.createMesh(CubeDeformation.NONE, 0F);
+        PartDefinition modelPartData = modelData.getRoot();
+        PartDefinition head = modelPartData.addOrReplaceChild(PartNames.HEAD, CubeListBuilder.create()
+                        .texOffs(0, 0).addBox(-4.0F, -8.0F, -4.0F, 8.0F, 8.0F, 8.0F)
+                        .texOffs(1, 3).addBox(-1.0F, -6.0F, -5.0F, 2.0F, 1.0F, 1.0F)
+                        .texOffs(24, 1).addBox(-1.0F, -12.0F, -1.0F, 2.0F, 4.0F, 2.0F),
+                PartPose.ZERO);
         // the biped model expects the hat layer in the head
-        head.addChild(EntityModelPartNames.HAT, ModelPartBuilder.create(), ModelTransform.NONE);
-        return TexturedModelData.of(modelData, 32, 16);
+        head.addOrReplaceChild(PartNames.HAT, CubeListBuilder.create(), PartPose.ZERO);
+        return LayerDefinition.create(modelData, 32, 16);
     }
 }

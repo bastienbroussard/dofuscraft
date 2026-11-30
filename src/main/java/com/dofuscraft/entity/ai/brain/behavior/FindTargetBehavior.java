@@ -3,8 +3,8 @@ package com.dofuscraft.entity.ai.brain.behavior;
 import com.dofuscraft.entity.DofusMobEntity;
 import com.dofuscraft.entity.ai.Behavior;
 import com.dofuscraft.entity.ai.MemoryCell;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.predicate.entity.EntityPredicates;
+import net.minecraft.world.entity.EntitySelector;
+import net.minecraft.world.entity.player.Player;
 
 /**
  * Looks for the closest player within a radius, a few times per second, ignoring players in creative or spectator
@@ -34,8 +34,8 @@ public class FindTargetBehavior extends Behavior {
         }
         this.cooldown = SEARCH_INTERVAL;
 
-        PlayerEntity player = entity.getEntityWorld().getClosestPlayer(entity.getX(), entity.getY(), entity.getZ(), this.radius,
-                EntityPredicates.EXCEPT_CREATIVE_OR_SPECTATOR.and(EntityPredicates.VALID_LIVING_ENTITY));
+        Player player = entity.level().getNearestPlayer(entity.getX(), entity.getY(), entity.getZ(), this.radius,
+                EntitySelector.NO_CREATIVE_OR_SPECTATOR.and(EntitySelector.LIVING_ENTITY_STILL_ALIVE));
         if (player != null) {
             entity.getDofusBrain().setMemory(MemoryCell.ATTACK_TARGET, player);
             this.stop(entity);

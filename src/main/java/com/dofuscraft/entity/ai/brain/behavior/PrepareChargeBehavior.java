@@ -3,8 +3,8 @@ package com.dofuscraft.entity.ai.brain.behavior;
 import com.dofuscraft.entity.DofusMobEntity;
 import com.dofuscraft.entity.ai.Behavior;
 import com.dofuscraft.entity.ai.MemoryCell;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.LivingEntity;
 
 /**
  * Stands still for a while before a charge, turning to face the attack target: the time for the mob to show it is
@@ -32,8 +32,8 @@ public class PrepareChargeBehavior extends Behavior {
         super.tick(entity);
 
         if (entity.getDofusBrain().getMemory(MemoryCell.ATTACK_TARGET) instanceof LivingEntity target && target.isAlive()) {
-            float wanted = DofusMobEntity.yawTowards(entity.getEntityPos(), target.getEntityPos());
-            entity.setFacing(MathHelper.stepUnwrappedAngleTowards(entity.getYaw(), wanted, this.turnSpeed));
+            float wanted = DofusMobEntity.yawTowards(entity.position(), target.position());
+            entity.setFacing(Mth.approachDegrees(entity.getYRot(), wanted, this.turnSpeed));
         }
 
         if (++this.ticks == this.duration) {

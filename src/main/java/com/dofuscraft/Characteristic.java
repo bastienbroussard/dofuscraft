@@ -1,6 +1,6 @@
 package com.dofuscraft;
 
-import net.minecraft.util.Formatting;
+import net.minecraft.ChatFormatting;
 
 public enum Characteristic {
     VITALITY("vitality"),
@@ -30,15 +30,15 @@ public enum Characteristic {
         return "attribute.name.generic." + this.name;
     }
 
-    public Formatting getColor() {
-        Formatting color = null;
+    public ChatFormatting getColor() {
+        ChatFormatting color = null;
         switch (this) {
-            case VITALITY, CRITICAL, SUMMON -> color = Formatting.WHITE;
-            case STRENGTH, EARTH_DAMAGE -> color = Formatting.YELLOW;
-            case CHANCE, WATER_DAMAGE -> color = Formatting.BLUE;
-            case WISDOM -> color = Formatting.DARK_PURPLE;
-            case INTELLIGENCE, FIRE_DAMAGE -> color = Formatting.RED;
-            case AGILITY, AIR_DAMAGE -> color = Formatting.GREEN;
+            case VITALITY, CRITICAL, SUMMON -> color = ChatFormatting.WHITE;
+            case STRENGTH, EARTH_DAMAGE -> color = ChatFormatting.YELLOW;
+            case CHANCE, WATER_DAMAGE -> color = ChatFormatting.BLUE;
+            case WISDOM -> color = ChatFormatting.DARK_PURPLE;
+            case INTELLIGENCE, FIRE_DAMAGE -> color = ChatFormatting.RED;
+            case AGILITY, AIR_DAMAGE -> color = ChatFormatting.GREEN;
         }
 
         return color;

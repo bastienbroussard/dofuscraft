@@ -3,19 +3,19 @@ package com.dofuscraft.mixin.client;
 import com.dofuscraft.SpellItem;
 import com.dofuscraft.SpellTelegraphAccessor;
 import com.dofuscraft.entity.TelegraphEntity;
+import com.mojang.blaze3d.vertex.PoseStack;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.network.AbstractClientPlayerEntity;
-import net.minecraft.client.render.command.OrderedRenderCommandQueue;
-import net.minecraft.client.render.item.HeldItemRenderer;
-import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.entity.Entity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.util.Arm;
-import net.minecraft.util.Hand;
-import net.minecraft.util.hit.EntityHitResult;
-import net.minecraft.util.hit.HitResult;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.client.renderer.ItemInHandRenderer;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.HitResult;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -23,17 +23,17 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Environment(EnvType.CLIENT)
-@Mixin(HeldItemRenderer.class)
+@Mixin(ItemInHandRenderer.class)
 public abstract class HeldItemRendererMixin {
-    @Inject(at = @At("HEAD"), method = "renderFirstPersonItem", cancellable = true)
+    @Inject(at = @At("HEAD"), method = "renderArmWithItem", cancellable = true)
     public void renderFirstPersonItem(
-            AbstractClientPlayerEntity player, float tickDelta, float pitch, Hand hand, float swingProgress,
-            ItemStack item, float equipProgress, MatrixStack matrices, OrderedRenderCommandQueue queue, int light, CallbackInfo callback) {
+            AbstractClientPlayer player, float tickDelta, float pitch, InteractionHand hand, float swingProgress,
+            ItemStack item, float equipProgress, PoseStack matrices, SubmitNodeCollector queue, int light, CallbackInfo callback) {
         if (item.getItem() instanceof SpellItem) {
             // set spell telegraph
-            MinecraftClient client = MinecraftClient.getInstance();
-            if (client.getCameraEntity() != null && client.world != null) {
-                HitResult hit = client.getCameraEntity().raycast(1000, tickDelta, false);
+            Minecraft client = Minecraft.getInstance();
+            if (client.getCameraEntity() != null && client.level != null) {
+                HitResult hit = client.getCameraEntity().pick(1000, tickDelta, false);
                 switch (hit.getType()) {
                     case HitResult.Type.MISS:
                         //nothing near enough
@@ -41,12 +41,12 @@ public abstract class HeldItemRendererMixin {
                     case HitResult.Type.BLOCK:
                         var telegraphEntity = ((SpellTelegraphAccessor)player).dofuscraft$getSpellTelegraph();
                         if (telegraphEntity == null) {
-                            telegraphEntity = new TelegraphEntity(player.getEntityWorld(), player);
+                            telegraphEntity = new TelegraphEntity(player.level(), player);
                             ((SpellTelegraphAccessor)player).dofuscraft$setSpellTelegraph(telegraphEntity);
-                            player.getEntityWorld().spawnEntity(telegraphEntity);
+                            player.level().addFreshEntity(telegraphEntity);
                         }
 
-                        telegraphEntity.updatePosition(hit.getPos().x, (int)hit.getPos().y, hit.getPos().z);
+                        telegraphEntity.absSnapTo(hit.getLocation().x, (int)hit.getLocation().y, hit.getLocation().z);
                         break;
                     case HitResult.Type.ENTITY:
                         EntityHitResult entityHit = (EntityHitResult) hit;
@@ -56,20 +56,20 @@ public abstract class HeldItemRendererMixin {
             }
 
             // disabled item rendering in main hand
-            boolean isMainHand = hand == Hand.MAIN_HAND;
-            Arm arm = isMainHand ? player.getMainArm() : player.getMainArm().getOpposite();
+            boolean isMainHand = hand == InteractionHand.MAIN_HAND;
+            HumanoidArm arm = isMainHand ? player.getMainArm() : player.getMainArm().getOpposite();
             if (isMainHand && !player.isInvisible()) {
-                matrices.push();
-                this.renderArmHoldingItem(matrices, queue, light, equipProgress, swingProgress, arm);
-                matrices.pop();
+                matrices.pushPose();
+                this.renderPlayerArm(matrices, queue, light, equipProgress, swingProgress, arm);
+                matrices.popPose();
                 callback.cancel();
             }
         }
-        else if (hand == Hand.MAIN_HAND) {
+        else if (hand == InteractionHand.MAIN_HAND) {
             ((SpellTelegraphAccessor)player).dofuscraft$setSpellTelegraph(null);
         }
     }
 
-    @Shadow protected abstract void renderArmHoldingItem(
-            MatrixStack matrices, OrderedRenderCommandQueue queue, int light, float equipProgress, float swingProgress, Arm arm);
+    @Shadow protected abstract void renderPlayerArm(
+            PoseStack matrices, SubmitNodeCollector queue, int light, float equipProgress, float swingProgress, HumanoidArm arm);
 }

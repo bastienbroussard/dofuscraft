@@ -5,12 +5,12 @@ import com.dofuscraft.DofusEquipmentSlot;
 import com.dofuscraft.DofusEquipmentType;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.entity.player.PlayerInventory;
-import net.minecraft.item.ItemStack;
-import net.minecraft.screen.AbstractCraftingScreenHandler;
-import net.minecraft.screen.PlayerScreenHandler;
-import net.minecraft.screen.slot.Slot;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractCraftingMenu;
+import net.minecraft.world.inventory.InventoryMenu;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -18,22 +18,22 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Environment(EnvType.CLIENT)
-@Mixin(PlayerScreenHandler.class)
-public abstract class PlayerScreenHandlerMixin extends AbstractCraftingScreenHandler {
+@Mixin(InventoryMenu.class)
+public abstract class PlayerScreenHandlerMixin extends AbstractCraftingMenu {
 	public PlayerScreenHandlerMixin() {
 		super(null, 0, 2, 2);
 	}
 
 	@Inject(at = @At("TAIL"), method = "<init>")
-	public void PlayerScreenHandler(PlayerInventory inventory, boolean onServer, final PlayerEntity owner, CallbackInfo callBack) {
+	public void PlayerScreenHandler(Inventory inventory, boolean onServer, final Player owner, CallbackInfo callBack) {
 		// disable crafting slots, armor slots and offhand slot
 		for (int i = this.slots.size() - 1; i >= 0; i--) {
 			var slot = this.slots.get(i);
-			if ((slot.id >= 0 && slot.id <= 8) || (slot.id == 45)) {
+			if ((slot.index >= 0 && slot.index <= 8) || (slot.index == 45)) {
 				this.slots.remove(i);
 				this.slots.add(i, new Slot(inventory, 80, slot.x, slot.y) {
 					@Override
-					public boolean isEnabled() {
+					public boolean isActive() {
 						return false;
 					}
 				});
@@ -51,16 +51,16 @@ public abstract class PlayerScreenHandlerMixin extends AbstractCraftingScreenHan
 		this.addSlot(new DofusEquipmentSlot(equipment, owner, DofusEquipmentType.BOOTS.getId(), 77, 62, DofusEquipmentType.BOOTS));
 	}
 
-	@Inject(at = @At("HEAD"), method = "quickMove", cancellable = true)
-	public void quickMove(PlayerEntity player, int slot, CallbackInfoReturnable<ItemStack> callback) {
+	@Inject(at = @At("HEAD"), method = "quickMoveStack", cancellable = true)
+	public void quickMove(Player player, int slot, CallbackInfoReturnable<ItemStack> callback) {
 		Slot currentSlot = this.slots.get(slot);
-		if (currentSlot.hasStack() && (currentSlot.id < 46 || currentSlot.id > 52)) {
-			ItemStack currentStack = currentSlot.getStack();
+		if (currentSlot.hasItem() && (currentSlot.index < 46 || currentSlot.index > 52)) {
+			ItemStack currentStack = currentSlot.getItem();
 			for (int i = 46; i <= 52; i++) {
 				var targetSlot = this.slots.get(i);
-				if (!targetSlot.hasStack() && targetSlot.canInsert(currentStack)) {
-					targetSlot.insertStack(currentStack);
-					currentSlot.onTakeItem(player, currentStack);
+				if (!targetSlot.hasItem() && targetSlot.mayPlace(currentStack)) {
+					targetSlot.safeInsert(currentStack);
+					currentSlot.onTake(player, currentStack);
 					callback.setReturnValue(currentStack);
 				}
 			}

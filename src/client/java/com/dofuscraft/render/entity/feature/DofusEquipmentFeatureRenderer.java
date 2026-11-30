@@ -4,16 +4,16 @@ import com.dofuscraft.DofusCraft;
 import com.dofuscraft.DofusEquipment;
 import com.dofuscraft.DofusEquipmentItem;
 import com.dofuscraft.DofusEquipmentRendererRegistry;
+import com.mojang.blaze3d.vertex.PoseStack;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
-import net.minecraft.client.render.command.OrderedRenderCommandQueue;
-import net.minecraft.client.render.entity.feature.FeatureRenderer;
-import net.minecraft.client.render.entity.feature.FeatureRendererContext;
-import net.minecraft.client.render.entity.model.BipedEntityModel;
-import net.minecraft.client.render.entity.state.BipedEntityRenderState;
-import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.item.ItemStack;
+import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.entity.RenderLayerParent;
+import net.minecraft.client.renderer.entity.layers.RenderLayer;
+import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
+import net.minecraft.world.item.ItemStack;
 
 import java.util.List;
 
@@ -22,19 +22,19 @@ import java.util.List;
  * its render state.
  */
 @Environment(EnvType.CLIENT)
-public class DofusEquipmentFeatureRenderer<S extends BipedEntityRenderState, M extends BipedEntityModel<S>>
-        extends FeatureRenderer<S, M> {
+public class DofusEquipmentFeatureRenderer<S extends HumanoidRenderState, M extends HumanoidModel<S>>
+        extends RenderLayer<S, M> {
     public static final RenderStateDataKey<List<ItemStack>> EQUIPMENT = RenderStateDataKey.create(() -> DofusCraft.MOD_ID + ":equipment");
 
     private final boolean isSlim;
 
-    public DofusEquipmentFeatureRenderer(FeatureRendererContext<S, M> context, boolean isSlim) {
+    public DofusEquipmentFeatureRenderer(RenderLayerParent<S, M> context, boolean isSlim) {
         super(context);
         this.isSlim = isSlim;
     }
 
     @Override
-    public void render(MatrixStack matrices, OrderedRenderCommandQueue queue, int light, S state, float limbAngle, float limbDistance) {
+    public void submit(PoseStack matrices, SubmitNodeCollector queue, int light, S state, float limbAngle, float limbDistance) {
         List<ItemStack> equipment = state.getData(EQUIPMENT);
         if (equipment == null) {
             return;
@@ -44,11 +44,11 @@ public class DofusEquipmentFeatureRenderer<S extends BipedEntityRenderState, M e
             if (item instanceof DofusEquipmentItem dofusEquipmentItem) {
                 var renderer = DofusEquipmentRendererRegistry.getRenderer(item, this.isSlim);
                 if (renderer != null) {
-                    matrices.push();
+                    matrices.pushPose();
                     // the first ring on the left arm, the second one on the right arm
-                    renderer.render(dofusEquipmentItem.getType(), slot != DofusEquipment.SECOND_RING, this.getContextModel(),
+                    renderer.render(dofusEquipmentItem.getType(), slot != DofusEquipment.SECOND_RING, this.getParentModel(),
                             state, matrices, queue, light);
-                    matrices.pop();
+                    matrices.popPose();
                 }
             }
         }

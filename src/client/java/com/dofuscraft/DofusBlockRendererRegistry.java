@@ -1,7 +1,7 @@
 package com.dofuscraft;
 
 import net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry;
-import net.minecraft.block.Block;
+import net.minecraft.world.level.block.Block;
 
 import static com.dofuscraft.registry.DofusBlockRegistry.*;
 

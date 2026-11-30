@@ -4,7 +4,7 @@ import com.dofuscraft.molang.MolangContext;
 import com.dofuscraft.molang.MolangExpression;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.Mth;
 
 /**
  * A Snowstorm curve ({@code "curves"} in the effect file). Its value is written to its variable before the scripts run.
@@ -41,9 +41,9 @@ record SnowstormCurve(String variable, Type type, MolangExpression input, Molang
         if (this.nodes.length == 1) {
             return this.nodes[0];
         }
-        double position = MathHelper.clamp(t, 0.0, 1.0) * (this.nodes.length - 1);
+        double position = Mth.clamp(t, 0.0, 1.0) * (this.nodes.length - 1);
         int i = Math.min((int) position, this.nodes.length - 2);
-        return MathHelper.lerp(position - i, this.nodes[i], this.nodes[i + 1]);
+        return Mth.lerp(position - i, this.nodes[i], this.nodes[i + 1]);
     }
 
     /** The first and last nodes only shape the curve, it goes through the others. */
@@ -52,7 +52,7 @@ record SnowstormCurve(String variable, Type type, MolangExpression input, Molang
             return this.linear(t);
         }
         int segments = this.nodes.length - 3;
-        double position = MathHelper.clamp(t, 0.0, 1.0) * segments;
+        double position = Mth.clamp(t, 0.0, 1.0) * segments;
         int i = Math.min((int) position, segments - 1);
         double u = position - i;
         double p0 = this.nodes[i], p1 = this.nodes[i + 1], p2 = this.nodes[i + 2], p3 = this.nodes[i + 3];
@@ -63,7 +63,7 @@ record SnowstormCurve(String variable, Type type, MolangExpression input, Molang
         if (this.nodes.length < 4) {
             return this.linear(t);
         }
-        double u = MathHelper.clamp(t, 0.0, 1.0);
+        double u = Mth.clamp(t, 0.0, 1.0);
         double v = 1 - u;
         return v * v * v * this.nodes[0] + 3 * v * v * u * this.nodes[1] + 3 * v * u * u * this.nodes[2] + u * u * u * this.nodes[3];
     }

@@ -5,30 +5,30 @@ import com.dofuscraft.DofusCraft;
 import com.dofuscraft.particle.SnowstormParticleEffect;
 import com.dofuscraft.registry.DofusItemRegistry;
 import com.dofuscraft.render.entity.RetreatArrowEntityRenderer;
+import com.mojang.blaze3d.platform.Window;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.network.AbstractClientPlayerEntity;
-import net.minecraft.client.render.Camera;
-import net.minecraft.client.render.LightmapTextureManager;
-import net.minecraft.client.render.OverlayTexture;
-import net.minecraft.client.render.RenderLayers;
-import net.minecraft.client.render.VertexConsumer;
-import net.minecraft.client.render.command.OrderedRenderCommandQueue;
-import net.minecraft.client.util.Window;
-import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.client.world.ClientWorld;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.item.BowItem;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemDisplayContext;
-import net.minecraft.item.ItemStack;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.Vec3d;
+import net.minecraft.client.Camera;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.BowItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
@@ -59,7 +59,7 @@ public final class BowSpellItemRendering {
 
     public static final RenderStateDataKey<Held> HELD = RenderStateDataKey.create(() -> DofusCraft.MOD_ID + ":bow_spell_held");
 
-    private record ArrowHead(Vec3d position, int age) {
+    private record ArrowHead(Vec3 position, int age) {
     }
 
     // the pull at which the bow models change, assets/dofuscraft/items/<spell>.json
@@ -67,7 +67,7 @@ public final class BowSpellItemRendering {
     private static final float PULL_STAGE_2 = 0.9f;
     // radius of the glow, in pixels of the bow texture
     private static final float GLOW_PIXELS = 1.8f;
-    // first person: the hand is drawn with a field of view of its own (GameRenderer#renderHand), the effects play this
+    // first person: the hand is drawn with a field of view of its own (GameRenderer#renderItemInHand), the effects play this
     // far in the world where the head is seen
     private static final float HAND_FIELD_OF_VIEW = 70;
     private static final float FIRST_PERSON_DISTANCE = 1.5f;
@@ -103,7 +103,7 @@ public final class BowSpellItemRendering {
 
     /** How far the bow is drawn, as the vanilla bow: seconds of drawing. */
     private static float pull(LivingEntity entity, ItemStack stack) {
-        return (stack.getMaxUseTime(entity) - entity.getItemUseTimeLeft()) / 20f;
+        return (stack.getUseDuration(entity) - entity.getUseItemRemainingTicks()) / 20f;
     }
 
     /** Called by ItemRenderStateMixin around the drawing of an item, with what ItemModelManagerMixin put on it. */
@@ -120,7 +120,7 @@ public final class BowSpellItemRendering {
      * to the world around the camera, the rotation of the view being applied apart by the model-view matrix): finds the
      * head of the arrow of a drawn bow spell, and makes it glow once fully drawn.
      */
-    public static void onItemLayerRendered(MatrixStack matrices, OrderedRenderCommandQueue queue) {
+    public static void onItemLayerRendered(PoseStack matrices, SubmitNodeCollector queue) {
         Held held = drawing;
         // its first layer only
         drawing = null;
@@ -130,8 +130,8 @@ public final class BowSpellItemRendering {
         LivingEntity entity = held.entity();
         ItemStack stack = held.stack();
         ItemDisplayContext mode = held.displayContext();
-        if (!entity.isUsingItem() || entity.getActiveItem() != stack
-                || !(mode.isFirstPerson() || mode == ItemDisplayContext.THIRD_PERSON_LEFT_HAND
+        if (!entity.isUsingItem() || entity.getUseItem() != stack
+                || !(mode.firstPerson() || mode == ItemDisplayContext.THIRD_PERSON_LEFT_HAND
                 || mode == ItemDisplayContext.THIRD_PERSON_RIGHT_HAND)) {
             return;
         }
@@ -139,18 +139,18 @@ public final class BowSpellItemRendering {
         // point is the top left corner of that pixel
         float pull = pull(entity, stack);
         int stage = pull >= PULL_STAGE_2 ? 2 : pull >= PULL_STAGE_1 ? 1 : 0;
-        Matrix4f model = matrices.peek().getPositionMatrix();
+        Matrix4f model = matrices.last().pose();
         Vector3f head = model.transformPosition(new Vector3f((1f + stage) / 16, 1 - (float) stage / 16, 0.5f));
-        ARROW_HEADS.put(entity, new ArrowHead(toWorld(head, mode.isFirstPerson()), entity.age));
+        ARROW_HEADS.put(entity, new ArrowHead(toWorld(head, mode.firstPerson()), entity.tickCount));
 
         Glow glow = GLOWS.get(stack.getItem());
-        int useTicks = stack.getMaxUseTime(entity) - entity.getItemUseTimeLeft();
-        if (glow != null && BowItem.getPullProgress(useTicks) >= 1) {
-            float time = entity.age + MinecraftClient.getInstance().getRenderTickCounter().getTickProgress(true);
-            float radius = GLOW_PIXELS / 16 * model.getScale(new Vector3f()).x * (1 + 0.12f * MathHelper.sin(time * 1.7f));
-            Quaternionf view = new Quaternionf(MinecraftClient.getInstance().gameRenderer.getCamera().getRotation());
+        int useTicks = stack.getUseDuration(entity) - entity.getUseItemRemainingTicks();
+        if (glow != null && BowItem.getPowerForTime(useTicks) >= 1) {
+            float time = entity.tickCount + Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true);
+            float radius = GLOW_PIXELS / 16 * model.getScale(new Vector3f()).x * (1 + 0.12f * Mth.sin(time * 1.7f));
+            Quaternionf view = new Quaternionf(Minecraft.getInstance().gameRenderer.getMainCamera().rotation());
             // its vertices are already where they are drawn: no more matrices
-            queue.submitCustom(new MatrixStack(), RenderLayers.entityTranslucentEmissive(glow.texture()),
+            queue.submitCustomGeometry(new PoseStack(), RenderTypes.entityTranslucentEmissive(glow.texture()),
                     (entry, buffer) -> drawGlow(buffer, view, head, radius, glow));
         }
     }
@@ -168,44 +168,44 @@ public final class BowSpellItemRendering {
     private static void glowVertex(VertexConsumer buffer, Quaternionf view, Vector3f head, float x, float y, float z,
                                    float u, float v, Vector3f normal) {
         Vector3f at = view.transform(new Vector3f(x, y, z)).add(head);
-        buffer.vertex(at.x, at.y, at.z).color(255, 255, 255, 255).texture(u, v).overlay(OverlayTexture.DEFAULT_UV)
-                .light(LightmapTextureManager.MAX_LIGHT_COORDINATE).normal(normal.x, normal.y, normal.z);
+        buffer.addVertex(at.x, at.y, at.z).setColor(255, 255, 255, 255).setUv(u, v).setOverlay(OverlayTexture.NO_OVERLAY)
+                .setLight(LightTexture.FULL_BRIGHT).setNormal(normal.x, normal.y, normal.z);
     }
 
     /** From the world around the camera (where the items are drawn) to the world. */
-    private static Vec3d toWorld(Vector3f relative, boolean firstPerson) {
-        Camera camera = MinecraftClient.getInstance().gameRenderer.getCamera();
+    private static Vec3 toWorld(Vector3f relative, boolean firstPerson) {
+        Camera camera = Minecraft.getInstance().gameRenderer.getMainCamera();
         Vector3f point = new Vector3f(relative);
         if (firstPerson && worldProjectionX != 0 && worldProjectionY != 0) {
             // the hand is drawn with a field of view of its own: the point of the world seen at the same place on the
             // screen, a little farther, worked out in the view (looking along -z)
-            Quaternionf view = camera.getRotation();
+            Quaternionf view = camera.rotation();
             view.transformInverse(point);
             if (point.z < 0) {
                 // the projection of the hand: its own field of view, the shape of the screen
-                Window window = MinecraftClient.getInstance().getWindow();
+                Window window = Minecraft.getInstance().getWindow();
                 float handY = (float) (1 / Math.tan(Math.toRadians(HAND_FIELD_OF_VIEW) / 2));
-                float handX = handY * window.getFramebufferHeight() / window.getFramebufferWidth();
+                float handX = handY * window.getHeight() / window.getWidth();
                 point.set(point.x / -point.z * handX / worldProjectionX, point.y / -point.z * handY / worldProjectionY, -1)
                         .normalize(FIRST_PERSON_DISTANCE);
             }
             view.transform(point);
         }
-        return camera.getCameraPos().add(point.x, point.y, point.z);
+        return camera.position().add(point.x, point.y, point.z);
     }
 
     /** Where the head of the arrow of an entity drawing a bow spell is: where it was last drawn, or else guessed. */
-    private static Vec3d arrowHead(LivingEntity entity) {
+    private static Vec3 arrowHead(LivingEntity entity) {
         ArrowHead head = ARROW_HEADS.get(entity);
-        return head != null && entity.age - head.age() <= ARROW_HEAD_TICKS ? head.position() : BowSpellItem.arrowHead(entity);
+        return head != null && entity.tickCount - head.age() <= ARROW_HEAD_TICKS ? head.position() : BowSpellItem.arrowHead(entity);
     }
 
     // while drawing: the effect of the spell every few ticks, for everyone seen drawing
-    private static void tick(ClientWorld world) {
-        for (AbstractClientPlayerEntity player : world.getPlayers()) {
-            ItemStack stack = player.getActiveItem();
+    private static void tick(ClientLevel world) {
+        for (AbstractClientPlayer player : world.players()) {
+            ItemStack stack = player.getUseItem();
             if (player.isUsingItem() && stack.getItem() instanceof BowSpellItem item && item.getEffects().drawing() != null
-                    && (stack.getMaxUseTime(player) - player.getItemUseTimeLeft()) % DRAWING_EFFECT_INTERVAL == 0) {
+                    && (stack.getUseDuration(player) - player.getUseItemRemainingTicks()) % DRAWING_EFFECT_INTERVAL == 0) {
                 SnowstormParticleEffect.spawnAt(world, item.getEffects().drawing(), arrowHead(player));
             }
         }
@@ -213,10 +213,10 @@ public final class BowSpellItemRendering {
 
     // shot by the player of this client: from the head of the arrow it sees
     private static void playShot(LivingEntity user, BowSpellItem.Effects effects) {
-        Vec3d at = arrowHead(user);
-        Vec3d direction = user.getRotationVec(1);
+        Vec3 at = arrowHead(user);
+        Vec3 direction = user.getViewVector(1);
         for (String effect : effects.shot()) {
-            SnowstormParticleEffect.spawnAt(user.getEntityWorld(), effect, at, direction);
+            SnowstormParticleEffect.spawnAt(user.level(), effect, at, direction);
         }
     }
 }

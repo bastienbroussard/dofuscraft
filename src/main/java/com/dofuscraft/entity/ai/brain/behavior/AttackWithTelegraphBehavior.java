@@ -7,9 +7,7 @@ import com.dofuscraft.entity.ai.Behavior;
 import com.dofuscraft.entity.ai.MemoryCell;
 import com.mojang.datafixers.util.Pair;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.ai.brain.MemoryModuleState;
-import net.minecraft.entity.ai.brain.MemoryModuleType;
+import net.minecraft.world.entity.LivingEntity;
 
 import java.util.List;
 
@@ -25,10 +23,10 @@ public class AttackWithTelegraphBehavior extends Behavior {
 
         // look at target
         var angleToTarget = (float) Math.toDegrees(Math.atan2(attackTarget.getZ() - entity.getZ(), attackTarget.getX() - entity.getX()));
-        entity.setYaw(angleToTarget - 90);
+        entity.setYRot(angleToTarget - 90);
 
         // spawn telegraph
-        var world = entity.getEntityWorld();
-        world.spawnEntity(new TelegraphEntity(world, entity, 0.75f));
+        var world = entity.level();
+        world.addFreshEntity(new TelegraphEntity(world, entity, 0.75f));
     }
 }

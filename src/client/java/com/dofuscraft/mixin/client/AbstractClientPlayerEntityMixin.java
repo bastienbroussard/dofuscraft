@@ -4,12 +4,12 @@ import com.dofuscraft.SpellTelegraphAccessor;
 import com.dofuscraft.entity.TelegraphEntity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.network.AbstractClientPlayerEntity;
+import net.minecraft.client.player.AbstractClientPlayer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 
 @Environment(EnvType.CLIENT)
-@Mixin(AbstractClientPlayerEntity.class)
+@Mixin(AbstractClientPlayer.class)
 public abstract class AbstractClientPlayerEntityMixin implements SpellTelegraphAccessor {
     @Unique
     private TelegraphEntity spellTelegraph;

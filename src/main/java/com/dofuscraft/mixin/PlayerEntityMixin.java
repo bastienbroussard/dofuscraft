@@ -1,22 +1,22 @@
 package com.dofuscraft.mixin;
 
 import com.dofuscraft.DofusEquipment;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.world.rule.GameRules;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.gamerules.GameRules;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-@Mixin(PlayerEntity.class)
+@Mixin(Player.class)
 public abstract class PlayerEntityMixin {
     // the Dofus equipment drops with the rest of the inventory (else it is kept on respawn, see DofusEquipment)
-    @Inject(method = "dropInventory", at = @At("TAIL"))
-    private void dofuscraft$dropEquipment(ServerWorld world, CallbackInfo callback) {
-        if (!world.getGameRules().getValue(GameRules.KEEP_INVENTORY)) {
-            PlayerEntity player = (PlayerEntity) (Object) this;
-            DofusEquipment.takeAll(player, stack -> player.dropItem(stack, true, false));
+    @Inject(method = "dropEquipment", at = @At("TAIL"))
+    private void dofuscraft$dropEquipment(ServerLevel world, CallbackInfo callback) {
+        if (!world.getGameRules().get(GameRules.KEEP_INVENTORY)) {
+            Player player = (Player) (Object) this;
+            DofusEquipment.takeAll(player, stack -> player.drop(stack, true, false));
         }
     }
 }

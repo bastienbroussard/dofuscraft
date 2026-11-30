@@ -5,15 +5,15 @@ import com.dofuscraft.molang.MolangExpression;
 import com.dofuscraft.particle.SnowstormParticleEffect;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.NoRenderParticle;
 import net.minecraft.client.particle.Particle;
-import net.minecraft.client.particle.ParticleFactory;
-import net.minecraft.client.world.ClientWorld;
-import net.minecraft.entity.Entity;
-import net.minecraft.particle.ParticlesMode;
-import net.minecraft.util.math.Box;
-import net.minecraft.util.math.random.Random;
+import net.minecraft.client.particle.ParticleProvider;
+import net.minecraft.server.level.ParticleStatus;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.phys.AABB;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3d;
 
@@ -52,21 +52,21 @@ public class SnowstormEmitter extends NoRenderParticle {
     private double spawnAccumulator = 0;
     private int liveParticles = 0;
 
-    public SnowstormEmitter(ClientWorld world, double x, double y, double z, SnowstormEffect effect, @Nullable Entity entity) {
+    public SnowstormEmitter(ClientLevel world, double x, double y, double z, SnowstormEffect effect, @Nullable Entity entity) {
         this(world, x, y, z, effect, entity, 0, 0, 0);
     }
 
     /**
      * @param directionX a direction given with the effect (the speed of the particle in world.addParticle and
-     *                   ServerWorld.spawnParticles with a count of 0), normalized and readable by the effect as
+     *                   ServerLevel.sendParticles with a count of 0), normalized and readable by the effect as
      *                   variable.direction_x, _y and _z, e.g. for "direction" in its emitter shape
      */
-    public SnowstormEmitter(ClientWorld world, double x, double y, double z, SnowstormEffect effect, @Nullable Entity entity,
+    public SnowstormEmitter(ClientLevel world, double x, double y, double z, SnowstormEffect effect, @Nullable Entity entity,
                             double directionX, double directionY, double directionZ) {
         super(world, x, y, z);
         this.effect = effect;
         this.entity = entity;
-        this.maxAge = Integer.MAX_VALUE;
+        this.lifetime = Integer.MAX_VALUE;
 
         for (String random : EMITTER_RANDOMS) {
             this.context.set(random, this.random.nextDouble());
@@ -91,7 +91,7 @@ public class SnowstormEmitter extends NoRenderParticle {
     public void tick() {
         if (this.entity != null) {
             if (this.entity.isRemoved()) {
-                this.markDead();
+                this.remove();
                 return;
             }
             double lastX = this.x, lastY = this.y, lastZ = this.z;
@@ -100,7 +100,7 @@ public class SnowstormEmitter extends NoRenderParticle {
             this.context.set(EMITTER_VELOCITY[1], (this.y - lastY) / SECONDS_PER_TICK);
             this.context.set(EMITTER_VELOCITY[2], (this.z - lastZ) / SECONDS_PER_TICK);
         } else if (this.effect.lifetimeType != SnowstormEffect.LifetimeType.ONCE && this.age > MAX_UNATTACHED_TICKS) {
-            this.markDead();
+            this.remove();
             return;
         }
 
@@ -115,7 +115,7 @@ public class SnowstormEmitter extends NoRenderParticle {
         switch (this.effect.lifetimeType) {
             case ONCE -> {
                 if (this.emitterAge >= this.activeTime) {
-                    this.markDead();
+                    this.remove();
                     return;
                 }
                 active = true;
@@ -130,7 +130,7 @@ public class SnowstormEmitter extends NoRenderParticle {
             }
             default -> {
                 if (this.effect.expiration.test(this.context)) {
-                    this.markDead();
+                    this.remove();
                     return;
                 }
                 active = this.effect.activation.test(this.context);
@@ -162,21 +162,21 @@ public class SnowstormEmitter extends NoRenderParticle {
             return;
         }
 
-        MinecraftClient client = MinecraftClient.getInstance();
-        if (client.gameRenderer.getCamera().getCameraPos().squaredDistanceTo(this.x, this.y, this.z) > MAX_SPAWN_DISTANCE * MAX_SPAWN_DISTANCE) {
+        Minecraft client = Minecraft.getInstance();
+        if (client.gameRenderer.getMainCamera().position().distanceToSqr(this.x, this.y, this.z) > MAX_SPAWN_DISTANCE * MAX_SPAWN_DISTANCE) {
             return;
         }
-        ParticlesMode mode = client.options.getParticles().getValue();
-        if (mode == ParticlesMode.MINIMAL) {
+        ParticleStatus mode = client.options.particles().get();
+        if (mode == ParticleStatus.MINIMAL) {
             return;
         }
 
         for (int i = 0; i < count; i++) {
             // same odds as vanilla particles with the "decreased" setting
-            if (mode == ParticlesMode.DECREASED && this.random.nextInt(3) == 0) {
+            if (mode == ParticleStatus.DECREASED && this.random.nextInt(3) == 0) {
                 continue;
             }
-            client.particleManager.addParticle(new SnowstormParticle(this.world, this));
+            client.particleEngine.add(new SnowstormParticle(this.level, this));
             this.liveParticles++;
         }
     }
@@ -230,9 +230,9 @@ public class SnowstormEmitter extends NoRenderParticle {
             }
             case ENTITY_AABB -> {
                 if (this.entity != null) {
-                    Box box = this.entity.getBoundingBox();
-                    this.sampleBox(new Vector3d(box.getLengthX() / 2, box.getLengthY() / 2, box.getLengthZ() / 2), position);
-                    offset.add(0, box.getLengthY() / 2, 0);
+                    AABB box = this.entity.getBoundingBox();
+                    this.sampleBox(new Vector3d(box.getXsize() / 2, box.getYsize() / 2, box.getZsize() / 2), position);
+                    offset.add(0, box.getYsize() / 2, 0);
                 }
             }
             default -> {
@@ -282,15 +282,15 @@ public class SnowstormEmitter extends NoRenderParticle {
     }
 
     @Environment(EnvType.CLIENT)
-    public static class Factory implements ParticleFactory<SnowstormParticleEffect> {
+    public static class Factory implements ParticleProvider<SnowstormParticleEffect> {
         @Override
-        public Particle createParticle(SnowstormParticleEffect parameters, ClientWorld world, double x, double y, double z,
-                                       double velocityX, double velocityY, double velocityZ, Random random) {
+        public Particle createParticle(SnowstormParticleEffect parameters, ClientLevel world, double x, double y, double z,
+                                       double velocityX, double velocityY, double velocityZ, RandomSource random) {
             SnowstormEffect effect = SnowstormEffects.INSTANCE.get(parameters.effect());
             if (effect == null) {
                 return null;
             }
-            Entity entity = parameters.entityId() != SnowstormParticleEffect.NO_ENTITY ? world.getEntityById(parameters.entityId()) : null;
+            Entity entity = parameters.entityId() != SnowstormParticleEffect.NO_ENTITY ? world.getEntity(parameters.entityId()) : null;
             return new SnowstormEmitter(world, x, y, z, effect, entity, velocityX, velocityY, velocityZ);
         }
     }

@@ -1,10 +1,10 @@
 package com.dofuscraft.entity;
 
 import com.dofuscraft.entity.ai.EntityState;
+import com.dofuscraft.entity.ai.MemoryCell;
 import com.dofuscraft.entity.ai.brain.behavior.ChargeBehavior;
 import com.dofuscraft.entity.ai.brain.behavior.FindTargetBehavior;
 import com.dofuscraft.entity.ai.brain.behavior.PrepareChargeBehavior;
-import com.dofuscraft.entity.ai.MemoryCell;
 import com.dofuscraft.entity.ai.brain.behavior.RockThrowBehavior;
 import com.dofuscraft.entity.ai.brain.behavior.StompBehavior;
 import com.dofuscraft.entity.ai.brain.behavior.StrafeBehavior;
@@ -13,18 +13,18 @@ import com.dofuscraft.particle.ShockwaveParticleEffect;
 import com.dofuscraft.particle.SnowstormParticleEffect;
 import com.dofuscraft.registry.DofusSoundEventRegistry;
 import com.mojang.datafixers.util.Pair;
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.attribute.DefaultAttributeContainer;
-import net.minecraft.entity.attribute.EntityAttributes;
-import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvent;
-import net.minecraft.sound.SoundEvents;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.World;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animatable.manager.AnimatableManager;
@@ -138,15 +138,15 @@ public class RoyalGobballEntity extends DofusMobEntity implements GeoEntity {
 
     private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
 
-    public RoyalGobballEntity(EntityType<RoyalGobballEntity> entityType, World world) {
+    public RoyalGobballEntity(EntityType<RoyalGobballEntity> entityType, Level world) {
         super(entityType, world);
     }
 
-    public static DefaultAttributeContainer.Builder createRoyalGobballAttributes() {
+    public static AttributeSupplier.Builder createRoyalGobballAttributes() {
         return createMobAttributes()
-                .add(EntityAttributes.MAX_HEALTH, 100)
-                .add(EntityAttributes.KNOCKBACK_RESISTANCE, 1)
-                .add(EntityAttributes.MOVEMENT_SPEED, WALK_SPEED);
+                .add(Attributes.MAX_HEALTH, 100)
+                .add(Attributes.KNOCKBACK_RESISTANCE, 1)
+                .add(Attributes.MOVEMENT_SPEED, WALK_SPEED);
     }
 
     @Override
@@ -165,13 +165,13 @@ public class RoyalGobballEntity extends DofusMobEntity implements GeoEntity {
                         .knockback(CHARGE_KNOCKBACK, CHARGE_KNOCKBACK_UP)
                         .onHit((entity, victim) -> {
                             playSound(entity, DofusSoundEventRegistry.ROYAL_GOBBALL_CHARGE_HIT, 1.5f);
-                            entity.getEntityWorld().sendEntityStatus(entity, HIT_STATUS);
+                            entity.level().broadcastEntityEvent(entity, HIT_STATUS);
                         })
                         .onBump(entity -> {
                             // the impact, and the gobball crying out in pain
-                            playSound(entity, SoundEvents.ENTITY_GOAT_RAM_IMPACT, 2f, BUMP_IMPACT_PITCH);
+                            playSound(entity, SoundEvents.GOAT_RAM_IMPACT, 2f, BUMP_IMPACT_PITCH);
                             playSound(entity, DofusSoundEventRegistry.ROYAL_GOBBALL_HURT, 1.5f);
-                            entity.getEntityWorld().sendEntityStatus(entity, BUMP_STATUS);
+                            entity.level().broadcastEntityEvent(entity, BUMP_STATUS);
                             setState(entity, EntityState.STUNNED);
                         })
                         .onStart(entity -> playSound(entity, DofusSoundEventRegistry.ROYAL_GOBBALL_CHARGE, 2f))
@@ -191,21 +191,21 @@ public class RoyalGobballEntity extends DofusMobEntity implements GeoEntity {
                 Pair.of(EntityState.STOMPING, new StompBehavior(STOMP_TICKS, STOMP_IMPACT_TICK)
                         .area(STOMP_RADIUS, STOMP_DAMAGE, STOMP_KNOCKBACK, STOMP_KNOCKBACK_UP)
                         .wave(WAVE_SPEED, WAVE_MAX_RADIUS, WAVE_DAMAGE, WAVE_KNOCKBACK, WAVE_KNOCKBACK_UP)
-                        .onImpact(entity -> entity.getEntityWorld().sendEntityStatus(entity, STOMP_STATUS))
+                        .onImpact(entity -> entity.level().broadcastEntityEvent(entity, STOMP_STATUS))
                         .onStart(entity -> entity.setDelayedEvent(STOMP_SOUND_TICK,
                                 () -> playSound(entity, DofusSoundEventRegistry.ROYAL_GOBBALL_STOMP, 2.5f)))
                         .onStop(entity -> setState(entity, EntityState.STRAFING))),
                 Pair.of(EntityState.ROARING, new WaitBehavior(ROAR_TICKS)
                         .onStart(entity -> entity.setDelayedEvent(ROAR_SOUND_TICK, () -> {
                             playSound(entity, DofusSoundEventRegistry.ROYAL_GOBBALL_ROAR, 2f);
-                            entity.getEntityWorld().sendEntityStatus(entity, ROAR_STATUS);
+                            entity.level().broadcastEntityEvent(entity, ROAR_STATUS);
                         }))
                         .onStop(entity -> setState(entity, EntityState.IDLING)))
         );
     }
 
     private static void setState(DofusMobEntity entity, EntityState state) {
-        entity.getDataTracker().set(STATE, state);
+        entity.getEntityData().set(STATE, state);
     }
 
     /**
@@ -221,7 +221,7 @@ public class RoyalGobballEntity extends DofusMobEntity implements GeoEntity {
         if (entity.distanceTo(target) < CLOSE_DISTANCE) {
             return roll < STOMP_CHANCE_CLOSE ? EntityState.STOMPING : EntityState.PREPARING_CHARGE;
         }
-        double rockChance = entity.canSee(target) ? ROCK_THROW_CHANCE : ROCK_THROW_CHANCE_HIDDEN;
+        double rockChance = entity.hasLineOfSight(target) ? ROCK_THROW_CHANCE : ROCK_THROW_CHANCE_HIDDEN;
         if (roll < rockChance) {
             return EntityState.THROWING_ROCK;
         }
@@ -229,11 +229,11 @@ public class RoyalGobballEntity extends DofusMobEntity implements GeoEntity {
     }
 
     @Override
-    public boolean damage(ServerWorld world, DamageSource source, float amount) {
-        boolean damaged = super.damage(world, source, amount);
+    public boolean hurtServer(ServerLevel world, DamageSource source, float amount) {
+        boolean damaged = super.hurtServer(world, source, amount);
         // hit by a player next to it while it steps aside: answers with a stomp right away, sometimes
-        if (damaged && this.dataTracker.get(STATE) == EntityState.STRAFING
-                && source.getAttacker() instanceof PlayerEntity player && this.distanceTo(player) < CLOSE_DISTANCE
+        if (damaged && this.entityData.get(STATE) == EntityState.STRAFING
+                && source.getEntity() instanceof Player player && this.distanceTo(player) < CLOSE_DISTANCE
                 && this.random.nextDouble() < STOMP_WHEN_HIT_CHANCE) {
             this.brain.setMemory(MemoryCell.ATTACK_TARGET, player);
             setState(this, EntityState.STOMPING);
@@ -247,58 +247,58 @@ public class RoyalGobballEntity extends DofusMobEntity implements GeoEntity {
     }
 
     private static void playSound(DofusMobEntity entity, SoundEvent sound, float volume, float pitch) {
-        entity.getEntityWorld().playSound(null, entity.getX(), entity.getY(), entity.getZ(), sound, SoundCategory.HOSTILE, volume, pitch);
+        entity.level().playSound(null, entity.getX(), entity.getY(), entity.getZ(), sound, SoundSource.HOSTILE, volume, pitch);
     }
 
     @Override
     public void tick() {
         super.tick();
 
-        var state = this.dataTracker.get(STATE);
+        var state = this.entityData.get(STATE);
         if (state == EntityState.PREPARING_CHARGE || state == EntityState.CHARGING || state == EntityState.STUNNED
                 || state == EntityState.THROWING_ROCK || state == EntityState.STOMPING) {
             // the whole body faces where it aims, the client would otherwise turn it slowly behind the head
-            this.setBodyYaw(this.getYaw());
-            this.setHeadYaw(this.getYaw());
+            this.setYBodyRot(this.getYRot());
+            this.setYHeadRot(this.getYRot());
         }
     }
 
     @Override
-    public void handleStatus(byte status) {
+    public void handleEntityEvent(byte status) {
         // client side: visuals only
-        Vec3d forward = Vec3d.fromPolar(0, this.getYaw());
+        Vec3 forward = Vec3.directionFromRotation(0, this.getYRot());
         switch (status) {
             case ROAR_STATUS -> {
-                Vec3d mouth = this.getEntityPos().add(forward.multiply(MOUTH_DISTANCE)).add(0, MOUTH_HEIGHT, 0);
-                this.getEntityWorld().addParticleClient(ROAR_SHOCKWAVE, mouth.x, mouth.y, mouth.z, 0, 0, 0);
+                Vec3 mouth = this.position().add(forward.scale(MOUTH_DISTANCE)).add(0, MOUTH_HEIGHT, 0);
+                this.level().addParticle(ROAR_SHOCKWAVE, mouth.x, mouth.y, mouth.z, 0, 0, 0);
                 // dust blown away on the ground around it, see snowstorm/mob/royal_gobball_roar_dust.json
                 SnowstormParticleEffect.spawn(this, ROAR_DUST_EFFECT);
             }
             case BUMP_STATUS -> {
-                Vec3d impact = this.getEntityPos().add(forward.multiply(FACE_DISTANCE)).add(0, FACE_HEIGHT, 0);
-                this.getEntityWorld().addParticleClient(BUMP_SHOCKWAVE, impact.x, impact.y, impact.z, 0, 0, 0);
-                SnowstormParticleEffect.spawnAt(this.getEntityWorld(), BUMP_DUST_EFFECT, impact);
+                Vec3 impact = this.position().add(forward.scale(FACE_DISTANCE)).add(0, FACE_HEIGHT, 0);
+                this.level().addParticle(BUMP_SHOCKWAVE, impact.x, impact.y, impact.z, 0, 0, 0);
+                SnowstormParticleEffect.spawnAt(this.level(), BUMP_DUST_EFFECT, impact);
                 // it doesn't move while dazed, the stars can stay where they start
-                Vec3d head = this.getEntityPos().add(forward.multiply(HEAD_DISTANCE)).add(0, DIZZY_HEIGHT, 0);
-                SnowstormParticleEffect.spawnAt(this.getEntityWorld(), DIZZY_EFFECT, head);
+                Vec3 head = this.position().add(forward.scale(HEAD_DISTANCE)).add(0, DIZZY_HEIGHT, 0);
+                SnowstormParticleEffect.spawnAt(this.level(), DIZZY_EFFECT, head);
             }
             case HIT_STATUS -> {
-                Vec3d front = this.getEntityPos().add(forward.multiply(FACE_DISTANCE)).add(0, FACE_HEIGHT, 0);
-                this.getEntityWorld().addParticleClient(HIT_SHOCKWAVE, front.x, front.y, front.z, 0, 0, 0);
+                Vec3 front = this.position().add(forward.scale(FACE_DISTANCE)).add(0, FACE_HEIGHT, 0);
+                this.level().addParticle(HIT_SHOCKWAVE, front.x, front.y, front.z, 0, 0, 0);
             }
             case STOMP_STATUS -> {
                 // rings of air over the area it hits, a strong shake, and dust blown away on the ground
-                this.getEntityWorld().addParticleClient(STOMP_SHOCKWAVE, this.getX(), this.getY() + 0.5, this.getZ(), 0, 0, 0);
+                this.level().addParticle(STOMP_SHOCKWAVE, this.getX(), this.getY() + 0.5, this.getZ(), 0, 0, 0);
                 SnowstormParticleEffect.spawn(this, ROAR_DUST_EFFECT);
             }
-            default -> super.handleStatus(status);
+            default -> super.handleEntityEvent(status);
         }
     }
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         var animationController = new AnimationController<>("animations", ANIMATION_TRANSITION_TICKS, animationState -> {
-            return switch (this.dataTracker.get(STATE)) {
+            return switch (this.entityData.get(STATE)) {
                 case PREPARING_CHARGE -> animationState.setAndContinue(CHARGE_WINDUP_ANIM);
                 case CHARGING -> animationState.setAndContinue(RAM_ANIM);
                 case STUNNED -> animationState.setAndContinue(BUMP_ANIM);
@@ -321,7 +321,7 @@ public class RoyalGobballEntity extends DofusMobEntity implements GeoEntity {
     }
 
     private void playHoofSound(SoundEvent sound, float volume) {
-        this.getEntityWorld().playSoundClient(this.getX(), this.getY(), this.getZ(), sound, SoundCategory.HOSTILE, volume,
+        this.level().playLocalSound(this.getX(), this.getY(), this.getZ(), sound, SoundSource.HOSTILE, volume,
                 0.9f + this.random.nextFloat() * 0.2f, false);
     }
 

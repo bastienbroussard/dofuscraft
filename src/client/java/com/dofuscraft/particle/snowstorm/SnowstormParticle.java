@@ -3,18 +3,18 @@ package com.dofuscraft.particle.snowstorm;
 import com.dofuscraft.molang.MolangContext;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Camera;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
-import net.minecraft.client.particle.ParticleTextureSheet;
-import net.minecraft.client.render.Camera;
-import net.minecraft.client.render.LightmapTextureManager;
-import net.minecraft.client.world.ClientWorld;
-import net.minecraft.entity.Entity;
-import net.minecraft.registry.Registries;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Box;
-import net.minecraft.util.math.ColorHelper;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.Vec3d;
+import net.minecraft.client.particle.ParticleRenderType;
+import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.util.ARGB;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix3f;
 import org.joml.Quaternionf;
 import org.joml.Vector3d;
@@ -41,7 +41,7 @@ public class SnowstormParticle extends Particle {
     private final SnowstormEmitter emitter;
     private final SnowstormEffect effect;
     private final MolangContext context;
-    private final double lifetime;
+    private final double lifetimeSeconds;
     private double ageSeconds = 0;
     private final Vector3d velocity = new Vector3d();
     // last known direction, for the direction_* facing modes
@@ -63,30 +63,30 @@ public class SnowstormParticle extends Particle {
     private float blue = 1;
     private float alpha = 1;
 
-    SnowstormParticle(ClientWorld world, SnowstormEmitter emitter) {
+    SnowstormParticle(ClientLevel world, SnowstormEmitter emitter) {
         super(world, emitter.getX(), emitter.getY(), emitter.getZ());
         this.emitter = emitter;
         this.effect = emitter.effect;
         this.context = new MolangContext(emitter.context);
-        this.collidesWithWorld = false;
-        this.gravityStrength = 0;
-        this.maxAge = Integer.MAX_VALUE;
+        this.hasPhysics = false;
+        this.gravity = 0;
+        this.lifetime = Integer.MAX_VALUE;
 
         for (String random : PARTICLE_RANDOMS) {
             this.context.set(random, this.random.nextDouble());
         }
         this.context.set(PARTICLE_AGE, 0);
-        this.lifetime = this.effect.maxLifetime.evaluate(this.context);
-        this.context.set(PARTICLE_LIFETIME, this.lifetime);
+        this.lifetimeSeconds = this.effect.maxLifetime.evaluate(this.context);
+        this.context.set(PARTICLE_LIFETIME, this.lifetimeSeconds);
         this.applyCurves();
 
         Vector3d position = new Vector3d();
         Vector3d shapeDirection = new Vector3d();
         emitter.sampleShape(this.context, position, shapeDirection);
         this.setPos(emitter.getX() + position.x, emitter.getY() + position.y, emitter.getZ() + position.z);
-        this.lastX = this.x;
-        this.lastY = this.y;
-        this.lastZ = this.z;
+        this.xo = this.x;
+        this.yo = this.y;
+        this.zo = this.z;
 
         // a number is the speed along the shape direction, a vector scales each axis of it
         if (this.effect.initialSpeed.length == 3) {
@@ -116,26 +116,26 @@ public class SnowstormParticle extends Particle {
 
     @Override
     public void tick() {
-        this.lastX = this.x;
-        this.lastY = this.y;
-        this.lastZ = this.z;
+        this.xo = this.x;
+        this.yo = this.y;
+        this.zo = this.z;
         this.prevRotation = this.rotation;
 
         this.context.set(PARTICLE_AGE, this.ageSeconds);
-        if (this.ageSeconds >= this.lifetime) {
-            this.markDead();
+        if (this.ageSeconds >= this.lifetimeSeconds) {
+            this.remove();
             return;
         }
         this.applyCurves();
         this.effect.particleUpdate.evaluate(this.context);
         if (this.effect.particleExpiration != null && this.effect.particleExpiration.test(this.context)) {
-            this.markDead();
+            this.remove();
             return;
         }
 
         this.updateMotion();
         if (!this.isAlive() || this.isKilledByEnvironment()) {
-            this.markDead();
+            this.remove();
             return;
         }
 
@@ -148,7 +148,7 @@ public class SnowstormParticle extends Particle {
             // the position is given relative to the emitter
             SnowstormEmitter.evaluate(e.parametricPosition, this.context, this.vector);
             this.setPos(this.emitter.getX() + this.vector.x, this.emitter.getY() + this.vector.y, this.emitter.getZ() + this.vector.z);
-            this.velocity.set(this.x - this.lastX, this.y - this.lastY, this.z - this.lastZ).div(SECONDS_PER_TICK);
+            this.velocity.set(this.x - this.xo, this.y - this.yo, this.z - this.zo).div(SECONDS_PER_TICK);
         } else {
             // dv/dt = acceleration - drag * v
             Vector3d acceleration = SnowstormEmitter.evaluate(e.linearAcceleration, this.context, this.vector);
@@ -187,8 +187,8 @@ public class SnowstormParticle extends Particle {
         }
 
         double radius = Math.max(e.collisionRadius, 0.01);
-        Box box = new Box(this.x - radius, this.y - radius, this.z - radius, this.x + radius, this.y + radius, this.z + radius);
-        Vec3d moved = Entity.adjustMovementForCollisions(null, new Vec3d(dx, dy, dz), box, this.world, List.of());
+        AABB box = new AABB(this.x - radius, this.y - radius, this.z - radius, this.x + radius, this.y + radius, this.z + radius);
+        Vec3 moved = Entity.collideBoundingBox(null, new Vec3(dx, dy, dz), box, this.level, List.of());
         this.setPos(this.x + moved.x, this.y + moved.y, this.z + moved.z);
 
         boolean hitX = moved.x != dx;
@@ -198,7 +198,7 @@ public class SnowstormParticle extends Particle {
             return;
         }
         if (e.expireOnContact) {
-            this.markDead();
+            this.remove();
             return;
         }
         if (hitX) {
@@ -227,7 +227,7 @@ public class SnowstormParticle extends Particle {
             this.killPlaneSide = side;
         }
         if (!e.expireInBlocks.isEmpty() || !e.expireNotInBlocks.isEmpty()) {
-            String block = Registries.BLOCK.getId(this.world.getBlockState(BlockPos.ofFloored(this.x, this.y, this.z)).getBlock()).toString();
+            String block = BuiltInRegistries.BLOCK.getKey(this.level.getBlockState(BlockPos.containing(this.x, this.y, this.z)).getBlock()).toString();
             return e.expireInBlocks.contains(block) || (!e.expireNotInBlocks.isEmpty() && !e.expireNotInBlocks.contains(block));
         }
         return false;
@@ -241,11 +241,11 @@ public class SnowstormParticle extends Particle {
     }
 
     @Override
-    public void markDead() {
-        if (!this.dead) {
+    public void remove() {
+        if (!this.removed) {
             this.emitter.onParticleRemoved();
         }
-        super.markDead();
+        super.remove();
     }
 
     // --- rendering ---
@@ -264,12 +264,12 @@ public class SnowstormParticle extends Particle {
         this.updateUvs(renderAge);
         this.effect.texture.resolve(this.uvs[0], this.uvs[1], this.uvs[2], this.uvs[3], this.uvs);
 
-        double px = MathHelper.lerp(tickDelta, this.lastX, this.x);
-        double py = MathHelper.lerp(tickDelta, this.lastY, this.y);
-        double pz = MathHelper.lerp(tickDelta, this.lastZ, this.z);
-        Vec3d cameraPos = camera.getCameraPos();
+        double px = Mth.lerp(tickDelta, this.xo, this.x);
+        double py = Mth.lerp(tickDelta, this.yo, this.y);
+        double pz = Mth.lerp(tickDelta, this.zo, this.z);
+        Vec3 cameraPos = camera.position();
         this.updateOrientation(camera, px, py, pz);
-        float roll = (float) Math.toRadians(MathHelper.lerp(tickDelta, this.prevRotation, this.rotation));
+        float roll = (float) Math.toRadians(Mth.lerp(tickDelta, this.prevRotation, this.rotation));
         if (roll != 0) {
             this.orientation.rotateZ(roll);
         }
@@ -280,7 +280,7 @@ public class SnowstormParticle extends Particle {
                     .add((float) (px - cameraPos.x), (float) (py - cameraPos.y), (float) (pz - cameraPos.z));
         }
 
-        int light = this.getBrightness(tickDelta);
+        int light = this.getLightColor(tickDelta);
         float minU = this.uvs[0], minV = this.uvs[1], maxU = this.uvs[2], maxV = this.uvs[3];
         // same corner to UV mapping as vanilla billboards
         this.vertex(vertexConsumer, this.corners[0], maxU, maxV, light);
@@ -296,7 +296,7 @@ public class SnowstormParticle extends Particle {
     }
 
     private void vertex(SnowstormParticleRenderer.Vertices consumer, Vector3f corner, float u, float v, int light) {
-        consumer.vertex(corner.x, corner.y, corner.z, u, v, ColorHelper.fromFloats(this.alpha, this.red, this.green, this.blue), light);
+        consumer.vertex(corner.x, corner.y, corner.z, u, v, ARGB.colorFromFloat(this.alpha, this.red, this.green, this.blue), light);
     }
 
     private void updateColor() {
@@ -310,10 +310,10 @@ public class SnowstormParticle extends Particle {
         } else {
             return;
         }
-        this.red = MathHelper.clamp(this.rgba[0], 0, 1);
-        this.green = MathHelper.clamp(this.rgba[1], 0, 1);
-        this.blue = MathHelper.clamp(this.rgba[2], 0, 1);
-        this.alpha = MathHelper.clamp(this.rgba[3], 0, 1);
+        this.red = Mth.clamp(this.rgba[0], 0, 1);
+        this.green = Mth.clamp(this.rgba[1], 0, 1);
+        this.blue = Mth.clamp(this.rgba[2], 0, 1);
+        this.alpha = Mth.clamp(this.rgba[3], 0, 1);
     }
 
     /** Writes the texture area of the current frame to {@link #uvs}, in 0..1 texture coordinates. */
@@ -324,10 +324,10 @@ public class SnowstormParticle extends Particle {
         if (flipbook != null) {
             int maxFrame = Math.max(1, (int) flipbook.maxFrame().evaluate(this.context));
             double framesPerSecond = flipbook.stretchToLifetime()
-                    ? maxFrame / Math.max(this.lifetime, 1e-6)
+                    ? maxFrame / Math.max(this.lifetimeSeconds, 1e-6)
                     : flipbook.framesPerSecond().evaluate(this.context);
             int frame = (int) Math.floor(age * framesPerSecond);
-            frame = flipbook.loop() ? Math.floorMod(frame, maxFrame) : MathHelper.clamp(frame, 0, maxFrame - 1);
+            frame = flipbook.loop() ? Math.floorMod(frame, maxFrame) : Mth.clamp(frame, 0, maxFrame - 1);
             u = flipbook.baseUv()[0].evaluate(this.context) + flipbook.stepUv()[0].evaluate(this.context) * frame;
             v = flipbook.baseUv()[1].evaluate(this.context) + flipbook.stepUv()[1].evaluate(this.context) * frame;
             width = flipbook.sizeUv()[0].evaluate(this.context);
@@ -357,13 +357,13 @@ public class SnowstormParticle extends Particle {
 
         // the rotation of the camera as it was before 1.20.5, which the corners of the quad are ordered for: since then
         // it is turned half a turn around its y axis (and vanilla billboards list their corners the other way round)
-        Quaternionf cameraRotation = this.cameraRotation.set(camera.getRotation()).rotateY((float) Math.PI);
+        Quaternionf cameraRotation = this.cameraRotation.set(camera.rotation()).rotateY((float) Math.PI);
         switch (this.effect.facing) {
             case ROTATE_XYZ -> this.orientation.set(cameraRotation);
             case ROTATE_Y -> this.orientation.set(0, cameraRotation.y, 0, cameraRotation.w).normalize();
             case LOOKAT_XYZ, LOOKAT_Y -> {
                 // the rotation a camera would have if it looked from its position straight at the particle
-                Vec3d cameraPos = camera.getCameraPos();
+                Vec3 cameraPos = camera.position();
                 double dx = px - cameraPos.x, dy = py - cameraPos.y, dz = pz - cameraPos.z;
                 float yaw = (float) Math.atan2(-dx, dz);
                 float pitch = this.effect.facing == SnowstormEffect.FacingMode.LOOKAT_Y ? 0 : (float) Math.atan2(-dy, Math.sqrt(dx * dx + dz * dz));
@@ -374,7 +374,7 @@ public class SnowstormParticle extends Particle {
             case DIRECTION_Z -> this.orientation.rotationTo(0, 0, 1, fx, fy, fz);
             case LOOKAT_DIRECTION -> {
                 // the x axis follows the direction, the quad turns around it to face the camera
-                Vec3d cameraPos = camera.getCameraPos();
+                Vec3 cameraPos = camera.position();
                 Vector3f xAxis = new Vector3f(fx, fy, fz);
                 Vector3f zAxis = new Vector3f((float) (px - cameraPos.x), (float) (py - cameraPos.y), (float) (pz - cameraPos.z));
                 zAxis.sub(new Vector3f(xAxis).mul(zAxis.dot(xAxis)));
@@ -393,13 +393,13 @@ public class SnowstormParticle extends Particle {
     }
 
     @Override
-    protected int getBrightness(float tint) {
+    protected int getLightColor(float tint) {
         // without the lighting component, Bedrock particles ignore the world light
-        return this.effect.lighting ? super.getBrightness(tint) : LightmapTextureManager.MAX_LIGHT_COORDINATE;
+        return this.effect.lighting ? super.getLightColor(tint) : LightTexture.FULL_BRIGHT;
     }
 
     @Override
-    public ParticleTextureSheet textureSheet() {
+    public ParticleRenderType getGroup() {
         return SnowstormParticleRenderer.SHEET;
     }
 

@@ -10,9 +10,9 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.JsonHelper;
-import net.minecraft.util.math.MathHelper;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.GsonHelper;
+import net.minecraft.util.Mth;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -72,7 +72,7 @@ public final class SnowstormEffect {
             }
             float delta = (float) ((t - this.keys[i]) / (this.keys[i + 1] - this.keys[i]));
             for (int c = 0; c < 4; c++) {
-                out[c] = MathHelper.lerp(delta, this.colors[i][c], this.colors[i + 1][c]);
+                out[c] = Mth.lerp(delta, this.colors[i][c], this.colors[i + 1][c]);
             }
         }
     }
@@ -162,13 +162,13 @@ public final class SnowstormEffect {
      * @param file the resource the effect comes from, its name is used when the effect has no identifier
      */
     static SnowstormEffect parse(Identifier file, JsonObject root) {
-        JsonObject effectJson = JsonHelper.getObject(root, "particle_effect");
-        JsonObject description = JsonHelper.getObject(effectJson, "description", new JsonObject());
+        JsonObject effectJson = GsonHelper.getAsJsonObject(root, "particle_effect");
+        JsonObject description = GsonHelper.getAsJsonObject(effectJson, "description", new JsonObject());
 
-        Identifier id = Identifier.tryParse(JsonHelper.getString(description, "identifier", ""));
+        Identifier id = Identifier.tryParse(GsonHelper.getAsString(description, "identifier", ""));
         if (id == null || id.getPath().isEmpty()) {
             String path = file.getPath();
-            id = Identifier.of(file.getNamespace(), path.substring(path.lastIndexOf('/') + 1, path.length() - ".json".length()));
+            id = Identifier.fromNamespaceAndPath(file.getNamespace(), path.substring(path.lastIndexOf('/') + 1, path.length() - ".json".length()));
         }
 
         SnowstormEffect effect = new SnowstormEffect(id);
@@ -185,22 +185,22 @@ public final class SnowstormEffect {
     /** Reads the JSON into an effect, logging what it can't read instead of failing. */
     private record Reader(SnowstormEffect effect) {
         void read(JsonObject effectJson, JsonObject description) {
-            JsonObject render = JsonHelper.getObject(description, "basic_render_parameters", new JsonObject());
-            this.effect.material = switch (JsonHelper.getString(render, "material", "particles_alpha")) {
+            JsonObject render = GsonHelper.getAsJsonObject(description, "basic_render_parameters", new JsonObject());
+            this.effect.material = switch (GsonHelper.getAsString(render, "material", "particles_alpha")) {
                 case "particles_blend" -> Material.BLEND;
                 case "particles_add" -> Material.ADDITIVE;
                 default -> Material.ALPHA_TEST;
             };
-            this.effect.texture = SnowstormTexture.of(this.effect.id, JsonHelper.getString(render, "texture", BedrockParticleAtlas.TEXTURE));
+            this.effect.texture = SnowstormTexture.of(this.effect.id, GsonHelper.getAsString(render, "texture", BedrockParticleAtlas.TEXTURE));
 
-            for (Map.Entry<String, JsonElement> curve : JsonHelper.getObject(effectJson, "curves", new JsonObject()).entrySet()) {
+            for (Map.Entry<String, JsonElement> curve : GsonHelper.getAsJsonObject(effectJson, "curves", new JsonObject()).entrySet()) {
                 if (curve.getValue().isJsonObject()) {
                     this.readCurve(curve.getKey(), curve.getValue().getAsJsonObject());
                 }
             }
 
             Set<String> unsupported = new HashSet<>();
-            for (Map.Entry<String, JsonElement> component : JsonHelper.getObject(effectJson, "components", new JsonObject()).entrySet()) {
+            for (Map.Entry<String, JsonElement> component : GsonHelper.getAsJsonObject(effectJson, "components", new JsonObject()).entrySet()) {
                 String name = component.getKey().startsWith("minecraft:") ? component.getKey().substring("minecraft:".length()) : component.getKey();
                 if (!this.readComponent(name, component.getValue())) {
                     unsupported.add(component.getKey());
@@ -293,10 +293,10 @@ public final class SnowstormEffect {
                 case "particle_motion_collision" -> {
                     e.collision = true;
                     e.collisionEnabled = this.expression(json.get("enabled"), 1, name);
-                    e.collisionDrag = JsonHelper.getDouble(json, "collision_drag", 0);
-                    e.restitution = JsonHelper.getDouble(json, "coefficient_of_restitution", 0);
-                    e.collisionRadius = JsonHelper.getDouble(json, "collision_radius", 0.1);
-                    e.expireOnContact = JsonHelper.getBoolean(json, "expire_on_contact", false);
+                    e.collisionDrag = GsonHelper.getAsDouble(json, "collision_drag", 0);
+                    e.restitution = GsonHelper.getAsDouble(json, "coefficient_of_restitution", 0);
+                    e.collisionRadius = GsonHelper.getAsDouble(json, "collision_radius", 0.1);
+                    e.expireOnContact = GsonHelper.getAsBoolean(json, "expire_on_contact", false);
                 }
                 case "particle_kill_plane" -> {
                     if (value.isJsonArray() && value.getAsJsonArray().size() == 4) {
@@ -322,7 +322,7 @@ public final class SnowstormEffect {
             e.shapeOffset = this.vector(json.get("offset"), 3, 0, component);
             e.shapeRadius = this.expression(json.get("radius"), 1, component);
             e.halfDimensions = this.vector(json.get("half_dimensions"), 3, 0, component);
-            e.surfaceOnly = JsonHelper.getBoolean(json, "surface_only", false);
+            e.surfaceOnly = GsonHelper.getAsBoolean(json, "surface_only", false);
 
             JsonElement normal = json.get("plane_normal");
             if (normal != null && normal.isJsonPrimitive() && normal.getAsJsonPrimitive().isString()) {
@@ -350,28 +350,28 @@ public final class SnowstormEffect {
             SnowstormEffect e = this.effect;
             e.size = this.vector(json.get("size"), 2, 0.1, component);
 
-            String mode = JsonHelper.getString(json, "facing_camera_mode", "rotate_xyz");
+            String mode = GsonHelper.getAsString(json, "facing_camera_mode", "rotate_xyz");
             try {
                 e.facing = FacingMode.valueOf(mode.toUpperCase(Locale.ROOT));
             } catch (IllegalArgumentException exception) {
                 DofusCraft.LOGGER.warn("Snowstorm effect {}: unknown facing_camera_mode '{}'", e.id, mode);
             }
 
-            JsonObject direction = JsonHelper.getObject(json, "direction", null);
+            JsonObject direction = GsonHelper.getAsJsonObject(json, "direction", null);
             if (direction != null) {
-                if (JsonHelper.getString(direction, "mode", "derive_from_velocity").equals("custom")) {
+                if (GsonHelper.getAsString(direction, "mode", "derive_from_velocity").equals("custom")) {
                     e.facingDirection = this.vector(direction.get("custom_direction"), 3, 0, component);
                 }
-                e.minSpeedThreshold = JsonHelper.getDouble(direction, "min_speed_threshold", 0.01);
+                e.minSpeedThreshold = GsonHelper.getAsDouble(direction, "min_speed_threshold", 0.01);
             }
 
-            JsonObject uv = JsonHelper.getObject(json, "uv", null);
+            JsonObject uv = GsonHelper.getAsJsonObject(json, "uv", null);
             if (uv == null) {
                 return;
             }
-            e.textureWidth = JsonHelper.getFloat(uv, "texture_width", 1);
-            e.textureHeight = JsonHelper.getFloat(uv, "texture_height", 1);
-            JsonObject flipbook = JsonHelper.getObject(uv, "flipbook", null);
+            e.textureWidth = GsonHelper.getAsFloat(uv, "texture_width", 1);
+            e.textureHeight = GsonHelper.getAsFloat(uv, "texture_height", 1);
+            JsonObject flipbook = GsonHelper.getAsJsonObject(uv, "flipbook", null);
             if (flipbook != null) {
                 e.flipbook = new Flipbook(
                         this.vector(flipbook.get("base_UV"), 2, 0, component),
@@ -379,8 +379,8 @@ public final class SnowstormEffect {
                         this.vector(flipbook.get("step_UV"), 2, 0, component),
                         this.expression(flipbook.get("frames_per_second"), 8, component),
                         this.expression(flipbook.get("max_frame"), 1, component),
-                        JsonHelper.getBoolean(flipbook, "stretch_to_lifetime", false),
-                        JsonHelper.getBoolean(flipbook, "loop", false));
+                        GsonHelper.getAsBoolean(flipbook, "stretch_to_lifetime", false),
+                        GsonHelper.getAsBoolean(flipbook, "loop", false));
             } else {
                 e.uv = this.vector(uv.get("uv"), 2, 0, component);
                 MolangExpression[] size = this.vector(uv.get("uv_size"), 2, 0, component);
@@ -444,7 +444,7 @@ public final class SnowstormEffect {
                 variable = "variable." + variable.substring(2);
             }
 
-            SnowstormCurve.Type type = switch (JsonHelper.getString(json, "type", "linear")) {
+            SnowstormCurve.Type type = switch (GsonHelper.getAsString(json, "type", "linear")) {
                 case "catmull_rom" -> SnowstormCurve.Type.CATMULL_ROM;
                 case "bezier" -> SnowstormCurve.Type.BEZIER;
                 case "bezier_chain" -> SnowstormCurve.Type.BEZIER_CHAIN;
@@ -457,11 +457,11 @@ public final class SnowstormEffect {
                 TreeMap<Double, double[]> keys = new TreeMap<>();
                 for (Map.Entry<String, JsonElement> key : nodesJson.getAsJsonObject().entrySet()) {
                     JsonObject node = key.getValue().getAsJsonObject();
-                    double value = JsonHelper.getDouble(node, "value", 0);
-                    double slope = JsonHelper.getDouble(node, "slope", 0);
+                    double value = GsonHelper.getAsDouble(node, "value", 0);
+                    double slope = GsonHelper.getAsDouble(node, "slope", 0);
                     keys.put(Double.parseDouble(key.getKey()), new double[]{
-                            JsonHelper.getDouble(node, "left_value", value), JsonHelper.getDouble(node, "right_value", value),
-                            JsonHelper.getDouble(node, "left_slope", slope), JsonHelper.getDouble(node, "right_slope", slope)
+                            GsonHelper.getAsDouble(node, "left_value", value), GsonHelper.getAsDouble(node, "right_value", value),
+                            GsonHelper.getAsDouble(node, "left_slope", slope), GsonHelper.getAsDouble(node, "right_slope", slope)
                     });
                 }
                 nodes = new double[keys.size() * SnowstormCurve.CHAIN_STRIDE];

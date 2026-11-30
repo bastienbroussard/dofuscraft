@@ -1,24 +1,24 @@
 package com.dofuscraft.mixin.client;
 
 import com.dofuscraft.render.item.BowSpellItemRendering;
+import com.mojang.blaze3d.vertex.PoseStack;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.command.OrderedRenderCommandQueue;
-import net.minecraft.client.render.item.ItemRenderState;
-import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Environment(EnvType.CLIENT)
-@Mixin(ItemRenderState.LayerRenderState.class)
+@Mixin(ItemStackRenderState.LayerRenderState.class)
 public abstract class ItemLayerRenderStateMixin {
     // once placed where it is drawn, its model going from 0 to 1: where the head of the arrow of a drawn bow is
-    @Inject(method = "render", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/client/render/model/json/Transformation;apply(ZLnet/minecraft/client/util/math/MatrixStack$Entry;)V",
+    @Inject(method = "submit", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/client/renderer/block/model/ItemTransform;apply(ZLcom/mojang/blaze3d/vertex/PoseStack$Pose;)V",
             shift = At.Shift.AFTER))
-    private void dofuscraft$bowSpellArrowHead(MatrixStack matrices, OrderedRenderCommandQueue queue, int light, int overlay, int outlineColor,
+    private void dofuscraft$bowSpellArrowHead(PoseStack matrices, SubmitNodeCollector queue, int light, int overlay, int outlineColor,
                                               CallbackInfo callback) {
         BowSpellItemRendering.onItemLayerRendered(matrices, queue);
     }

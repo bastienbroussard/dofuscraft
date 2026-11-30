@@ -2,23 +2,23 @@ package com.dofuscraft.render.entity;
 
 import com.dofuscraft.DofusCraft;
 import com.dofuscraft.entity.spell.RetreatArrowEntity;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.LightmapTextureManager;
-import net.minecraft.client.render.OverlayTexture;
-import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.RenderLayers;
-import net.minecraft.client.render.VertexConsumer;
-import net.minecraft.client.render.command.OrderedRenderCommandQueue;
-import net.minecraft.client.render.entity.EntityRenderer;
-import net.minecraft.client.render.entity.EntityRendererFactory;
-import net.minecraft.client.render.entity.state.EntityRenderState;
-import net.minecraft.client.render.state.CameraRenderState;
-import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.entity.Entity;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.Vec3d;
+import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.entity.EntityRenderer;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.state.CameraRenderState;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 
 /**
@@ -28,8 +28,8 @@ import org.joml.Vector3f;
  */
 @Environment(EnvType.CLIENT)
 public class RetreatArrowEntityRenderer extends EntityRenderer<RetreatArrowEntity, RetreatArrowEntityRenderer.State> {
-    public static final Identifier TEXTURE = Identifier.of(DofusCraft.MOD_ID, "textures/entity/spell/retreat_arrow.png");
-    private static final RenderLayer LAYER = RenderLayers.entityTranslucentEmissive(TEXTURE);
+    public static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(DofusCraft.MOD_ID, "textures/entity/spell/retreat_arrow.png");
+    private static final RenderType LAYER = RenderTypes.entityTranslucentEmissive(TEXTURE);
     // in the 39x8 texture: the streak is the first 32x7 pixels, from its tail to its head, its head glow the next 7x7
     // (also drawn on the head of the arrow of the fully drawn bow, see BowSpellItemRendering)
     private static final float STREAK_U = 32 / 39f;
@@ -61,7 +61,7 @@ public class RetreatArrowEntityRenderer extends EntityRenderer<RetreatArrowEntit
         final Vector3f toCamera = new Vector3f();
     }
 
-    public RetreatArrowEntityRenderer(EntityRendererFactory.Context context) {
+    public RetreatArrowEntityRenderer(EntityRendererProvider.Context context) {
         super(context);
     }
 
@@ -71,26 +71,26 @@ public class RetreatArrowEntityRenderer extends EntityRenderer<RetreatArrowEntit
     }
 
     @Override
-    public void updateRenderState(RetreatArrowEntity arrow, State state, float tickDelta) {
-        super.updateRenderState(arrow, state, tickDelta);
-        Entity viewer = this.dispatcher.camera != null ? this.dispatcher.camera.getFocusedEntity() : null;
-        Vec3d velocity = arrow.getVelocity();
+    public void extractRenderState(RetreatArrowEntity arrow, State state, float tickDelta) {
+        super.extractRenderState(arrow, state, tickDelta);
+        Entity viewer = this.entityRenderDispatcher.camera != null ? this.entityRenderDispatcher.camera.entity() : null;
+        Vec3 velocity = arrow.getDeltaMovement();
         double speed = velocity.length();
         state.hidden = speed < 1e-4
-                || arrow.age < HIDDEN_TICKS && viewer != null && viewer.squaredDistanceTo(arrow) < HIDDEN_DISTANCE_SQUARED;
+                || arrow.tickCount < HIDDEN_TICKS && viewer != null && viewer.distanceToSqr(arrow) < HIDDEN_DISTANCE_SQUARED;
         if (state.hidden) {
             return;
         }
         state.direction.set((float) (velocity.x / speed), (float) (velocity.y / speed), (float) (velocity.z / speed));
         // never longer than the way it already flew
-        float length = MathHelper.clamp((float) speed * LENGTH_PER_SPEED, MIN_LENGTH, MAX_LENGTH);
-        state.length = Math.min(length, (arrow.age + tickDelta) * (float) speed);
-        Vec3d camera = this.dispatcher.camera != null ? this.dispatcher.camera.getCameraPos() : arrow.getLerpedPos(tickDelta);
-        state.toCamera.set(camera.subtract(arrow.getLerpedPos(tickDelta)).toVector3f());
+        float length = Mth.clamp((float) speed * LENGTH_PER_SPEED, MIN_LENGTH, MAX_LENGTH);
+        state.length = Math.min(length, (arrow.tickCount + tickDelta) * (float) speed);
+        Vec3 camera = this.entityRenderDispatcher.camera != null ? this.entityRenderDispatcher.camera.position() : arrow.getPosition(tickDelta);
+        state.toCamera.set(camera.subtract(arrow.getPosition(tickDelta)).toVector3f());
     }
 
     @Override
-    public void render(State state, MatrixStack matrices, OrderedRenderCommandQueue queue, CameraRenderState camera) {
+    public void submit(State state, PoseStack matrices, SubmitNodeCollector queue, CameraRenderState camera) {
         if (!state.hidden) {
             Vector3f direction = new Vector3f(state.direction);
             // the streak turns around its line to show its flat side to the camera
@@ -103,31 +103,32 @@ public class RetreatArrowEntityRenderer extends EntityRenderer<RetreatArrowEntit
             Vector3f normal = litNormal();
             Vector3f tail = new Vector3f(direction).mul(-state.length);
             Vector3f head = new Vector3f(direction).mul(HEAD_OVERHANG);
-            queue.submitCustom(matrices, LAYER, (entry, buffer) -> {
-                vertex(buffer, entry, new Vector3f(tail).add(side), 0, 0, normal);
-                vertex(buffer, entry, new Vector3f(tail).sub(side), 0, BOTTOM_V, normal);
-                vertex(buffer, entry, new Vector3f(head).sub(side), STREAK_U, BOTTOM_V, normal);
+            // in this order its front faces the camera: the back of a quad is lit as if its normal were reversed
+            queue.submitCustomGeometry(matrices, LAYER, (entry, buffer) -> {
                 vertex(buffer, entry, new Vector3f(head).add(side), STREAK_U, 0, normal);
+                vertex(buffer, entry, new Vector3f(head).sub(side), STREAK_U, BOTTOM_V, normal);
+                vertex(buffer, entry, new Vector3f(tail).sub(side), 0, BOTTOM_V, normal);
+                vertex(buffer, entry, new Vector3f(tail).add(side), 0, 0, normal);
             });
 
             // the glow of the head, facing the camera, pulsing a little (its normal stays the one of the world, unturned)
-            matrices.push();
-            matrices.multiply(camera.orientation);
-            float half = HEAD_SIZE / 2 * (1 + 0.12f * MathHelper.sin(state.age * 1.7f));
-            queue.submitCustom(matrices, LAYER, (entry, buffer) -> {
+            matrices.pushPose();
+            matrices.mulPose(camera.orientation);
+            float half = HEAD_SIZE / 2 * (1 + 0.12f * Mth.sin(state.ageInTicks * 1.7f));
+            queue.submitCustomGeometry(matrices, LAYER, (entry, buffer) -> {
                 vertex(buffer, entry, new Vector3f(-half, -half, 0), STREAK_U, BOTTOM_V, normal);
                 vertex(buffer, entry, new Vector3f(half, -half, 0), HEAD_U1, BOTTOM_V, normal);
                 vertex(buffer, entry, new Vector3f(half, half, 0), HEAD_U1, 0, normal);
                 vertex(buffer, entry, new Vector3f(-half, half, 0), STREAK_U, 0, normal);
             });
-            matrices.pop();
+            matrices.popPose();
         }
-        super.render(state, matrices, queue, camera);
+        super.submit(state, matrices, queue, camera);
     }
 
     /**
      * A normal, in the world, that keeps the emissive layers at full brightness whatever the angle: they are still
-     * shaded by the two lights of the entities (DiffuseLighting), down to 40% facing away from them. This one faces the
+     * shaded by the two lights of the entities (Lighting), down to 40% facing away from them. This one faces the
      * light that the overworld and the nether share.
      */
     public static Vector3f litNormal() {
@@ -135,8 +136,8 @@ public class RetreatArrowEntityRenderer extends EntityRenderer<RetreatArrowEntit
     }
 
     // the normal is given as it is, in the world: the matrices of the glow are turned to face the camera
-    private static void vertex(VertexConsumer buffer, MatrixStack.Entry entry, Vector3f at, float u, float v, Vector3f normal) {
-        buffer.vertex(entry, at.x, at.y, at.z).color(255, 255, 255, 255).texture(u, v).overlay(OverlayTexture.DEFAULT_UV)
-                .light(LightmapTextureManager.MAX_LIGHT_COORDINATE).normal(normal.x, normal.y, normal.z);
+    private static void vertex(VertexConsumer buffer, PoseStack.Pose entry, Vector3f at, float u, float v, Vector3f normal) {
+        buffer.addVertex(entry, at.x, at.y, at.z).setColor(255, 255, 255, 255).setUv(u, v).setOverlay(OverlayTexture.NO_OVERLAY)
+                .setLight(LightTexture.FULL_BRIGHT).setNormal(normal.x, normal.y, normal.z);
     }
 }

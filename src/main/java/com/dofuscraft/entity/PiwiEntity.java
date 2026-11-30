@@ -9,15 +9,14 @@ import com.dofuscraft.entity.ai.brain.behavior.WaitBehavior;
 import com.dofuscraft.entity.ai.brain.behavior.WalkToTargetBehavior;
 import com.dofuscraft.registry.DofusSoundEventRegistry;
 import com.mojang.datafixers.util.Pair;
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvent;
-import net.minecraft.text.Text;
-import net.minecraft.util.BlockRotation;
-import net.minecraft.world.World;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
@@ -39,7 +38,7 @@ public class PiwiEntity extends DofusMobEntity implements GeoEntity {
 
     private boolean isPecking = false;
 
-    public PiwiEntity(EntityType<PiwiEntity> entityType, World world) {
+    public PiwiEntity(EntityType<PiwiEntity> entityType, Level world) {
         super(entityType, world);
     }
 
@@ -48,18 +47,18 @@ public class PiwiEntity extends DofusMobEntity implements GeoEntity {
         this.brain.setBehaviors(
                 Pair.of(EntityState.APPROACHING, new WalkToTargetBehavior()
                         .closeEnoughDistance(2)
-                        .onStop(entity -> entity.getDataTracker().set(STATE, EntityState.ATTACKING))),
+                        .onStop(entity -> entity.getEntityData().set(STATE, EntityState.ATTACKING))),
                 Pair.of(EntityState.ATTACKING, new AttackWithTelegraphBehavior()
                         .onStart(entity -> {
                             entity.setDelayedEvent(15, () -> {
-                                entity.getEntityWorld().playSound(null, entity.getBlockPos(), DofusSoundEventRegistry.PIWI_ATTACK, SoundCategory.HOSTILE);
+                                entity.level().playSound(null, entity.blockPosition(), DofusSoundEventRegistry.PIWI_ATTACK, SoundSource.HOSTILE);
                             });
                             entity.setDelayedEvent(25, () -> {
-                                entity.getDataTracker().set(STATE, EntityState.FLEEING);
+                                entity.getEntityData().set(STATE, EntityState.FLEEING);
                             });
                         })),
                 Pair.of(EntityState.FLEEING, new FleeTargetBehavior()
-                        .onStop(entity -> entity.getDataTracker().set(STATE, EntityState.WAITING))),
+                        .onStop(entity -> entity.getEntityData().set(STATE, EntityState.WAITING))),
                 Pair.of(EntityState.WAITING, new WaitBehavior(15)
                         .onStart(entity -> {
                             var attackTarget = (LivingEntity) entity.getDofusBrain().getMemory(MemoryCell.ATTACK_TARGET);
@@ -68,9 +67,9 @@ public class PiwiEntity extends DofusMobEntity implements GeoEntity {
                             }
 
                             var angleToTarget = (float) Math.toDegrees(Math.atan2(attackTarget.getZ() - entity.getZ(), attackTarget.getX() - entity.getX())) - 90;
-                            entity.teleport((ServerWorld) entity.getEntityWorld(), entity.getX(), entity.getY(), entity.getZ(), Set.of(), angleToTarget, entity.getPitch(), false);
+                            entity.teleportTo((ServerLevel) entity.level(), entity.getX(), entity.getY(), entity.getZ(), Set.of(), angleToTarget, entity.getXRot(), false);
                         })
-                        .onStop(entity -> entity.getDataTracker().set(STATE, EntityState.APPROACHING)))
+                        .onStop(entity -> entity.getEntityData().set(STATE, EntityState.APPROACHING)))
         );
     }
 
@@ -78,7 +77,7 @@ public class PiwiEntity extends DofusMobEntity implements GeoEntity {
     public void tick() {
         super.tick();
 
-        this.setCustomName(Text.of(this.getDataTracker().get(STATE).toString().toLowerCase()));
+        this.setCustomName(Component.nullToEmpty(this.getEntityData().get(STATE).toString().toLowerCase()));
         this.setCustomNameVisible(true);
     }
 
@@ -107,7 +106,7 @@ public class PiwiEntity extends DofusMobEntity implements GeoEntity {
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         var animationController = new AnimationController<>("animations", animationState -> {
-            var state = this.dataTracker.get(STATE);
+            var state = this.entityData.get(STATE);
             if (state == EntityState.ATTACKING) {
                 animationState.setControllerSpeed(1f);
                 return animationState.setAndContinue(ATTACK_ANIM);

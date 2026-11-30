@@ -4,11 +4,11 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.fabricmc.fabric.api.particle.v1.FabricParticleTypes;
-import net.minecraft.network.RegistryByteBuf;
-import net.minecraft.network.codec.PacketCodec;
-import net.minecraft.network.codec.PacketCodecs;
-import net.minecraft.particle.ParticleEffect;
-import net.minecraft.particle.ParticleType;
+import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.core.particles.ParticleType;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 
 /**
  * Purely visual shockwave: rings that distort the air as they expand, and a screen shake for players close to it.
@@ -23,7 +23,7 @@ import net.minecraft.particle.ParticleType;
  * @param interval ticks between two rings
  */
 public record ShockwaveParticleEffect(float radius, float strength, int duration, float shake, int waves, int interval)
-        implements ParticleEffect {
+        implements ParticleOptions {
 
     public static final MapCodec<ShockwaveParticleEffect> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
             Codec.FLOAT.fieldOf("radius").forGetter(ShockwaveParticleEffect::radius),
@@ -34,13 +34,13 @@ public record ShockwaveParticleEffect(float radius, float strength, int duration
             Codec.INT.fieldOf("interval").forGetter(ShockwaveParticleEffect::interval)
     ).apply(instance, ShockwaveParticleEffect::new));
 
-    public static final PacketCodec<RegistryByteBuf, ShockwaveParticleEffect> PACKET_CODEC = PacketCodec.tuple(
-            PacketCodecs.FLOAT, ShockwaveParticleEffect::radius,
-            PacketCodecs.FLOAT, ShockwaveParticleEffect::strength,
-            PacketCodecs.VAR_INT, ShockwaveParticleEffect::duration,
-            PacketCodecs.FLOAT, ShockwaveParticleEffect::shake,
-            PacketCodecs.VAR_INT, ShockwaveParticleEffect::waves,
-            PacketCodecs.VAR_INT, ShockwaveParticleEffect::interval,
+    public static final StreamCodec<RegistryFriendlyByteBuf, ShockwaveParticleEffect> PACKET_CODEC = StreamCodec.composite(
+            ByteBufCodecs.FLOAT, ShockwaveParticleEffect::radius,
+            ByteBufCodecs.FLOAT, ShockwaveParticleEffect::strength,
+            ByteBufCodecs.VAR_INT, ShockwaveParticleEffect::duration,
+            ByteBufCodecs.FLOAT, ShockwaveParticleEffect::shake,
+            ByteBufCodecs.VAR_INT, ShockwaveParticleEffect::waves,
+            ByteBufCodecs.VAR_INT, ShockwaveParticleEffect::interval,
             ShockwaveParticleEffect::new);
 
     // always spawned: the shake must be felt even with particles turned down
