@@ -1,0 +1,127 @@
+package com.dofuscraft.entity.ai.brain.behavior;
+
+import com.dofuscraft.entity.DofusMobEntity;
+import com.dofuscraft.entity.ai.Behavior;
+import com.dofuscraft.entity.ai.MemoryCell;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.function.BiConsumer;
+
+/**
+ * A bite that can be dodged: the mob opens its mouth while it keeps going towards its target ({@link #advance}, or
+ * stands and turns towards it), then snaps it shut at {@code biteTick}. Only what is still in front of it and within
+ * {@link #reach} then is bitten: a target that ran away fast enough in the meantime is missed. It stands still after
+ * that, until it stops after {@code duration} ticks.
+ */
+public class BiteBehavior extends Behavior {
+    // the path to a moving target is worked out again this often
+    private static final int REPATH_INTERVAL = 4;
+    // degrees per tick when it stands while opening its mouth
+    private static final float TURN_SPEED = 15;
+
+    private final int duration;
+    private final int biteTick;
+    private double advanceSpeed = 0;
+    private double reach = 1;
+    // half of the angle in front of it that it bites, in degrees
+    private float halfAngle = 60;
+    private float damage = 2;
+    private double knockback = 0.4;
+    private BiConsumer<DofusMobEntity, Boolean> onBiteCallback;
+
+    private int ticks;
+
+    public BiteBehavior(int duration, int biteTick) {
+        this.duration = duration;
+        this.biteTick = biteTick;
+    }
+
+    /** Keeps going towards its target while it opens its mouth, at this times its movement speed. */
+    public BiteBehavior advance(double speed) {
+        this.advanceSpeed = speed;
+        return this;
+    }
+
+    /** Bites what is at most this many blocks from its box, horizontally, and within this angle each side of its face. */
+    public BiteBehavior reach(double reach, float halfAngle) {
+        this.reach = reach;
+        this.halfAngle = halfAngle;
+        return this;
+    }
+
+    public BiteBehavior damage(float damage, double knockback) {
+        this.damage = damage;
+        this.knockback = knockback;
+        return this;
+    }
+
+    /** Called when the mouth snaps shut, with whether it bit its target. */
+    public BiteBehavior onBite(BiConsumer<DofusMobEntity, Boolean> callback) {
+        this.onBiteCallback = callback;
+        return this;
+    }
+
+    @Override
+    public void start(DofusMobEntity entity) {
+        super.start(entity);
+        this.ticks = 0;
+        if (this.advanceSpeed <= 0) {
+            entity.getNavigation().stop();
+        }
+    }
+
+    @Override
+    public void tick(DofusMobEntity entity) {
+        super.tick(entity);
+        this.ticks++;
+
+        LivingEntity target = entity.getDofusBrain().getMemory(MemoryCell.ATTACK_TARGET) instanceof LivingEntity living
+                && living.isAlive() ? living : null;
+        if (target != null && this.ticks < this.biteTick) {
+            entity.getLookControl().setLookAt(target);
+            if (this.advanceSpeed > 0) {
+                if (this.ticks % REPATH_INTERVAL == 1 || entity.getNavigation().isDone()) {
+                    entity.getNavigation().moveTo(target, this.advanceSpeed);
+                }
+            } else {
+                float wanted = DofusMobEntity.yawTowards(entity.position(), target.position());
+                entity.setFacing(Mth.approachDegrees(entity.getYRot(), wanted, TURN_SPEED));
+            }
+        }
+        if (this.ticks == this.biteTick) {
+            entity.getNavigation().stop();
+            boolean bitten = target != null && this.canBite(entity, target);
+            if (bitten) {
+                this.bite(entity, target);
+            }
+            if (this.onBiteCallback != null) {
+                this.onBiteCallback.accept(entity, bitten);
+            }
+        }
+        if (this.ticks >= this.duration) {
+            this.stop(entity);
+        }
+    }
+
+    private boolean canBite(DofusMobEntity entity, LivingEntity target) {
+        if (ChaseBehavior.gap(entity, target) > this.reach || Math.abs(target.getY() - entity.getY()) > entity.getBbHeight() + 0.5) {
+            return false;
+        }
+        float toTarget = DofusMobEntity.yawTowards(entity.position(), target.position());
+        return Math.abs(Mth.wrapDegrees(toTarget - entity.getYRot())) <= this.halfAngle;
+    }
+
+    private void bite(DofusMobEntity entity, LivingEntity target) {
+        target.hurtServer((ServerLevel) entity.level(), entity.damageSources().mobAttack(entity), this.damage);
+        // pushed back where the bite comes from, replacing the small knockback of the damage
+        Vec3 away = new Vec3(target.getX() - entity.getX(), 0, target.getZ() - entity.getZ());
+        away = away.lengthSqr() > 1e-4 ? away.normalize() : Vec3.directionFromRotation(0, entity.getYRot());
+        double strength = (1 - Mth.clamp(target.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE), 0, 1)) * this.knockback;
+        target.setDeltaMovement(away.x * strength, Math.max(target.getDeltaMovement().y, 0.2 * strength), away.z * strength);
+        target.needsSync = true;
+    }
+}

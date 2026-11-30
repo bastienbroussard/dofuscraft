@@ -19,6 +19,15 @@ public class DofusSoundEventRegistry {
     public static SoundEvent ROYAL_GOBBALL_STOMP;
     public static SoundEvent ROYAL_GOBBALL_CHARGE_HIT;
     public static SoundEvent ROYAL_GOBBALL_HURT;
+    public static SoundEvent GOBBALL_AMBIENT;
+    public static SoundEvent GOBBALL_WALK;
+    public static SoundEvent GOBBALL_RUN;
+    public static SoundEvent GOBBALL_BITE;
+    public static SoundEvent GOBBALL_BITE_HIT;
+    public static SoundEvent GOBBALL_ATTACK;
+    public static SoundEvent GOBBALL_HURT;
+    public static SoundEvent GOBBALL_DEATH;
+    public static SoundEvent GOBBALL_FALL;
 
     // spells
     public static SoundEvent HAND;
@@ -38,6 +47,15 @@ public class DofusSoundEventRegistry {
         ROYAL_GOBBALL_STOMP = register("royal_gobball_stomp");
         ROYAL_GOBBALL_CHARGE_HIT = register("royal_gobball_charge_hit");
         ROYAL_GOBBALL_HURT = register("royal_gobball_hurt");
+        GOBBALL_AMBIENT = register("gobball_ambient");
+        GOBBALL_WALK = register("gobball_walk");
+        GOBBALL_RUN = register("gobball_run");
+        GOBBALL_BITE = register("gobball_bite");
+        GOBBALL_BITE_HIT = register("gobball_bite_hit");
+        GOBBALL_ATTACK = register("gobball_attack");
+        GOBBALL_HURT = register("gobball_hurt");
+        GOBBALL_DEATH = register("gobball_death");
+        GOBBALL_FALL = register("gobball_fall");
         HAND = register("hand");
         RETREAT_ARROW_DRAW = register("retreat_arrow_draw");
         RETREAT_ARROW_SHOOT = register("retreat_arrow_shoot");

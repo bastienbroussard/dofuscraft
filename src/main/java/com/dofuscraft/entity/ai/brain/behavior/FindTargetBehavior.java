@@ -4,31 +4,61 @@ import com.dofuscraft.entity.DofusMobEntity;
 import com.dofuscraft.entity.ai.Behavior;
 import com.dofuscraft.entity.ai.MemoryCell;
 import net.minecraft.world.entity.EntitySelector;
+import net.minecraft.world.entity.ai.util.LandRandomPos;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * Looks for the closest player within a radius, a few times per second, ignoring players in creative or spectator
- * mode. Once found, it becomes the attack target and the behavior stops.
+ * mode. Once found, it becomes the attack target and the behavior stops. Can also stroll around meanwhile, see
+ * {@link #wander}.
  */
 public class FindTargetBehavior extends Behavior {
     private static final int SEARCH_INTERVAL = 10;
+    // how far a stroll goes, in blocks
+    private static final int WANDER_DISTANCE = 8;
+    private static final int WANDER_HEIGHT = 4;
 
     private final int radius;
     private int cooldown;
+    private double wanderSpeed = 0;
+    private int minWanderDelay;
+    private int maxWanderDelay;
+    private int wanderCooldown;
 
     public FindTargetBehavior(int radius) {
         this.radius = radius;
+    }
+
+    /**
+     * Walks to a random spot nearby every {@code minDelay} to {@code maxDelay} ticks while looking for a target, at
+     * {@code speed} times its movement speed. Without it, it stays where it is.
+     */
+    public FindTargetBehavior wander(double speed, int minDelay, int maxDelay) {
+        this.wanderSpeed = speed;
+        this.minWanderDelay = minDelay;
+        this.maxWanderDelay = maxDelay;
+        return this;
     }
 
     @Override
     public void start(DofusMobEntity entity) {
         super.start(entity);
         this.cooldown = 0;
+        this.wanderCooldown = this.nextWanderDelay(entity);
     }
 
     @Override
     public void tick(DofusMobEntity entity) {
         super.tick(entity);
+        if (this.wanderSpeed > 0 && --this.wanderCooldown <= 0) {
+            this.wanderCooldown = this.nextWanderDelay(entity);
+            Vec3 destination = LandRandomPos.getPos(entity, WANDER_DISTANCE, WANDER_HEIGHT);
+            if (destination != null) {
+                entity.getNavigation().moveTo(destination.x, destination.y, destination.z, this.wanderSpeed);
+            }
+        }
+
         if (--this.cooldown > 0) {
             return;
         }
@@ -38,7 +68,14 @@ public class FindTargetBehavior extends Behavior {
                 EntitySelector.NO_CREATIVE_OR_SPECTATOR.and(EntitySelector.LIVING_ENTITY_STILL_ALIVE));
         if (player != null) {
             entity.getDofusBrain().setMemory(MemoryCell.ATTACK_TARGET, player);
+            if (this.wanderSpeed > 0) {
+                entity.getNavigation().stop();
+            }
             this.stop(entity);
         }
+    }
+
+    private int nextWanderDelay(DofusMobEntity entity) {
+        return entity.getRandom().nextIntBetweenInclusive(this.minWanderDelay, Math.max(this.minWanderDelay, this.maxWanderDelay));
     }
 }

@@ -4,6 +4,7 @@ import com.dofuscraft.render.entity.GroundShockwaveEntityRenderer;
 import com.dofuscraft.render.entity.RetreatArrowEntityRenderer;
 import com.dofuscraft.render.entity.RoyalGobballRockEntityRenderer;
 import com.dofuscraft.render.entity.TelegraphEntityRenderer;
+import com.dofuscraft.render.entity.model.mob.GobballEntityModel;
 import com.dofuscraft.render.entity.model.mob.PiwiEntityModel;
 import com.dofuscraft.render.entity.model.mob.RoyalGobballEntityModel;
 import com.dofuscraft.render.entity.model.spell.HandEntityModel;
@@ -30,6 +31,7 @@ public class DofusEntityRendererRegistry {
         EntityRendererRegistry.register(ROYAL_GOBBALL, (context) -> new GeoEntityRenderer<>(context, new RoyalGobballEntityModel())
                 .withScale(ROYAL_GOBBALL_SCALE));
         EntityRendererRegistry.register(ROYAL_GOBBALL_ROCK, RoyalGobballRockEntityRenderer::new);
+        EntityRendererRegistry.register(GOBBALL, (context) -> new GeoEntityRenderer<>(context, new GobballEntityModel()));
         EntityRendererRegistry.register(GROUND_SHOCKWAVE, GroundShockwaveEntityRenderer::new);
     }
 }

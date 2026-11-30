@@ -88,5 +88,77 @@
     "sounds": [
       "dofuscraft:spell/cra/retreat_arrow_impact"
     ]
+  },
+  "gobball_ambient": {
+    "sounds": [
+      "dofuscraft:gobball/bleat"
+    ]
+  },
+  "gobball_walk": {
+    "sounds": [
+      "dofuscraft:gobball/walk/step_1",
+      "dofuscraft:gobball/walk/step_2",
+      "dofuscraft:gobball/walk/step_3",
+      "dofuscraft:gobball/walk/step_4",
+      "dofuscraft:gobball/walk/step_5",
+      "dofuscraft:gobball/walk/step_6",
+      "dofuscraft:gobball/walk/step_7",
+      "dofuscraft:gobball/walk/step_8",
+      "dofuscraft:gobball/walk/step_9"
+    ]
+  },
+  "gobball_run": {
+    "sounds": [
+      "dofuscraft:gobball/run/step_1",
+      "dofuscraft:gobball/run/step_2",
+      "dofuscraft:gobball/run/step_3",
+      "dofuscraft:gobball/run/step_4",
+      "dofuscraft:gobball/run/step_5",
+      "dofuscraft:gobball/run/step_6",
+      "dofuscraft:gobball/run/step_7",
+      "dofuscraft:gobball/run/step_8",
+      "dofuscraft:gobball/run/step_9",
+      "dofuscraft:gobball/run/step_10",
+      "dofuscraft:gobball/run/step_11",
+      "dofuscraft:gobball/run/step_12"
+    ]
+  },
+  "gobball_bite": {
+    "sounds": [
+      "dofuscraft:gobball/attack/bite"
+    ]
+  },
+  "gobball_bite_hit": {
+    "sounds": [
+      "dofuscraft:royal_gobball/hit/flesh_1",
+      "dofuscraft:royal_gobball/hit/flesh_2",
+      "dofuscraft:royal_gobball/hit/flesh_3"
+    ]
+  },
+  "gobball_attack": {
+    "sounds": [
+      "dofuscraft:gobball/voice/attack/attack_1",
+      "dofuscraft:gobball/voice/attack/attack_2",
+      "dofuscraft:gobball/voice/attack/attack_3"
+    ]
+  },
+  "gobball_hurt": {
+    "sounds": [
+      "dofuscraft:gobball/voice/hurt/hurt_1",
+      "dofuscraft:gobball/voice/hurt/hurt_2",
+      "dofuscraft:gobball/voice/hurt/hurt_3"
+    ]
+  },
+  "gobball_death": {
+    "sounds": [
+      "dofuscraft:gobball/voice/death/death_1",
+      "dofuscraft:gobball/voice/death/death_2",
+      "dofuscraft:gobball/voice/death/death_3"
+    ]
+  },
+  "gobball_fall": {
+    "sounds": [
+      "dofuscraft:gobball/death"
+    ]
   }
 }

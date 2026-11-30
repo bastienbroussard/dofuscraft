@@ -1,6 +1,7 @@
 package com.dofuscraft.registry;
 
 import com.dofuscraft.DofusCraft;
+import com.dofuscraft.entity.GobballEntity;
 import com.dofuscraft.entity.GroundShockwaveEntity;
 import com.dofuscraft.entity.PiwiEntity;
 import com.dofuscraft.entity.RoyalGobballEntity;
@@ -24,6 +25,7 @@ public class DofusEntityRegistry {
 
     // mobs
     public static final EntityType<PiwiEntity> PIWI = register("piwi", 0.75f, 0.75f, PiwiEntity::new, MobCategory.CREATURE);
+    public static final EntityType<GobballEntity> GOBBALL = register("gobball", 0.9f, 1f, GobballEntity::new, MobCategory.MONSTER);
     // its model is drawn 1.25 times bigger: about 2 blocks wide and 2.4 tall without the horns and the crown
     public static final EntityType<RoyalGobballEntity> ROYAL_GOBBALL = register("royal_gobball", 2f, 2.4f, RoyalGobballEntity::new, MobCategory.MONSTER);
     // the clod of earth it throws, tracked like the vanilla thrown items
@@ -63,6 +65,7 @@ public class DofusEntityRegistry {
     public static void registerAttributes() {
         FabricDefaultAttributeRegistry.register(PIWI, PiwiEntity.createMobAttributes());
         FabricDefaultAttributeRegistry.register(ROYAL_GOBBALL, RoyalGobballEntity.createRoyalGobballAttributes());
+        FabricDefaultAttributeRegistry.register(GOBBALL, GobballEntity.createGobballAttributes());
     }
 
     private static <E extends Entity> EntityType<E> register(
