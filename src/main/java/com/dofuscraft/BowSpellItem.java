@@ -1,7 +1,6 @@
 package com.dofuscraft;
 
 import com.dofuscraft.particle.SnowstormParticleEffect;
-import net.fabricmc.fabric.api.item.v1.FabricItemSettings;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.projectile.ProjectileEntity;
@@ -66,7 +65,7 @@ public class BowSpellItem extends Item {
     private final Effects effects;
 
     public BowSpellItem(Shot shot, Supplier<SoundEvent> drawSound, Supplier<SoundEvent> shootSound, int cooldownTicks, Effects effects) {
-        super(new FabricItemSettings().maxCount(1));
+        super(new Item.Settings().maxCount(1));
         this.shot = shot;
         this.drawSound = drawSound;
         this.shootSound = shootSound;
@@ -88,7 +87,7 @@ public class BowSpellItem extends Item {
 
     @Override
     public void onStoppedUsing(ItemStack stack, World world, LivingEntity user, int remainingUseTicks) {
-        float pull = BowItem.getPullProgress(this.getMaxUseTime(stack) - remainingUseTicks);
+        float pull = BowItem.getPullProgress(this.getMaxUseTime(stack, user) - remainingUseTicks);
         if (pull < MIN_PULL) {
             return;
         }
@@ -129,7 +128,7 @@ public class BowSpellItem extends Item {
     }
 
     @Override
-    public int getMaxUseTime(ItemStack stack) {
+    public int getMaxUseTime(ItemStack stack, LivingEntity user) {
         return MAX_USE_TICKS;
     }
 }

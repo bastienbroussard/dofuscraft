@@ -168,7 +168,7 @@ public final class SnowstormEffect {
         Identifier id = Identifier.tryParse(JsonHelper.getString(description, "identifier", ""));
         if (id == null || id.getPath().isEmpty()) {
             String path = file.getPath();
-            id = new Identifier(file.getNamespace(), path.substring(path.lastIndexOf('/') + 1, path.length() - ".json".length()));
+            id = Identifier.of(file.getNamespace(), path.substring(path.lastIndexOf('/') + 1, path.length() - ".json".length()));
         }
 
         SnowstormEffect effect = new SnowstormEffect(id);

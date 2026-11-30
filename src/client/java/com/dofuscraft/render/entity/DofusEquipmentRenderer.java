@@ -25,7 +25,7 @@ public class DofusEquipmentRenderer {
     private final BipedEntityModel<LivingEntity> model;
 
     public DofusEquipmentRenderer(String textureName, BipedEntityModel<LivingEntity> model) {
-        this.texture = new Identifier(DofusCraft.MOD_ID, "textures/entity/equipment/" + textureName + ".png");
+        this.texture = Identifier.of(DofusCraft.MOD_ID, "textures/entity/equipment/" + textureName + ".png");
         this.model = model;
     }
 
@@ -49,7 +49,7 @@ public class DofusEquipmentRenderer {
             matrices.translate(-0.015f, 0f, -0.1f);
             matrices.scale(0.5f, 0.5f, 0.5f);
             matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180));
-            this.model.render(matrices, vertexConsumer, light, OverlayTexture.DEFAULT_UV, 1, 1, 1, 1);
+            this.model.render(matrices, vertexConsumer, light, OverlayTexture.DEFAULT_UV);
         }
 
         if (type == DofusEquipmentType.HAT || type == DofusEquipmentType.BELT || type == DofusEquipmentType.RING) {
@@ -58,14 +58,14 @@ public class DofusEquipmentRenderer {
             followBodyRotations(entity, this.model);
             VertexConsumer vertexConsumer = vertexConsumers.getBuffer(this.model.getLayer(this.texture));
             matrices.scale(1.2f, 1.2f, 1.2f);
-            this.model.render(matrices, vertexConsumer, light, OverlayTexture.DEFAULT_UV, 1, 1, 1, 1);
+            this.model.render(matrices, vertexConsumer, light, OverlayTexture.DEFAULT_UV);
         }
         else if (type == DofusEquipmentType.BOOTS) {
             VertexConsumer vertexConsumer = vertexConsumers.getBuffer(this.model.getLayer(this.texture));
             followBodyRotations(entity, this.model);
             matrices.translate(0f, -0.15f, 0.02f);
             matrices.scale(1.1f, 1.1f, 1.1f);
-            this.model.render(matrices, vertexConsumer, light, OverlayTexture.DEFAULT_UV, 1, 1, 1, 1);
+            this.model.render(matrices, vertexConsumer, light, OverlayTexture.DEFAULT_UV);
         }
         else if (type == DofusEquipmentType.CLOAK) {
             followBodyRotations(entity, this.model);
@@ -99,7 +99,7 @@ public class DofusEquipmentRenderer {
             }
 
             VertexConsumer vertexConsumer = vertexConsumers.getBuffer(this.model.getLayer(this.texture));
-            this.model.render(matrices, vertexConsumer, light, OverlayTexture.DEFAULT_UV, 1, 1, 1, 1);
+            this.model.render(matrices, vertexConsumer, light, OverlayTexture.DEFAULT_UV);
         }
     }
 

@@ -48,9 +48,9 @@ public class TelegraphEntity extends Entity implements Ownable {
     }
 
     @Override
-    protected void initDataTracker() {
-        this.dataTracker.startTracking(OWNER_ROTATION_VECTOR, new Vector3f());
-        this.dataTracker.startTracking(LIFESPAN, 0);
+    protected void initDataTracker(DataTracker.Builder builder) {
+        builder.add(OWNER_ROTATION_VECTOR, new Vector3f());
+        builder.add(LIFESPAN, 0);
     }
 
     @Override

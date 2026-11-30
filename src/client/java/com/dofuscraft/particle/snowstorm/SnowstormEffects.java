@@ -33,7 +33,7 @@ public final class SnowstormEffects implements SimpleSynchronousResourceReloadLi
 
     @Override
     public Identifier getFabricId() {
-        return new Identifier(DofusCraft.MOD_ID, "snowstorm_effects");
+        return Identifier.of(DofusCraft.MOD_ID, "snowstorm_effects");
     }
 
     @Override

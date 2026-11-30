@@ -62,9 +62,9 @@ public abstract class DofusMobEntity extends PathAwareEntity {
     }
 
     @Override
-    protected void initDataTracker() {
-        super.initDataTracker();
-        this.dataTracker.startTracking(STATE, EntityState.IDLING);
+    protected void initDataTracker(DataTracker.Builder builder) {
+        super.initDataTracker(builder);
+        builder.add(STATE, EntityState.IDLING);
     }
 
     protected void initBrain() {

@@ -45,7 +45,7 @@ public class DofusSoundEventRegistry {
     }
 
     private static SoundEvent register(String name) {
-        var identifier = new Identifier(DofusCraft.MOD_ID, name);
+        var identifier = Identifier.of(DofusCraft.MOD_ID, name);
         var soundEvent = SoundEvent.of(identifier);
         return Registry.register(Registries.SOUND_EVENT, identifier, soundEvent);
     }

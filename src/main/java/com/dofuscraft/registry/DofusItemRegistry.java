@@ -2,7 +2,6 @@ package com.dofuscraft.registry;
 
 import com.dofuscraft.*;
 import com.dofuscraft.entity.spell.RetreatArrowEntity;
-import net.fabricmc.fabric.api.item.v1.FabricItemSettings;
 import net.minecraft.item.Item;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
@@ -217,10 +216,10 @@ public class DofusItemRegistry {
             SoundEvents.ITEM_ARMOR_EQUIP_LEATHER));
 
     // drops
-    public static final Item YELLOW_PIWI_FEATHER = register("yellow_piwi_feather", new Item(new FabricItemSettings()));
-    public static final Item RED_PIWI_FEATHER = register("red_piwi_feather", new Item(new FabricItemSettings()));
-    public static final Item BLUE_PIWI_FEATHER = register("blue_piwi_feather", new Item(new FabricItemSettings()));
-    public static final Item GREEN_PIWI_FEATHER = register("green_piwi_feather", new Item(new FabricItemSettings()));
+    public static final Item YELLOW_PIWI_FEATHER = register("yellow_piwi_feather", new Item(new Item.Settings()));
+    public static final Item RED_PIWI_FEATHER = register("red_piwi_feather", new Item(new Item.Settings()));
+    public static final Item BLUE_PIWI_FEATHER = register("blue_piwi_feather", new Item(new Item.Settings()));
+    public static final Item GREEN_PIWI_FEATHER = register("green_piwi_feather", new Item(new Item.Settings()));
 
     // spells
     public static final Item SPELLITEM_HAND = register("hand", new SpellItem());
@@ -238,14 +237,14 @@ public class DofusItemRegistry {
     private static DofusEquipmentItem register(String name, DofusEquipmentItem item) {
         return Registry.register(
                 Registries.ITEM,
-                new Identifier(DofusCraft.MOD_ID, name),
+                Identifier.of(DofusCraft.MOD_ID, name),
                 item);
     }
 
     private static Item register(String name, Item item) {
         return Registry.register(
                 Registries.ITEM,
-                new Identifier(DofusCraft.MOD_ID, name),
+                Identifier.of(DofusCraft.MOD_ID, name),
                 item);
     }
 }

@@ -19,13 +19,13 @@ import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.*;
+import net.minecraft.client.render.BufferRenderer;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.resource.ResourceType;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.RotationAxis;
 import net.minecraft.util.math.Vec3d;
 import org.joml.Matrix4f;
-import software.bernie.geckolib.network.GeckoLibNetwork;
 
 @Environment(EnvType.CLIENT)
 public class DofusCraftClient implements ClientModInitializer {
@@ -36,7 +36,6 @@ public class DofusCraftClient implements ClientModInitializer {
 		DofusBlockRendererRegistry.registerAll();
 		// spells shot with a bow: a bow in the hand, their icon elsewhere
 		BowSpellItemRendering.registerAll();
-		GeckoLibNetwork.registerClientReceiverPackets();
 
 		// Snowstorm (Blockbench) particle effects
 		ResourceManagerHelper.get(ResourceType.CLIENT_RESOURCES).registerReloadListener(SnowstormEffects.INSTANCE);
@@ -45,7 +44,7 @@ public class DofusCraftClient implements ClientModInitializer {
 		// shockwaves: air distortion and screen shake (e.g. the royal gobball roar)
 		ParticleFactoryRegistry.getInstance().register(ShockwaveParticleEffect.TYPE, new ShockwaveParticle.Factory());
 		CoreShaderRegistrationCallback.EVENT.register(context ->
-				context.register(new Identifier(DofusCraft.MOD_ID, "shockwave"), VertexFormats.POSITION_TEXTURE, Shockwaves::setProgram));
+				context.register(Identifier.of(DofusCraft.MOD_ID, "shockwave"), VertexFormats.POSITION_TEXTURE, Shockwaves::setProgram));
 		WorldRenderEvents.END.register(Shockwaves::render);
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
 			if (client.world == null) {
@@ -78,22 +77,18 @@ public class DofusCraftClient implements ClientModInitializer {
 			matrixStack.translate(transformedPosition.x, transformedPosition.y, transformedPosition.z);
 
 			Matrix4f positionMatrix = matrixStack.peek().getPositionMatrix();
-			Tessellator tessellator = Tessellator.getInstance();
-
-			BufferBuilder buffer = tessellator.getBuffer();
-
-			buffer.begin(VertexFormat.DrawMode.TRIANGLE_FAN, VertexFormats.POSITION_COLOR);
-			buffer.vertex(positionMatrix, 0, 0.02f, 0).color(0f, 1f, 0f, 1f).next();
+			BufferBuilder buffer = Tessellator.getInstance().begin(VertexFormat.DrawMode.TRIANGLE_FAN, VertexFormats.POSITION_COLOR);
+			buffer.vertex(positionMatrix, 0, 0.02f, 0).color(0f, 1f, 0f, 1f);
 			for (double i = Math.PI; i >= -Math.PI; i -= Math.PI / 20) {
 				var target = new Vec3d(Math.cos(i), 0.02f, Math.sin(i)).multiply(0.5).toVector3f();
-				buffer.vertex(positionMatrix, target.x, target.y, target.z).color(0f, 1f, 0f, 0.5f).next();
+				buffer.vertex(positionMatrix, target.x, target.y, target.z).color(0f, 1f, 0f, 0.5f);
 			}
 
 			RenderSystem.setShader(GameRenderer::getPositionColorProgram);
 			RenderSystem.disableCull();
 			RenderSystem.enableBlend();
 
-			tessellator.draw();
+			BufferRenderer.drawWithGlobalProgram(buffer.end());
 
 			RenderSystem.disableBlend();
 			RenderSystem.enableCull();

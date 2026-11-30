@@ -51,7 +51,7 @@ final class BedrockParticleAtlas {
     }
 
     private static void cell(int column, int row, String sprite) {
-        CELLS.put(row * GRID + column, new Identifier("minecraft", sprite));
+        CELLS.put(row * GRID + column, Identifier.of("minecraft", sprite));
     }
 
     private static void sequence(int column, int row, String prefix, int count) {

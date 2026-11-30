@@ -14,9 +14,7 @@ import net.minecraft.client.render.entity.EntityRendererFactory;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.RotationAxis;
 import net.minecraft.util.math.Vec3d;
-import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
@@ -27,12 +25,12 @@ import org.joml.Vector3f;
  */
 @Environment(EnvType.CLIENT)
 public class RetreatArrowEntityRenderer extends EntityRenderer<RetreatArrowEntity> {
-    public static final Identifier TEXTURE = new Identifier(DofusCraft.MOD_ID, "textures/entity/spell/retreat_arrow.png");
-    // in the 40x8 texture: the streak is the first 32x7 pixels, from its tail to its head, its head glow the next 7x7
+    public static final Identifier TEXTURE = Identifier.of(DofusCraft.MOD_ID, "textures/entity/spell/retreat_arrow.png");
+    // in the 39x8 texture: the streak is the first 32x7 pixels, from its tail to its head, its head glow the next 7x7
     // (also drawn on the head of the arrow of the fully drawn bow, see BowSpellItemRendering)
-    private static final float STREAK_U = 32 / 40f;
+    private static final float STREAK_U = 32 / 39f;
     public static final float HEAD_U0 = STREAK_U;
-    public static final float HEAD_U1 = 39 / 40f;
+    public static final float HEAD_U1 = 1;
     public static final float HEAD_V = 7 / 8f;
     private static final float BOTTOM_V = HEAD_V;
 
@@ -78,12 +76,12 @@ public class RetreatArrowEntityRenderer extends EntityRenderer<RetreatArrowEntit
             side.set(Math.abs(direction.y) < 0.99f ? new Vector3f(0, 1, 0).cross(direction) : new Vector3f(1, 0, 0).cross(direction));
         }
         side.normalize(STREAK_WIDTH / 2);
-        Vector3f normal = new Vector3f(toCamera).normalize();
+        Vector3f normal = litNormal();
 
         VertexConsumer buffer = vertexConsumers.getBuffer(RenderLayer.getEntityTranslucentEmissive(TEXTURE));
         MatrixStack.Entry entry = matrices.peek();
         Matrix4f position = entry.getPositionMatrix();
-        Matrix3f normals = entry.getNormalMatrix();
+        MatrixStack.Entry normals = entry;
         Vector3f tail = new Vector3f(direction).mul(-length);
         Vector3f head = new Vector3f(direction).mul(HEAD_OVERHANG);
         this.vertex(buffer, position, normals, new Vector3f(tail).add(side), 0, 0, normal);
@@ -91,27 +89,32 @@ public class RetreatArrowEntityRenderer extends EntityRenderer<RetreatArrowEntit
         this.vertex(buffer, position, normals, new Vector3f(head).sub(side), STREAK_U, BOTTOM_V, normal);
         this.vertex(buffer, position, normals, new Vector3f(head).add(side), STREAK_U, 0, normal);
 
-        // the glow of the head, facing the camera, pulsing a little
+        // the glow of the head, facing the camera, pulsing a little (its normal stays the one of the world, unturned)
         matrices.push();
         matrices.multiply(this.dispatcher.getRotation());
-        matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180));
         float half = HEAD_SIZE / 2 * (1 + 0.12f * MathHelper.sin((arrow.age + tickDelta) * 1.7f));
-        entry = matrices.peek();
-        position = entry.getPositionMatrix();
-        normals = entry.getNormalMatrix();
-        Vector3f facing = new Vector3f(0, 0, 1);
-        this.vertex(buffer, position, normals, new Vector3f(-half, -half, 0), STREAK_U, BOTTOM_V, facing);
-        this.vertex(buffer, position, normals, new Vector3f(half, -half, 0), HEAD_U1, BOTTOM_V, facing);
-        this.vertex(buffer, position, normals, new Vector3f(half, half, 0), HEAD_U1, 0, facing);
-        this.vertex(buffer, position, normals, new Vector3f(-half, half, 0), STREAK_U, 0, facing);
+        position = matrices.peek().getPositionMatrix();
+        this.vertex(buffer, position, normals, new Vector3f(-half, -half, 0), STREAK_U, BOTTOM_V, normal);
+        this.vertex(buffer, position, normals, new Vector3f(half, -half, 0), HEAD_U1, BOTTOM_V, normal);
+        this.vertex(buffer, position, normals, new Vector3f(half, half, 0), HEAD_U1, 0, normal);
+        this.vertex(buffer, position, normals, new Vector3f(-half, half, 0), STREAK_U, 0, normal);
         matrices.pop();
 
         super.render(arrow, yaw, tickDelta, matrices, vertexConsumers, light);
     }
 
-    private void vertex(VertexConsumer buffer, Matrix4f position, Matrix3f normals, Vector3f at, float u, float v, Vector3f normal) {
+    /**
+     * A normal, in the world, that keeps the emissive layers at full brightness whatever the angle: they are still
+     * shaded by the two lights of the entities (DiffuseLighting), down to 40% facing away from them. This one faces the
+     * light that the overworld and the nether share.
+     */
+    public static Vector3f litNormal() {
+        return new Vector3f(0.2f, 1, -0.7f).normalize();
+    }
+
+    private void vertex(VertexConsumer buffer, Matrix4f position, MatrixStack.Entry normals, Vector3f at, float u, float v, Vector3f normal) {
         buffer.vertex(position, at.x, at.y, at.z).color(255, 255, 255, 255).texture(u, v).overlay(OverlayTexture.DEFAULT_UV)
-                .light(LightmapTextureManager.MAX_LIGHT_COORDINATE).normal(normals, normal.x, normal.y, normal.z).next();
+                .light(LightmapTextureManager.MAX_LIGHT_COORDINATE).normal(normals, normal.x, normal.y, normal.z);
     }
 
     @Override

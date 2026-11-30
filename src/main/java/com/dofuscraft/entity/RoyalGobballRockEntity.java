@@ -53,8 +53,8 @@ public class RoyalGobballRockEntity extends ThrownEntity {
     }
 
     @Override
-    protected void initDataTracker() {
-        this.dataTracker.startTracking(BLOCK, Blocks.COARSE_DIRT.getDefaultState());
+    protected void initDataTracker(DataTracker.Builder builder) {
+        builder.add(BLOCK, Blocks.COARSE_DIRT.getDefaultState());
     }
 
     /** The block it looks like. */
@@ -63,7 +63,7 @@ public class RoyalGobballRockEntity extends ThrownEntity {
     }
 
     @Override
-    protected float getGravity() {
+    protected double getGravity() {
         return GRAVITY;
     }
 

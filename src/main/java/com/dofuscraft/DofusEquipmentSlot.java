@@ -13,12 +13,12 @@ import net.minecraft.world.event.GameEvent;
 import java.util.Iterator;
 
 public class DofusEquipmentSlot extends Slot {
-    public static final Identifier EMPTY_HAT_SLOT_TEXTURE = new Identifier(DofusCraft.MOD_ID, "item/empty_armor_slot_hat");
-    public static final Identifier EMPTY_CLOAK_SLOT_TEXTURE = new Identifier(DofusCraft.MOD_ID, "item/empty_armor_slot_cloak");
-    public static final Identifier EMPTY_AMULET_SLOT_TEXTURE = new Identifier(DofusCraft.MOD_ID, "item/empty_armor_slot_amulet");
-    public static final Identifier EMPTY_RING_SLOT_TEXTURE = new Identifier(DofusCraft.MOD_ID, "item/empty_armor_slot_ring");
-    public static final Identifier EMPTY_BELT_SLOT_TEXTURE = new Identifier(DofusCraft.MOD_ID, "item/empty_armor_slot_belt");
-    public static final Identifier EMPTY_BOOTS_SLOT_TEXTURE = new Identifier(DofusCraft.MOD_ID, "item/empty_armor_slot_boots");
+    public static final Identifier EMPTY_HAT_SLOT_TEXTURE = Identifier.of(DofusCraft.MOD_ID, "item/empty_armor_slot_hat");
+    public static final Identifier EMPTY_CLOAK_SLOT_TEXTURE = Identifier.of(DofusCraft.MOD_ID, "item/empty_armor_slot_cloak");
+    public static final Identifier EMPTY_AMULET_SLOT_TEXTURE = Identifier.of(DofusCraft.MOD_ID, "item/empty_armor_slot_amulet");
+    public static final Identifier EMPTY_RING_SLOT_TEXTURE = Identifier.of(DofusCraft.MOD_ID, "item/empty_armor_slot_ring");
+    public static final Identifier EMPTY_BELT_SLOT_TEXTURE = Identifier.of(DofusCraft.MOD_ID, "item/empty_armor_slot_belt");
+    public static final Identifier EMPTY_BOOTS_SLOT_TEXTURE = Identifier.of(DofusCraft.MOD_ID, "item/empty_armor_slot_boots");
 
     private final PlayerEntity owner;
 

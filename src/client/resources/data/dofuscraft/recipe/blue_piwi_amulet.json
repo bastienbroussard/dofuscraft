@@ -3,8 +3,8 @@
   "group": "blue_piwi_set",
   "pattern": [
     "FFF",
-    "   ",
-    "   "
+    "F F",
+    " F "
   ],
   "key": {
     "F": {
@@ -12,6 +12,6 @@
     }
   },
   "result": {
-    "item": "dofuscraft:blue_piwi_belt"
+    "id": "dofuscraft:blue_piwi_amulet"
   }
 }

@@ -2,7 +2,6 @@ package com.dofuscraft.registry;
 
 import com.dofuscraft.DofusCraft;
 import com.dofuscraft.block.GobballStatueBlock;
-import net.fabricmc.fabric.api.item.v1.FabricItemSettings;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.fabricmc.fabric.api.object.builder.v1.block.FabricBlockSettings;
 import net.minecraft.block.Block;
@@ -11,6 +10,7 @@ import net.minecraft.block.MapColor;
 import net.minecraft.block.SlabBlock;
 import net.minecraft.block.StairsBlock;
 import net.minecraft.item.BlockItem;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemGroups;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
@@ -46,8 +46,8 @@ public class DofusBlockRegistry {
     }
 
     private static Block register(String name, Block block) {
-        var id = new Identifier(DofusCraft.MOD_ID, name);
-        Registry.register(Registries.ITEM, id, new BlockItem(block, new FabricItemSettings()));
+        var id = Identifier.of(DofusCraft.MOD_ID, name);
+        Registry.register(Registries.ITEM, id, new BlockItem(block, new Item.Settings()));
         return Registry.register(Registries.BLOCK, id, block);
     }
 }

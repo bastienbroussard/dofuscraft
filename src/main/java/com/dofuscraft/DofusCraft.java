@@ -38,7 +38,7 @@ public class DofusCraft implements ModInitializer {
 		}*/
 
 		// particles
-		Registry.register(Registries.PARTICLE_TYPE, new Identifier(MOD_ID, "snowstorm"), SnowstormParticleEffect.TYPE);
-		Registry.register(Registries.PARTICLE_TYPE, new Identifier(MOD_ID, "shockwave"), ShockwaveParticleEffect.TYPE);
+		Registry.register(Registries.PARTICLE_TYPE, Identifier.of(MOD_ID, "snowstorm"), SnowstormParticleEffect.TYPE);
+		Registry.register(Registries.PARTICLE_TYPE, Identifier.of(MOD_ID, "shockwave"), ShockwaveParticleEffect.TYPE);
 	}
 }

@@ -1,6 +1,6 @@
 """
 Generates the gobball dungeon arena, a vanilla structure template:
-src/main/resources/data/dofuscraft/structures/gobball_arena.nbt
+src/main/resources/data/dofuscraft/structure/gobball_arena.nbt
 
 In game, standing on flat ground (you end up in the middle, the floor replaces the ground block under your feet):
     /place template dofuscraft:gobball_arena ~-21 ~-1 ~-21
@@ -18,9 +18,9 @@ import random
 import struct
 from pathlib import Path
 
-DATA_VERSION = 3700  # Minecraft 1.20.4
+DATA_VERSION = 3955  # Minecraft 1.21.1
 SEED = 7
-OUTPUT = Path(__file__).resolve().parents[2] / "src/main/resources/data/dofuscraft/structures/gobball_arena.nbt"
+OUTPUT = Path(__file__).resolve().parents[2] / "src/main/resources/data/dofuscraft/structure/gobball_arena.nbt"
 
 # --- layout -------------------------------------------------------------------------------------------------------
 # x goes east, z goes south, y up. y = 0 is the ground layer.

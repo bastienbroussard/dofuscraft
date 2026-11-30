@@ -90,12 +90,13 @@ public final class Shockwaves {
             copy.setTexFilter(GL11.GL_LINEAR);
         }
 
-        Matrix4f view = context.matrixStack().peek().getPositionMatrix();
+        // the rotation of the view (the matrix stack of the world no longer has it)
+        Matrix4f view = context.positionMatrix();
         Matrix4f projection = context.projectionMatrix();
         Vec3d camera = context.camera().getPos();
 
         for (Wave wave : WAVES) {
-            float progress = MathHelper.clamp((wave.age[0] + context.tickDelta()) / wave.duration, 0f, 1f);
+            float progress = MathHelper.clamp((wave.age[0] + context.tickCounter().getTickDelta(true)) / wave.duration, 0f, 1f);
             // fast at first, then slowing down, and fading out while it grows
             float eased = 1f - (1f - progress) * (1f - progress) * (1f - progress);
             float fade = (1f - progress) * (1f - progress);
@@ -141,12 +142,11 @@ public final class Shockwaves {
         RenderSystem.depthMask(false);
         RenderSystem.disableCull();
 
-        BufferBuilder buffer = Tessellator.getInstance().getBuffer();
-        buffer.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_TEXTURE);
-        buffer.vertex(-1, -1, 0).texture(0, 0).next();
-        buffer.vertex(1, -1, 0).texture(1, 0).next();
-        buffer.vertex(1, 1, 0).texture(1, 1).next();
-        buffer.vertex(-1, 1, 0).texture(0, 1).next();
+        BufferBuilder buffer = Tessellator.getInstance().begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_TEXTURE);
+        buffer.vertex(-1, -1, 0).texture(0, 0);
+        buffer.vertex(1, -1, 0).texture(1, 0);
+        buffer.vertex(1, 1, 0).texture(1, 1);
+        buffer.vertex(-1, 1, 0).texture(0, 1);
         BufferRenderer.drawWithGlobalProgram(buffer.end());
 
         RenderSystem.enableCull();

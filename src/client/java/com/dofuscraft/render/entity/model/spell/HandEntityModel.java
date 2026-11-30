@@ -8,16 +8,16 @@ import software.bernie.geckolib.model.GeoModel;
 public class HandEntityModel extends GeoModel<HandEntity> {
     @Override
     public Identifier getModelResource(HandEntity animatable) {
-        return new Identifier(DofusCraft.MOD_ID, "geo/spell/hand.geo.json");
+        return Identifier.of(DofusCraft.MOD_ID, "geo/spell/hand.geo.json");
     }
 
     @Override
     public Identifier getTextureResource(HandEntity animatable) {
-        return new Identifier(DofusCraft.MOD_ID, "textures/entity/spell/hand.png");
+        return Identifier.of(DofusCraft.MOD_ID, "textures/entity/spell/hand.png");
     }
 
     @Override
     public Identifier getAnimationResource(HandEntity animatable) {
-        return new Identifier(DofusCraft.MOD_ID, "animations/spell/hand.animation.json");
+        return Identifier.of(DofusCraft.MOD_ID, "animations/spell/hand.animation.json");
     }
 }

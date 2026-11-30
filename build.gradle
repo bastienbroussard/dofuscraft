@@ -1,5 +1,5 @@
 plugins {
-	id 'fabric-loom' version '1.5-SNAPSHOT'
+	id 'fabric-loom' version '1.11.8'
 	id 'maven-publish'
 }
 
@@ -28,6 +28,14 @@ loom {
 		"dofuscraft" {
 			sourceSet sourceSets.main
 			sourceSet sourceSets.client
+		}
+	}
+
+	runs {
+		client {
+			// a fixed name (else Player and 3 random digits): its default skin is a wide one, which the mod replaces
+			// (assets/minecraft/textures/entity/player/wide)
+			programArgs "--username", "Player"
 		}
 	}
 }

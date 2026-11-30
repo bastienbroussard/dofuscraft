@@ -28,7 +28,7 @@ public class DofusEntityRegistry {
     public static final EntityType<RoyalGobballEntity> ROYAL_GOBBALL = register("royal_gobball", 2f, 2.4f, RoyalGobballEntity::new, SpawnGroup.MONSTER);
     // the clod of earth it throws, tracked like the vanilla thrown items
     public static final EntityType<RoyalGobballRockEntity> ROYAL_GOBBALL_ROCK = Registry.register(Registries.ENTITY_TYPE,
-            new Identifier(DofusCraft.MOD_ID, "royal_gobball_rock"),
+            Identifier.of(DofusCraft.MOD_ID, "royal_gobball_rock"),
             FabricEntityTypeBuilder.<RoyalGobballRockEntity>create(SpawnGroup.MISC, RoyalGobballRockEntity::new)
                     .dimensions(EntityDimensions.fixed(0.9f, 0.9f))
                     .trackRangeChunks(4)
@@ -37,7 +37,7 @@ public class DofusEntityRegistry {
                     .build());
     // the shockwave its stomp sends along the ground: lives a few seconds, never saved
     public static final EntityType<GroundShockwaveEntity> GROUND_SHOCKWAVE = Registry.register(Registries.ENTITY_TYPE,
-            new Identifier(DofusCraft.MOD_ID, "ground_shockwave"),
+            Identifier.of(DofusCraft.MOD_ID, "ground_shockwave"),
             FabricEntityTypeBuilder.<GroundShockwaveEntity>create(SpawnGroup.MISC, GroundShockwaveEntity::new)
                     .dimensions(EntityDimensions.fixed(1f, 0.5f))
                     .trackRangeChunks(8)
@@ -49,7 +49,7 @@ public class DofusEntityRegistry {
     public static final EntityType<HandEntity> HAND = register("hand", 1f, 1f, HandEntity::new, SpawnGroup.MISC);
     // the arrow of the Flèche de Recul, tracked like the vanilla arrows: the client moves it between updates
     public static final EntityType<RetreatArrowEntity> RETREAT_ARROW = Registry.register(Registries.ENTITY_TYPE,
-            new Identifier(DofusCraft.MOD_ID, "retreat_arrow"),
+            Identifier.of(DofusCraft.MOD_ID, "retreat_arrow"),
             FabricEntityTypeBuilder.<RetreatArrowEntity>create(SpawnGroup.MISC, RetreatArrowEntity::new)
                     .dimensions(EntityDimensions.fixed(0.5f, 0.5f))
                     .trackRangeChunks(4)
@@ -68,7 +68,7 @@ public class DofusEntityRegistry {
     private static <E extends Entity> EntityType<E> register(
             String name, float width, float height, EntityType.EntityFactory<E> entityType, SpawnGroup spawnGroup) {
         return Registry.register(Registries.ENTITY_TYPE,
-                new Identifier(DofusCraft.MOD_ID, name),
+                Identifier.of(DofusCraft.MOD_ID, name),
                 FabricEntityTypeBuilder
                         .create(spawnGroup, entityType)
                         .dimensions(EntityDimensions.fixed(width, height))

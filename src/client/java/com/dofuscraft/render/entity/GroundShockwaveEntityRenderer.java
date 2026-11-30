@@ -14,7 +14,6 @@ import net.minecraft.client.render.entity.EntityRendererFactory;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.MathHelper;
-import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 
 /**
@@ -23,7 +22,7 @@ import org.joml.Matrix4f;
  */
 @Environment(EnvType.CLIENT)
 public class GroundShockwaveEntityRenderer extends EntityRenderer<GroundShockwaveEntity> {
-    private static final Identifier TEXTURE = new Identifier(DofusCraft.MOD_ID, "textures/entity/effect/ground_shockwave.png");
+    private static final Identifier TEXTURE = Identifier.of(DofusCraft.MOD_ID, "textures/entity/effect/ground_shockwave.png");
     private static final int SEGMENTS = 96;
     // a little higher than what it hits, so that the jump to make is clear
     private static final float HEIGHT = (float) GroundShockwaveEntity.HIT_HEIGHT + 0.25f;
@@ -46,7 +45,7 @@ public class GroundShockwaveEntityRenderer extends EntityRenderer<GroundShockwav
         VertexConsumer buffer = vertexConsumers.getBuffer(RenderLayer.getEntityTranslucent(TEXTURE));
         MatrixStack.Entry entry = matrices.peek();
         Matrix4f position = entry.getPositionMatrix();
-        Matrix3f normals = entry.getNormalMatrix();
+        MatrixStack.Entry normals = entry;
         float textureStep = MathHelper.TAU * radius / SEGMENTS / BLOCKS_PER_TEXTURE;
         float drift = (wave.age + tickDelta) * DRIFT_PER_TICK;
         for (int i = 0; i < SEGMENTS; i++) {
@@ -63,10 +62,10 @@ public class GroundShockwaveEntityRenderer extends EntityRenderer<GroundShockwav
         super.render(wave, yaw, tickDelta, matrices, vertexConsumers, light);
     }
 
-    private void vertex(VertexConsumer buffer, Matrix4f position, Matrix3f normals, float x, float y, float z, float u, float v,
+    private void vertex(VertexConsumer buffer, Matrix4f position, MatrixStack.Entry normals, float x, float y, float z, float u, float v,
                         float nx, float nz, int alpha) {
         buffer.vertex(position, x, y, z).color(255, 255, 255, alpha).texture(u, v).overlay(OverlayTexture.DEFAULT_UV)
-                .light(LightmapTextureManager.MAX_LIGHT_COORDINATE).normal(normals, nx, 0, nz).next();
+                .light(LightmapTextureManager.MAX_LIGHT_COORDINATE).normal(normals, nx, 0, nz);
     }
 
     @Override

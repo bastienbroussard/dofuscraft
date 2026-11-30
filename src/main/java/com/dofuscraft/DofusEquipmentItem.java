@@ -1,42 +1,44 @@
 package com.dofuscraft;
 
-import com.google.common.collect.Multimap;
-import net.fabricmc.fabric.api.item.v1.FabricItemSettings;
-import net.minecraft.client.item.TooltipContext;
-import net.minecraft.entity.EquipmentSlot;
-import net.minecraft.entity.attribute.EntityAttribute;
-import net.minecraft.entity.attribute.EntityAttributeModifier;
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.NbtComponent;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.tooltip.TooltipType;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.text.MutableText;
 import net.minecraft.text.PlainTextContent;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
-import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
 public class DofusEquipmentItem extends Item {
+    // the values rolled for its effects when crafted, in the custom data of the stack (its NBT before 1.20.5, moved
+    // there as it is by Minecraft)
+    public static final String ROLLED_EFFECTS = "effects";
+
     private final DofusEquipmentType type;
     private final int level;
     private final List<EquipmentEffect> effects;
     private final SoundEvent equipSound;
 
-    public DofusEquipmentItem(DofusEquipmentType type, int level, List<EquipmentEffect> effects, SoundEvent equipSound) {
-        super(new FabricItemSettings().maxCount(1));
+    public DofusEquipmentItem(DofusEquipmentType type, int level, List<EquipmentEffect> effects, RegistryEntry<SoundEvent> equipSound) {
+        super(new Item.Settings().maxCount(1));
         this.type = type;
         this.level = level;
         this.effects = effects;
-        this.equipSound = equipSound;
+        this.equipSound = equipSound.value();
     }
 
     @Override
-    public void appendTooltip(ItemStack stack, @Nullable World world, List<Text> tooltip, TooltipContext context) {
+    public void appendTooltip(ItemStack stack, Item.TooltipContext context, List<Text> tooltip, TooltipType type) {
         tooltip.add(Text.translatable("item.modifiers." + this.type.getName()).formatted(Formatting.GRAY));
 
-        var effectsNbt = stack.getSubNbt("effects");
+        var effectsNbt = getRolledEffects(stack);
         for (var effect : this.effects) {
             var characteristic = effect.getEffect();
             var key = characteristic.getTranslationKey();
@@ -64,9 +66,11 @@ public class DofusEquipmentItem extends Item {
         }
     }
 
-    @Override
-    public Multimap<EntityAttribute, EntityAttributeModifier> getAttributeModifiers(EquipmentSlot slot) {
-        return super.getAttributeModifiers(slot);
+    /** The values rolled for the effects of a stack, by name, or null if it has none (not crafted). */
+    @Nullable
+    public static NbtCompound getRolledEffects(ItemStack stack) {
+        NbtComponent data = stack.get(DataComponentTypes.CUSTOM_DATA);
+        return data != null && data.contains(ROLLED_EFFECTS) ? data.copyNbt().getCompound(ROLLED_EFFECTS) : null;
     }
 
     public DofusEquipmentType getType() {

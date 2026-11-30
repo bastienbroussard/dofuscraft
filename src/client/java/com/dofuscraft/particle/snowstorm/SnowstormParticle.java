@@ -54,6 +54,7 @@ public class SnowstormParticle extends Particle {
     // reused while rendering
     private final Vector3d vector = new Vector3d();
     private final Quaternionf orientation = new Quaternionf();
+    private final Quaternionf cameraRotation = new Quaternionf();
     private final Vector3f[] corners = {new Vector3f(), new Vector3f(), new Vector3f(), new Vector3f()};
     private final float[] uvs = new float[4];
     private final float[] rgba = new float[4];
@@ -291,7 +292,7 @@ public class SnowstormParticle extends Particle {
     }
 
     private void vertex(VertexConsumer consumer, Vector3f corner, float u, float v, int light) {
-        consumer.vertex(corner.x, corner.y, corner.z).texture(u, v).color(this.red, this.green, this.blue, this.alpha).light(light).next();
+        consumer.vertex(corner.x, corner.y, corner.z).texture(u, v).color(this.red, this.green, this.blue, this.alpha).light(light);
     }
 
     private void updateColor() {
@@ -350,7 +351,9 @@ public class SnowstormParticle extends Particle {
         float fy = (float) this.direction.y;
         float fz = (float) this.direction.z;
 
-        Quaternionf cameraRotation = camera.getRotation();
+        // the rotation of the camera as it was before 1.20.5, which the corners of the quad are ordered for: since then
+        // it is turned half a turn around its y axis (and vanilla billboards list their corners the other way round)
+        Quaternionf cameraRotation = this.cameraRotation.set(camera.getRotation()).rotateY((float) Math.PI);
         switch (this.effect.facing) {
             case ROTATE_XYZ -> this.orientation.set(cameraRotation);
             case ROTATE_Y -> this.orientation.set(0, cameraRotation.y, 0, cameraRotation.w).normalize();

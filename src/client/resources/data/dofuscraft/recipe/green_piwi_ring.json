@@ -2,9 +2,9 @@
   "type": "minecraft:crafting_shaped",
   "group": "green_piwi_set",
   "pattern": [
-    "FF ",
-    "FF ",
-    "FF "
+    " F ",
+    "F F",
+    " F "
   ],
   "key": {
     "F": {
@@ -12,6 +12,6 @@
     }
   },
   "result": {
-    "item": "dofuscraft:green_piwi_cape"
+    "id": "dofuscraft:green_piwi_ring"
   }
 }

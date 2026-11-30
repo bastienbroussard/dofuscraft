@@ -73,10 +73,10 @@ public class GroundShockwaveEntity extends Entity {
     }
 
     @Override
-    protected void initDataTracker() {
-        this.dataTracker.startTracking(START_RADIUS, 1f);
-        this.dataTracker.startTracking(SPEED, 0.4f);
-        this.dataTracker.startTracking(MAX_RADIUS, 16f);
+    protected void initDataTracker(DataTracker.Builder builder) {
+        builder.add(START_RADIUS, 1f);
+        builder.add(SPEED, 0.4f);
+        builder.add(MAX_RADIUS, 16f);
     }
 
     public float getRadius(float tickDelta) {
