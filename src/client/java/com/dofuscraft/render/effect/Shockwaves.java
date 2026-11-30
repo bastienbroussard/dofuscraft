@@ -1,26 +1,26 @@
 package com.dofuscraft.render.effect;
 
 import com.dofuscraft.DofusCraft;
-import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.buffers.Std140Builder;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
-import com.mojang.blaze3d.platform.DepthTestFunction;
-import com.mojang.blaze3d.shaders.UniformType;
-import com.mojang.blaze3d.systems.CommandEncoder;
-import com.mojang.blaze3d.systems.GpuDevice;
-import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.textures.FilterMode;
-import com.mojang.blaze3d.textures.GpuTexture;
-import com.mojang.blaze3d.textures.GpuTextureView;
-import com.mojang.blaze3d.textures.TextureFormat;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.renderpearl.api.GpuFormat;
+import com.mojang.renderpearl.api.buffers.GpuBuffer;
+import com.mojang.renderpearl.api.commands.CommandEncoder;
+import com.mojang.renderpearl.api.commands.RenderPass;
+import com.mojang.renderpearl.api.device.GpuDevice;
+import com.mojang.renderpearl.api.pipeline.BindGroupLayout;
+import com.mojang.renderpearl.api.pipeline.ColorTargetState;
+import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
+import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.mojang.renderpearl.api.pipeline.UniformType;
+import com.mojang.renderpearl.api.textures.FilterMode;
+import com.mojang.renderpearl.api.textures.GpuTexture;
+import com.mojang.renderpearl.api.textures.GpuTextureView;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.fabricmc.fabric.api.client.rendering.v1.world.WorldExtractionContext;
-import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelExtractionContext;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
@@ -32,7 +32,7 @@ import org.lwjgl.system.MemoryStack;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.OptionalInt;
+import java.util.Optional;
 
 /**
  * Expanding rings that distort the air. Each ring is drawn after the world with the {@code dofuscraft:core/shockwave}
@@ -51,11 +51,12 @@ public final class Shockwaves {
             .withLocation(Identifier.fromNamespaceAndPath(DofusCraft.MOD_ID, "pipeline/shockwave"))
             .withVertexShader("core/screenquad")
             .withFragmentShader(Identifier.fromNamespaceAndPath(DofusCraft.MOD_ID, "core/shockwave"))
-            .withSampler("InSampler")
-            .withUniform("Shockwave", UniformType.UNIFORM_BUFFER)
-            .withDepthWrite(false)
-            .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
-            .withVertexFormat(DefaultVertexFormat.EMPTY, VertexFormat.Mode.TRIANGLES)
+            .withBindGroupLayout(BindGroupLayout.builder()
+                    .withUniform("InSampler", UniformType.COMBINED_IMAGE_SAMPLER)
+                    .withUniform("Shockwave", UniformType.UNIFORM_BUFFER)
+                    .build())
+            .withColorTargetState(ColorTargetState.DEFAULT)
+            .withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
             .build();
     // the Shockwave block of the shader: Center (vec2), Radius, Thickness, Strength, AspectRatio
     private static final int UNIFORM_SIZE = 32;
@@ -64,9 +65,8 @@ public final class Shockwaves {
     }
 
     private static final List<Wave> WAVES = new ArrayList<>();
-    // where the world was seen from in the frame being drawn, see extract
-    private static final Matrix4f VIEW = new Matrix4f();
-    private static final Matrix4f PROJECTION = new Matrix4f();
+    // how the world is projected on the screen in the frame being drawn (view rotation then projection), see extract
+    private static final Matrix4f VIEW_PROJECTION = new Matrix4f();
     private static Vec3 camera = Vec3.ZERO;
     private static float tickDelta;
     @Nullable
@@ -94,15 +94,14 @@ public final class Shockwaves {
     }
 
     /** Called when the frame is prepared: how the world is projected on the screen. */
-    public static void extract(WorldExtractionContext context) {
-        VIEW.set(context.viewMatrix());
-        PROJECTION.set(context.cullProjectionMatrix());
+    public static void extract(LevelExtractionContext context) {
+        context.camera().getViewRotationProjectionMatrix(VIEW_PROJECTION);
         camera = context.camera().position();
-        tickDelta = context.tickCounter().getGameTimeDeltaPartialTick(true);
+        tickDelta = context.deltaTracker().getGameTimeDeltaPartialTick(true);
     }
 
     /** Called once the world is drawn: distorts the image around each ring. */
-    public static void render(WorldRenderContext context) {
+    public static void render(LevelRenderContext context) {
         if (WAVES.isEmpty()) {
             return;
         }
@@ -126,22 +125,26 @@ public final class Shockwaves {
 
             Vector4f clip = new Vector4f(
                     (float) (wave.position.x - camera.x), (float) (wave.position.y - camera.y), (float) (wave.position.z - camera.z), 1f)
-                    .mul(VIEW)
-                    .mul(PROJECTION);
+                    .mul(VIEW_PROJECTION);
             if (clip.w < 0.1f) {
                 // behind the camera
                 continue;
             }
 
             // size of one block at that distance, in screen heights
-            float blockSize = 0.5f * PROJECTION.m11() / clip.w;
+            float blockSize = 0.5f * screenScale() / clip.w;
             draw(clip.x / clip.w * 0.5f + 0.5f, clip.y / clip.w * 0.5f + 0.5f,
                     radius * blockSize, (BASE_THICKNESS + THICKNESS_PER_RADIUS * radius) * blockSize, strength);
         }
     }
 
+    // the scale of the projection of the world: 1 / tan of half the vertical field of view
+    private static float screenScale() {
+        return (float) (1 / Math.tan(Math.toRadians(Minecraft.getInstance().gameRenderer.mainCamera().getFov()) / 2));
+    }
+
     private static void draw(float centerU, float centerV, float radius, float thickness, float strength) {
-        RenderTarget main = Minecraft.getInstance().getMainRenderTarget();
+        RenderTarget main = Minecraft.getInstance().gameRenderer.mainRenderTarget();
         GpuTexture image = main.getColorTexture();
         GpuTextureView target = main.getColorTextureView();
         if (image == null || target == null) {
@@ -156,7 +159,7 @@ public final class Shockwaves {
                 copy.close();
             }
             copy = device.createTexture(() -> "dofuscraft shockwave copy", GpuTexture.USAGE_COPY_DST | GpuTexture.USAGE_TEXTURE_BINDING,
-                    TextureFormat.RGBA8, width, height, 1, 1);
+                    GpuFormat.RGBA8_UNORM, width, height, 1, 1);
             copyView = device.createTextureView(copy);
         }
         if (uniforms == null) {
@@ -175,11 +178,11 @@ public final class Shockwaves {
                     .putFloat((float) width / height)
                     .get());
         }
-        try (RenderPass pass = encoder.createRenderPass(() -> "dofuscraft shockwave", target, OptionalInt.empty())) {
-            pass.setPipeline(PIPELINE);
+        try (RenderPass pass = encoder.createRenderPass(() -> "dofuscraft shockwave", target, Optional.empty())) {
+            pass.setPipeline(RenderSystem.getCompiledPipeline(PIPELINE));
             pass.setUniform("Shockwave", uniforms);
-            pass.bindTexture("InSampler", copyView, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
-            pass.draw(0, 3);
+            pass.setUniform("InSampler", copyView, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
+            pass.draw(3, 1, 0, 0);
         }
     }
 }

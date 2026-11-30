@@ -163,7 +163,7 @@ public class SnowstormEmitter extends NoRenderParticle {
         }
 
         Minecraft client = Minecraft.getInstance();
-        if (client.gameRenderer.getMainCamera().position().distanceToSqr(this.x, this.y, this.z) > MAX_SPAWN_DISTANCE * MAX_SPAWN_DISTANCE) {
+        if (client.gameRenderer.mainCamera().position().distanceToSqr(this.x, this.y, this.z) > MAX_SPAWN_DISTANCE * MAX_SPAWN_DISTANCE) {
             return;
         }
         ParticleStatus mode = client.options.particles().get();

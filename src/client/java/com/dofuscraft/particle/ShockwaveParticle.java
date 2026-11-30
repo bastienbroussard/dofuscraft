@@ -36,7 +36,7 @@ public class ShockwaveParticle extends NoRenderParticle {
         int span = Math.max(0, effect.waves() - 1) * Math.max(0, effect.interval());
         this.lifetime = span + 1;
 
-        double distance = Minecraft.getInstance().gameRenderer.getMainCamera().position().distanceTo(this.position);
+        double distance = Minecraft.getInstance().gameRenderer.mainCamera().position().distanceTo(this.position);
         float falloff = (float) Mth.clamp(1.0 - (distance - FULL_SHAKE_DISTANCE) / (NO_SHAKE_DISTANCE - FULL_SHAKE_DISTANCE), 0.0, 1.0);
         ScreenShake.add(effect.shake() * falloff, span + effect.duration());
 

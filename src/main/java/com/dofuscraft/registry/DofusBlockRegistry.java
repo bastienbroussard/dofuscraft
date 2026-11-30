@@ -2,7 +2,7 @@ package com.dofuscraft.registry;
 
 import com.dofuscraft.DofusCraft;
 import com.dofuscraft.block.GobballStatueBlock;
-import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
+import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -10,6 +10,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -30,7 +31,7 @@ public class DofusBlockRegistry {
             SlabBlock::new, BlockBehaviour.Properties.ofFullCopy(BLUE_SLATE_TILES));
     // white concrete powder texture tinted cream, see DofusBlockRendererRegistry
     public static final Block PLASTER = register("plaster",
-            Block::new, BlockBehaviour.Properties.ofFullCopy(Blocks.WHITE_CONCRETE).mapColor(MapColor.TERRACOTTA_WHITE));
+            Block::new, BlockBehaviour.Properties.ofFullCopy(Blocks.CONCRETE.pick(DyeColor.WHITE)).mapColor(MapColor.TERRACOTTA_WHITE));
 
     // decorations
     public static final Block GOBBALL_STATUE = register("gobball_statue",
@@ -38,13 +39,13 @@ public class DofusBlockRegistry {
 
     public static void registerAll() {
         // the blocks are registered when this class loads, this adds them to the creative inventory
-        ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.BUILDING_BLOCKS).register(entries -> {
+        CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.BUILDING_BLOCKS).register(entries -> {
             entries.accept(BLUE_SLATE_TILES);
             entries.accept(BLUE_SLATE_TILE_STAIRS);
             entries.accept(BLUE_SLATE_TILE_SLAB);
             entries.accept(PLASTER);
         });
-        ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.FUNCTIONAL_BLOCKS).register(entries -> {
+        CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.FUNCTIONAL_BLOCKS).register(entries -> {
             entries.accept(GOBBALL_STATUE);
         });
     }

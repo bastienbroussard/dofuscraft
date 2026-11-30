@@ -2,9 +2,9 @@ package com.dofuscraft.render.entity.model.mob;
 
 import com.dofuscraft.DofusCraft;
 import com.dofuscraft.entity.RoyalGobballEntity;
+import com.geckolib.model.GeoModel;
+import com.geckolib.renderer.base.GeoRenderState;
 import net.minecraft.resources.Identifier;
-import software.bernie.geckolib.model.GeoModel;
-import software.bernie.geckolib.renderer.base.GeoRenderState;
 
 public class RoyalGobballEntityModel extends GeoModel<RoyalGobballEntity> {
     @Override

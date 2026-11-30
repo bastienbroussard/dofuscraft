@@ -25,8 +25,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class ArmorStandEntityMixin {
     @Shadow public abstract void setShowArms(boolean showArms);
 
-    @Inject(at = @At("HEAD"), method = "interactAt", cancellable = true)
-    public void interactAt(Player player, Vec3 hitPos, InteractionHand hand, CallbackInfoReturnable<InteractionResult> callback) {
+    @Inject(at = @At("HEAD"), method = "interact", cancellable = true)
+    public void interact(Player player, InteractionHand hand, Vec3 hitPos, CallbackInfoReturnable<InteractionResult> callback) {
         if (hand != InteractionHand.MAIN_HAND) {
             callback.setReturnValue(InteractionResult.PASS);
             return;

@@ -17,7 +17,9 @@ import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 public class PiwiSandalsModel extends HumanoidModel<HumanoidRenderState> {
 	public PiwiSandalsModel(ModelPart root) {
 		super(root);
-		this.setAllVisible(false);
+		// only the parts of the piece of equipment are drawn
+		this.root().getAllParts().forEach(part -> part.visible = false);
+		this.root().visible = true;
 		this.leftLeg.visible = true;
 		this.rightLeg.visible = true;
 	}

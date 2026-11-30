@@ -2,9 +2,9 @@ package com.dofuscraft.render.entity.model.mob;
 
 import com.dofuscraft.DofusCraft;
 import com.dofuscraft.entity.PiwiEntity;
+import com.geckolib.model.GeoModel;
+import com.geckolib.renderer.base.GeoRenderState;
 import net.minecraft.resources.Identifier;
-import software.bernie.geckolib.model.GeoModel;
-import software.bernie.geckolib.renderer.base.GeoRenderState;
 
 public class PiwiEntityModel extends GeoModel<PiwiEntity> {
     @Override

@@ -72,9 +72,9 @@ public final class ScreenShake {
         }
 
         float t = time + tickDelta;
-        matrices.mulPose(Axis.XP.rotationDegrees(MAX_PITCH * amount * noise(t, 0f)));
-        matrices.mulPose(Axis.YP.rotationDegrees(MAX_YAW * amount * noise(t, 17.3f)));
-        matrices.mulPose(Axis.ZP.rotationDegrees(MAX_ROLL * amount * noise(t, 41.9f)));
+        matrices.rotate(Axis.XP.rotationDegrees(MAX_PITCH * amount * noise(t, 0f)));
+        matrices.rotate(Axis.YP.rotationDegrees(MAX_YAW * amount * noise(t, 17.3f)));
+        matrices.rotate(Axis.ZP.rotationDegrees(MAX_ROLL * amount * noise(t, 41.9f)));
     }
 
     /** Smooth pseudo-random value between -1 and 1, a few shakes per second. */

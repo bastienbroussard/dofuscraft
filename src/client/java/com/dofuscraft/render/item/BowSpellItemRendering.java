@@ -5,23 +5,21 @@ import com.dofuscraft.DofusCraft;
 import com.dofuscraft.particle.SnowstormParticleEffect;
 import com.dofuscraft.registry.DofusItemRegistry;
 import com.dofuscraft.render.entity.RetreatArrowEntityRenderer;
-import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
-import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.AbstractClientPlayer;
-import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.BowItem;
@@ -67,9 +65,8 @@ public final class BowSpellItemRendering {
     private static final float PULL_STAGE_2 = 0.9f;
     // radius of the glow, in pixels of the bow texture
     private static final float GLOW_PIXELS = 1.8f;
-    // first person: the hand is drawn with a field of view of its own (GameRenderer#renderItemInHand), the effects play this
-    // far in the world where the head is seen
-    private static final float HAND_FIELD_OF_VIEW = 70;
+    // first person: the hand is drawn with a field of view of its own (Camera.BASE_HUD_FOV), the effects play this far
+    // in the world where the head is seen
     private static final float FIRST_PERSON_DISTANCE = 1.5f;
     // a head found where the bow was drawn that long ago is still good, else it is guessed
     private static final int ARROW_HEAD_TICKS = 2;
@@ -77,9 +74,6 @@ public final class BowSpellItemRendering {
 
     private static final Map<Item, Glow> GLOWS = new HashMap<>();
     private static final Map<LivingEntity, ArrowHead> ARROW_HEADS = new WeakHashMap<>();
-    // scale of the projection of the world on the screen (its field of view), to compare with the one of the hand
-    private static float worldProjectionX = 0;
-    private static float worldProjectionY = 0;
     // the bow spell whose item is being drawn, see ItemRenderStateMixin
     @Nullable
     private static Held drawing;
@@ -93,11 +87,7 @@ public final class BowSpellItemRendering {
         GLOWS.put(DofusItemRegistry.SPELLITEM_RETREAT_ARROW, new Glow(RetreatArrowEntityRenderer.TEXTURE,
                 RetreatArrowEntityRenderer.HEAD_U0, 0, RetreatArrowEntityRenderer.HEAD_U1, RetreatArrowEntityRenderer.HEAD_V));
 
-        WorldRenderEvents.END_EXTRACTION.register(context -> {
-            worldProjectionX = context.cullProjectionMatrix().m00();
-            worldProjectionY = context.cullProjectionMatrix().m11();
-        });
-        ClientTickEvents.END_WORLD_TICK.register(BowSpellItemRendering::tick);
+        ClientTickEvents.END_LEVEL_TICK.register(BowSpellItemRendering::tick);
         BowSpellItem.clientShot = BowSpellItemRendering::playShot;
     }
 
@@ -148,7 +138,7 @@ public final class BowSpellItemRendering {
         if (glow != null && BowItem.getPowerForTime(useTicks) >= 1) {
             float time = entity.tickCount + Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true);
             float radius = GLOW_PIXELS / 16 * model.getScale(new Vector3f()).x * (1 + 0.12f * Mth.sin(time * 1.7f));
-            Quaternionf view = new Quaternionf(Minecraft.getInstance().gameRenderer.getMainCamera().rotation());
+            Quaternionf view = new Quaternionf(Minecraft.getInstance().gameRenderer.mainCamera().rotation());
             // its vertices are already where they are drawn: no more matrices
             queue.submitCustomGeometry(new PoseStack(), RenderTypes.entityTranslucentEmissive(glow.texture()),
                     (entry, buffer) -> drawGlow(buffer, view, head, radius, glow));
@@ -169,25 +159,22 @@ public final class BowSpellItemRendering {
                                    float u, float v, Vector3f normal) {
         Vector3f at = view.transform(new Vector3f(x, y, z)).add(head);
         buffer.addVertex(at.x, at.y, at.z).setColor(255, 255, 255, 255).setUv(u, v).setOverlay(OverlayTexture.NO_OVERLAY)
-                .setLight(LightTexture.FULL_BRIGHT).setNormal(normal.x, normal.y, normal.z);
+                .setLight(LightCoordsUtil.FULL_BRIGHT).setNormal(normal.x, normal.y, normal.z);
     }
 
     /** From the world around the camera (where the items are drawn) to the world. */
     private static Vec3 toWorld(Vector3f relative, boolean firstPerson) {
-        Camera camera = Minecraft.getInstance().gameRenderer.getMainCamera();
+        Camera camera = Minecraft.getInstance().gameRenderer.mainCamera();
         Vector3f point = new Vector3f(relative);
-        if (firstPerson && worldProjectionX != 0 && worldProjectionY != 0) {
+        if (firstPerson) {
             // the hand is drawn with a field of view of its own: the point of the world seen at the same place on the
             // screen, a little farther, worked out in the view (looking along -z)
             Quaternionf view = camera.rotation();
             view.transformInverse(point);
             if (point.z < 0) {
-                // the projection of the hand: its own field of view, the shape of the screen
-                Window window = Minecraft.getInstance().getWindow();
-                float handY = (float) (1 / Math.tan(Math.toRadians(HAND_FIELD_OF_VIEW) / 2));
-                float handX = handY * window.getHeight() / window.getWidth();
-                point.set(point.x / -point.z * handX / worldProjectionX, point.y / -point.z * handY / worldProjectionY, -1)
-                        .normalize(FIRST_PERSON_DISTANCE);
+                // the same shape of screen for both: the ratio of their fields of view is the one of their projections
+                float scale = (float) (Math.tan(Math.toRadians(camera.getFov()) / 2) / Math.tan(Math.toRadians(Camera.BASE_HUD_FOV) / 2));
+                point.set(point.x / -point.z * scale, point.y / -point.z * scale, -1).normalize(FIRST_PERSON_DISTANCE);
             }
             view.transform(point);
         }

@@ -1,7 +1,10 @@
 package com.dofuscraft;
 
-import net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.BlockColorRegistry;
+import net.minecraft.client.color.block.BlockTintSources;
 import net.minecraft.world.level.block.Block;
+
+import java.util.List;
 
 import static com.dofuscraft.registry.DofusBlockRegistry.*;
 
@@ -15,6 +18,6 @@ public class DofusBlockRendererRegistry {
     }
 
     private static void tint(Block block, int color) {
-        ColorProviderRegistry.BLOCK.register((state, world, pos, tintIndex) -> color, block);
+        BlockColorRegistry.register(List.of(BlockTintSources.constant(color)), block);
     }
 }

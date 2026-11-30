@@ -52,7 +52,7 @@ public class DofusEquipmentRenderer {
         if (type == DofusEquipmentType.AMULET) {
             matrices.translate(-0.015f, 0f, -0.1f);
             matrices.scale(0.5f, 0.5f, 0.5f);
-            matrices.mulPose(Axis.YP.rotationDegrees(180));
+            matrices.rotate(Axis.YP.rotationDegrees(180));
         }
         else if (type == DofusEquipmentType.HAT || type == DofusEquipmentType.BELT || type == DofusEquipmentType.RING) {
             matrices.scale(1.2f, 1.2f, 1.2f);
@@ -72,13 +72,13 @@ public class DofusEquipmentRenderer {
                 if (player.isCrouching) {
                     up += 25.0f;
                 }
-                matrices.mulPose(Axis.XP.rotationDegrees(6.0f + back / 2.0f + up));
-                matrices.mulPose(Axis.ZP.rotationDegrees(side / 2.0f));
-                matrices.mulPose(Axis.YP.rotationDegrees(180.0f - side / 2.0f));
+                matrices.rotate(Axis.XP.rotationDegrees(6.0f + back / 2.0f + up));
+                matrices.rotate(Axis.ZP.rotationDegrees(side / 2.0f));
+                matrices.rotate(Axis.YP.rotationDegrees(180.0f - side / 2.0f));
             }
         }
 
         queue.submitModel(TransformCopyingModel.create(contextModel, model, false), Pair.of(state, state), matrices,
-                model.renderType(this.texture), light, OverlayTexture.NO_OVERLAY, state.outlineColor, null);
+                model.renderType(this.texture), light, OverlayTexture.NO_OVERLAY, -1, null, state.outlineColor);
     }
 }

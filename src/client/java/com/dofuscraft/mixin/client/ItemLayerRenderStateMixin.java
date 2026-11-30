@@ -16,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class ItemLayerRenderStateMixin {
     // once placed where it is drawn, its model going from 0 to 1: where the head of the arrow of a drawn bow is
     @Inject(method = "submit", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/client/renderer/block/model/ItemTransform;apply(ZLcom/mojang/blaze3d/vertex/PoseStack$Pose;)V",
+            target = "Lnet/minecraft/client/renderer/item/ItemStackRenderState$LayerRenderState;applyTransform(Lcom/mojang/blaze3d/vertex/PoseStack$Pose;)V",
             shift = At.Shift.AFTER))
     private void dofuscraft$bowSpellArrowHead(PoseStack matrices, SubmitNodeCollector queue, int light, int overlay, int outlineColor,
                                               CallbackInfo callback) {

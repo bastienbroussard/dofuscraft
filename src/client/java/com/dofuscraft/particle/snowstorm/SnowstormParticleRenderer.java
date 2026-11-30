@@ -16,7 +16,7 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.state.ParticleGroupRenderState;
+import net.minecraft.client.renderer.state.level.ParticleGroupRenderState;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 
 /**
@@ -26,7 +26,7 @@ import net.minecraft.client.renderer.texture.TextureAtlas;
  */
 @Environment(EnvType.CLIENT)
 public class SnowstormParticleRenderer extends ParticleGroup<SnowstormParticle> {
-    public static final ParticleRenderType SHEET = new ParticleRenderType(DofusCraft.MOD_ID + ":snowstorm");
+    public static final ParticleRenderType SHEET = new ParticleRenderType(DofusCraft.MOD_ID + ":snowstorm", "DS");
 
     private static final RenderType OPAQUE = RenderType.create(DofusCraft.MOD_ID + "_snowstorm_opaque",
             RenderSetup.builder(RenderPipelines.OPAQUE_PARTICLE)

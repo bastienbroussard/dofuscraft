@@ -2,9 +2,9 @@ package com.dofuscraft.render.entity.model.spell;
 
 import com.dofuscraft.DofusCraft;
 import com.dofuscraft.entity.spell.HandEntity;
+import com.geckolib.model.GeoModel;
+import com.geckolib.renderer.base.GeoRenderState;
 import net.minecraft.resources.Identifier;
-import software.bernie.geckolib.model.GeoModel;
-import software.bernie.geckolib.renderer.base.GeoRenderState;
 
 public class HandEntityModel extends GeoModel<HandEntity> {
     @Override

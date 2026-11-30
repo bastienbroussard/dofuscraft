@@ -6,16 +6,16 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.client.renderer.state.CameraRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
@@ -113,7 +113,7 @@ public class RetreatArrowEntityRenderer extends EntityRenderer<RetreatArrowEntit
 
             // the glow of the head, facing the camera, pulsing a little (its normal stays the one of the world, unturned)
             matrices.pushPose();
-            matrices.mulPose(camera.orientation);
+            matrices.rotate(camera.orientation);
             float half = HEAD_SIZE / 2 * (1 + 0.12f * Mth.sin(state.ageInTicks * 1.7f));
             queue.submitCustomGeometry(matrices, LAYER, (entry, buffer) -> {
                 vertex(buffer, entry, new Vector3f(-half, -half, 0), STREAK_U, BOTTOM_V, normal);
@@ -138,6 +138,6 @@ public class RetreatArrowEntityRenderer extends EntityRenderer<RetreatArrowEntit
     // the normal is given as it is, in the world: the matrices of the glow are turned to face the camera
     private static void vertex(VertexConsumer buffer, PoseStack.Pose entry, Vector3f at, float u, float v, Vector3f normal) {
         buffer.addVertex(entry, at.x, at.y, at.z).setColor(255, 255, 255, 255).setUv(u, v).setOverlay(OverlayTexture.NO_OVERLAY)
-                .setLight(LightTexture.FULL_BRIGHT).setNormal(normal.x, normal.y, normal.z);
+                .setLight(LightCoordsUtil.FULL_BRIGHT).setNormal(normal.x, normal.y, normal.z);
     }
 }

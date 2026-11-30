@@ -36,10 +36,10 @@
 	},
 	"depends": {
 		"fabricloader": ">=0.17",
-		"minecraft": "~1.21.11",
-		"java": ">=21",
+		"minecraft": "~26.3",
+		"java": ">=25",
 		"fabric-api": "*",
-		"geckolib": ">=5.4"
+		"geckolib": ">=5.5"
 	},
 	"suggests": {
 		"another-mod": "*"

@@ -7,8 +7,8 @@ import com.dofuscraft.render.entity.TelegraphEntityRenderer;
 import com.dofuscraft.render.entity.model.mob.PiwiEntityModel;
 import com.dofuscraft.render.entity.model.mob.RoyalGobballEntityModel;
 import com.dofuscraft.render.entity.model.spell.HandEntityModel;
+import com.geckolib.renderer.GeoEntityRenderer;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
-import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
 import static com.dofuscraft.registry.DofusEntityRegistry.*;
 

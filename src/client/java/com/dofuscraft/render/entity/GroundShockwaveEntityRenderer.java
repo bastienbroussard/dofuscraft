@@ -6,16 +6,16 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.client.renderer.state.CameraRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.AABB;
 
@@ -56,7 +56,7 @@ public class GroundShockwaveEntityRenderer extends EntityRenderer<GroundShockwav
     }
 
     @Override
-    protected AABB getBoundingBoxForCulling(GroundShockwaveEntity wave) {
+    protected AABB getBoundingBoxForCulling(GroundShockwaveEntity wave, float tickDelta) {
         // the whole ring, much wider than the box of the entity
         return wave.getVisibilityBox();
     }
@@ -90,6 +90,6 @@ public class GroundShockwaveEntityRenderer extends EntityRenderer<GroundShockwav
     private static void vertex(VertexConsumer buffer, PoseStack.Pose entry, float x, float y, float z, float u, float v,
                                float nx, float nz, int alpha) {
         buffer.addVertex(entry, x, y, z).setColor(255, 255, 255, alpha).setUv(u, v).setOverlay(OverlayTexture.NO_OVERLAY)
-                .setLight(LightTexture.FULL_BRIGHT).setNormal(entry, nx, 0, nz);
+                .setLight(LightCoordsUtil.FULL_BRIGHT).setNormal(entry, nx, 0, nz);
     }
 }

@@ -1,6 +1,5 @@
 package com.dofuscraft.block;
 
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -16,17 +15,11 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * Decorative gobball statue facing a direction, its model is in models/block/gobball_statue.json.
  */
 public class GobballStatueBlock extends HorizontalDirectionalBlock {
-    public static final MapCodec<GobballStatueBlock> CODEC = simpleCodec(GobballStatueBlock::new);
     private static final VoxelShape SHAPE = Block.box(1, 0, 1, 15, 15, 15);
 
     public GobballStatueBlock(Properties settings) {
         super(settings);
         this.registerDefaultState(this.getStateDefinition().any().setValue(FACING, Direction.NORTH));
-    }
-
-    @Override
-    protected MapCodec<? extends HorizontalDirectionalBlock> codec() {
-        return CODEC;
     }
 
     @Override

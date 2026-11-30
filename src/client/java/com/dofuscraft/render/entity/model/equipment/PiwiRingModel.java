@@ -17,7 +17,9 @@ import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 public class PiwiRingModel extends HumanoidModel<HumanoidRenderState> {
     public PiwiRingModel(ModelPart root) {
         super(root);
-        this.setAllVisible(false);
+        // only the parts of the piece of equipment are drawn
+        this.root().getAllParts().forEach(part -> part.visible = false);
+        this.root().visible = true;
     }
 
     public static LayerDefinition getTexturedModelData() {

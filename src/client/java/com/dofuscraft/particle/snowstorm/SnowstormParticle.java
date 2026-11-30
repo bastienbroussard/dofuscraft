@@ -7,10 +7,10 @@ import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleRenderType;
-import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.util.ARGB;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.AABB;
@@ -188,7 +188,7 @@ public class SnowstormParticle extends Particle {
 
         double radius = Math.max(e.collisionRadius, 0.01);
         AABB box = new AABB(this.x - radius, this.y - radius, this.z - radius, this.x + radius, this.y + radius, this.z + radius);
-        Vec3 moved = Entity.collideBoundingBox(null, new Vec3(dx, dy, dz), box, this.level, List.of());
+        Vec3 moved = Entity.collideBoundingBox((Entity) null, new Vec3(dx, dy, dz), box, this.level, List.of());
         this.setPos(this.x + moved.x, this.y + moved.y, this.z + moved.z);
 
         boolean hitX = moved.x != dx;
@@ -280,7 +280,7 @@ public class SnowstormParticle extends Particle {
                     .add((float) (px - cameraPos.x), (float) (py - cameraPos.y), (float) (pz - cameraPos.z));
         }
 
-        int light = this.getLightColor(tickDelta);
+        int light = this.getLightCoords(tickDelta);
         float minU = this.uvs[0], minV = this.uvs[1], maxU = this.uvs[2], maxV = this.uvs[3];
         // same corner to UV mapping as vanilla billboards
         this.vertex(vertexConsumer, this.corners[0], maxU, maxV, light);
@@ -393,9 +393,9 @@ public class SnowstormParticle extends Particle {
     }
 
     @Override
-    protected int getLightColor(float tint) {
+    protected int getLightCoords(float tint) {
         // without the lighting component, Bedrock particles ignore the world light
-        return this.effect.lighting ? super.getLightColor(tint) : LightTexture.FULL_BRIGHT;
+        return this.effect.lighting ? super.getLightCoords(tint) : LightCoordsUtil.FULL_BRIGHT;
     }
 
     @Override
