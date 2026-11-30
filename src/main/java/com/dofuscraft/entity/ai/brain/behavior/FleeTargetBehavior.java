@@ -24,7 +24,7 @@ public class FleeTargetBehavior extends Behavior {
         // a cornered mob may have nowhere to go: give up after a few tries instead of freezing the server
         Vec3d walkTarget = null;
         for (int attempt = 0; attempt < MAX_ATTEMPTS && walkTarget == null; attempt++) {
-            walkTarget = NoPenaltyTargeting.findFrom(entity, this.fleeDistance, 10, attackTarget.getPos());
+            walkTarget = NoPenaltyTargeting.findFrom(entity, this.fleeDistance, 10, attackTarget.getEntityPos());
         }
 
         // without a target the navigation stays idle, so tick() ends the behavior right away

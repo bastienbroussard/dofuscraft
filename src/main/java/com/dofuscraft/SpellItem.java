@@ -5,21 +5,20 @@ import com.dofuscraft.registry.DofusEntityRegistry;
 import com.dofuscraft.registry.DofusSoundEventRegistry;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
 import net.minecraft.sound.SoundCategory;
+import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
-import net.minecraft.util.TypedActionResult;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.hit.HitResult;
 import net.minecraft.world.World;
 
 public class SpellItem extends Item {
-    public SpellItem() {
-        super(new Item.Settings().maxCount(1));
+    public SpellItem(Item.Settings settings) {
+        super(settings.maxCount(1));
     }
 
     @Override
-    public TypedActionResult<ItemStack> use(World world, PlayerEntity user, Hand hand) {
+    public ActionResult use(World world, PlayerEntity user, Hand hand) {
         if (hand == Hand.MAIN_HAND) {
             var hit = user.raycast(1000, 0, false);
             switch (hit.getType()) {

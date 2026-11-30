@@ -5,10 +5,10 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.model.*;
 import net.minecraft.client.render.entity.model.BipedEntityModel;
 import net.minecraft.client.render.entity.model.EntityModelPartNames;
-import net.minecraft.entity.LivingEntity;
+import net.minecraft.client.render.entity.state.BipedEntityRenderState;
 
 @Environment(EnvType.CLIENT)
-public class PiwiBeltModel extends BipedEntityModel<LivingEntity> {
+public class PiwiBeltModel extends BipedEntityModel<BipedEntityRenderState> {
 	public PiwiBeltModel(ModelPart root) {
 		super(root);
 		this.setVisible(false);
@@ -20,9 +20,9 @@ public class PiwiBeltModel extends BipedEntityModel<LivingEntity> {
 		ModelPartData modelPartData = modelData.getRoot();
 		ModelPartData Body = modelPartData.addChild(EntityModelPartNames.BODY, ModelPartBuilder.create()
 						.uv(8, 0).cuboid(-4.0F, 8.5F, -2.0F, 8.0F, 1.0F, 4.0F),
-				ModelTransform.pivot(0.0F, 0.0F, 0.0F));
+				ModelTransform.origin(0.0F, 0.0F, 0.0F));
 
-		ModelPartData beltPivot = Body.addChild("belt_pivot", ModelPartBuilder.create(), ModelTransform.pivot(1.0F, 9F, -3.5F));
+		ModelPartData beltPivot = Body.addChild("belt_pivot", ModelPartBuilder.create(), ModelTransform.origin(1.0F, 9F, -3.5F));
 
 		beltPivot.addChild("knot_1", ModelPartBuilder.create()
 						.uv(0, 0).cuboid(-1.0F, -3.0F, 1.1F, 1.0F, 3.0F, 1.0F),

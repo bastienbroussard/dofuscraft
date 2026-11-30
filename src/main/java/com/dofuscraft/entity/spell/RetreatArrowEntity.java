@@ -85,7 +85,7 @@ public class RetreatArrowEntity extends ThrownEntity {
     @Override
     public void tick() {
         super.tick();
-        if (this.getWorld().isClient) {
+        if (this.getEntityWorld().isClient()) {
             if (this.age == TRAIL_START_AGE) {
                 // sparks left along the way, follow the arrow until it is gone
                 SnowstormParticleEffect.spawn(this, "retreat_arrow_trail");
@@ -93,7 +93,7 @@ public class RetreatArrowEntity extends ThrownEntity {
             return;
         }
         if (!this.isRemoved() && this.age > MAX_AGE) {
-            ((ServerWorld) this.getWorld()).spawnParticles(ParticleTypes.END_ROD, this.getX(), this.getY(), this.getZ(), 6, 0.1, 0.1, 0.1, 0.02);
+            ((ServerWorld) this.getEntityWorld()).spawnParticles(ParticleTypes.END_ROD, this.getX(), this.getY(), this.getZ(), 6, 0.1, 0.1, 0.1, 0.02);
             this.discard();
         }
     }
@@ -101,17 +101,17 @@ public class RetreatArrowEntity extends ThrownEntity {
     @Override
     protected void onCollision(HitResult hitResult) {
         super.onCollision(hitResult);
-        if (this.getWorld().isClient || this.isRemoved()) {
+        if (this.getEntityWorld().isClient() || this.isRemoved()) {
             return;
         }
-        ServerWorld world = (ServerWorld) this.getWorld();
+        ServerWorld world = (ServerWorld) this.getEntityWorld();
         Vec3d direction = this.getVelocity().normalize();
         Vec3d at = hitResult.getPos();
         LivingEntity victim = hitResult instanceof EntityHitResult entityHit && entityHit.getEntity() instanceof LivingEntity living
                 ? living : null;
         if (victim != null) {
             this.hit(world, victim, direction);
-            at = victim.getPos().add(0, victim.getHeight() * 0.6, 0);
+            at = victim.getEntityPos().add(0, victim.getHeight() * 0.6, 0);
         }
 
         for (String effect : IMPACT_EFFECTS) {
@@ -132,16 +132,16 @@ public class RetreatArrowEntity extends ThrownEntity {
             damage *= CRITICAL_MULTIPLIER;
             world.spawnParticles(ParticleTypes.CRIT, victim.getX(), victim.getBodyY(0.5), victim.getZ(), 15, 0.4, 0.5, 0.4, 0.3);
         }
-        victim.damage(this.getDamageSources().create(DamageTypes.ARROW, this, shooter), damage);
+        victim.damage(world, this.getDamageSources().create(DamageTypes.ARROW, this, shooter), damage);
 
         // pushed back the way the arrow flew, replacing the small knockback of the damage
         Vec3d push = new Vec3d(direction.x, 0, direction.z);
         push = push.lengthSquared() > 1e-4 ? push.normalize() : Vec3d.ZERO;
         double strength = MathHelper.lerp(this.pull, MIN_PUSH, MAX_PUSH)
-                * (1 - MathHelper.clamp(victim.getAttributeValue(EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE), 0, 1));
+                * (1 - MathHelper.clamp(victim.getAttributeValue(EntityAttributes.KNOCKBACK_RESISTANCE), 0, 1));
         victim.setVelocity(push.x * strength, Math.max(victim.getVelocity().y, PUSH_UP * strength / MAX_PUSH), push.z * strength);
-        victim.velocityModified = true;
+        victim.velocityDirty = true;
         // wind streaming off it while it slides back
-        SnowstormParticleEffect.spawn(world, "retreat_arrow_push", victim.getPos(), victim, push.lengthSquared() > 0 ? push : direction);
+        SnowstormParticleEffect.spawn(world, "retreat_arrow_push", victim.getEntityPos(), victim, push.lengthSquared() > 0 ? push : direction);
     }
 }

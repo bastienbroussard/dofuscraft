@@ -5,10 +5,10 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.model.*;
 import net.minecraft.client.render.entity.model.BipedEntityModel;
 import net.minecraft.client.render.entity.model.EntityModelPartNames;
-import net.minecraft.entity.LivingEntity;
+import net.minecraft.client.render.entity.state.BipedEntityRenderState;
 
 @Environment(EnvType.CLIENT)
-public class PiwiAmuletModel extends BipedEntityModel<LivingEntity> {
+public class PiwiAmuletModel extends BipedEntityModel<BipedEntityRenderState> {
     public PiwiAmuletModel(ModelPart root) {
         super(root);
         this.setVisible(false);

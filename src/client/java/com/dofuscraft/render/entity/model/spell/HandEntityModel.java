@@ -4,20 +4,21 @@ import com.dofuscraft.DofusCraft;
 import com.dofuscraft.entity.spell.HandEntity;
 import net.minecraft.util.Identifier;
 import software.bernie.geckolib.model.GeoModel;
+import software.bernie.geckolib.renderer.base.GeoRenderState;
 
 public class HandEntityModel extends GeoModel<HandEntity> {
     @Override
-    public Identifier getModelResource(HandEntity animatable) {
-        return Identifier.of(DofusCraft.MOD_ID, "geo/spell/hand.geo.json");
+    public Identifier getModelResource(GeoRenderState renderState) {
+        return Identifier.of(DofusCraft.MOD_ID, "spell/hand");
     }
 
     @Override
-    public Identifier getTextureResource(HandEntity animatable) {
+    public Identifier getTextureResource(GeoRenderState renderState) {
         return Identifier.of(DofusCraft.MOD_ID, "textures/entity/spell/hand.png");
     }
 
     @Override
     public Identifier getAnimationResource(HandEntity animatable) {
-        return Identifier.of(DofusCraft.MOD_ID, "animations/spell/hand.animation.json");
+        return Identifier.of(DofusCraft.MOD_ID, "spell/hand");
     }
 }

@@ -11,6 +11,7 @@ import net.minecraft.client.particle.ParticleFactory;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.util.math.random.Random;
 
 /**
  * Invisible particle playing a {@link ShockwaveParticleEffect}: shakes the screen of the local player depending on
@@ -35,7 +36,7 @@ public class ShockwaveParticle extends NoRenderParticle {
         int span = Math.max(0, effect.waves() - 1) * Math.max(0, effect.interval());
         this.maxAge = span + 1;
 
-        double distance = MinecraftClient.getInstance().gameRenderer.getCamera().getPos().distanceTo(this.position);
+        double distance = MinecraftClient.getInstance().gameRenderer.getCamera().getCameraPos().distanceTo(this.position);
         float falloff = (float) MathHelper.clamp(1.0 - (distance - FULL_SHAKE_DISTANCE) / (NO_SHAKE_DISTANCE - FULL_SHAKE_DISTANCE), 0.0, 1.0);
         ScreenShake.add(effect.shake() * falloff, span + effect.duration());
 
@@ -63,7 +64,7 @@ public class ShockwaveParticle extends NoRenderParticle {
     public static class Factory implements ParticleFactory<ShockwaveParticleEffect> {
         @Override
         public Particle createParticle(ShockwaveParticleEffect effect, ClientWorld world, double x, double y, double z,
-                                       double velocityX, double velocityY, double velocityZ) {
+                                       double velocityX, double velocityY, double velocityZ, Random random) {
             return new ShockwaveParticle(world, x, y, z, effect);
         }
     }

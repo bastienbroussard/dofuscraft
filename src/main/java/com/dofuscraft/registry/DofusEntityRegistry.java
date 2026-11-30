@@ -16,6 +16,8 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.entity.SpawnGroup;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
+import net.minecraft.registry.RegistryKey;
+import net.minecraft.registry.RegistryKeys;
 import net.minecraft.util.Identifier;
 
 public class DofusEntityRegistry {
@@ -34,7 +36,7 @@ public class DofusEntityRegistry {
                     .trackRangeChunks(4)
                     .trackedUpdateRate(10)
                     .disableSaving()
-                    .build());
+                    .build(key("royal_gobball_rock")));
     // the shockwave its stomp sends along the ground: lives a few seconds, never saved
     public static final EntityType<GroundShockwaveEntity> GROUND_SHOCKWAVE = Registry.register(Registries.ENTITY_TYPE,
             Identifier.of(DofusCraft.MOD_ID, "ground_shockwave"),
@@ -43,7 +45,7 @@ public class DofusEntityRegistry {
                     .trackRangeChunks(8)
                     .disableSaving()
                     .fireImmune()
-                    .build());
+                    .build(key("ground_shockwave")));
 
     // spells
     public static final EntityType<HandEntity> HAND = register("hand", 1f, 1f, HandEntity::new, SpawnGroup.MISC);
@@ -55,7 +57,7 @@ public class DofusEntityRegistry {
                     .trackRangeChunks(4)
                     .trackedUpdateRate(20)
                     .disableSaving()
-                    .build());
+                    .build(key("retreat_arrow")));
 
     /**
      * Called by the common initializer: attributes must also exist on a dedicated server.
@@ -72,6 +74,10 @@ public class DofusEntityRegistry {
                 FabricEntityTypeBuilder
                         .create(spawnGroup, entityType)
                         .dimensions(EntityDimensions.fixed(width, height))
-                        .build());
+                        .build(key(name)));
+    }
+
+    private static RegistryKey<EntityType<?>> key(String name) {
+        return RegistryKey.of(RegistryKeys.ENTITY_TYPE, Identifier.of(DofusCraft.MOD_ID, name));
     }
 }

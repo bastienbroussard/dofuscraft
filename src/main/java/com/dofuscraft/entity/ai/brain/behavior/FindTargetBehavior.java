@@ -34,7 +34,7 @@ public class FindTargetBehavior extends Behavior {
         }
         this.cooldown = SEARCH_INTERVAL;
 
-        PlayerEntity player = entity.getWorld().getClosestPlayer(entity.getX(), entity.getY(), entity.getZ(), this.radius,
+        PlayerEntity player = entity.getEntityWorld().getClosestPlayer(entity.getX(), entity.getY(), entity.getZ(), this.radius,
                 EntityPredicates.EXCEPT_CREATIVE_OR_SPECTATOR.and(EntityPredicates.VALID_LIVING_ENTITY));
         if (player != null) {
             entity.getDofusBrain().setMemory(MemoryCell.ATTACK_TARGET, player);

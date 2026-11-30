@@ -7,9 +7,7 @@
     " F "
   ],
   "key": {
-    "F": {
-      "item": "dofuscraft:green_piwi_feather"
-    }
+    "F": "dofuscraft:green_piwi_feather"
   },
   "result": {
     "id": "dofuscraft:green_piwi_ring"

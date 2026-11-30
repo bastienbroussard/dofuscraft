@@ -72,7 +72,7 @@ public class ChargeBehavior extends Behavior {
         this.ended = false;
 
         LivingEntity target = this.target(entity);
-        float yaw = target != null ? DofusMobEntity.yawTowards(entity.getPos(), target.getPos()) : entity.getYaw();
+        float yaw = target != null ? DofusMobEntity.yawTowards(entity.getEntityPos(), target.getEntityPos()) : entity.getYaw();
         this.direction = Vec3d.fromPolar(0, yaw);
         entity.getNavigation().stop();
         entity.setFacing(yaw);
@@ -90,7 +90,7 @@ public class ChargeBehavior extends Behavior {
 
         // the mob moved at the start of this tick, with the speed given last tick
         if (this.ticks > 1 && entity.horizontalCollision) {
-            double progress = (entity.getX() - entity.prevX) * this.pushedDirection.x + (entity.getZ() - entity.prevZ) * this.pushedDirection.z;
+            double progress = (entity.getX() - entity.lastX) * this.pushedDirection.x + (entity.getZ() - entity.lastZ) * this.pushedDirection.z;
             if (progress < this.speed * BUMP_PROGRESS) {
                 this.bump(entity);
                 return;
@@ -142,7 +142,7 @@ public class ChargeBehavior extends Behavior {
 
     private void hitEntitiesInTheWay(DofusMobEntity entity, @Nullable LivingEntity target) {
         var box = entity.getBoundingBox().expand(HIT_MARGIN, 0, HIT_MARGIN);
-        var victims = entity.getWorld().getEntitiesByClass(LivingEntity.class, box, other -> other != entity && other.isAlive()
+        var victims = entity.getEntityWorld().getEntitiesByClass(LivingEntity.class, box, other -> other != entity && other.isAlive()
                 && EntityPredicates.EXCEPT_CREATIVE_OR_SPECTATOR.test(other) && !this.hitEntities.contains(other.getUuid()));
         for (LivingEntity victim : victims) {
             this.hitEntities.add(victim.getUuid());
@@ -155,15 +155,15 @@ public class ChargeBehavior extends Behavior {
     }
 
     private void hit(DofusMobEntity entity, LivingEntity victim) {
-        victim.damage(entity.getDamageSources().mobAttack(entity), this.damage);
+        victim.damage((ServerWorld) entity.getEntityWorld(), entity.getDamageSources().mobAttack(entity), this.damage);
 
         // thrown forward and away from the charge, replacing the small knockback of the damage
         Vec3d away = new Vec3d(victim.getX() - entity.getX(), 0, victim.getZ() - entity.getZ());
         Vec3d push = away.lengthSquared() > 1e-4 ? this.direction.add(away.normalize().multiply(0.5)).normalize() : this.direction;
-        double strength = 1 - MathHelper.clamp(victim.getAttributeValue(EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE), 0, 1);
+        double strength = 1 - MathHelper.clamp(victim.getAttributeValue(EntityAttributes.KNOCKBACK_RESISTANCE), 0, 1);
         victim.setVelocity(push.x * this.knockback * strength, Math.max(victim.getVelocity().y, this.knockbackUp * strength), push.z * this.knockback * strength);
         // sends the new speed to the client, which moves players
-        victim.velocityModified = true;
+        victim.velocityDirty = true;
 
         if (this.onHitCallback != null) {
             this.onHitCallback.accept(entity, victim);
@@ -176,7 +176,7 @@ public class ChargeBehavior extends Behavior {
 
         // bits of what it ran into
         BlockPos obstacle = this.findObstacle(entity);
-        if (obstacle != null && entity.getWorld() instanceof ServerWorld world) {
+        if (obstacle != null && entity.getEntityWorld() instanceof ServerWorld world) {
             BlockState state = world.getBlockState(obstacle);
             Vec3d impact = Vec3d.ofCenter(obstacle).subtract(this.pushedDirection.multiply(0.5));
             world.spawnParticles(new BlockStateParticleEffect(ParticleTypes.BLOCK, state), impact.x, impact.y, impact.z, 40, 0.3, 0.4, 0.3, 0.15);
@@ -190,8 +190,8 @@ public class ChargeBehavior extends Behavior {
     /** The block it ran into: in front of it, at the height of its legs, body or head, or on its sides. */
     @Nullable
     private BlockPos findObstacle(DofusMobEntity entity) {
-        var world = entity.getWorld();
-        Vec3d front = entity.getPos().add(this.pushedDirection.multiply(entity.getWidth() / 2 + 0.3));
+        var world = entity.getEntityWorld();
+        Vec3d front = entity.getEntityPos().add(this.pushedDirection.multiply(entity.getWidth() / 2 + 0.3));
         Vec3d side = new Vec3d(-this.pushedDirection.z, 0, this.pushedDirection.x).multiply(entity.getWidth() * 0.4);
         for (double offset : new double[]{0, -1, 1}) {
             for (double height : new double[]{0.4, 1.2, 2.0}) {
@@ -209,7 +209,7 @@ public class ChargeBehavior extends Behavior {
 
     /** Clods of the ground thrown up behind it. */
     private void kickUpDust(DofusMobEntity entity) {
-        if (!entity.isOnGround() || !(entity.getWorld() instanceof ServerWorld world)) {
+        if (!entity.isOnGround() || !(entity.getEntityWorld() instanceof ServerWorld world)) {
             return;
         }
         BlockPos below = BlockPos.ofFloored(entity.getX(), entity.getY() - 0.2, entity.getZ());
@@ -217,7 +217,7 @@ public class ChargeBehavior extends Behavior {
         if (ground.getRenderType() == BlockRenderType.INVISIBLE) {
             return;
         }
-        Vec3d behind = entity.getPos().subtract(this.direction.multiply(entity.getWidth() * 0.4));
+        Vec3d behind = entity.getEntityPos().subtract(this.direction.multiply(entity.getWidth() * 0.4));
         double spread = entity.getWidth() * 0.3;
         world.spawnParticles(new BlockStateParticleEffect(ParticleTypes.BLOCK, ground), behind.x, behind.y + 0.1, behind.z, 3, spread, 0.05, spread, 0.15);
     }

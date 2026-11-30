@@ -4,20 +4,21 @@ import com.dofuscraft.DofusCraft;
 import com.dofuscraft.entity.PiwiEntity;
 import net.minecraft.util.Identifier;
 import software.bernie.geckolib.model.GeoModel;
+import software.bernie.geckolib.renderer.base.GeoRenderState;
 
 public class PiwiEntityModel extends GeoModel<PiwiEntity> {
     @Override
-    public Identifier getModelResource(PiwiEntity animatable) {
-        return Identifier.of(DofusCraft.MOD_ID, "geo/piwi.geo.json");
+    public Identifier getModelResource(GeoRenderState renderState) {
+        return Identifier.of(DofusCraft.MOD_ID, "piwi");
     }
 
     @Override
-    public Identifier getTextureResource(PiwiEntity animatable) {
+    public Identifier getTextureResource(GeoRenderState renderState) {
         return Identifier.of(DofusCraft.MOD_ID, "textures/entity/mob/piwi/blue_piwi.png");
     }
 
     @Override
     public Identifier getAnimationResource(PiwiEntity animatable) {
-        return Identifier.of(DofusCraft.MOD_ID, "animations/piwi.animation.json");
+        return Identifier.of(DofusCraft.MOD_ID, "piwi");
     }
 }

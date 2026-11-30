@@ -14,6 +14,7 @@ import net.minecraft.entity.data.DataTracker;
 import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.mob.PathAwareEntity;
 import net.minecraft.predicate.entity.EntityPredicates;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
@@ -31,7 +32,7 @@ public abstract class DofusMobEntity extends PathAwareEntity {
     protected DofusMobEntity(EntityType<? extends DofusMobEntity> entityType, World world) {
         super(entityType, world);
 
-        if (!world.isClient) {
+        if (!world.isClient()) {
             this.initBrain();
         }
     }
@@ -41,12 +42,12 @@ public abstract class DofusMobEntity extends PathAwareEntity {
         super.tick();
 
         // handle ai
-        if (!this.getWorld().isClient) {
+        if (!this.getEntityWorld().isClient()) {
             this.brain.tick();
         }
 
         // handle events
-        if (!this.getWorld().isClient) {
+        if (!this.getEntityWorld().isClient()) {
             var triggeredEvents = new ArrayList<EntityEvent>();
 
             for (var event : this.events) {
@@ -102,7 +103,7 @@ public abstract class DofusMobEntity extends PathAwareEntity {
     @Nullable
     public LivingEntity getValidAttackTarget(double maxDistance) {
         if (this.brain.getMemory(MemoryCell.ATTACK_TARGET) instanceof LivingEntity target
-                && target.isAlive() && target.getWorld() == this.getWorld()
+                && target.isAlive() && target.getEntityWorld() == this.getEntityWorld()
                 && EntityPredicates.EXCEPT_CREATIVE_OR_SPECTATOR.test(target)
                 && target.squaredDistanceTo(this) <= maxDistance * maxDistance) {
             return target;
@@ -112,16 +113,16 @@ public abstract class DofusMobEntity extends PathAwareEntity {
     }
 
     @Override
-    public boolean damage(DamageSource source, float amount) {
+    public boolean damage(ServerWorld world, DamageSource source, float amount) {
         // mobs that can't fight back yet (no APPROACHING behavior) keep doing what they do
         if (this.dataTracker.get(STATE) == EntityState.IDLING && this.brain.hasBehavior(EntityState.APPROACHING)) {
-            if (source.getAttacker() instanceof LivingEntity attacker && attacker.isAlive() && attacker.getWorld() == this.getWorld()) {
+            if (source.getAttacker() instanceof LivingEntity attacker && attacker.isAlive() && attacker.getEntityWorld() == this.getEntityWorld()) {
                 this.brain.setMemory(MemoryCell.ATTACK_TARGET, attacker);
                 this.dataTracker.set(STATE, EntityState.APPROACHING);
             }
         }
 
-        return super.damage(source, amount);
+        return super.damage(world, source, amount);
     }
 
     static {

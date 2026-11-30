@@ -1,36 +1,30 @@
 package com.dofuscraft.render.entity;
 
-import com.dofuscraft.DofusCraft;
 import com.dofuscraft.entity.TelegraphEntity;
-import com.mojang.blaze3d.systems.RenderSystem;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.render.*;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.EntityRenderer;
 import net.minecraft.client.render.entity.EntityRendererFactory;
+import net.minecraft.client.render.entity.state.EntityRenderState;
+import net.minecraft.client.render.state.CameraRenderState;
 import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.entity.Entity;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.math.RotationAxis;
-import net.minecraft.util.math.Vec3d;
-import org.joml.Matrix4f;
-import org.joml.Vector3f;
-import org.joml.Vector4f;
-import org.lwjgl.opengl.GL11;
 
-import static com.dofuscraft.entity.TelegraphEntity.*;
-import static net.minecraft.client.render.RenderLayer.DEFAULT_BUFFER_SIZE;
-
+/** Draws nothing for now: the telegraph of the player is drawn by DofusCraftClient. */
 @Environment(EnvType.CLIENT)
-public class TelegraphEntityRenderer extends EntityRenderer<TelegraphEntity> {
+public class TelegraphEntityRenderer extends EntityRenderer<TelegraphEntity, EntityRenderState> {
     public TelegraphEntityRenderer(EntityRendererFactory.Context context) {
         super(context);
     }
 
-    public static void Render(TelegraphEntity entity, float tickDelta, MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light) {
-        matrices.push();
+    @Override
+    public EntityRenderState createRenderState() {
+        return new EntityRenderState();
+    }
 
+    @Override
+    public void render(EntityRenderState state, MatrixStack matrices, OrderedRenderCommandQueue queue, CameraRenderState camera) {
+        // a cone in front of its owner, before 1.21.2:
 //        var renderLayer = RenderLayer.of("triangle", VertexFormats.POSITION_COLOR, VertexFormat.DrawMode.TRIANGLE_FAN,
 //                DEFAULT_BUFFER_SIZE, RenderLayer.of(RenderLayer.COLOR_PROGRAM));
 //        var buffer = vertexConsumers.getBuffer(renderLayer);
@@ -48,22 +42,6 @@ public class TelegraphEntityRenderer extends EntityRenderer<TelegraphEntity> {
 //            var target = new Vec3d(Math.cos(angle + i), 0.01f, Math.sin(angle + i)).multiply(range).toVector3f();
 //            buffer.vertex(positionMatrix, target.x, target.y, target.z).color(1f, 0f, 0f, alpha).next();
 //        }
-
-        MatrixStack matrixStack = new MatrixStack();
-        Matrix4f positionMatrix = matrixStack.peek().getPositionMatrix();
-
-
-        matrices.pop();
-    }
-
-    @Override
-    public void render(TelegraphEntity entity, float yaw, float tickDelta, MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light) {
-        Render(entity, tickDelta, matrices, vertexConsumers, light);
-        super.render(entity, yaw, tickDelta, matrices, vertexConsumers, light);
-    }
-
-    @Override
-    public Identifier getTexture(TelegraphEntity entity) {
-        return null;
+        super.render(state, matrices, queue, camera);
     }
 }

@@ -46,7 +46,7 @@ public class StrafeBehavior extends Behavior {
             double away = entity.getRandom().nextDouble() * MAX_AWAY_ANGLE;
             Vec3d direction = across.multiply(side * Math.cos(away)).subtract(toTarget.multiply(Math.sin(away)));
             double distance = this.minDistance + entity.getRandom().nextDouble() * (this.maxDistance - this.minDistance);
-            Vec3d destination = entity.getPos().add(direction.multiply(distance));
+            Vec3d destination = entity.getEntityPos().add(direction.multiply(distance));
             Path path = entity.getNavigation().findPathTo(destination.x, destination.y, destination.z, 1);
             if (path != null && path.reachesTarget()) {
                 return entity.getNavigation().startMovingAlong(path, this.speed);

@@ -1,33 +1,41 @@
 package com.dofuscraft.render.effect;
 
-import com.mojang.blaze3d.platform.GlStateManager;
+import com.dofuscraft.DofusCraft;
+import com.mojang.blaze3d.buffers.GpuBuffer;
+import com.mojang.blaze3d.buffers.Std140Builder;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.blaze3d.platform.DepthTestFunction;
+import com.mojang.blaze3d.systems.CommandEncoder;
+import com.mojang.blaze3d.systems.GpuDevice;
+import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.textures.FilterMode;
+import com.mojang.blaze3d.textures.GpuTexture;
+import com.mojang.blaze3d.textures.GpuTextureView;
+import com.mojang.blaze3d.textures.TextureFormat;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
+import net.fabricmc.fabric.api.client.rendering.v1.world.WorldExtractionContext;
+import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.Framebuffer;
-import net.minecraft.client.gl.GlUniform;
-import net.minecraft.client.gl.ShaderProgram;
-import net.minecraft.client.gl.SimpleFramebuffer;
-import net.minecraft.client.render.BufferBuilder;
-import net.minecraft.client.render.BufferRenderer;
-import net.minecraft.client.render.Tessellator;
-import net.minecraft.client.render.VertexFormat;
+import net.minecraft.client.gl.UniformType;
 import net.minecraft.client.render.VertexFormats;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 import org.joml.Vector4f;
-import org.lwjgl.opengl.GL11;
-import org.lwjgl.opengl.GL30;
+import org.lwjgl.system.MemoryStack;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.OptionalInt;
 
 /**
- * Expanding rings that distort the air. Each ring is drawn after the world with the {@code dofuscraft:shockwave}
+ * Expanding rings that distort the air. Each ring is drawn after the world with the {@code dofuscraft:core/shockwave}
  * shader, which reads a copy of the rendered image with an offset around the ring.
  */
 @Environment(EnvType.CLIENT)
@@ -38,20 +46,37 @@ public final class Shockwaves {
     private static final float BASE_THICKNESS = 0.8f;
     private static final float THICKNESS_PER_RADIUS = 0.3f;
 
+    // a triangle covering the screen (vanilla core/screenquad), reading the copy of the image
+    private static final RenderPipeline PIPELINE = RenderPipeline.builder()
+            .withLocation(Identifier.of(DofusCraft.MOD_ID, "pipeline/shockwave"))
+            .withVertexShader("core/screenquad")
+            .withFragmentShader(Identifier.of(DofusCraft.MOD_ID, "core/shockwave"))
+            .withSampler("InSampler")
+            .withUniform("Shockwave", UniformType.UNIFORM_BUFFER)
+            .withDepthWrite(false)
+            .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
+            .withVertexFormat(VertexFormats.EMPTY, VertexFormat.DrawMode.TRIANGLES)
+            .build();
+    // the Shockwave block of the shader: Center (vec2), Radius, Thickness, Strength, AspectRatio
+    private static final int UNIFORM_SIZE = 32;
+
     private record Wave(Vec3d position, float radius, float strength, int duration, int[] age) {
     }
 
     private static final List<Wave> WAVES = new ArrayList<>();
+    // where the world was seen from in the frame being drawn, see extract
+    private static final Matrix4f VIEW = new Matrix4f();
+    private static final Matrix4f PROJECTION = new Matrix4f();
+    private static Vec3d camera = Vec3d.ZERO;
+    private static float tickDelta;
     @Nullable
-    private static ShaderProgram program;
+    private static GpuTexture copy;
     @Nullable
-    private static SimpleFramebuffer copy;
+    private static GpuTextureView copyView;
+    @Nullable
+    private static GpuBuffer uniforms;
 
     private Shockwaves() {
-    }
-
-    public static void setProgram(ShaderProgram shaderProgram) {
-        program = shaderProgram;
     }
 
     public static void add(Vec3d position, float radius, float strength, int duration) {
@@ -68,8 +93,17 @@ public final class Shockwaves {
         WAVES.clear();
     }
 
+    /** Called when the frame is prepared: how the world is projected on the screen. */
+    public static void extract(WorldExtractionContext context) {
+        VIEW.set(context.viewMatrix());
+        PROJECTION.set(context.cullProjectionMatrix());
+        camera = context.camera().getCameraPos();
+        tickDelta = context.tickCounter().getTickProgress(true);
+    }
+
+    /** Called once the world is drawn: distorts the image around each ring. */
     public static void render(WorldRenderContext context) {
-        if (WAVES.isEmpty() || program == null) {
+        if (WAVES.isEmpty()) {
             return;
         }
 
@@ -79,24 +113,8 @@ public final class Shockwaves {
             return;
         }
 
-        Framebuffer main = MinecraftClient.getInstance().getFramebuffer();
-        int width = main.textureWidth;
-        int height = main.textureHeight;
-        if (copy == null) {
-            copy = new SimpleFramebuffer(width, height, false, MinecraftClient.IS_SYSTEM_MAC);
-            copy.setTexFilter(GL11.GL_LINEAR);
-        } else if (copy.textureWidth != width || copy.textureHeight != height) {
-            copy.resize(width, height, MinecraftClient.IS_SYSTEM_MAC);
-            copy.setTexFilter(GL11.GL_LINEAR);
-        }
-
-        // the rotation of the view (the matrix stack of the world no longer has it)
-        Matrix4f view = context.positionMatrix();
-        Matrix4f projection = context.projectionMatrix();
-        Vec3d camera = context.camera().getPos();
-
         for (Wave wave : WAVES) {
-            float progress = MathHelper.clamp((wave.age[0] + context.tickCounter().getTickDelta(true)) / wave.duration, 0f, 1f);
+            float progress = MathHelper.clamp((wave.age[0] + tickDelta) / wave.duration, 0f, 1f);
             // fast at first, then slowing down, and fading out while it grows
             float eased = 1f - (1f - progress) * (1f - progress) * (1f - progress);
             float fade = (1f - progress) * (1f - progress);
@@ -108,61 +126,60 @@ public final class Shockwaves {
 
             Vector4f clip = new Vector4f(
                     (float) (wave.position.x - camera.x), (float) (wave.position.y - camera.y), (float) (wave.position.z - camera.z), 1f)
-                    .mul(view)
-                    .mul(projection);
+                    .mul(VIEW)
+                    .mul(PROJECTION);
             if (clip.w < 0.1f) {
                 // behind the camera
                 continue;
             }
 
             // size of one block at that distance, in screen heights
-            float blockSize = 0.5f * projection.m11() / clip.w;
-            draw(main, width, height,
-                    clip.x / clip.w * 0.5f + 0.5f, clip.y / clip.w * 0.5f + 0.5f,
+            float blockSize = 0.5f * PROJECTION.m11() / clip.w;
+            draw(clip.x / clip.w * 0.5f + 0.5f, clip.y / clip.w * 0.5f + 0.5f,
                     radius * blockSize, (BASE_THICKNESS + THICKNESS_PER_RADIUS * radius) * blockSize, strength);
         }
     }
 
-    private static void draw(Framebuffer main, int width, int height, float centerU, float centerV, float radius, float thickness, float strength) {
-        // the shader can't read the image it writes to: copy it first
-        GlStateManager._glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, main.fbo);
-        GlStateManager._glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, copy.fbo);
-        GlStateManager._glBlitFrameBuffer(0, 0, width, height, 0, 0, width, height, GL11.GL_COLOR_BUFFER_BIT, GL11.GL_NEAREST);
-        main.beginWrite(true);
-
-        setUniform("Center", centerU, centerV);
-        setUniform("Radius", radius);
-        setUniform("Thickness", Math.max(thickness, 1e-4f));
-        setUniform("Strength", strength);
-        setUniform("AspectRatio", (float) width / height);
-
-        RenderSystem.setShader(() -> program);
-        RenderSystem.setShaderTexture(0, copy.getColorAttachment());
-        RenderSystem.disableDepthTest();
-        RenderSystem.depthMask(false);
-        RenderSystem.disableCull();
-
-        BufferBuilder buffer = Tessellator.getInstance().begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_TEXTURE);
-        buffer.vertex(-1, -1, 0).texture(0, 0);
-        buffer.vertex(1, -1, 0).texture(1, 0);
-        buffer.vertex(1, 1, 0).texture(1, 1);
-        buffer.vertex(-1, 1, 0).texture(0, 1);
-        BufferRenderer.drawWithGlobalProgram(buffer.end());
-
-        RenderSystem.enableCull();
-        RenderSystem.depthMask(true);
-        RenderSystem.enableDepthTest();
-    }
-
-    private static void setUniform(String name, float... values) {
-        GlUniform uniform = program.getUniform(name);
-        if (uniform == null) {
+    private static void draw(float centerU, float centerV, float radius, float thickness, float strength) {
+        Framebuffer main = MinecraftClient.getInstance().getFramebuffer();
+        GpuTexture image = main.getColorAttachment();
+        GpuTextureView target = main.getColorAttachmentView();
+        if (image == null || target == null) {
             return;
         }
-        if (values.length == 2) {
-            uniform.set(values[0], values[1]);
-        } else {
-            uniform.set(values[0]);
+        int width = main.textureWidth;
+        int height = main.textureHeight;
+        GpuDevice device = RenderSystem.getDevice();
+        if (copy == null || copy.getWidth(0) != width || copy.getHeight(0) != height) {
+            if (copy != null) {
+                copyView.close();
+                copy.close();
+            }
+            copy = device.createTexture(() -> "dofuscraft shockwave copy", GpuTexture.USAGE_COPY_DST | GpuTexture.USAGE_TEXTURE_BINDING,
+                    TextureFormat.RGBA8, width, height, 1, 1);
+            copyView = device.createTextureView(copy);
+        }
+        if (uniforms == null) {
+            uniforms = device.createBuffer(() -> "dofuscraft shockwave", GpuBuffer.USAGE_UNIFORM | GpuBuffer.USAGE_COPY_DST, UNIFORM_SIZE);
+        }
+
+        CommandEncoder encoder = device.createCommandEncoder();
+        // the shader can't read the image it writes to: copy it first
+        encoder.copyTextureToTexture(image, copy, 0, 0, 0, 0, 0, width, height);
+        try (MemoryStack stack = MemoryStack.stackPush()) {
+            encoder.writeToBuffer(uniforms.slice(), Std140Builder.onStack(stack, UNIFORM_SIZE)
+                    .putVec2(centerU, centerV)
+                    .putFloat(radius)
+                    .putFloat(Math.max(thickness, 1e-4f))
+                    .putFloat(strength)
+                    .putFloat((float) width / height)
+                    .get());
+        }
+        try (RenderPass pass = encoder.createRenderPass(() -> "dofuscraft shockwave", target, OptionalInt.empty())) {
+            pass.setPipeline(PIPELINE);
+            pass.setUniform("Shockwave", uniforms);
+            pass.bindTexture("InSampler", copyView, RenderSystem.getSamplerCache().get(FilterMode.LINEAR));
+            pass.draw(0, 3);
         }
     }
 }

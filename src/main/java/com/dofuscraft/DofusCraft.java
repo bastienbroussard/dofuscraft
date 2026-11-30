@@ -28,6 +28,7 @@ public class DofusCraft implements ModInitializer {
 		DofusSoundEventRegistry.registerAll();
 		// also on a dedicated server, where nothing else loads the item registry
 		DofusItemRegistry.registerAll();
+		DofusEquipment.register();
 		DofusBlockRegistry.registerAll();
 		DofusEntityRegistry.registerAttributes();
 		// register characteristic attributes

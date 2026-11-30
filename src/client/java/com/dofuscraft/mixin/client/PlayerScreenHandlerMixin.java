@@ -1,5 +1,6 @@
 package com.dofuscraft.mixin.client;
 
+import com.dofuscraft.DofusEquipment;
 import com.dofuscraft.DofusEquipmentSlot;
 import com.dofuscraft.DofusEquipmentType;
 import net.fabricmc.api.EnvType;
@@ -7,9 +8,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.ItemStack;
-import net.minecraft.recipe.CraftingRecipe;
-import net.minecraft.recipe.input.CraftingRecipeInput;
-import net.minecraft.screen.AbstractRecipeScreenHandler;
+import net.minecraft.screen.AbstractCraftingScreenHandler;
 import net.minecraft.screen.PlayerScreenHandler;
 import net.minecraft.screen.slot.Slot;
 import org.spongepowered.asm.mixin.Mixin;
@@ -20,9 +19,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Environment(EnvType.CLIENT)
 @Mixin(PlayerScreenHandler.class)
-public abstract class PlayerScreenHandlerMixin extends AbstractRecipeScreenHandler<CraftingRecipeInput, CraftingRecipe> {
+public abstract class PlayerScreenHandlerMixin extends AbstractCraftingScreenHandler {
 	public PlayerScreenHandlerMixin() {
-		super(null, 0);
+		super(null, 0, 2, 2);
 	}
 
 	@Inject(at = @At("TAIL"), method = "<init>")
@@ -41,14 +40,15 @@ public abstract class PlayerScreenHandlerMixin extends AbstractRecipeScreenHandl
 			}
 		}
 
-		// create custom slots
-		this.addSlot(new DofusEquipmentSlot(inventory, owner, 36, 8, 8, DofusEquipmentType.AMULET));
-		this.addSlot(new DofusEquipmentSlot(inventory, owner, 37, 8, 26, DofusEquipmentType.RING));
-		this.addSlot(new DofusEquipmentSlot(inventory, owner, 38, 8, 44, DofusEquipmentType.RING));
-		this.addSlot(new DofusEquipmentSlot(inventory, owner, 39, 77, 8, DofusEquipmentType.HAT));
-		this.addSlot(new DofusEquipmentSlot(inventory, owner, 40, 77, 26, DofusEquipmentType.CLOAK));
-		this.addSlot(new DofusEquipmentSlot(inventory, owner, 41, 77, 44, DofusEquipmentType.BELT));
-		this.addSlot(new DofusEquipmentSlot(inventory, owner, 42, 77, 62, DofusEquipmentType.BOOTS));
+		// create custom slots, on the Dofus equipment of the player (see DofusEquipment)
+		var equipment = DofusEquipment.inventory(owner);
+		this.addSlot(new DofusEquipmentSlot(equipment, owner, DofusEquipmentType.AMULET.getId(), 8, 8, DofusEquipmentType.AMULET));
+		this.addSlot(new DofusEquipmentSlot(equipment, owner, DofusEquipmentType.RING.getId(), 8, 26, DofusEquipmentType.RING));
+		this.addSlot(new DofusEquipmentSlot(equipment, owner, DofusEquipment.SECOND_RING, 8, 44, DofusEquipmentType.RING));
+		this.addSlot(new DofusEquipmentSlot(equipment, owner, DofusEquipmentType.HAT.getId(), 77, 8, DofusEquipmentType.HAT));
+		this.addSlot(new DofusEquipmentSlot(equipment, owner, DofusEquipmentType.CLOAK.getId(), 77, 26, DofusEquipmentType.CLOAK));
+		this.addSlot(new DofusEquipmentSlot(equipment, owner, DofusEquipmentType.BELT.getId(), 77, 44, DofusEquipmentType.BELT));
+		this.addSlot(new DofusEquipmentSlot(equipment, owner, DofusEquipmentType.BOOTS.getId(), 77, 62, DofusEquipmentType.BOOTS));
 	}
 
 	@Inject(at = @At("HEAD"), method = "quickMove", cancellable = true)

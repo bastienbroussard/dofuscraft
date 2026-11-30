@@ -2,6 +2,7 @@ package com.dofuscraft;
 
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.NbtComponent;
+import net.minecraft.component.type.TooltipDisplayComponent;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.tooltip.TooltipType;
@@ -15,6 +16,7 @@ import net.minecraft.util.Formatting;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import java.util.function.Consumer;
 
 public class DofusEquipmentItem extends Item {
     // the values rolled for its effects when crafted, in the custom data of the stack (its NBT before 1.20.5, moved
@@ -26,8 +28,8 @@ public class DofusEquipmentItem extends Item {
     private final List<EquipmentEffect> effects;
     private final SoundEvent equipSound;
 
-    public DofusEquipmentItem(DofusEquipmentType type, int level, List<EquipmentEffect> effects, RegistryEntry<SoundEvent> equipSound) {
-        super(new Item.Settings().maxCount(1));
+    public DofusEquipmentItem(Item.Settings settings, DofusEquipmentType type, int level, List<EquipmentEffect> effects, RegistryEntry<SoundEvent> equipSound) {
+        super(settings.maxCount(1));
         this.type = type;
         this.level = level;
         this.effects = effects;
@@ -35,8 +37,9 @@ public class DofusEquipmentItem extends Item {
     }
 
     @Override
-    public void appendTooltip(ItemStack stack, Item.TooltipContext context, List<Text> tooltip, TooltipType type) {
-        tooltip.add(Text.translatable("item.modifiers." + this.type.getName()).formatted(Formatting.GRAY));
+    public void appendTooltip(ItemStack stack, Item.TooltipContext context, TooltipDisplayComponent displayComponent,
+                              Consumer<Text> tooltip, TooltipType type) {
+        tooltip.accept(Text.translatable("item.modifiers." + this.type.getName()).formatted(Formatting.GRAY));
 
         var effectsNbt = getRolledEffects(stack);
         for (var effect : this.effects) {
@@ -55,14 +58,14 @@ public class DofusEquipmentItem extends Item {
             }
             else {
                 // item does have nbt: we display its value
-                value = String.valueOf(effectsNbt.getInt(characteristic.getName()));
+                value = String.valueOf(effectsNbt.getInt(characteristic.getName(), 0));
             }
 
             var text = MutableText.of(new PlainTextContent.Literal("+" + value + " "))
                     .append(Text.translatable(key)
                     .formatted(characteristic.getColor()));
 
-            tooltip.add(text);
+            tooltip.accept(text);
         }
     }
 
@@ -70,7 +73,7 @@ public class DofusEquipmentItem extends Item {
     @Nullable
     public static NbtCompound getRolledEffects(ItemStack stack) {
         NbtComponent data = stack.get(DataComponentTypes.CUSTOM_DATA);
-        return data != null && data.contains(ROLLED_EFFECTS) ? data.copyNbt().getCompound(ROLLED_EFFECTS) : null;
+        return data != null ? data.copyNbt().getCompound(ROLLED_EFFECTS).orElse(null) : null;
     }
 
     public DofusEquipmentType getType() {

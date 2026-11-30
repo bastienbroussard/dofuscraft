@@ -4,20 +4,21 @@ import com.dofuscraft.DofusCraft;
 import com.dofuscraft.entity.RoyalGobballEntity;
 import net.minecraft.util.Identifier;
 import software.bernie.geckolib.model.GeoModel;
+import software.bernie.geckolib.renderer.base.GeoRenderState;
 
 public class RoyalGobballEntityModel extends GeoModel<RoyalGobballEntity> {
     @Override
-    public Identifier getModelResource(RoyalGobballEntity animatable) {
-        return Identifier.of(DofusCraft.MOD_ID, "geo/royal_gobball.geo.json");
+    public Identifier getModelResource(GeoRenderState renderState) {
+        return Identifier.of(DofusCraft.MOD_ID, "royal_gobball");
     }
 
     @Override
-    public Identifier getTextureResource(RoyalGobballEntity animatable) {
+    public Identifier getTextureResource(GeoRenderState renderState) {
         return Identifier.of(DofusCraft.MOD_ID, "textures/entity/mob/royal_gobball.png");
     }
 
     @Override
     public Identifier getAnimationResource(RoyalGobballEntity animatable) {
-        return Identifier.of(DofusCraft.MOD_ID, "animations/royal_gobball.animation.json");
+        return Identifier.of(DofusCraft.MOD_ID, "royal_gobball");
     }
 }

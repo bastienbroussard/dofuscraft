@@ -18,7 +18,7 @@ import random
 import struct
 from pathlib import Path
 
-DATA_VERSION = 3955  # Minecraft 1.21.1
+DATA_VERSION = 4671  # Minecraft 1.21.11
 SEED = 7
 OUTPUT = Path(__file__).resolve().parents[2] / "src/main/resources/data/dofuscraft/structure/gobball_arena.nbt"
 

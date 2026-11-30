@@ -6,7 +6,8 @@ import net.minecraft.block.Block;
 import static com.dofuscraft.registry.DofusBlockRegistry.*;
 
 public class DofusBlockRendererRegistry {
-    // colors multiplied with the vanilla textures these blocks use, like the game does for grass and leaves
+    // colors multiplied with the vanilla textures these blocks use, like the game does for grass and leaves. Their items
+    // are tinted by their model definition: the same color in assets/dofuscraft/items/<block>.json
     private static final int PLASTER_COLOR = 0xF2E6CC;
 
     public static void registerAll() {
@@ -15,6 +16,5 @@ public class DofusBlockRendererRegistry {
 
     private static void tint(Block block, int color) {
         ColorProviderRegistry.BLOCK.register((state, world, pos, tintIndex) -> color, block);
-        ColorProviderRegistry.ITEM.register((stack, tintIndex) -> color, block);
     }
 }

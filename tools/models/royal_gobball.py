@@ -3,9 +3,9 @@ The royal gobball of the mod, made after the Dofus 3 sprites in a simple Minecra
 texel per unit, flat planes with cut out textures for the locks of wool, the beard and the leaves.
 
 Writes:
-- src/client/resources/assets/dofuscraft/geo/royal_gobball.geo.json
+- src/client/resources/assets/dofuscraft/geckolib/models/royal_gobball.geo.json
 - src/client/resources/assets/dofuscraft/textures/entity/mob/royal_gobball.png
-- src/client/resources/assets/dofuscraft/animations/royal_gobball.animation.json (idle, charge_windup, ram, bump, roar)
+- src/client/resources/assets/dofuscraft/geckolib/animations/royal_gobball.animation.json (idle, charge_windup, ram, bump, roar)
 - <models folder>/royal_gobball_v3.bbmodel and .png, to edit it in Blockbench
 - previews in --preview <folder>
 
@@ -619,10 +619,10 @@ def main():
         return
 
     # LF line endings, like these files in the repository
-    with open(ASSETS / "geo/royal_gobball.geo.json", "w", encoding="utf-8", newline="\n") as f:
+    with open(ASSETS / "geckolib/models/royal_gobball.geo.json", "w", encoding="utf-8", newline="\n") as f:
         f.write(json.dumps(kit.geo_json(model), indent="\t") + "\n")
     texture.save(ASSETS / "textures/entity/mob/royal_gobball.png")
-    animation_path = ASSETS / "animations/royal_gobball.animation.json"
+    animation_path = ASSETS / "geckolib/animations/royal_gobball.animation.json"
     with open(animation_path, "w", encoding="utf-8", newline="\n") as f:
         f.write(kit.blockbench_json(anim_file))
     models = Path(args.models)

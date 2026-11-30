@@ -57,7 +57,7 @@ public class RockThrowBehavior extends Behavior {
         LivingEntity target = entity.getDofusBrain().getMemory(MemoryCell.ATTACK_TARGET) instanceof LivingEntity living
                 && living.isAlive() ? living : null;
         if (target != null && this.ticks <= this.releaseTick) {
-            float wanted = DofusMobEntity.yawTowards(entity.getPos(), target.getPos());
+            float wanted = DofusMobEntity.yawTowards(entity.getEntityPos(), target.getEntityPos());
             entity.setFacing(MathHelper.stepUnwrappedAngleTowards(entity.getYaw(), wanted, this.turnSpeed));
         }
         if (this.ticks >= this.digFrom && this.ticks < this.digTo && this.ticks % 2 == 0) {
@@ -72,17 +72,17 @@ public class RockThrowBehavior extends Behavior {
     }
 
     private Vec3d front(DofusMobEntity entity, double up) {
-        return entity.getPos().add(Vec3d.fromPolar(0, entity.getYaw()).multiply(this.forward)).add(0, up, 0);
+        return entity.getEntityPos().add(Vec3d.fromPolar(0, entity.getYaw()).multiply(this.forward)).add(0, up, 0);
     }
 
     private BlockState groundInFront(DofusMobEntity entity) {
         BlockPos pos = BlockPos.ofFloored(this.front(entity, -0.5));
-        return entity.getWorld().getBlockState(pos);
+        return entity.getEntityWorld().getBlockState(pos);
     }
 
     private void throwUpEarth(DofusMobEntity entity) {
         BlockState ground = this.groundInFront(entity);
-        if (ground.isAir() || !(entity.getWorld() instanceof ServerWorld world)) {
+        if (ground.isAir() || !(entity.getEntityWorld() instanceof ServerWorld world)) {
             return;
         }
         Vec3d at = this.front(entity, 0.2);
@@ -95,7 +95,7 @@ public class RockThrowBehavior extends Behavior {
         if (ground.isOf(Blocks.GRASS_BLOCK) || ground.isOf(Blocks.DIRT_PATH) || ground.isOf(Blocks.PODZOL) || ground.isOf(Blocks.MYCELIUM)) {
             return Blocks.DIRT.getDefaultState();
         }
-        boolean solid = ground.isOpaqueFullCube(entity.getWorld(), BlockPos.ofFloored(this.front(entity, -0.5)));
+        boolean solid = ground.isOpaqueFullCube();
         if (solid && (ground.isIn(BlockTags.DIRT) || ground.isIn(BlockTags.BASE_STONE_OVERWORLD) || ground.isIn(BlockTags.SAND)
                 || ground.isOf(Blocks.PACKED_MUD) || ground.isOf(Blocks.GRAVEL) || ground.isOf(Blocks.COBBLESTONE))) {
             return ground;
@@ -105,15 +105,15 @@ public class RockThrowBehavior extends Behavior {
 
     private void throwRock(DofusMobEntity entity, LivingEntity target) {
         Vec3d from = this.front(entity, this.height);
-        Vec3d to = target.getPos().add(0, target.getHeight() * 0.4, 0);
+        Vec3d to = target.getEntityPos().add(0, target.getHeight() * 0.4, 0);
         double distance = Math.hypot(to.x - from.x, to.z - from.z);
         double flight = this.flightBase + distance * this.flightPerBlock;
         if (!entity.canSee(target)) {
             flight *= this.hiddenTargetFlight;
         }
-        var rock = new RoyalGobballRockEntity(entity.getWorld(), entity, from, this.dugOut(entity));
+        var rock = new RoyalGobballRockEntity(entity.getEntityWorld(), entity, from, this.dugOut(entity));
         rock.setVelocity(RoyalGobballRockEntity.launchVelocity(from, to, (int) Math.round(flight)));
-        entity.getWorld().spawnEntity(rock);
+        entity.getEntityWorld().spawnEntity(rock);
     }
 
     /** Ticks during which earth flies from the ground in front of it. */

@@ -82,9 +82,9 @@ public class RoyalGobballRockEntity extends ThrownEntity {
     @Override
     public void tick() {
         super.tick();
-        if (this.getWorld().isClient) {
+        if (this.getEntityWorld().isClient()) {
             // bits of earth falling off behind it
-            this.getWorld().addParticle(new BlockStateParticleEffect(ParticleTypes.BLOCK, this.getBlockState()),
+            this.getEntityWorld().addParticleClient(new BlockStateParticleEffect(ParticleTypes.BLOCK, this.getBlockState()),
                     this.getX() + (this.random.nextDouble() - 0.5) * 0.6, this.getY() + this.random.nextDouble() * 0.6,
                     this.getZ() + (this.random.nextDouble() - 0.5) * 0.6, 0, 0, 0);
         } else if (this.age > MAX_AGE) {
@@ -95,26 +95,26 @@ public class RoyalGobballRockEntity extends ThrownEntity {
     @Override
     protected void onCollision(HitResult hitResult) {
         super.onCollision(hitResult);
-        if (!this.getWorld().isClient && !this.isRemoved()) {
+        if (!this.getEntityWorld().isClient() && !this.isRemoved()) {
             this.breakApart(hitResult.getPos());
             this.discard();
         }
     }
 
     private void breakApart(Vec3d at) {
-        ServerWorld world = (ServerWorld) this.getWorld();
+        ServerWorld world = (ServerWorld) this.getEntityWorld();
         Entity thrower = this.getOwner();
         var source = this.getDamageSources().mobProjectile(this, thrower instanceof LivingEntity living ? living : null);
         var victims = world.getEntitiesByClass(LivingEntity.class, new Box(at, at).expand(RADIUS), entity -> entity != thrower
                 && entity.isAlive() && EntityPredicates.EXCEPT_CREATIVE_OR_SPECTATOR.test(entity));
         for (LivingEntity victim : victims) {
-            victim.damage(source, DAMAGE);
+            victim.damage(world, source, DAMAGE);
             // pushed away from where it landed, replacing the small knockback of the damage
             Vec3d away = new Vec3d(victim.getX() - at.x, 0, victim.getZ() - at.z);
             away = away.lengthSquared() > 1e-4 ? away.normalize() : this.getVelocity().multiply(1, 0, 1).normalize();
-            double strength = 1 - MathHelper.clamp(victim.getAttributeValue(EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE), 0, 1);
+            double strength = 1 - MathHelper.clamp(victim.getAttributeValue(EntityAttributes.KNOCKBACK_RESISTANCE), 0, 1);
             victim.setVelocity(away.x * KNOCKBACK * strength, KNOCKBACK_UP * strength, away.z * KNOCKBACK * strength);
-            victim.velocityModified = true;
+            victim.velocityDirty = true;
         }
 
         BlockState block = this.getBlockState();

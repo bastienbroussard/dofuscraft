@@ -5,15 +5,16 @@
   "client": [
     "PlayerScreenHandlerMixin",
     "InventoryScreenMixin",
-    "PlayerInventoryMixin",
     "PlayerEntityRendererMixin",
-    "HeadFeatureRendererMixin",
     "ScreenHandlerMixin",
     "ArmorStandEntityRendererMixin",
+    "LivingEntityRendererMixin",
     "HeldItemRendererMixin",
     "AbstractClientPlayerEntityMixin",
     "GameRendererMixin",
-    "ItemRendererMixin"
+    "ItemModelManagerMixin",
+    "ItemRenderStateMixin",
+    "ItemLayerRenderStateMixin"
   ],
   "injectors": {
     "defaultRequire": 1

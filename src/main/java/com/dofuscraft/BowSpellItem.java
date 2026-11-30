@@ -7,14 +7,14 @@ import net.minecraft.entity.projectile.ProjectileEntity;
 import net.minecraft.item.BowItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.consume.UseAction;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.stat.Stats;
+import net.minecraft.util.ActionResult;
 import net.minecraft.util.Arm;
 import net.minecraft.util.Hand;
-import net.minecraft.util.TypedActionResult;
-import net.minecraft.util.UseAction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
@@ -64,8 +64,8 @@ public class BowSpellItem extends Item {
     private final int cooldownTicks;
     private final Effects effects;
 
-    public BowSpellItem(Shot shot, Supplier<SoundEvent> drawSound, Supplier<SoundEvent> shootSound, int cooldownTicks, Effects effects) {
-        super(new Item.Settings().maxCount(1));
+    public BowSpellItem(Item.Settings settings, Shot shot, Supplier<SoundEvent> drawSound, Supplier<SoundEvent> shootSound, int cooldownTicks, Effects effects) {
+        super(settings.maxCount(1));
         this.shot = shot;
         this.drawSound = drawSound;
         this.shootSound = shootSound;
@@ -78,18 +78,17 @@ public class BowSpellItem extends Item {
     }
 
     @Override
-    public TypedActionResult<ItemStack> use(World world, PlayerEntity user, Hand hand) {
-        ItemStack stack = user.getStackInHand(hand);
+    public ActionResult use(World world, PlayerEntity user, Hand hand) {
         user.setCurrentHand(hand);
         world.playSound(null, user.getX(), user.getY(), user.getZ(), this.drawSound.get(), SoundCategory.PLAYERS, 1f, 1f);
-        return TypedActionResult.consume(stack);
+        return ActionResult.CONSUME;
     }
 
     @Override
-    public void onStoppedUsing(ItemStack stack, World world, LivingEntity user, int remainingUseTicks) {
+    public boolean onStoppedUsing(ItemStack stack, World world, LivingEntity user, int remainingUseTicks) {
         float pull = BowItem.getPullProgress(this.getMaxUseTime(stack, user) - remainingUseTicks);
         if (pull < MIN_PULL) {
-            return;
+            return false;
         }
         if (world instanceof ServerWorld serverWorld) {
             world.spawnEntity(this.shot.shoot(world, user, pull));
@@ -103,9 +102,10 @@ public class BowSpellItem extends Item {
         }
         world.playSound(null, user.getX(), user.getY(), user.getZ(), this.shootSound.get(), SoundCategory.PLAYERS, 1f, 1f);
         if (user instanceof PlayerEntity player) {
-            player.getItemCooldownManager().set(this, this.cooldownTicks);
+            player.getItemCooldownManager().set(stack, this.cooldownTicks);
             player.incrementStat(Stats.USED.getOrCreateStat(this));
         }
+        return true;
     }
 
     /**

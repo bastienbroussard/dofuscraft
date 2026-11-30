@@ -63,7 +63,7 @@ public class StompBehavior extends Behavior {
 
         if (this.ticks < this.impactTick
                 && entity.getDofusBrain().getMemory(MemoryCell.ATTACK_TARGET) instanceof LivingEntity target && target.isAlive()) {
-            float wanted = DofusMobEntity.yawTowards(entity.getPos(), target.getPos());
+            float wanted = DofusMobEntity.yawTowards(entity.getEntityPos(), target.getEntityPos());
             entity.setFacing(MathHelper.stepUnwrappedAngleTowards(entity.getYaw(), wanted, this.turnSpeed));
         }
         if (this.ticks == this.impactTick) {
@@ -76,7 +76,7 @@ public class StompBehavior extends Behavior {
 
     private void impact(DofusMobEntity entity) {
         Set<UUID> hit = new HashSet<>();
-        var victims = entity.getWorld().getEntitiesByClass(LivingEntity.class, entity.getBoundingBox().expand(this.radius, 2, this.radius),
+        var victims = entity.getEntityWorld().getEntitiesByClass(LivingEntity.class, entity.getBoundingBox().expand(this.radius, 2, this.radius),
                 other -> other != entity && other.isAlive() && EntityPredicates.EXCEPT_CREATIVE_OR_SPECTATOR.test(other));
         for (LivingEntity victim : victims) {
             Vec3d away = new Vec3d(victim.getX() - entity.getX(), 0, victim.getZ() - entity.getZ());
@@ -84,20 +84,20 @@ public class StompBehavior extends Behavior {
                 continue;
             }
             hit.add(victim.getUuid());
-            victim.damage(entity.getDamageSources().mobAttack(entity), this.damage);
+            victim.damage((ServerWorld) entity.getEntityWorld(), entity.getDamageSources().mobAttack(entity), this.damage);
             away = away.lengthSquared() > 1e-4 ? away.normalize() : Vec3d.fromPolar(0, entity.getYaw());
-            double strength = 1 - MathHelper.clamp(victim.getAttributeValue(EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE), 0, 1);
+            double strength = 1 - MathHelper.clamp(victim.getAttributeValue(EntityAttributes.KNOCKBACK_RESISTANCE), 0, 1);
             victim.setVelocity(away.x * this.knockback * strength, this.knockbackUp * strength, away.z * this.knockback * strength);
-            victim.velocityModified = true;
+            victim.velocityDirty = true;
         }
 
-        if (entity.getWorld() instanceof ServerWorld world) {
+        if (entity.getEntityWorld() instanceof ServerWorld world) {
             BlockState ground = world.getBlockState(BlockPos.ofFloored(entity.getX(), entity.getY() - 0.5, entity.getZ()));
             if (!ground.isAir()) {
                 world.spawnParticles(new BlockStateParticleEffect(ParticleTypes.BLOCK, ground), entity.getX(), entity.getY() + 0.2,
                         entity.getZ(), 60, this.radius * 0.4, 0.1, this.radius * 0.4, 0.3);
             }
-            world.spawnEntity(new GroundShockwaveEntity(world, entity, entity.getPos(), this.waveStartRadius, this.waveSpeed,
+            world.spawnEntity(new GroundShockwaveEntity(world, entity, entity.getEntityPos(), this.waveStartRadius, this.waveSpeed,
                     this.waveMaxRadius, this.waveDamage, this.waveKnockback, this.waveKnockbackUp, hit));
         }
         if (this.onImpactCallback != null) {

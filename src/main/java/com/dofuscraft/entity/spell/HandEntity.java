@@ -5,7 +5,7 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.world.World;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.AnimatableManager;
+import software.bernie.geckolib.animatable.manager.AnimatableManager;
 import software.bernie.geckolib.animation.AnimationController;
 import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
@@ -24,7 +24,7 @@ public class HandEntity extends SpellEntity implements GeoEntity {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        var controller = new AnimationController<>(this, "animations", animationState -> animationState.setAndContinue(ANIM))
+        var controller = new AnimationController<>("animations", animationState -> animationState.setAndContinue(ANIM))
                 .setParticleKeyframeHandler(SnowstormParticleEffect.keyframeHandler());
 
         controllers.add(controller);

@@ -5,10 +5,10 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.model.*;
 import net.minecraft.client.render.entity.model.BipedEntityModel;
 import net.minecraft.client.render.entity.model.EntityModelPartNames;
-import net.minecraft.entity.LivingEntity;
+import net.minecraft.client.render.entity.state.BipedEntityRenderState;
 
 @Environment(EnvType.CLIENT)
-public class PiwiCapeModel extends BipedEntityModel<LivingEntity> {
+public class PiwiCapeModel extends BipedEntityModel<BipedEntityRenderState> {
     public PiwiCapeModel(ModelPart root) {
         super(root);
         this.setVisible(false);
@@ -32,7 +32,7 @@ public class PiwiCapeModel extends BipedEntityModel<LivingEntity> {
                         .uv(8, 14).cuboid(3.0F, 9.0F, 0.0F, 2.0F, 1.0F, 1.0F, new Dilation(0.0F))
                         .uv(0, 16).cuboid(4.0F, 10.0F, 0.0F, 1.0F, 1.0F, 1.0F, new Dilation(0.0F))
                         .uv(14, 14).cuboid(-5.0F, 10.0F, 0.0F, 1.0F, 1.0F, 1.0F, new Dilation(0.0F)),
-                ModelTransform.pivot(0.0F, 8.0F, 0.0F));
+                ModelTransform.origin(0.0F, 8.0F, 0.0F));
         return TexturedModelData.of(modelData, 32, 32);
     }
 }

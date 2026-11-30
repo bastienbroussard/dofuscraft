@@ -1,0 +1,12 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "dofuscraft:item/plaster",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": 15918796
+      }
+    ]
+  }
+}

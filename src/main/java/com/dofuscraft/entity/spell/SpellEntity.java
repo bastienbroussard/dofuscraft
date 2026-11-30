@@ -2,8 +2,11 @@ package com.dofuscraft.entity.spell;
 
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataTracker;
-import net.minecraft.nbt.NbtCompound;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.storage.ReadView;
+import net.minecraft.storage.WriteView;
 import net.minecraft.world.World;
 
 public class SpellEntity extends Entity {
@@ -23,7 +26,7 @@ public class SpellEntity extends Entity {
         super.tick();
 
         // particles already spawned by the spell keep living on the client after this
-        if (!this.getWorld().isClient && this.age >= this.lifetimeTicks) {
+        if (!this.getEntityWorld().isClient() && this.age >= this.lifetimeTicks) {
             this.discard();
         }
     }
@@ -33,10 +36,15 @@ public class SpellEntity extends Entity {
     }
 
     @Override
-    protected void readCustomDataFromNbt(NbtCompound nbt) {
+    public boolean damage(ServerWorld world, DamageSource source, float amount) {
+        return false;
     }
 
     @Override
-    protected void writeCustomDataToNbt(NbtCompound nbt) {
+    protected void readCustomData(ReadView view) {
+    }
+
+    @Override
+    protected void writeCustomData(WriteView view) {
     }
 }

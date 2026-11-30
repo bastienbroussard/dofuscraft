@@ -28,7 +28,7 @@ public class AttackWithTelegraphBehavior extends Behavior {
         entity.setYaw(angleToTarget - 90);
 
         // spawn telegraph
-        var world = entity.getWorld();
+        var world = entity.getEntityWorld();
         world.spawnEntity(new TelegraphEntity(world, entity, 0.75f));
     }
 }

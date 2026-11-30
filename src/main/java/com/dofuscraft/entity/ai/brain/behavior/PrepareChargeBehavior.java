@@ -32,7 +32,7 @@ public class PrepareChargeBehavior extends Behavior {
         super.tick(entity);
 
         if (entity.getDofusBrain().getMemory(MemoryCell.ATTACK_TARGET) instanceof LivingEntity target && target.isAlive()) {
-            float wanted = DofusMobEntity.yawTowards(entity.getPos(), target.getPos());
+            float wanted = DofusMobEntity.yawTowards(entity.getEntityPos(), target.getEntityPos());
             entity.setFacing(MathHelper.stepUnwrappedAngleTowards(entity.getYaw(), wanted, this.turnSpeed));
         }
 

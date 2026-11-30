@@ -1,21 +1,24 @@
 package com.dofuscraft.mixin;
 
+import com.dofuscraft.DofusEquipment;
 import com.dofuscraft.DofusEquipmentItem;
 import com.dofuscraft.DofusEquipmentType;
+import net.minecraft.block.Block;
+import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.decoration.ArmorStandEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
-import net.minecraft.util.collection.DefaultedList;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.event.GameEvent;
-import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(ArmorStandEntity.class)
@@ -35,7 +38,7 @@ public abstract class ArmorStandEntityMixin {
             var potentialTypes = this.dofusCraft$getArmorItemFromHitPos(hitPos);
             boolean unequipped = false;
             for (var potentialType : potentialTypes) {
-                if (this.armorItems.get(potentialType.getId()) != ItemStack.EMPTY) {
+                if (!DofusEquipment.get(this.dofusCraft$self(), potentialType.getId()).isEmpty()) {
                     this.dofusCraft$unequip(player, potentialType, itemStack);
                     unequipped = true;
                     break;
@@ -46,7 +49,7 @@ public abstract class ArmorStandEntityMixin {
             // hand contains something: try to put armor in hand onto armor stand
             var item = itemStack.getItem();
             if (item instanceof DofusEquipmentItem equipmentItem) {
-                if (this.armorItems.get(equipmentItem.getType().getId()) != ItemStack.EMPTY) {
+                if (!DofusEquipment.get(this.dofusCraft$self(), equipmentItem.getType().getId()).isEmpty()) {
                     // armor stand does already have an item of this type
                     callback.setReturnValue(ActionResult.FAIL);
                 }
@@ -82,7 +85,7 @@ public abstract class ArmorStandEntityMixin {
     private void dofusCraft$equip(PlayerEntity player, DofusEquipmentType equipmentType, ItemStack handStack) {
         // put item on armor stand
         var item = (DofusEquipmentItem) handStack.getItem();
-        this.armorItems.set(equipmentType.getId(), handStack);
+        DofusEquipment.set(this.dofusCraft$self(), equipmentType.getId(), handStack);
 
         // show arms if item is a ring
         if (equipmentType == DofusEquipmentType.RING) {
@@ -94,8 +97,8 @@ public abstract class ArmorStandEntityMixin {
 
         // play sound an emit game event
         var entity = ((ArmorStandEntity)(Object)this);
-        if (!entity.getWorld().isClient() && !entity.isSpectator()) {
-            entity.getWorld().playSound(null, entity.getX(), entity.getY(), entity.getZ(),
+        if (!entity.getEntityWorld().isClient() && !entity.isSpectator()) {
+            entity.getEntityWorld().playSound(null, entity.getX(), entity.getY(), entity.getZ(),
                     item.getEquipSound(), entity.getSoundCategory(), 1.0f, 1.0f);
             entity.emitGameEvent(GameEvent.EQUIP);
         }
@@ -104,8 +107,8 @@ public abstract class ArmorStandEntityMixin {
     @Unique
     private void dofusCraft$unequip(PlayerEntity player, DofusEquipmentType equipmentType, ItemStack handStack) {
         // remove item from armor stand
-        var armorStandStack = this.armorItems.get(equipmentType.getId());
-        this.armorItems.set(equipmentType.getId(), handStack);
+        var armorStandStack = DofusEquipment.get(this.dofusCraft$self(), equipmentType.getId());
+        DofusEquipment.set(this.dofusCraft$self(), equipmentType.getId(), handStack);
 
         // hide arms if item is a ring
         if (equipmentType == DofusEquipmentType.RING) {
@@ -120,5 +123,15 @@ public abstract class ArmorStandEntityMixin {
         entity.emitGameEvent(GameEvent.UNEQUIP);
     }
 
-    @Shadow @Final private final DefaultedList<ItemStack> armorItems = DefaultedList.ofSize(7, ItemStack.EMPTY);
+    // its Dofus equipment drops when it breaks, like its armor
+    @Inject(at = @At("TAIL"), method = "onBreak")
+    private void dofusCraft$dropEquipment(ServerWorld world, DamageSource damageSource, CallbackInfo callback) {
+        var entity = this.dofusCraft$self();
+        DofusEquipment.takeAll(entity, stack -> Block.dropStack(entity.getEntityWorld(), entity.getBlockPos().up(), stack));
+    }
+
+    @Unique
+    private ArmorStandEntity dofusCraft$self() {
+        return (ArmorStandEntity) (Object) this;
+    }
 }

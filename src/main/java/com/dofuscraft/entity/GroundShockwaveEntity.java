@@ -6,13 +6,16 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.attribute.EntityAttributes;
+import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataTracker;
 import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.data.TrackedDataHandlerRegistry;
-import net.minecraft.nbt.NbtCompound;
 import net.minecraft.particle.BlockStateParticleEffect;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.predicate.entity.EntityPredicates;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.storage.ReadView;
+import net.minecraft.storage.WriteView;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
@@ -94,7 +97,7 @@ public class GroundShockwaveEntity extends Entity {
     @Override
     public void tick() {
         super.tick();
-        if (this.getWorld().isClient) {
+        if (this.getEntityWorld().isClient()) {
             this.kickUpEarth(this.getRadius(0));
             return;
         }
@@ -103,7 +106,7 @@ public class GroundShockwaveEntity extends Entity {
         float radius = this.getRadius(-CLIENT_LAG_TICKS);
         float previous = this.getRadius(-CLIENT_LAG_TICKS - 1);
         var area = this.getBoundingBox().expand(radius + 1, 2, radius + 1);
-        var victims = this.getWorld().getEntitiesByClass(LivingEntity.class, area, entity -> entity != this.owner
+        var victims = this.getEntityWorld().getEntitiesByClass(LivingEntity.class, area, entity -> entity != this.owner
                 && entity.isAlive() && EntityPredicates.EXCEPT_CREATIVE_OR_SPECTATOR.test(entity)
                 && !this.hitEntities.contains(entity.getUuid()));
         for (LivingEntity victim : victims) {
@@ -123,11 +126,11 @@ public class GroundShockwaveEntity extends Entity {
 
     private void hit(LivingEntity victim, double distance) {
         var source = this.owner != null ? this.getDamageSources().mobAttack(this.owner) : this.getDamageSources().generic();
-        victim.damage(source, this.damage);
+        victim.damage((ServerWorld) this.getEntityWorld(), source, this.damage);
         Vec3d away = distance > 1e-3 ? new Vec3d(victim.getX() - this.getX(), 0, victim.getZ() - this.getZ()).normalize() : Vec3d.ZERO;
-        double strength = 1 - MathHelper.clamp(victim.getAttributeValue(EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE), 0, 1);
+        double strength = 1 - MathHelper.clamp(victim.getAttributeValue(EntityAttributes.KNOCKBACK_RESISTANCE), 0, 1);
         victim.setVelocity(away.x * this.knockback * strength, this.knockbackUp * strength, away.z * this.knockback * strength);
-        victim.velocityModified = true;
+        victim.velocityDirty = true;
     }
 
     /** Client side: clods of the ground thrown up along the front. */
@@ -136,26 +139,31 @@ public class GroundShockwaveEntity extends Entity {
         for (int k = 0; k < count; k++) {
             double angle = this.random.nextDouble() * Math.PI * 2;
             double x = this.getX() + Math.cos(angle) * radius, z = this.getZ() + Math.sin(angle) * radius;
-            BlockState ground = this.getWorld().getBlockState(BlockPos.ofFloored(x, this.getY() - 0.5, z));
+            BlockState ground = this.getEntityWorld().getBlockState(BlockPos.ofFloored(x, this.getY() - 0.5, z));
             if (!ground.isAir()) {
-                this.getWorld().addParticle(new BlockStateParticleEffect(ParticleTypes.BLOCK, ground), x, this.getY() + 0.1, z,
+                this.getEntityWorld().addParticleClient(new BlockStateParticleEffect(ParticleTypes.BLOCK, ground), x, this.getY() + 0.1, z,
                         Math.cos(angle) * 0.1, 0.2, Math.sin(angle) * 0.1);
             }
         }
     }
 
-    @Override
-    public Box getVisibilityBoundingBox() {
+    /** Where it can be seen from: the whole ring, much wider than its box (see GroundShockwaveEntityRenderer). */
+    public Box getVisibilityBox() {
         float radius = this.getRadius(0) + 1;
         return this.getBoundingBox().expand(radius, 1, radius);
     }
 
     @Override
-    protected void readCustomDataFromNbt(NbtCompound nbt) {
+    public boolean damage(ServerWorld world, DamageSource source, float amount) {
+        return false;
+    }
+
+    @Override
+    protected void readCustomData(ReadView view) {
         // never saved, see DofusEntityRegistry
     }
 
     @Override
-    protected void writeCustomDataToNbt(NbtCompound nbt) {
+    protected void writeCustomData(WriteView view) {
     }
 }

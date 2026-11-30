@@ -7,12 +7,12 @@ import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleTextureSheet;
 import net.minecraft.client.render.Camera;
 import net.minecraft.client.render.LightmapTextureManager;
-import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.entity.Entity;
 import net.minecraft.registry.Registries;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
+import net.minecraft.util.math.ColorHelper;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import org.joml.Matrix3f;
@@ -58,6 +58,10 @@ public class SnowstormParticle extends Particle {
     private final Vector3f[] corners = {new Vector3f(), new Vector3f(), new Vector3f(), new Vector3f()};
     private final float[] uvs = new float[4];
     private final float[] rgba = new float[4];
+    private float red = 1;
+    private float green = 1;
+    private float blue = 1;
+    private float alpha = 1;
 
     SnowstormParticle(ClientWorld world, SnowstormEmitter emitter) {
         super(world, emitter.getX(), emitter.getY(), emitter.getZ());
@@ -80,9 +84,9 @@ public class SnowstormParticle extends Particle {
         Vector3d shapeDirection = new Vector3d();
         emitter.sampleShape(this.context, position, shapeDirection);
         this.setPos(emitter.getX() + position.x, emitter.getY() + position.y, emitter.getZ() + position.z);
-        this.prevPosX = this.x;
-        this.prevPosY = this.y;
-        this.prevPosZ = this.z;
+        this.lastX = this.x;
+        this.lastY = this.y;
+        this.lastZ = this.z;
 
         // a number is the speed along the shape direction, a vector scales each axis of it
         if (this.effect.initialSpeed.length == 3) {
@@ -112,9 +116,9 @@ public class SnowstormParticle extends Particle {
 
     @Override
     public void tick() {
-        this.prevPosX = this.x;
-        this.prevPosY = this.y;
-        this.prevPosZ = this.z;
+        this.lastX = this.x;
+        this.lastY = this.y;
+        this.lastZ = this.z;
         this.prevRotation = this.rotation;
 
         this.context.set(PARTICLE_AGE, this.ageSeconds);
@@ -144,7 +148,7 @@ public class SnowstormParticle extends Particle {
             // the position is given relative to the emitter
             SnowstormEmitter.evaluate(e.parametricPosition, this.context, this.vector);
             this.setPos(this.emitter.getX() + this.vector.x, this.emitter.getY() + this.vector.y, this.emitter.getZ() + this.vector.z);
-            this.velocity.set(this.x - this.prevPosX, this.y - this.prevPosY, this.z - this.prevPosZ).div(SECONDS_PER_TICK);
+            this.velocity.set(this.x - this.lastX, this.y - this.lastY, this.z - this.lastZ).div(SECONDS_PER_TICK);
         } else {
             // dv/dt = acceleration - drag * v
             Vector3d acceleration = SnowstormEmitter.evaluate(e.linearAcceleration, this.context, this.vector);
@@ -246,8 +250,8 @@ public class SnowstormParticle extends Particle {
 
     // --- rendering ---
 
-    @Override
-    public void buildGeometry(VertexConsumer vertexConsumer, Camera camera, float tickDelta) {
+    /** Writes its quad for the frame, see SnowstormParticleRenderer. */
+    void render(SnowstormParticleRenderer.Vertices vertexConsumer, Camera camera, float tickDelta) {
         // the age matching the interpolated position, between the previous tick and this one
         double renderAge = Math.max(0, this.ageSeconds - SECONDS_PER_TICK + tickDelta * SECONDS_PER_TICK);
         this.context.set(PARTICLE_AGE, renderAge);
@@ -260,10 +264,10 @@ public class SnowstormParticle extends Particle {
         this.updateUvs(renderAge);
         this.effect.texture.resolve(this.uvs[0], this.uvs[1], this.uvs[2], this.uvs[3], this.uvs);
 
-        double px = MathHelper.lerp(tickDelta, this.prevPosX, this.x);
-        double py = MathHelper.lerp(tickDelta, this.prevPosY, this.y);
-        double pz = MathHelper.lerp(tickDelta, this.prevPosZ, this.z);
-        Vec3d cameraPos = camera.getPos();
+        double px = MathHelper.lerp(tickDelta, this.lastX, this.x);
+        double py = MathHelper.lerp(tickDelta, this.lastY, this.y);
+        double pz = MathHelper.lerp(tickDelta, this.lastZ, this.z);
+        Vec3d cameraPos = camera.getCameraPos();
         this.updateOrientation(camera, px, py, pz);
         float roll = (float) Math.toRadians(MathHelper.lerp(tickDelta, this.prevRotation, this.rotation));
         if (roll != 0) {
@@ -291,8 +295,8 @@ public class SnowstormParticle extends Particle {
         }
     }
 
-    private void vertex(VertexConsumer consumer, Vector3f corner, float u, float v, int light) {
-        consumer.vertex(corner.x, corner.y, corner.z).texture(u, v).color(this.red, this.green, this.blue, this.alpha).light(light);
+    private void vertex(SnowstormParticleRenderer.Vertices consumer, Vector3f corner, float u, float v, int light) {
+        consumer.vertex(corner.x, corner.y, corner.z, u, v, ColorHelper.fromFloats(this.alpha, this.red, this.green, this.blue), light);
     }
 
     private void updateColor() {
@@ -359,7 +363,7 @@ public class SnowstormParticle extends Particle {
             case ROTATE_Y -> this.orientation.set(0, cameraRotation.y, 0, cameraRotation.w).normalize();
             case LOOKAT_XYZ, LOOKAT_Y -> {
                 // the rotation a camera would have if it looked from its position straight at the particle
-                Vec3d cameraPos = camera.getPos();
+                Vec3d cameraPos = camera.getCameraPos();
                 double dx = px - cameraPos.x, dy = py - cameraPos.y, dz = pz - cameraPos.z;
                 float yaw = (float) Math.atan2(-dx, dz);
                 float pitch = this.effect.facing == SnowstormEffect.FacingMode.LOOKAT_Y ? 0 : (float) Math.atan2(-dy, Math.sqrt(dx * dx + dz * dz));
@@ -370,7 +374,7 @@ public class SnowstormParticle extends Particle {
             case DIRECTION_Z -> this.orientation.rotationTo(0, 0, 1, fx, fy, fz);
             case LOOKAT_DIRECTION -> {
                 // the x axis follows the direction, the quad turns around it to face the camera
-                Vec3d cameraPos = camera.getPos();
+                Vec3d cameraPos = camera.getCameraPos();
                 Vector3f xAxis = new Vector3f(fx, fy, fz);
                 Vector3f zAxis = new Vector3f((float) (px - cameraPos.x), (float) (py - cameraPos.y), (float) (pz - cameraPos.z));
                 zAxis.sub(new Vector3f(xAxis).mul(zAxis.dot(xAxis)));
@@ -395,10 +399,12 @@ public class SnowstormParticle extends Particle {
     }
 
     @Override
-    public ParticleTextureSheet getType() {
-        // additive blending is not available for particles in Java, it falls back to normal blending
-        return this.effect.material == SnowstormEffect.Material.ALPHA_TEST
-                ? ParticleTextureSheet.PARTICLE_SHEET_OPAQUE
-                : ParticleTextureSheet.PARTICLE_SHEET_TRANSLUCENT;
+    public ParticleTextureSheet textureSheet() {
+        return SnowstormParticleRenderer.SHEET;
+    }
+
+    // additive blending is not available for particles in Java, it falls back to normal blending
+    boolean isOpaque() {
+        return this.effect.material == SnowstormEffect.Material.ALPHA_TEST;
     }
 }

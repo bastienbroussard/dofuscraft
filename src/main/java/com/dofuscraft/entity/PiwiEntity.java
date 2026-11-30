@@ -18,14 +18,15 @@ import net.minecraft.sound.SoundEvent;
 import net.minecraft.text.Text;
 import net.minecraft.util.BlockRotation;
 import net.minecraft.world.World;
-import org.apache.http.util.EntityUtils;
 import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.AnimatableManager;
+import software.bernie.geckolib.animatable.manager.AnimatableManager;
 import software.bernie.geckolib.animation.AnimationController;
 import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
+
+import java.util.Set;
 
 public class PiwiEntity extends DofusMobEntity implements GeoEntity {
     private static final RawAnimation IDLE_ANIM = RawAnimation.begin().thenLoop("animation.model.idle");
@@ -51,7 +52,7 @@ public class PiwiEntity extends DofusMobEntity implements GeoEntity {
                 Pair.of(EntityState.ATTACKING, new AttackWithTelegraphBehavior()
                         .onStart(entity -> {
                             entity.setDelayedEvent(15, () -> {
-                                entity.getWorld().playSound(null, entity.getBlockPos(), DofusSoundEventRegistry.PIWI_ATTACK, SoundCategory.HOSTILE);
+                                entity.getEntityWorld().playSound(null, entity.getBlockPos(), DofusSoundEventRegistry.PIWI_ATTACK, SoundCategory.HOSTILE);
                             });
                             entity.setDelayedEvent(25, () -> {
                                 entity.getDataTracker().set(STATE, EntityState.FLEEING);
@@ -67,7 +68,7 @@ public class PiwiEntity extends DofusMobEntity implements GeoEntity {
                             }
 
                             var angleToTarget = (float) Math.toDegrees(Math.atan2(attackTarget.getZ() - entity.getZ(), attackTarget.getX() - entity.getX())) - 90;
-                            entity.teleport((ServerWorld) entity.getWorld(), entity.getX(), entity.getY(), entity.getZ(), null, angleToTarget, entity.getPitch());
+                            entity.teleport((ServerWorld) entity.getEntityWorld(), entity.getX(), entity.getY(), entity.getZ(), Set.of(), angleToTarget, entity.getPitch(), false);
                         })
                         .onStop(entity -> entity.getDataTracker().set(STATE, EntityState.APPROACHING)))
         );
@@ -105,7 +106,7 @@ public class PiwiEntity extends DofusMobEntity implements GeoEntity {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        var animationController = new AnimationController<>(this, "animations", animationState -> {
+        var animationController = new AnimationController<>("animations", animationState -> {
             var state = this.dataTracker.get(STATE);
             if (state == EntityState.ATTACKING) {
                 animationState.setControllerSpeed(1f);
@@ -129,7 +130,7 @@ public class PiwiEntity extends DofusMobEntity implements GeoEntity {
                     this.isPecking = true;
                 }
 
-                if (this.isPecking && animationState.getController().hasAnimationFinished()) {
+                if (this.isPecking && animationState.controller().hasAnimationFinished()) {
                     this.isPecking = false;
                 }
 

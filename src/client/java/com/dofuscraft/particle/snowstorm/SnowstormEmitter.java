@@ -6,13 +6,14 @@ import com.dofuscraft.particle.SnowstormParticleEffect;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.option.ParticlesMode;
 import net.minecraft.client.particle.NoRenderParticle;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleFactory;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.entity.Entity;
+import net.minecraft.particle.ParticlesMode;
 import net.minecraft.util.math.Box;
+import net.minecraft.util.math.random.Random;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3d;
 
@@ -162,7 +163,7 @@ public class SnowstormEmitter extends NoRenderParticle {
         }
 
         MinecraftClient client = MinecraftClient.getInstance();
-        if (client.gameRenderer.getCamera().getPos().squaredDistanceTo(this.x, this.y, this.z) > MAX_SPAWN_DISTANCE * MAX_SPAWN_DISTANCE) {
+        if (client.gameRenderer.getCamera().getCameraPos().squaredDistanceTo(this.x, this.y, this.z) > MAX_SPAWN_DISTANCE * MAX_SPAWN_DISTANCE) {
             return;
         }
         ParticlesMode mode = client.options.getParticles().getValue();
@@ -284,7 +285,7 @@ public class SnowstormEmitter extends NoRenderParticle {
     public static class Factory implements ParticleFactory<SnowstormParticleEffect> {
         @Override
         public Particle createParticle(SnowstormParticleEffect parameters, ClientWorld world, double x, double y, double z,
-                                       double velocityX, double velocityY, double velocityZ) {
+                                       double velocityX, double velocityY, double velocityZ, Random random) {
             SnowstormEffect effect = SnowstormEffects.INSTANCE.get(parameters.effect());
             if (effect == null) {
                 return null;

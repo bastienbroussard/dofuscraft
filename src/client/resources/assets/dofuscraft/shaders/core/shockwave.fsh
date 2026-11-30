@@ -1,30 +1,32 @@
-#version 150
+#version 330
 
 // copy of the rendered world
-uniform sampler2D Sampler0;
+uniform sampler2D InSampler;
 
-// ring, in screen coordinates: Center in 0..1, Radius and Thickness in screen heights
-uniform vec2 Center;
-uniform float Radius;
-uniform float Thickness;
-// largest offset of the image, in screen heights
-uniform float Strength;
-// screen width / height
-uniform float AspectRatio;
+// ring, in screen coordinates: Center in 0..1, Radius and Thickness in screen heights; Strength: largest offset of the
+// image, in screen heights; AspectRatio: screen width / height
+layout(std140) uniform Shockwave {
+    vec2 Center;
+    float Radius;
+    float Thickness;
+    float Strength;
+    float AspectRatio;
+};
 
-in vec2 texCoord0;
+// from core/screenquad, the triangle covering the screen
+in vec2 texCoord;
 
 out vec4 fragColor;
 
 void main() {
-    vec2 delta = texCoord0 - Center;
+    vec2 delta = texCoord - Center;
     delta.x *= AspectRatio;
     float dist = length(delta);
     // 0 in the middle of the ring, -1 and 1 on its inner and outer edges
     float ring = (dist - Radius) / Thickness;
 
     if (abs(ring) >= 1.0 || dist < 0.00001) {
-        fragColor = vec4(texture(Sampler0, texCoord0).rgb, 1.0);
+        fragColor = vec4(texture(InSampler, texCoord).rgb, 1.0);
         return;
     }
 
@@ -37,8 +39,8 @@ void main() {
     offset.x /= AspectRatio;
 
     // a little chromatic aberration on the ring
-    float red = texture(Sampler0, texCoord0 - offset * 1.25).r;
-    float green = texture(Sampler0, texCoord0 - offset).g;
-    float blue = texture(Sampler0, texCoord0 - offset * 0.75).b;
+    float red = texture(InSampler, texCoord - offset * 1.25).r;
+    float green = texture(InSampler, texCoord - offset).g;
+    float blue = texture(InSampler, texCoord - offset * 0.75).b;
     fragColor = vec4(red, green, blue, 1.0);
 }

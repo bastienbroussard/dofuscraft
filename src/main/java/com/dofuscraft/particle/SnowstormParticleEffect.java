@@ -19,6 +19,7 @@ import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.animatable.GeoAnimatable;
 import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.cache.animation.keyframeevent.ParticleKeyframeData;
 
 import java.util.Locale;
 
@@ -49,10 +50,10 @@ public record SnowstormParticleEffect(Identifier effect, int entityId) implement
      * GeckoLib handler for the particle keyframes made in Blockbench: plays the effect named in the keyframe on the
      * animated entity. A name without namespace, like {@code hand}, means {@code dofuscraft:hand}.
      */
-    public static <T extends GeoAnimatable> AnimationController.ParticleKeyframeHandler<T> keyframeHandler() {
+    public static <T extends GeoAnimatable> AnimationController.KeyframeEventHandler<T, ParticleKeyframeData> keyframeHandler() {
         return event -> {
-            if (event.getAnimatable() instanceof Entity entity) {
-                spawn(entity, event.getKeyframeData().getEffect());
+            if (event.animatable() instanceof Entity entity) {
+                spawn(entity, event.keyframeData().getEffect());
             }
         };
     }
@@ -61,7 +62,7 @@ public record SnowstormParticleEffect(Identifier effect, int entityId) implement
     public static void spawn(Entity entity, String effect) {
         Identifier id = effectId(effect);
         if (id != null) {
-            entity.getWorld().addParticle(new SnowstormParticleEffect(id, entity.getId()), entity.getX(), entity.getY(), entity.getZ(), 0, 0, 0);
+            entity.getEntityWorld().addParticleClient(new SnowstormParticleEffect(id, entity.getId()), entity.getX(), entity.getY(), entity.getZ(), 0, 0, 0);
         }
     }
 
@@ -77,7 +78,7 @@ public record SnowstormParticleEffect(Identifier effect, int entityId) implement
     public static void spawnAt(World world, String effect, Vec3d position, Vec3d direction) {
         Identifier id = effectId(effect);
         if (id != null) {
-            world.addParticle(new SnowstormParticleEffect(id, NO_ENTITY), position.x, position.y, position.z,
+            world.addParticleClient(new SnowstormParticleEffect(id, NO_ENTITY), position.x, position.y, position.z,
                     direction.x, direction.y, direction.z);
         }
     }
@@ -107,7 +108,7 @@ public record SnowstormParticleEffect(Identifier effect, int entityId) implement
         SnowstormParticleEffect particle = new SnowstormParticleEffect(id, NO_ENTITY);
         for (ServerPlayerEntity player : world.getPlayers()) {
             if (player != except) {
-                world.spawnParticles(player, particle, false, position.x, position.y, position.z, 0,
+                world.spawnParticles(player, particle, false, false, position.x, position.y, position.z, 0,
                         direction.x, direction.y, direction.z, 1);
             }
         }
