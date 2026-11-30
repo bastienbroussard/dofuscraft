@@ -3,10 +3,12 @@ package com.dofuscraft;
 import com.dofuscraft.network.DamageNumberPayload;
 import com.dofuscraft.particle.ShockwaveParticleEffect;
 import com.dofuscraft.particle.SnowstormParticleEffect;
+import com.dofuscraft.registry.DofusAttributeRegistry;
 import com.dofuscraft.registry.DofusBlockRegistry;
 import com.dofuscraft.registry.DofusEntityRegistry;
 import com.dofuscraft.registry.DofusItemRegistry;
 import com.dofuscraft.registry.DofusSoundEventRegistry;
+import com.dofuscraft.spell.ActionPoints;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.minecraft.core.Registry;
@@ -27,6 +29,8 @@ public class DofusCraft implements ModInitializer {
 
 	@Override
 	public void onInitialize() {
+		// first: the attributes of the players are made as soon as anything needs them
+		DofusAttributeRegistry.registerAll();
 		DofusSoundEventRegistry.registerAll();
 		// also on a dedicated server, where nothing else loads the item registry
 		DofusItemRegistry.registerAll();
@@ -46,5 +50,9 @@ public class DofusCraft implements ModInitializer {
 
 		// network
 		PayloadTypeRegistry.clientboundPlay().register(DamageNumberPayload.TYPE, DamageNumberPayload.CODEC);
+
+		// spells cost action points, the experience of Minecraft is no longer spent
+		ActionPoints.register();
+		VanillaExperience.register();
 	}
 }

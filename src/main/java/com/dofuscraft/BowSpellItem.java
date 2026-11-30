@@ -1,6 +1,8 @@
 package com.dofuscraft;
 
 import com.dofuscraft.particle.SnowstormParticleEffect;
+import com.dofuscraft.spell.ActionPoints;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
@@ -16,16 +18,19 @@ import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemUseAnimation;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 /**
  * A Cra spell shot with a bow, used like the vanilla bow: hold to draw it, release to shoot, the further it was drawn
- * the stronger the shot. Needs no arrow. In the hand it looks like a bow, in the inventory like the icon of the spell
+ * the stronger the shot. Needs no arrow, but action points: enough to start drawing, spent when shooting. In the hand it looks like a bow, in the inventory like the icon of the spell
  * (see BowSpellItemRendering on the client, which also plays its effects on the head of the arrow).
  */
 public class BowSpellItem extends Item {
@@ -61,15 +66,15 @@ public class BowSpellItem extends Item {
     // read when used: the sound events may not be registered yet when the item is made
     private final Supplier<SoundEvent> drawSound;
     private final Supplier<SoundEvent> shootSound;
-    private final int cooldownTicks;
+    private final int actionPoints;
     private final Effects effects;
 
-    public BowSpellItem(Item.Properties settings, Shot shot, Supplier<SoundEvent> drawSound, Supplier<SoundEvent> shootSound, int cooldownTicks, Effects effects) {
+    public BowSpellItem(Item.Properties settings, Shot shot, Supplier<SoundEvent> drawSound, Supplier<SoundEvent> shootSound, int actionPoints, Effects effects) {
         super(settings.stacksTo(1));
         this.shot = shot;
         this.drawSound = drawSound;
         this.shootSound = shootSound;
-        this.cooldownTicks = cooldownTicks;
+        this.actionPoints = actionPoints;
         this.effects = effects;
     }
 
@@ -79,6 +84,12 @@ public class BowSpellItem extends Item {
 
     @Override
     public InteractionResult use(Level world, Player user, InteractionHand hand) {
+        if (!ActionPoints.canAfford(user, this.actionPoints)) {
+            if (world.isClientSide()) {
+                ActionPoints.refused.accept(user);
+            }
+            return InteractionResult.FAIL;
+        }
         user.startUsingItem(hand);
         world.playSound(null, user.getX(), user.getY(), user.getZ(), this.drawSound.get(), SoundSource.PLAYERS, 1f, 1f);
         return InteractionResult.CONSUME;
@@ -87,7 +98,7 @@ public class BowSpellItem extends Item {
     @Override
     public boolean releaseUsing(ItemStack stack, Level world, LivingEntity user, int remainingUseTicks) {
         float pull = BowItem.getPowerForTime(this.getUseDuration(stack, user) - remainingUseTicks);
-        if (pull < MIN_PULL) {
+        if (pull < MIN_PULL || user instanceof Player player && !ActionPoints.spend(player, this.actionPoints)) {
             return false;
         }
         if (world instanceof ServerLevel serverWorld) {
@@ -102,7 +113,6 @@ public class BowSpellItem extends Item {
         }
         world.playSound(null, user.getX(), user.getY(), user.getZ(), this.shootSound.get(), SoundSource.PLAYERS, 1f, 1f);
         if (user instanceof Player player) {
-            player.getCooldowns().addCooldown(stack, this.cooldownTicks);
             player.awardStat(Stats.ITEM_USED.get(this));
         }
         return true;
@@ -120,6 +130,11 @@ public class BowSpellItem extends Item {
         return user.getEyePosition()
                 .add(-Mth.cos(yaw) * side, -SHOULDER_BELOW, -Mth.sin(yaw) * side)
                 .add(look.scale(ARROW_HEAD_AHEAD));
+    }
+
+    @Override
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display, Consumer<Component> builder, TooltipFlag flag) {
+        builder.accept(ActionPoints.costTooltip(this.actionPoints));
     }
 
     @Override

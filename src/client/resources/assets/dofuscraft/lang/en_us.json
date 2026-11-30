@@ -10,6 +10,7 @@
   "attribute.name.generic.water_damage": "Water Damage",
   "attribute.name.generic.air_damage": "Air Damage",
   "attribute.name.generic.critical": "Critical",
+  "attribute.name.dofuscraft.action_points": "Action Points",
   "attribute.name.generic.summon": "Summon",
 
   "item.modifiers.hat": "When on Head:",
@@ -56,6 +57,9 @@
 
   "item.dofuscraft.hand": "Hand",
   "item.dofuscraft.retreat_arrow": "Retreat Arrow",
+
+  "dofuscraft.spell.action_points": "%s AP",
+  "dofuscraft.vanilla_experience.disabled": "The experience of Minecraft can no longer be spent",
 
   "entity.dofuscraft.piwi": "Piwi",
   "entity.dofuscraft.gobball": "Gobball",

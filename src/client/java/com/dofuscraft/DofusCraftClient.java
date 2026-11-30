@@ -11,6 +11,7 @@ import com.dofuscraft.render.effect.DamageNumbers;
 import com.dofuscraft.render.effect.ScreenShake;
 import com.dofuscraft.render.effect.Shockwaves;
 import com.dofuscraft.render.entity.MobLabels;
+import com.dofuscraft.render.hud.ActionPointsHud;
 import com.dofuscraft.render.item.BowSpellItemRendering;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.fabricmc.api.ClientModInitializer;
@@ -64,6 +65,10 @@ public class DofusCraftClient implements ClientModInitializer {
 
 		ClientTickEvents.END_CLIENT_TICK.register(DofusCraftClient::updateSpellTelegraph);
 		LevelRenderEvents.COLLECT_SUBMITS.register(DofusCraftClient::renderSpellTelegraph);
+
+		// the action points, in place of the experience bar
+		ActionPointsHud.register();
+		ClientTickEvents.END_CLIENT_TICK.register(ActionPointsHud::tick);
 
 		// the name and health of the mobs looked at or hurt
 		ClientTickEvents.END_CLIENT_TICK.register(MobLabels::tick);
