@@ -28,6 +28,7 @@ public class DofusSoundEventRegistry {
     public static SoundEvent GOBBALL_HURT;
     public static SoundEvent GOBBALL_DEATH;
     public static SoundEvent GOBBALL_FALL;
+    public static SoundEvent CRITICAL_HIT;
 
     // spells
     public static SoundEvent HAND;
@@ -56,6 +57,7 @@ public class DofusSoundEventRegistry {
         GOBBALL_HURT = register("gobball_hurt");
         GOBBALL_DEATH = register("gobball_death");
         GOBBALL_FALL = register("gobball_fall");
+        CRITICAL_HIT = register("critical_hit");
         HAND = register("hand");
         RETREAT_ARROW_DRAW = register("retreat_arrow_draw");
         RETREAT_ARROW_SHOOT = register("retreat_arrow_shoot");

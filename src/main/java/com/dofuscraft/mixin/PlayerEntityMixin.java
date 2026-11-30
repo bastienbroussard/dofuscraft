@@ -1,7 +1,9 @@
 package com.dofuscraft.mixin;
 
 import com.dofuscraft.DofusEquipment;
+import com.dofuscraft.entity.DofusMobEntity;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.gamerules.GameRules;
@@ -9,6 +11,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(Player.class)
 public abstract class PlayerEntityMixin {
@@ -23,6 +26,14 @@ public abstract class PlayerEntityMixin {
                     player.level().addFreshEntity(drop);
                 }
             });
+        }
+    }
+
+    // a critical hit with a weapon (falling on the mob): the 1.5 times damage are dealt right after this check
+    @Inject(method = "canCriticalAttack", at = @At("RETURN"))
+    private void dofuscraft$markCriticalHit(Entity target, CallbackInfoReturnable<Boolean> callback) {
+        if (callback.getReturnValueZ() && target instanceof DofusMobEntity mob && !mob.level().isClientSide()) {
+            mob.markCriticalHit();
         }
     }
 }

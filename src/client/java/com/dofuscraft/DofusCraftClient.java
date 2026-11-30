@@ -7,8 +7,10 @@ import com.dofuscraft.particle.SnowstormParticleEffect;
 import com.dofuscraft.particle.snowstorm.SnowstormEffects;
 import com.dofuscraft.particle.snowstorm.SnowstormEmitter;
 import com.dofuscraft.particle.snowstorm.SnowstormParticleRenderer;
+import com.dofuscraft.render.effect.DamageNumbers;
 import com.dofuscraft.render.effect.ScreenShake;
 import com.dofuscraft.render.effect.Shockwaves;
+import com.dofuscraft.render.entity.MobLabels;
 import com.dofuscraft.render.item.BowSpellItemRendering;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.fabricmc.api.ClientModInitializer;
@@ -17,12 +19,15 @@ import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.particle.v1.ParticleGroupRegistry;
 import net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.phys.HitResult;
@@ -59,6 +64,24 @@ public class DofusCraftClient implements ClientModInitializer {
 
 		ClientTickEvents.END_CLIENT_TICK.register(DofusCraftClient::updateSpellTelegraph);
 		LevelRenderEvents.COLLECT_SUBMITS.register(DofusCraftClient::renderSpellTelegraph);
+
+		// the name and health of the mobs looked at or hurt
+		ClientTickEvents.END_CLIENT_TICK.register(MobLabels::tick);
+		// and the health they lose, popping out of them (sent by DofusMobEntity)
+		DamageNumbers.register();
+		ClientTickEvents.END_CLIENT_TICK.register(client -> {
+			if (client.level == null) {
+				DamageNumbers.clear();
+			} else if (!client.isPaused()) {
+				DamageNumbers.tick();
+			}
+		});
+		// both drawn on the HUD over the world: sharp, and not distorted by the shockwaves
+		HudElementRegistry.attachElementBefore(VanillaHudElements.MISC_OVERLAYS, Identifier.fromNamespaceAndPath(DofusCraft.MOD_ID, "mob_overlays"),
+				(graphics, deltaTracker) -> {
+					MobLabels.draw(graphics);
+					DamageNumbers.draw(graphics);
+				});
 	}
 
 	// a spell in the main hand: where it would land, the block looked at

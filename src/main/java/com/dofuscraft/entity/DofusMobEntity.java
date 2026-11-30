@@ -4,10 +4,12 @@ import com.dofuscraft.entity.ai.DofusEntityBrain;
 import com.dofuscraft.entity.ai.EntityEvent;
 import com.dofuscraft.entity.ai.EntityState;
 import com.dofuscraft.entity.ai.MemoryCell;
+import com.dofuscraft.network.DamageNumberPayload;
 import com.dofuscraft.registry.DofusTrackedDataHandlerRegistry;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.EntityType;
@@ -26,6 +28,8 @@ public abstract class DofusMobEntity extends PathfinderMob {
 
     protected final DofusEntityBrain brain = new DofusEntityBrain(this);
     private final List<EntityEvent> events = new ArrayList<>();
+    // game time of a critical hit about to be dealt to it, see markCriticalHit
+    private long criticalHitTime = -1;
 
     protected DofusMobEntity(EntityType<? extends DofusMobEntity> entityType, Level world) {
         super(entityType, world);
@@ -110,6 +114,11 @@ public abstract class DofusMobEntity extends PathfinderMob {
         return null;
     }
 
+    /** The damage it takes next, during this tick, is a critical hit: shown as such to the players around. */
+    public void markCriticalHit() {
+        this.criticalHitTime = this.level().getGameTime();
+    }
+
     @Override
     public boolean hurtServer(ServerLevel world, DamageSource source, float amount) {
         // mobs that can't fight back yet (no APPROACHING behavior) keep doing what they do
@@ -120,7 +129,18 @@ public abstract class DofusMobEntity extends PathfinderMob {
             }
         }
 
-        return super.hurtServer(world, source, amount);
+        float healthBefore = this.getHealth();
+        boolean hurt = super.hurtServer(world, source, amount);
+        boolean critical = this.criticalHitTime == world.getGameTime();
+        this.criticalHitTime = -1;
+        // the health it really lost, after its armor and without what was beyond its health, counted like the health
+        // shown above it (rounded up)
+        float healthAfter = Math.max(this.getHealth(), 0);
+        if (healthAfter < healthBefore) {
+            int points = Math.max(1, Mth.ceil(healthBefore) - Mth.ceil(healthAfter));
+            DamageNumberPayload.send(this, points, (healthBefore - healthAfter) / this.getMaxHealth(), critical);
+        }
+        return hurt;
     }
 
     static {

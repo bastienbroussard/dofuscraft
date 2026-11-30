@@ -1,5 +1,6 @@
 package com.dofuscraft;
 
+import com.dofuscraft.render.entity.DofusMobRenderer;
 import com.dofuscraft.render.entity.GroundShockwaveEntityRenderer;
 import com.dofuscraft.render.entity.RetreatArrowEntityRenderer;
 import com.dofuscraft.render.entity.RoyalGobballRockEntityRenderer;
@@ -26,12 +27,12 @@ public class DofusEntityRendererRegistry {
         EntityRendererRegistry.register(HAND, (context) -> new GeoEntityRenderer<>(context, new HandEntityModel()));
         EntityRendererRegistry.register(RETREAT_ARROW, RetreatArrowEntityRenderer::new);
 
-        // mobs
-        EntityRendererRegistry.register(PIWI, (context) -> new GeoEntityRenderer<>(context, new PiwiEntityModel()));
-        EntityRendererRegistry.register(ROYAL_GOBBALL, (context) -> new GeoEntityRenderer<>(context, new RoyalGobballEntityModel())
+        // mobs, with their name and health above them
+        EntityRendererRegistry.register(PIWI, (context) -> new DofusMobRenderer<>(context, new PiwiEntityModel()));
+        EntityRendererRegistry.register(ROYAL_GOBBALL, (context) -> new DofusMobRenderer<>(context, new RoyalGobballEntityModel())
                 .withScale(ROYAL_GOBBALL_SCALE));
         EntityRendererRegistry.register(ROYAL_GOBBALL_ROCK, RoyalGobballRockEntityRenderer::new);
-        EntityRendererRegistry.register(GOBBALL, (context) -> new GeoEntityRenderer<>(context, new GobballEntityModel()));
+        EntityRendererRegistry.register(GOBBALL, (context) -> new DofusMobRenderer<>(context, new GobballEntityModel()));
         EntityRendererRegistry.register(GROUND_SHOCKWAVE, GroundShockwaveEntityRenderer::new);
     }
 }

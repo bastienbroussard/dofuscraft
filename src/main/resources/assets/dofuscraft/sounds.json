@@ -109,18 +109,15 @@
   },
   "gobball_run": {
     "sounds": [
-      "dofuscraft:gobball/run/step_1",
-      "dofuscraft:gobball/run/step_2",
-      "dofuscraft:gobball/run/step_3",
-      "dofuscraft:gobball/run/step_4",
-      "dofuscraft:gobball/run/step_5",
-      "dofuscraft:gobball/run/step_6",
-      "dofuscraft:gobball/run/step_7",
-      "dofuscraft:gobball/run/step_8",
-      "dofuscraft:gobball/run/step_9",
-      "dofuscraft:gobball/run/step_10",
-      "dofuscraft:gobball/run/step_11",
-      "dofuscraft:gobball/run/step_12"
+      "dofuscraft:gobball/gallop/step_1",
+      "dofuscraft:gobball/gallop/step_2",
+      "dofuscraft:gobball/gallop/step_3",
+      "dofuscraft:gobball/gallop/step_4",
+      "dofuscraft:gobball/gallop/step_5",
+      "dofuscraft:gobball/gallop/step_6",
+      "dofuscraft:gobball/gallop/step_7",
+      "dofuscraft:gobball/gallop/step_8",
+      "dofuscraft:gobball/gallop/step_9"
     ]
   },
   "gobball_bite": {
@@ -159,6 +156,11 @@
   "gobball_fall": {
     "sounds": [
       "dofuscraft:gobball/death"
+    ]
+  },
+  "critical_hit": {
+    "sounds": [
+      "dofuscraft:combat/critical_hit"
     ]
   }
 }

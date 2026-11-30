@@ -1,5 +1,6 @@
 package com.dofuscraft.entity.spell;
 
+import com.dofuscraft.entity.DofusMobEntity;
 import com.dofuscraft.particle.ShockwaveParticleEffect;
 import com.dofuscraft.particle.SnowstormParticleEffect;
 import com.dofuscraft.registry.DofusEntityRegistry;
@@ -13,6 +14,7 @@ import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.projectile.ThrowableProjectile;
 import net.minecraft.world.level.Level;
@@ -130,7 +132,15 @@ public class RetreatArrowEntity extends ThrowableProjectile {
         boolean critical = this.random.nextFloat() < CRITICAL_CHANCE;
         if (critical) {
             damage *= CRITICAL_MULTIPLIER;
-            world.sendParticles(ParticleTypes.CRIT, victim.getX(), victim.getY(0.5), victim.getZ(), 15, 0.4, 0.5, 0.4, 0.3);
+            // the stars of the critical hits of Minecraft, following the victim
+            if (shooter instanceof Player player) {
+                player.crit(victim);
+            } else {
+                world.sendParticles(ParticleTypes.CRIT, victim.getX(), victim.getY(0.5), victim.getZ(), 15, 0.4, 0.5, 0.4, 0.3);
+            }
+            if (victim instanceof DofusMobEntity mob) {
+                mob.markCriticalHit();
+            }
         }
         victim.hurtServer(world, this.damageSources().source(DamageTypes.ARROW, this, shooter), damage);
 
