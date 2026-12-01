@@ -107,6 +107,8 @@
   "dofuscraft.characteristics.buy": "+1 %s",
   "dofuscraft.characteristics.buy.cost": "Coût en capital : %s",
   "dofuscraft.characteristics.buy.more": "Maj + clic : jusqu'à +10",
+  "dofuscraft.characteristics.reset": "Réinitialiser les caractéristiques",
+  "dofuscraft.characteristics.reset.capital": "Rend les %s points de capital dépensés",
   "dofuscraft.level.up": "Vous passez au niveau %s !",
   "dofuscraft.level.experience_gained": "+%s points d'expérience",
   "dofuscraft.level.capital_refunded": "Votre niveau a baissé : vos points de capital vous sont rendus.",

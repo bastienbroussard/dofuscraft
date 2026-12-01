@@ -4,6 +4,7 @@ import com.dofuscraft.Characteristic;
 import com.dofuscraft.DofusCraft;
 import com.dofuscraft.PlayerLevel;
 import com.dofuscraft.network.BuyCharacteristicPayload;
+import com.dofuscraft.network.ResetCharacteristicsPayload;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.ChatFormatting;
@@ -28,8 +29,8 @@ import static com.dofuscraft.Characteristic.*;
 /**
  * The characteristics of the player, at the left of its inventory, laid out like the window of Dofus 3: its level and
  * its experience on top, the main characteristics in a column of blocks (its health points with its vitality, the four
- * elements, wisdom) with a "+" to spend its capital on each, the others beside them with its capital, and below a
- * table of the damage and the resistances of each element. With the colors and the icons of Dofus 3 (Standard theme),
+ * elements, wisdom) with a "+" to spend its capital on each and below them a button to get it all back, the others
+ * beside them with its capital, and below a table of the damage and the resistances of each element. With the colors and the icons of Dofus 3 (Standard theme),
  * in the small text of the tooltips but for the title, the characteristics at 0 darker. Hovering one gives its name.
  */
 public final class CharacteristicsPanel {
@@ -68,6 +69,11 @@ public final class CharacteristicsPanel {
     private static final int BUTTON_X = PADDING + BLOCKS_WIDTH + 1;
     private static final int OTHERS_X = BUTTON_X + BUTTON + 2;
     private static final int CAPITAL_ROW = 5;
+    // under the "+", a button to take back all the points bought and give back their capital, with the icon of the one
+    // of Dofus 3
+    public static final int RESET_Y = BLOCKS_Y + MAIN.length * ROW + 2;
+    private static final Identifier RESET_ICON = Identifier.fromNamespaceAndPath(DofusCraft.MOD_ID, "textures/gui/reset.png");
+    private static final int RESET_TEXTURE = 28;
     // a row per element (and the critical hits), with like in Dofus a column for its fixed damage, one for its fixed
     // resistance, one for its resistance in percent: none for the critical hits
     private static final Characteristic[][] TABLE = {
@@ -140,6 +146,19 @@ public final class CharacteristicsPanel {
                 }
             }
         }
+        int spent = PlayerLevel.spentCapital(player);
+        if (spent > 0) {
+            int x = left + BUTTON_X;
+            int y = top + RESET_Y;
+            boolean hovered = inside(mouseX, mouseY, x, y, BUTTON, BUTTON);
+            graphics.fill(x, y, x + BUTTON, y + BUTTON, hovered ? BUTTON_HOVER : BLOCK);
+            graphics.blit(RenderPipelines.GUI_TEXTURED, RESET_ICON, x, y, 0, 0, BUTTON, BUTTON, RESET_TEXTURE, RESET_TEXTURE,
+                    RESET_TEXTURE, RESET_TEXTURE);
+            if (hovered) {
+                tooltip = List.of(Component.translatable("dofuscraft.characteristics.reset").getVisualOrderText(),
+                        Component.translatable("dofuscraft.characteristics.reset.capital", spent).withStyle(ChatFormatting.GRAY).getVisualOrderText());
+            }
+        }
         for (int row = 0; row < OTHERS.length; row++) {
             int y = top + BLOCKS_Y + row * ROW + 1;
             if (row(graphics, font, player, OTHERS[row], left + OTHERS_X, left + WIDTH - PADDING, y, ROW, mouseX, mouseY)) {
@@ -186,8 +205,9 @@ public final class CharacteristicsPanel {
     }
 
     /**
-     * A click on it: on a "+", buys a point of its characteristic with the capital of the player (10 with shift).
-     * Whether it was on the panel, so that the screen doesn't take it as a click outside (dropping what is held).
+     * A click on it: on a "+", buys a point of its characteristic with the capital of the player (10 with shift); on
+     * the reset, gives back all the capital spent. Whether it was on the panel, so that the screen doesn't take it as a
+     * click outside (dropping what is held).
      */
     public static boolean mouseClicked(Player player, int screenLeft, int top, int height, MouseButtonEvent event) {
         int left = left(screenLeft);
@@ -205,6 +225,10 @@ public final class CharacteristicsPanel {
                 ClientPlayNetworking.send(new BuyCharacteristicPayload(MAIN[row].getName(), event.hasShiftDown() ? SHIFT_POINTS : 1));
                 Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1));
             }
+        }
+        if (PlayerLevel.spentCapital(player) > 0 && inside(event.x(), event.y(), left + BUTTON_X, top + RESET_Y, BUTTON, BUTTON)) {
+            ClientPlayNetworking.send(ResetCharacteristicsPayload.INSTANCE);
+            Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1));
         }
         return true;
     }

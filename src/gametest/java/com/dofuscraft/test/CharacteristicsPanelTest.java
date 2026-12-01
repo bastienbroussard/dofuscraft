@@ -11,6 +11,8 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.client.gui.screens.DeathScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -19,7 +21,8 @@ import java.util.List;
 
 /**
  * A click on a "+" of the characteristics panel buys a point of its characteristic with the capital: with the left
- * button of SDL (1, where GLFW had 0), after opening the inventory with its key, and again after a death.
+ * button of SDL (1, where GLFW had 0), after opening the inventory with its key, and again after a death. A click on
+ * the reset below them gives back all the capital spent.
  */
 public class CharacteristicsPanelTest implements FabricClientGameTest {
     private static final Logger LOGGER = LoggerFactory.getLogger("dofuscraft-test");
@@ -33,7 +36,7 @@ public class CharacteristicsPanelTest implements FabricClientGameTest {
             singleplayer.getConnection().waitForChunksRender();
             TestServerContext server = singleplayer.getServer();
             server.runCommand("gamemode survival @a");
-            // the level 6: 25 points of capital
+            // the level 7: 30 points of capital
             server.runCommand("xp add @a 7500");
             context.waitTicks(10);
 
@@ -54,6 +57,20 @@ public class CharacteristicsPanelTest implements FabricClientGameTest {
             context.waitTicks(10);
             openInventory(context);
             click(context, server, failures, Characteristic.AGILITY, 4);
+
+            // the reset under the "+": every point bought taken back, all their capital given back
+            int spent = server.computeOnServer(minecraft -> PlayerLevel.spentCapital(player(minecraft)));
+            int capital = server.computeOnServer(minecraft -> PlayerLevel.capital(player(minecraft)));
+            moveTo(context, CharacteristicsPanel.RESET_Y);
+            context.takeScreenshot("characteristics_reset");
+            context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+            context.waitTicks(10);
+            int spentAfter = server.computeOnServer(minecraft -> PlayerLevel.spentCapital(player(minecraft)));
+            int capitalAfter = server.computeOnServer(minecraft -> PlayerLevel.capital(player(minecraft)));
+            LOGGER.info("[test] reset: capital spent {} -> {}, capital {} -> {}", spent, spentAfter, capital, capitalAfter);
+            if (spent == 0 || spentAfter != 0 || capitalAfter != capital + spent) {
+                failures.add("the reset left " + spentAfter + " of the " + spent + " points of capital spent, capital " + capital + " -> " + capitalAfter);
+            }
             context.getInput().pressKey(InputConstants.KEY_ESCAPE);
         }
         if (!failures.isEmpty()) {
@@ -73,25 +90,33 @@ public class CharacteristicsPanelTest implements FabricClientGameTest {
                               Characteristic characteristic, int row) {
         int before = base(server, characteristic);
         int capital = context.computeOnClient(client -> PlayerLevel.capital(client.player));
-        double[] gui = context.computeOnClient(client -> {
-            ContainerScreenAccessor screen = (ContainerScreenAccessor) client.gui.screen();
-            int left = screen.dofuscraft$getLeftPos() - 4 - CharacteristicsPanel.WIDTH;
-            return new double[]{left + 47 + 3.5, screen.dofuscraft$getTopPos() + 21 + row * 11 + 1 + 1 + 3.5};
-        });
-        int scale = context.computeOnClient(client -> client.getWindow().getGuiScale());
-        context.getInput().setCursorPos(gui[0] * scale, gui[1] * scale);
-        context.waitTick();
+        moveTo(context, 21 + row * 11 + 1 + 1);
         context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
         context.waitTicks(10);
         int after = base(server, characteristic);
-        LOGGER.info("[test] {}: capital {}, + at {} {} (scale {}), base {} -> {}", characteristic.getName(), capital, gui[0], gui[1],
-                scale, before, after);
+        LOGGER.info("[test] {}: capital {}, base {} -> {}", characteristic.getName(), capital, before, after);
         if (after != before + 1) {
             failures.add("a click on the + of " + characteristic.getName() + " bought " + (after - before) + " points");
         }
     }
 
+    /** The mouse on the middle of the button of the column of "+" this far below the top of the panel. */
+    private static void moveTo(ClientGameTestContext context, int y) {
+        double[] gui = context.computeOnClient(client -> {
+            ContainerScreenAccessor screen = (ContainerScreenAccessor) client.gui.screen();
+            int left = screen.dofuscraft$getLeftPos() - 4 - CharacteristicsPanel.WIDTH;
+            return new double[]{left + 47 + 3.5, screen.dofuscraft$getTopPos() + y + 3.5};
+        });
+        int scale = context.computeOnClient(client -> client.getWindow().getGuiScale());
+        context.getInput().setCursorPos(gui[0] * scale, gui[1] * scale);
+        context.waitTick();
+    }
+
     private static int base(TestServerContext server, Characteristic characteristic) {
-        return server.computeOnServer(minecraft -> PlayerLevel.getBase(minecraft.getPlayerList().getPlayers().getFirst(), characteristic));
+        return server.computeOnServer(minecraft -> PlayerLevel.getBase(player(minecraft), characteristic));
+    }
+
+    private static ServerPlayer player(MinecraftServer minecraft) {
+        return minecraft.getPlayerList().getPlayers().getFirst();
     }
 }

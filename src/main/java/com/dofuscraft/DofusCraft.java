@@ -2,6 +2,7 @@ package com.dofuscraft;
 
 import com.dofuscraft.network.BuyCharacteristicPayload;
 import com.dofuscraft.network.DamageNumberPayload;
+import com.dofuscraft.network.ResetCharacteristicsPayload;
 import com.dofuscraft.particle.ShockwaveParticleEffect;
 import com.dofuscraft.particle.SnowstormParticleEffect;
 import com.dofuscraft.registry.DofusAttributeRegistry;
@@ -47,6 +48,8 @@ public class DofusCraft implements ModInitializer {
 		PayloadTypeRegistry.clientboundPlay().register(DamageNumberPayload.TYPE, DamageNumberPayload.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(BuyCharacteristicPayload.TYPE, BuyCharacteristicPayload.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(BuyCharacteristicPayload.TYPE, BuyCharacteristicPayload::receive);
+		PayloadTypeRegistry.serverboundPlay().register(ResetCharacteristicsPayload.TYPE, ResetCharacteristicsPayload.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(ResetCharacteristicsPayload.TYPE, ResetCharacteristicsPayload::receive);
 
 		// spells cost action points, the experience of Minecraft is no longer spent
 		ActionPoints.register();

@@ -28,8 +28,8 @@ import java.util.Map;
  * /xp query and the selectors (@p[level=10..]).
  * <p>
  * Each level gives 5 health points (see EquipmentCharacteristics) and 5 points of capital, spent on the six main
- * characteristics for points of base, for more capital as they grow; the level 100 gives an action point. Kept with
- * the player, also after its death, and sent to its client.
+ * characteristics for points of base, for more capital as they grow, and all given back by a reset; the level 100
+ * gives an action point. Kept with the player, also after its death, and sent to its client.
  */
 public final class PlayerLevel {
     public static final int MAX_LEVEL = 200;
@@ -169,6 +169,11 @@ public final class PlayerLevel {
         return CAPITAL_PER_LEVEL * (getLevel(player) - 1) - spent(state(player));
     }
 
+    /** The capital its points of base cost: what a reset gives back. */
+    public static int spentCapital(Player player) {
+        return spent(state(player));
+    }
+
     private static int spent(State state) {
         int spent = 0;
         for (Characteristic characteristic : Characteristic.values()) {
@@ -278,6 +283,16 @@ public final class PlayerLevel {
         Map<String, Integer> bases = new HashMap<>(state.base());
         bases.put(characteristic.getName(), base + bought);
         player.setAttached(STATE, new State(state.experience(), bases));
+        EquipmentCharacteristics.update(player);
+    }
+
+    /** Takes back all the points of base it bought, for all the capital they cost: its characteristics follow. */
+    public static void reset(ServerPlayer player) {
+        State state = state(player);
+        if (state.base().isEmpty()) {
+            return;
+        }
+        player.setAttached(STATE, new State(state.experience(), Map.of()));
         EquipmentCharacteristics.update(player);
     }
 
