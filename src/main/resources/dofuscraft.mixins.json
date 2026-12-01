@@ -3,10 +3,13 @@
 	"package": "com.dofuscraft.mixin",
 	"compatibilityLevel": "JAVA_17",
 	"mixins": [
+		"AdvancementRewardsMixin",
 		"ArmorStandEntityMixin",
 		"ExperienceOrbMixin",
 		"FoodDataMixin",
-		"PlayerEntityMixin"
+		"PlayerEntityMixin",
+		"ServerLevelMixin",
+		"ServerPlayerMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

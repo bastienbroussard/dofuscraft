@@ -8,9 +8,10 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EnchantingTableBlock;
 
 /**
- * The experience of Minecraft is kept for the levels of Dofuscraft to come, and no longer spent on anything: the
- * anvils and the enchanting tables can't be used, and Mending doesn't take it (ExperienceOrbMixin). Its bar on the HUD
- * gives way to the action points.
+ * The experience of Minecraft gives way to the one of Dofus (see PlayerLevel), won only by killing the Dofus mobs: no
+ * experience orbs at all (ExperienceOrbMixin, ServerLevelMixin), none from the advancements (AdvancementRewardsMixin),
+ * and the /xp command gives the one of Dofus (PlayerEntityMixin, ServerPlayerMixin). Nothing spends it either: the
+ * anvils and the enchanting tables can't be used. Its bar on the HUD gives way to the action points.
  */
 public final class VanillaExperience {
     private VanillaExperience() {

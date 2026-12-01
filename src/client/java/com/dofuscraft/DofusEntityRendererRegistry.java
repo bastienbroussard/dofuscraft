@@ -28,7 +28,7 @@ public class DofusEntityRendererRegistry {
         EntityRendererRegistry.register(RETREAT_ARROW, RetreatArrowEntityRenderer::new);
 
         // mobs, with their name and health above them
-        EntityRendererRegistry.register(PIWI, (context) -> new DofusMobRenderer<>(context, new PiwiEntityModel()));
+        PIWIS.values().forEach(piwi -> EntityRendererRegistry.register(piwi, (context) -> new DofusMobRenderer<>(context, new PiwiEntityModel())));
         EntityRendererRegistry.register(ROYAL_GOBBALL, (context) -> new DofusMobRenderer<>(context, new RoyalGobballEntityModel())
                 .withScale(ROYAL_GOBBALL_SCALE));
         EntityRendererRegistry.register(ROYAL_GOBBALL_ROCK, RoyalGobballRockEntityRenderer::new);

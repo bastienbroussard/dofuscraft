@@ -1,10 +1,15 @@
 package com.dofuscraft.spell;
 
+import com.dofuscraft.SmallTooltip;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
@@ -17,6 +22,13 @@ public final class SpellTooltip {
     public static Supplier<@Nullable Player> viewer = () -> null;
 
     private SpellTooltip() {
+    }
+
+    /** Under its name, smaller (see SmallTooltip). */
+    public static Optional<TooltipComponent> of(Spell spell, Spell.Rank rank) {
+        List<Component> lines = new ArrayList<>();
+        append(spell, rank, lines::add);
+        return Optional.of(new SmallTooltip(lines));
     }
 
     public static void append(Spell spell, Spell.Rank rank, Consumer<Component> tooltip) {

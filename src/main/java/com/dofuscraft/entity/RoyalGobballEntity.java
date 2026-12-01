@@ -53,11 +53,11 @@ public class RoyalGobballEntity extends DofusMobEntity implements GeoEntity {
      * up), and resisting all the elements, Neutral the most.
      */
     private static final List<MobGrade> GRADES = List.of(
-            new MobGrade(30, 610, 7, 120, 120, 120, 120, 120, 35, 20, 20, 25, 5),
-            new MobGrade(30, 690, 7, 120, 120, 120, 120, 120, 35, 20, 20, 25, 5),
-            new MobGrade(30, 760, 7, 120, 120, 120, 120, 120, 35, 20, 20, 25, 5),
-            new MobGrade(30, 830, 7, 120, 120, 120, 120, 120, 35, 20, 20, 25, 5),
-            new MobGrade(30, 900, 7, 120, 120, 120, 120, 120, 35, 20, 20, 25, 5));
+            new MobGrade(30, 8600, 610, 7, 120, 120, 120, 120, 120, 35, 20, 20, 25, 5),
+            new MobGrade(30, 10000, 690, 7, 120, 120, 120, 120, 120, 35, 20, 20, 25, 5),
+            new MobGrade(30, 12000, 760, 7, 120, 120, 120, 120, 120, 35, 20, 20, 25, 5),
+            new MobGrade(30, 15000, 830, 7, 120, 120, 120, 120, 120, 35, 20, 20, 25, 5),
+            new MobGrade(30, 17280, 900, 7, 120, 120, 120, 120, 120, 35, 20, 20, 25, 5));
 
     // charges the closest player within this distance (not in creative or spectator mode), until it is this far
     private static final int TARGET_RADIUS = 24;

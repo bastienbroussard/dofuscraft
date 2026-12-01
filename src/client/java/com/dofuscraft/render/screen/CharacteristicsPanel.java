@@ -2,13 +2,20 @@ package com.dofuscraft.render.screen;
 
 import com.dofuscraft.Characteristic;
 import com.dofuscraft.DofusCraft;
+import com.dofuscraft.PlayerLevel;
+import com.dofuscraft.network.BuyCharacteristicPayload;
+import com.mojang.blaze3d.platform.InputConstants;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
@@ -19,9 +26,11 @@ import java.util.List;
 import static com.dofuscraft.Characteristic.*;
 
 /**
- * The characteristics of the player, at the left of its inventory, laid out like the window of Dofus 3: the main ones
- * in a column of blocks (its health points with its vitality, the four elements, wisdom), the others beside it, and the
- * fixed damage below. With the colors and the icons of Dofus 3 (Standard theme). Hovering one gives its name.
+ * The characteristics of the player, at the left of its inventory, laid out like the window of Dofus 3: its level and
+ * its experience on top, the main characteristics in a column of blocks (its health points with its vitality, the four
+ * elements, wisdom) with a "+" to spend its capital on each, the others beside them with its capital, and below a
+ * table of the damage and the resistances of each element. With the colors and the icons of Dofus 3 (Standard theme),
+ * in the small text of the tooltips but for the title, the characteristics at 0 darker. Hovering one gives its name.
  */
 public final class CharacteristicsPanel {
     public static final int WIDTH = 140;
@@ -34,29 +43,58 @@ public final class CharacteristicsPanel {
     private static final int BACKGROUND = 0xF71B1D32;
     private static final int BORDER = 0xFF0C0D18;
     private static final int BLOCK = 0xE53D405C;
+    private static final int BUTTON_HOVER = 0xFF6A6E99;
     private static final int SEPARATOR = 0x26FFFFFF;
     private static final int TITLE = 0xFFFFFFFF;
     private static final int LABEL = 0xFFB6B3E5;
     private static final int VALUE = 0xFFFFFFFF;
+    private static final int ZERO = 0xFF77759A;
+    // the color of the experience gauge, and of the capital to spend (highlight_primary100)
+    private static final int HIGHLIGHT = 0xFFF0FF4F;
 
-    // the title and the level, then a line
+    // the title and the level, then the experience, in a gauge of 10 sections like in Dofus 3
     private static final int HEADER_Y = 6;
-    private static final int HEADER_LINE_Y = 18;
-    // the main characteristics in their column of blocks, the others beside them
+    private static final int EXPERIENCE_Y = 17;
+    private static final int EXPERIENCE_HEIGHT = 2;
+    private static final int EXPERIENCE_SECTIONS = 10;
+    // the main characteristics in their column of blocks, a button to buy each at their right, the others beside them
+    // and the capital below the others
     private static final Characteristic[] MAIN = {VITALITY, STRENGTH, INTELLIGENCE, CHANCE, AGILITY, WISDOM};
     private static final Characteristic[] OTHERS = {ACTION_POINTS, CRITICAL, POWER, SUMMON};
     private static final int BLOCKS_Y = 21;
     private static final int BLOCKS_WIDTH = 40;
     private static final int ROW = 11;
-    private static final int OTHERS_X = PADDING + BLOCKS_WIDTH + 6;
-    // the fixed damage, one row each
-    private static final Characteristic[] DAMAGE = {NEUTRAL_DAMAGE, EARTH_DAMAGE, FIRE_DAMAGE, WATER_DAMAGE, AIR_DAMAGE, CRITICAL_DAMAGE};
-    private static final int DAMAGE_TITLE_Y = BLOCKS_Y + 6 * ROW + 4;
-    private static final int DAMAGE_LINE_Y = DAMAGE_TITLE_Y + 10;
-    private static final int DAMAGE_Y = DAMAGE_LINE_Y + 3;
-    private static final int DAMAGE_ROW = 10;
+    private static final int BUTTON = 7;
+    private static final int BUTTON_X = PADDING + BLOCKS_WIDTH + 1;
+    private static final int OTHERS_X = BUTTON_X + BUTTON + 2;
+    private static final int CAPITAL_ROW = 5;
+    // a row per element (and the critical hits), with like in Dofus a column for its fixed damage, one for its fixed
+    // resistance, one for its resistance in percent: none for the critical hits
+    private static final Characteristic[][] TABLE = {
+            {NEUTRAL_DAMAGE, NEUTRAL_FIXED_RESISTANCE, NEUTRAL_RESISTANCE},
+            {EARTH_DAMAGE, EARTH_FIXED_RESISTANCE, EARTH_RESISTANCE},
+            {FIRE_DAMAGE, FIRE_FIXED_RESISTANCE, FIRE_RESISTANCE},
+            {WATER_DAMAGE, WATER_FIXED_RESISTANCE, WATER_RESISTANCE},
+            {AIR_DAMAGE, AIR_FIXED_RESISTANCE, AIR_RESISTANCE},
+            {CRITICAL_DAMAGE, CRITICAL_RESISTANCE, null},
+    };
+    private static final String[] COLUMNS = {"damage", "resistance", "percent_resistance"};
+    // the middle of each column from the left of the window, their names and values centered on it
+    private static final int[] COLUMN_X = {69, 95, 121};
+    private static final int COLUMN_WIDTH = 26;
+    private static final int TABLE_HEADER_Y = BLOCKS_Y + 6 * ROW + 4;
+    private static final int TABLE_LINE_Y = TABLE_HEADER_Y + 10;
+    private static final int TABLE_Y = TABLE_LINE_Y + 3;
+    private static final int TABLE_ROW = 10;
+    // points bought by a click with shift
+    private static final int SHIFT_POINTS = 10;
 
     private CharacteristicsPanel() {
+    }
+
+    /** Its left, at the left of a screen starting there: negative when there is no room for it. */
+    private static int left(int screenLeft) {
+        return screenLeft - GAP - WIDTH;
     }
 
     /**
@@ -64,7 +102,7 @@ public final class CharacteristicsPanel {
      * the tooltip of what the mouse is on.
      */
     public static void draw(GuiGraphicsExtractor graphics, Player player, int screenLeft, int top, int height, int mouseX, int mouseY) {
-        int left = screenLeft - GAP - WIDTH;
+        int left = left(screenLeft);
         if (left < 0) {
             return;
         }
@@ -75,49 +113,145 @@ public final class CharacteristicsPanel {
         graphics.fill(left + 1, top + 1, left + WIDTH - 1, top + height - 1, BACKGROUND);
 
         graphics.text(font, Component.translatable("dofuscraft.characteristics.title"), left + PADDING, top + HEADER_Y, TITLE, false);
-        Component level = Component.translatable("dofuscraft.characteristics.level", player.experienceLevel);
+        Component level = Component.translatable("dofuscraft.characteristics.level", PlayerLevel.getLevel(player));
         graphics.text(font, level, left + WIDTH - PADDING - font.width(level), top + HEADER_Y, LABEL, false);
-        line(graphics, left, top + HEADER_LINE_Y);
+        @Nullable List<FormattedCharSequence> tooltip = experience(graphics, player, left, top, mouseX, mouseY);
 
-        @Nullable Characteristic hovered = null;
+        int capital = PlayerLevel.capital(player);
         graphics.fill(left + PADDING, top + BLOCKS_Y, left + PADDING + BLOCKS_WIDTH, top + BLOCKS_Y + MAIN.length * ROW, BLOCK);
         for (int row = 0; row < MAIN.length; row++) {
+            Characteristic characteristic = MAIN[row];
             int y = top + BLOCKS_Y + row * ROW + 1;
-            icon(graphics, MAIN[row], left + PADDING + 2, y);
+            icon(graphics, characteristic, left + PADDING + 2, y);
             // like in Dofus, the heart shows the health points, the vitality included
-            int value = MAIN[row] == VITALITY ? Mth.ceil(player.getMaxHealth()) : MAIN[row].getValue(player);
-            graphics.text(font, String.valueOf(value), left + PADDING + ICON + 5, y + 1, VALUE, false);
+            int value = characteristic == VITALITY ? Mth.ceil(player.getMaxHealth()) : characteristic.getValue(player);
+            SmallText.draw(graphics, font, String.valueOf(value), left + PADDING + ICON + 5, y + 1, valueColor(value));
             if (inside(mouseX, mouseY, left + PADDING, y - 1, BLOCKS_WIDTH, ROW)) {
-                hovered = MAIN[row];
+                tooltip = tooltip(characteristic, player);
+            }
+            if (canBuy(player, characteristic, capital)) {
+                int x = left + BUTTON_X;
+                boolean hovered = inside(mouseX, mouseY, x, y + 1, BUTTON, BUTTON);
+                graphics.fill(x, y + 1, x + BUTTON, y + 1 + BUTTON, hovered ? BUTTON_HOVER : BLOCK);
+                graphics.fill(x + 1, y + 4, x + BUTTON - 1, y + 5, VALUE);
+                graphics.fill(x + 3, y + 2, x + 4, y + BUTTON, VALUE);
+                if (hovered) {
+                    tooltip = buyTooltip(player, characteristic);
+                }
             }
         }
         for (int row = 0; row < OTHERS.length; row++) {
             int y = top + BLOCKS_Y + row * ROW + 1;
-            hovered = row(graphics, font, player, OTHERS[row], left + OTHERS_X, left + WIDTH - PADDING, y, ROW, mouseX, mouseY, hovered);
+            if (row(graphics, font, player, OTHERS[row], left + OTHERS_X, left + WIDTH - PADDING, y, ROW, mouseX, mouseY)) {
+                tooltip = tooltip(OTHERS[row], player);
+            }
+        }
+        int capitalY = top + BLOCKS_Y + CAPITAL_ROW * ROW + 1;
+        SmallText.draw(graphics, font, Component.translatable("dofuscraft.characteristics.capital"), left + OTHERS_X + ICON + 3,
+                capitalY + 1, LABEL, false);
+        SmallText.drawRight(graphics, font, String.valueOf(capital), left + WIDTH - PADDING, capitalY + 1, capital > 0 ? HIGHLIGHT : ZERO);
+        if (inside(mouseX, mouseY, left + OTHERS_X, capitalY - 1, WIDTH - PADDING - OTHERS_X, ROW)) {
+            tooltip = List.of(Component.translatable("dofuscraft.characteristics.capital.tooltip").getVisualOrderText(),
+                    Component.translatable("dofuscraft.characteristics.capital.per_level").withStyle(ChatFormatting.GRAY).getVisualOrderText());
         }
 
-        graphics.text(font, Component.translatable("dofuscraft.characteristics.damage").withStyle(ChatFormatting.BOLD),
-                left + PADDING, top + DAMAGE_TITLE_Y, LABEL, false);
-        line(graphics, left, top + DAMAGE_LINE_Y);
-        for (int row = 0; row < DAMAGE.length; row++) {
-            int y = top + DAMAGE_Y + row * DAMAGE_ROW;
-            hovered = row(graphics, font, player, DAMAGE[row], left + PADDING, left + WIDTH - PADDING, y, DAMAGE_ROW, mouseX, mouseY, hovered);
+        for (int column = 0; column < COLUMNS.length; column++) {
+            SmallText.drawCentered(graphics, font, Component.translatable("dofuscraft.characteristics.column." + COLUMNS[column]).getString(),
+                    left + COLUMN_X[column], top + TABLE_HEADER_Y, LABEL);
+        }
+        line(graphics, left, top + TABLE_LINE_Y);
+        for (int row = 0; row < TABLE.length; row++) {
+            int y = top + TABLE_Y + row * TABLE_ROW;
+            Characteristic damage = TABLE[row][0];
+            icon(graphics, damage, left + PADDING, y);
+            SmallText.draw(graphics, font, shortName(damage), left + PADDING + ICON + 3, y + 1, LABEL, false);
+            for (int column = 0; column < COLUMNS.length; column++) {
+                @Nullable Characteristic characteristic = TABLE[row][column];
+                int x = left + COLUMN_X[column];
+                if (characteristic == null) {
+                    SmallText.drawCentered(graphics, font, "-", x, y + 1, ZERO);
+                    continue;
+                }
+                int value = characteristic.getValue(player);
+                SmallText.drawCentered(graphics, font, String.valueOf(value), x, y + 1, valueColor(value));
+                if (inside(mouseX, mouseY, x - COLUMN_WIDTH / 2, y - 1, COLUMN_WIDTH, TABLE_ROW)) {
+                    tooltip = tooltip(characteristic, player);
+                }
+            }
         }
 
-        if (hovered != null) {
-            graphics.setTooltipForNextFrame(tooltip(hovered, player), mouseX, mouseY);
+        if (tooltip != null) {
+            graphics.setTooltipForNextFrame(tooltip, mouseX, mouseY);
         }
     }
 
-    /** An icon, a name and a value at the right: the one hovered if the mouse is on it. */
-    private static @Nullable Characteristic row(GuiGraphicsExtractor graphics, Font font, Player player, Characteristic characteristic,
-                                                int x, int right, int y, int height, int mouseX, int mouseY,
-                                                @Nullable Characteristic hovered) {
+    /**
+     * A click on it: on a "+", buys a point of its characteristic with the capital of the player (10 with shift).
+     * Whether it was on the panel, so that the screen doesn't take it as a click outside (dropping what is held).
+     */
+    public static boolean mouseClicked(Player player, int screenLeft, int top, int height, MouseButtonEvent event) {
+        int left = left(screenLeft);
+        if (left < 0 || !inside(event.x(), event.y(), left, top, WIDTH, height)) {
+            return false;
+        }
+        // the left button is 1 since Minecraft uses SDL (0 with GLFW)
+        if (event.button() != InputConstants.MOUSE_BUTTON_LEFT) {
+            return true;
+        }
+        int capital = PlayerLevel.capital(player);
+        for (int row = 0; row < MAIN.length; row++) {
+            int y = top + BLOCKS_Y + row * ROW + 1;
+            if (canBuy(player, MAIN[row], capital) && inside(event.x(), event.y(), left + BUTTON_X, y + 1, BUTTON, BUTTON)) {
+                ClientPlayNetworking.send(new BuyCharacteristicPayload(MAIN[row].getName(), event.hasShiftDown() ? SHIFT_POINTS : 1));
+                Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1));
+            }
+        }
+        return true;
+    }
+
+    /** The gauge of its experience: its tooltip, if the mouse is on it. */
+    private static @Nullable List<FormattedCharSequence> experience(GuiGraphicsExtractor graphics, Player player, int left, int top,
+                                                                   int mouseX, int mouseY) {
+        int x = left + PADDING;
+        int width = WIDTH - 2 * PADDING;
+        int y = top + EXPERIENCE_Y;
+        int level = PlayerLevel.getLevel(player);
+        float progress = level >= PlayerLevel.MAX_LEVEL ? 1 : PlayerLevel.progress(player);
+        graphics.fill(x, y, x + width, y + EXPERIENCE_HEIGHT, SEPARATOR);
+        graphics.fill(x, y, x + Math.round(width * progress), y + EXPERIENCE_HEIGHT, HIGHLIGHT);
+        for (int section = 1; section < EXPERIENCE_SECTIONS; section++) {
+            int cut = x + Math.round(width * section / (float) EXPERIENCE_SECTIONS);
+            graphics.fill(cut, y, cut + 1, y + EXPERIENCE_HEIGHT, BACKGROUND);
+        }
+        if (!inside(mouseX, mouseY, x, y - 2, width, EXPERIENCE_HEIGHT + 4)) {
+            return null;
+        }
+        String experience = PlayerLevel.format(PlayerLevel.getExperience(player));
+        Component text = level >= PlayerLevel.MAX_LEVEL
+                ? Component.translatable("dofuscraft.characteristics.experience.max", experience)
+                : Component.translatable("dofuscraft.characteristics.experience", experience,
+                PlayerLevel.format(PlayerLevel.experienceFor(level + 1)));
+        return List.of(text.getVisualOrderText());
+    }
+
+    /** Whether its "+" is there: the capital pays a point of it. */
+    private static boolean canBuy(Player player, Characteristic characteristic, int capital) {
+        return capital >= PlayerLevel.cost(characteristic, PlayerLevel.getBase(player, characteristic));
+    }
+
+    /** An icon, a name and a value at the right: whether the mouse is on it. */
+    private static boolean row(GuiGraphicsExtractor graphics, Font font, Player player, Characteristic characteristic,
+                               int x, int right, int y, int height, int mouseX, int mouseY) {
         icon(graphics, characteristic, x, y);
-        graphics.text(font, shortName(characteristic), x + ICON + 3, y + 1, LABEL, false);
-        String value = String.valueOf(characteristic.getValue(player));
-        graphics.text(font, value, right - font.width(value), y + 1, VALUE, false);
-        return inside(mouseX, mouseY, x, y - 1, right - x, height) ? characteristic : hovered;
+        SmallText.draw(graphics, font, shortName(characteristic), x + ICON + 3, y + 1, LABEL, false);
+        int value = characteristic.getValue(player);
+        SmallText.drawRight(graphics, font, String.valueOf(value), right, y + 1, valueColor(value));
+        return inside(mouseX, mouseY, x, y - 1, right - x, height);
+    }
+
+    /** Like in Dofus, darker when the player has none of it. */
+    private static int valueColor(int value) {
+        return value == 0 ? ZERO : VALUE;
     }
 
     private static void icon(GuiGraphicsExtractor graphics, Characteristic characteristic, int x, int y) {
@@ -162,11 +296,21 @@ public final class CharacteristicsPanel {
         return List.of(health.getVisualOrderText(), vitality.getVisualOrderText());
     }
 
+    /** The name of the "+" of a characteristic, what it costs, and with shift. */
+    private static List<FormattedCharSequence> buyTooltip(Player player, Characteristic characteristic) {
+        int cost = PlayerLevel.cost(characteristic, PlayerLevel.getBase(player, characteristic));
+        return List.of(
+                Component.translatable("dofuscraft.characteristics.buy", Component.translatable(characteristic.getTranslationKey()))
+                        .withStyle(characteristic.getColor()).getVisualOrderText(),
+                Component.translatable("dofuscraft.characteristics.buy.cost", cost).withStyle(ChatFormatting.GRAY).getVisualOrderText(),
+                Component.translatable("dofuscraft.characteristics.buy.more").withStyle(ChatFormatting.DARK_GRAY).getVisualOrderText());
+    }
+
     private static void line(GuiGraphicsExtractor graphics, int left, int y) {
         graphics.fill(left + PADDING - 1, y, left + WIDTH - PADDING + 1, y + 1, SEPARATOR);
     }
 
-    private static boolean inside(int mouseX, int mouseY, int x, int y, int width, int height) {
+    private static boolean inside(double mouseX, double mouseY, int x, int y, int width, int height) {
         return mouseX >= x && mouseX < x + width && mouseY >= y && mouseY < y + height;
     }
 }

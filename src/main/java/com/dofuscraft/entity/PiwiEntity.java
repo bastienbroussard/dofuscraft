@@ -22,24 +22,52 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
+/**
+ * A piwi of Dofus: like in Dofus, each color is a mob of its own (dofuscraft:red_piwi...), with its texture, its name
+ * ("Piou Rouge") and the feather it drops (its loot table), to make the items of the set of its color.
+ */
 public class PiwiEntity extends DofusMobEntity implements GeoEntity {
+
     private static final RawAnimation IDLE_ANIM = RawAnimation.begin().thenLoop("animation.model.idle");
     private static final RawAnimation WALK_ANIM = RawAnimation.begin().thenLoop("animation.model.walk");
     private static final RawAnimation RUN_ANIM = RawAnimation.begin().thenLoop("animation.model.run");
     private static final RawAnimation PECK_ANIM = RawAnimation.begin().thenPlay("animation.model.peck");
     private static final RawAnimation ATTACK_ANIM = RawAnimation.begin().thenPlay("animation.model.attack");
 
+    // by grade, before the grades made from them
+    private static final int[] EXPERIENCE = {1342, 1488, 1638, 1792, 1950};
+    private static final int[] HEALTH = {49, 56, 64, 72, 81};
+
+    /**
+     * The piwis of Dofus 3 (monsters 489 to 493 and 236): level 11 to 15, the same in every color but for their
+     * resistances, to the element of their color (25 % to 33 %), or to its two elements (13 % to 17 %).
+     */
+    private static final Map<String, List<MobGrade>> GRADES = Map.of(
+            "red", grades(false, true, false, false),
+            "blue", grades(false, false, true, false),
+            "purple", grades(false, true, true, false),
+            "pink", grades(true, false, false, true),
+            "yellow", grades(false, false, false, true),
+            "green", grades(true, false, false, false));
+
     private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
 
     private boolean isPecking = false;
+    private final String color;
 
-    public PiwiEntity(EntityType<PiwiEntity> entityType, Level world) {
+    public PiwiEntity(EntityType<PiwiEntity> entityType, Level world, String color) {
         super(entityType, world);
+        this.color = color;
     }
 
     @Override
@@ -73,12 +101,36 @@ public class PiwiEntity extends DofusMobEntity implements GeoEntity {
         );
     }
 
-    @Override
-    public void tick() {
-        super.tick();
+    /** One of DofusItemRegistry.PIWI_COLORS. */
+    public String getColor() {
+        return this.color;
+    }
 
-        this.setCustomName(Component.nullToEmpty(this.getEntityData().get(STATE).toString().toLowerCase()));
-        this.setCustomNameVisible(true);
+    @Override
+    public String getTextureVariant() {
+        return this.color;
+    }
+
+    public static AttributeSupplier.Builder createPiwiAttributes() {
+        return createDofusMobAttributes().add(Attributes.MAX_HEALTH, HEALTH[0]);
+    }
+
+    private static List<MobGrade> grades(boolean earth, boolean fire, boolean water, boolean air) {
+        boolean single = (earth ? 1 : 0) + (fire ? 1 : 0) + (water ? 1 : 0) + (air ? 1 : 0) == 1;
+        List<MobGrade> grades = new ArrayList<>();
+        for (int grade = 0; grade < EXPERIENCE.length; grade++) {
+            int characteristic = 44 + 4 * grade;
+            int resistance = single ? 25 + 2 * grade : 13 + grade;
+            grades.add(new MobGrade(11 + grade, EXPERIENCE[grade], HEALTH[grade], 3,
+                    characteristic, characteristic, characteristic, characteristic, 33 + 3 * grade,
+                    0, earth ? resistance : 0, fire ? resistance : 0, water ? resistance : 0, air ? resistance : 0));
+        }
+        return List.copyOf(grades);
+    }
+
+    @Override
+    protected List<MobGrade> getGrades() {
+        return GRADES.get(this.color);
     }
 
     /* @Override

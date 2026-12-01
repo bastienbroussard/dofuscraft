@@ -1,5 +1,6 @@
 package com.dofuscraft;
 
+import com.dofuscraft.SmallTooltip;
 import com.dofuscraft.entity.TelegraphEntity;
 import com.dofuscraft.particle.ShockwaveParticle;
 import com.dofuscraft.particle.ShockwaveParticleEffect;
@@ -14,6 +15,9 @@ import com.dofuscraft.render.entity.MobLabels;
 import com.dofuscraft.render.hud.ActionPointsHud;
 import com.dofuscraft.render.hud.HealthHud;
 import com.dofuscraft.render.item.BowSpellItemRendering;
+import com.dofuscraft.mixin.client.ContainerScreenAccessor;
+import com.dofuscraft.render.screen.CharacteristicsPanel;
+import com.dofuscraft.render.screen.ClientSmallTooltip;
 import com.dofuscraft.spell.SpellTooltip;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.fabricmc.api.ClientModInitializer;
@@ -22,12 +26,16 @@ import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.particle.v1.ParticleGroupRegistry;
 import net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.ClientTooltipComponentCallback;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents;
 import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.Identifier;
@@ -68,8 +76,20 @@ public class DofusCraftClient implements ClientModInitializer {
 		ClientTickEvents.END_CLIENT_TICK.register(DofusCraftClient::updateSpellTelegraph);
 		LevelRenderEvents.COLLECT_SUBMITS.register(DofusCraftClient::renderSpellTelegraph);
 
-		// the damage of the spells in their tooltips, with the characteristics of the player reading them
+		// the tooltips of the Dofus items, smaller under their name, the damage of the spells with the characteristics of the
+		// player reading them
+		ClientTooltipComponentCallback.EVENT.register(data -> data instanceof SmallTooltip tooltip ? new ClientSmallTooltip(tooltip) : null);
 		SpellTooltip.viewer = () -> Minecraft.getInstance().player;
+		// the "+" of the characteristics panel at the left of the inventory, and no item dropped by a click on it
+		ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
+			if (screen instanceof InventoryScreen) {
+				ScreenMouseEvents.allowMouseClick(screen).register((current, event) -> {
+					ContainerScreenAccessor container = (ContainerScreenAccessor) current;
+					return client.player == null || !CharacteristicsPanel.mouseClicked(client.player, container.dofuscraft$getLeftPos(),
+							container.dofuscraft$getTopPos(), container.dofuscraft$getImageHeight(), event);
+				});
+			}
+		});
 
 		// the action points, in place of the experience bar
 		ActionPointsHud.register();

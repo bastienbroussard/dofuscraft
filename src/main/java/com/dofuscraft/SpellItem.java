@@ -4,20 +4,19 @@ import com.dofuscraft.entity.spell.HandEntity;
 import com.dofuscraft.registry.DofusEntityRegistry;
 import com.dofuscraft.registry.DofusSoundEventRegistry;
 import com.dofuscraft.spell.ActionPoints;
-import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.component.TooltipDisplay;
+import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 
-import java.util.function.Consumer;
+import java.util.List;
+import java.util.Optional;
 
 /** A spell cast where the player looks, for action points. */
 public class SpellItem extends Item {
@@ -53,7 +52,7 @@ public class SpellItem extends Item {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display, Consumer<Component> builder, TooltipFlag flag) {
-        builder.accept(ActionPoints.costTooltip(this.actionPoints));
+    public Optional<TooltipComponent> getTooltipImage(ItemStack stack) {
+        return Optional.of(new SmallTooltip(List.of(ActionPoints.costTooltip(this.actionPoints))));
     }
 }

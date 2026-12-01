@@ -39,6 +39,17 @@ loom {
 	}
 }
 
+// client game tests (src/gametest): ./gradlew runClientGameTest opens a game, plays them in a new world, and closes it
+fabricApi {
+	configureTests {
+		createSourceSet = true
+		modId = "dofuscraft-test"
+		enableGameTests = false
+		enableClientGameTests = true
+		username = "Player"
+	}
+}
+
 dependencies {
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
 	implementation "net.fabricmc:fabric-loader:${project.loader_version}"

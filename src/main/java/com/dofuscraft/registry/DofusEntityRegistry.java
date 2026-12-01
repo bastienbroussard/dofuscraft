@@ -19,12 +19,23 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 
+import java.util.LinkedHashMap;
+import java.util.Map;
+
 public class DofusEntityRegistry {
     // misc
     public static final EntityType<TelegraphEntity> TELEGRAPH = register("telegraph", 1, 1, TelegraphEntity::new, MobCategory.MISC);
 
     // mobs
-    public static final EntityType<PiwiEntity> PIWI = register("piwi", 0.75f, 0.75f, PiwiEntity::new, MobCategory.CREATURE);
+    // a piwi per color, like in Dofus: dofuscraft:red_piwi...
+    public static final Map<String, EntityType<PiwiEntity>> PIWIS = new LinkedHashMap<>();
+
+    static {
+        for (String color : DofusItemRegistry.PIWI_COLORS) {
+            PIWIS.put(color, register(color + "_piwi", 0.75f, 0.75f, (type, world) -> new PiwiEntity(type, world, color), MobCategory.CREATURE));
+        }
+    }
+
     public static final EntityType<GobballEntity> GOBBALL = register("gobball", 0.9f, 1f, GobballEntity::new, MobCategory.MONSTER);
     // its model is drawn 1.25 times bigger: about 2 blocks wide and 2.4 tall without the horns and the crown
     public static final EntityType<RoyalGobballEntity> ROYAL_GOBBALL = register("royal_gobball", 2f, 2.4f, RoyalGobballEntity::new, MobCategory.MONSTER);
@@ -63,7 +74,7 @@ public class DofusEntityRegistry {
      * Called by the common initializer: attributes must also exist on a dedicated server.
      */
     public static void registerAttributes() {
-        FabricDefaultAttributeRegistry.register(PIWI, PiwiEntity.createMobAttributes());
+        PIWIS.values().forEach(piwi -> FabricDefaultAttributeRegistry.register(piwi, PiwiEntity.createPiwiAttributes()));
         FabricDefaultAttributeRegistry.register(ROYAL_GOBBALL, RoyalGobballEntity.createRoyalGobballAttributes());
         FabricDefaultAttributeRegistry.register(GOBBALL, GobballEntity.createGobballAttributes());
     }

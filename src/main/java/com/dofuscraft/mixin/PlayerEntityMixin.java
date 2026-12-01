@@ -2,9 +2,11 @@ package com.dofuscraft.mixin;
 
 import com.dofuscraft.Characteristic;
 import com.dofuscraft.DofusEquipment;
+import com.dofuscraft.PlayerLevel;
 import com.dofuscraft.entity.DofusMobEntity;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -39,6 +41,29 @@ public abstract class PlayerEntityMixin {
                 }
             });
         }
+    }
+
+    // the experience of Minecraft is the one of Dofus: what still gives it (the /xp command, the orbs being gone) gives
+    // the one of Dofus, and the experience to the next level is the one of Dofus (for /xp query), see PlayerLevel
+    @Inject(method = "giveExperiencePoints", at = @At("HEAD"), cancellable = true)
+    private void dofuscraft$giveDofusExperience(int experience, CallbackInfo callback) {
+        if ((Object) this instanceof ServerPlayer player) {
+            PlayerLevel.addExperience(player, experience);
+        }
+        callback.cancel();
+    }
+
+    @Inject(method = "giveExperienceLevels", at = @At("HEAD"), cancellable = true)
+    private void dofuscraft$giveDofusLevels(int levels, CallbackInfo callback) {
+        if ((Object) this instanceof ServerPlayer player) {
+            PlayerLevel.addLevels(player, levels);
+        }
+        callback.cancel();
+    }
+
+    @Inject(method = "getXpNeededForNextLevel", at = @At("HEAD"), cancellable = true)
+    private void dofuscraft$dofusExperienceNeeded(CallbackInfoReturnable<Integer> callback) {
+        callback.setReturnValue(Math.clamp(PlayerLevel.neededForNextLevel((Player) (Object) this), 1, Integer.MAX_VALUE));
     }
 
     // a critical hit with a weapon (falling on the mob): the 1.5 times damage are dealt right after this check

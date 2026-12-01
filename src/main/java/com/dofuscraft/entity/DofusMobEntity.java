@@ -1,6 +1,7 @@
 package com.dofuscraft.entity;
 
 import com.dofuscraft.Characteristic;
+import com.dofuscraft.PlayerLevel;
 import com.dofuscraft.entity.ai.DofusEntityBrain;
 import com.dofuscraft.entity.ai.EntityEvent;
 import com.dofuscraft.entity.ai.EntityState;
@@ -11,6 +12,7 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntitySelector;
@@ -32,7 +34,7 @@ import java.util.function.Consumer;
  * A mob of Dofus: its AI is a brain going from a behavior to the next (see DofusEntityBrain), and it has the
  * characteristics of Dofus (see Characteristic) and action points to cast its spells. A monster of Dofus gets one of
  * its grades at random when it appears ({@link #getGrades}, or {grade:3} when summoned): its level, shown above it,
- * its health, characteristics and resistances.
+ * its health, characteristics and resistances, and the experience it gives when killed.
  */
 public abstract class DofusMobEntity extends PathfinderMob {
     public static final EntityDataAccessor<EntityState> STATE;
@@ -67,6 +69,12 @@ public abstract class DofusMobEntity extends PathfinderMob {
     /** The grades it can have, as in Dofus: none for a mob that isn't a monster of Dofus. */
     protected List<MobGrade> getGrades() {
         return List.of();
+    }
+
+    /** A variant of its texture for the clients, e.g. the color of a piwi, or null. */
+    @Nullable
+    public String getTextureVariant() {
+        return null;
     }
 
     /** The level of its grade, 0 without one. */
@@ -196,6 +204,25 @@ public abstract class DofusMobEntity extends PathfinderMob {
     /** The damage it takes next, during this tick, is a critical hit: shown as such to the players around. */
     public void markCriticalHit() {
         this.criticalHitTime = this.level().getGameTime();
+    }
+
+    /**
+     * Like in Dofus, the experience of its grade goes to the player who won the fight: for now the one who killed it,
+     * alone (see PlayerLevel).
+     */
+    @Override
+    public void die(DamageSource source) {
+        boolean dying = !this.isRemoved() && !this.dead;
+        super.die(source);
+        if (!dying || this.grade == 0 || !(this.level() instanceof ServerLevel)) {
+            return;
+        }
+        ServerPlayer player = source.getEntity() instanceof ServerPlayer killer ? killer
+                : this.getKillCredit() instanceof ServerPlayer credited ? credited : null;
+        if (player != null) {
+            MobGrade grade = this.getGrades().get(this.grade - 1);
+            PlayerLevel.winFight(player, grade.level(), grade.experience());
+        }
     }
 
     @Override

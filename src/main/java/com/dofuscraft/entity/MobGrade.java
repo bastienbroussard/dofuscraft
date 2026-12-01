@@ -8,11 +8,11 @@ import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 
 /**
- * A grade of a monster of Dofus: its level, health, action points, characteristics and resistances in percent, from
- * the data of Dofus 3 (its fixed resistances are none for the gobballs, left at 0). A Dofus mob gets one at random when
+ * A grade of a monster of Dofus: its level, the experience it gives (see PlayerLevel), its health, action points,
+ * characteristics and resistances in percent, from the data of Dofus 3 (its fixed resistances are none for the gobballs, left at 0). A Dofus mob gets one at random when
  * it appears, see DofusMobEntity.
  */
-public record MobGrade(int level, int health, int actionPoints, int strength, int intelligence, int chance, int agility, int wisdom,
+public record MobGrade(int level, int experience, int health, int actionPoints, int strength, int intelligence, int chance, int agility, int wisdom,
                        int neutralResistance, int earthResistance, int fireResistance, int waterResistance, int airResistance) {
     /** Sets the base values of the attributes of a mob to it. */
     void apply(LivingEntity mob) {

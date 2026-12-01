@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "dofuscraft-test",
+  "version": "1.0.0",
+  "name": "Dofuscraft tests",
+  "environment": "client",
+  "entrypoints": {
+    "fabric-client-gametest": [
+      "com.dofuscraft.test.CharacteristicsPanelTest"
+    ]
+  },
+  "depends": {
+    "dofuscraft": "*"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "group": "pink_piwi_set",
+  "pattern": [
+    "   ",
+    "F F",
+    "F F"
+  ],
+  "key": {
+    "F": "dofuscraft:pink_piwi_feather"
+  },
+  "result": {
+    "id": "dofuscraft:pink_piwi_sandals"
+  }
+}

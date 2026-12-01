@@ -55,7 +55,19 @@ public class DofusEquipmentSlot extends Slot {
     public boolean mayPlace(ItemStack stack) {
         var item = stack.getItem();
         if (item instanceof DofusEquipmentItem dofusEquipmentItem) {
-            return dofusEquipmentItem.getType() == this.slotType;
+            if (dofusEquipmentItem.getType() != this.slotType) {
+                return false;
+            }
+            // like in Dofus, only from its level
+            if (PlayerLevel.getLevel(this.owner) < dofusEquipmentItem.getLevel()) {
+                return false;
+            }
+            // like in Dofus, an item of a set can't be worn twice: not the same ring on both hands
+            if (dofusEquipmentItem.getItemSet() != null && this.slotType == DofusEquipmentType.RING) {
+                int otherRing = this.getContainerSlot() == DofusEquipment.SECOND_RING ? DofusEquipmentType.RING.getId() : DofusEquipment.SECOND_RING;
+                return DofusEquipment.get(this.owner, otherRing).getItem() != item;
+            }
+            return true;
         }
         else {
             return false;

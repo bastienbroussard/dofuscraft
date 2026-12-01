@@ -12,8 +12,8 @@ import org.jetbrains.annotations.Nullable;
 /**
  * The damage of the spells, like in Dofus: the value rolled for the spell, increased by the characteristic of its
  * element and the power of the caster in percent, plus its fixed damage of the element (and its critical damage on a
- * critical hit); then the target takes its resistances to the element off it, its fixed resistance first, then its
- * resistance in percent (both take more off when negative). Never below 0, rounded down once, at the end.
+ * critical hit); then the target takes its resistances to the element off it, its fixed resistance first (and its
+ * critical resistance on a critical hit), then its resistance in percent (all take more off when negative). Never below 0, rounded down once, at the end.
  */
 public final class SpellDamage {
     private SpellDamage() {
@@ -37,7 +37,8 @@ public final class SpellDamage {
         int base = critical
                 ? random.nextIntBetweenInclusive(rank.minCriticalDamage(), rank.maxCriticalDamage())
                 : random.nextIntBetweenInclusive(rank.minDamage(), rank.maxDamage());
-        int fixedResistance = element.getFixedResistance().getValue(target);
+        int fixedResistance = element.getFixedResistance().getValue(target)
+                + (critical ? Characteristic.CRITICAL_RESISTANCE.getValue(target) : 0);
         float resistance = Math.min(100, element.getResistance().getValue(target));
         float afterFixed = Math.max(0, rawDamage(caster, element, base, critical) - fixedResistance);
         int damage = Mth.floor(afterFixed * (1 - resistance / 100));

@@ -68,12 +68,12 @@ public final class DofusEquipment {
 
     /**
      * Rolls the effects of what the entity wears that has none yet, on the server: put on before they were rolled
-     * there (their roll was only done by the client before).
+     * there (their roll was only done by the client before), or whose effects changed since.
      */
     public static void rollWorn(LivingEntity entity) {
         List<ItemStack> worn = entity.getAttached(ATTACHMENT);
         if (worn == null || entity.level().isClientSide()
-                || worn.stream().noneMatch(stack -> stack.getItem() instanceof DofusEquipmentItem && DofusEquipmentItem.getRolledEffects(stack) == null)) {
+                || worn.stream().noneMatch(stack -> stack.getItem() instanceof DofusEquipmentItem item && !item.isRolled(stack))) {
             return;
         }
         List<ItemStack> rolled = new ArrayList<>();

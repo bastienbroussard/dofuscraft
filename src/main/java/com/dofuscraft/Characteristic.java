@@ -41,7 +41,14 @@ public enum Characteristic {
     EARTH_FIXED_RESISTANCE("earth_fixed_resistance"),
     FIRE_FIXED_RESISTANCE("fire_fixed_resistance"),
     WATER_FIXED_RESISTANCE("water_fixed_resistance"),
-    AIR_FIXED_RESISTANCE("air_fixed_resistance");
+    AIR_FIXED_RESISTANCE("air_fixed_resistance"),
+    // taken off the damage of the critical hits, with the fixed resistance of their element
+    CRITICAL_RESISTANCE("critical_resistance"),
+    // given by equipment, without effect for now
+    RANGE("range"),
+    INITIATIVE("initiative"),
+    DODGE("dodge"),
+    HEALS("heals");
 
     private final String name;
     private final double defaultValue;
@@ -66,6 +73,14 @@ public enum Characteristic {
 
     public String getTranslationKey() {
         return "attribute.name.generic." + this.name;
+    }
+
+    /** Written with a %: the chance of critical hits, the resistances in percent. */
+    public boolean isPercent() {
+        return switch (this) {
+            case CRITICAL, NEUTRAL_RESISTANCE, EARTH_RESISTANCE, FIRE_RESISTANCE, WATER_RESISTANCE, AIR_RESISTANCE -> true;
+            default -> false;
+        };
     }
 
     public Holder<Attribute> getAttribute() {

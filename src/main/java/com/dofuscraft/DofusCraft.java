@@ -1,5 +1,6 @@
 package com.dofuscraft;
 
+import com.dofuscraft.network.BuyCharacteristicPayload;
 import com.dofuscraft.network.DamageNumberPayload;
 import com.dofuscraft.particle.ShockwaveParticleEffect;
 import com.dofuscraft.particle.SnowstormParticleEffect;
@@ -11,6 +12,7 @@ import com.dofuscraft.registry.DofusSoundEventRegistry;
 import com.dofuscraft.spell.ActionPoints;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
@@ -33,8 +35,9 @@ public class DofusCraft implements ModInitializer {
 		DofusEquipment.register();
 		DofusBlockRegistry.registerAll();
 		DofusEntityRegistry.registerAttributes();
-		// the characteristics of the players, from their equipment
+		// the characteristics of the players, from their equipment and their level
 		EquipmentCharacteristics.register();
+		PlayerLevel.register();
 
 		// particles
 		Registry.register(BuiltInRegistries.PARTICLE_TYPE, Identifier.fromNamespaceAndPath(MOD_ID, "snowstorm"), SnowstormParticleEffect.TYPE);
@@ -42,6 +45,8 @@ public class DofusCraft implements ModInitializer {
 
 		// network
 		PayloadTypeRegistry.clientboundPlay().register(DamageNumberPayload.TYPE, DamageNumberPayload.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(BuyCharacteristicPayload.TYPE, BuyCharacteristicPayload.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(BuyCharacteristicPayload.TYPE, BuyCharacteristicPayload::receive);
 
 		// spells cost action points, the experience of Minecraft is no longer spent
 		ActionPoints.register();

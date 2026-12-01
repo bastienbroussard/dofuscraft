@@ -1,25 +1,28 @@
 package com.dofuscraft;
 
+import com.dofuscraft.spell.SpellTooltip;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.network.chat.contents.PlainTextContents;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.item.component.CustomData;
-import net.minecraft.world.item.component.TooltipDisplay;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.List;
-import java.util.function.Consumer;
+import java.util.Optional;
 
+/**
+ * A piece of Dofus equipment, worn in its slot (see DofusEquipment): its effects on the characteristics of the player,
+ * rolled between their minimum and maximum when crafted (see EquipmentCharacteristics), and the set it may belong to.
+ */
 public class DofusEquipmentItem extends Item {
     // the values rolled for its effects when crafted, in the custom data of the stack (its NBT before 1.20.5, moved
     // there as it is by Minecraft). Until then, its tooltip gives what they can be
@@ -29,6 +32,13 @@ public class DofusEquipmentItem extends Item {
     private final int level;
     private final List<EquipmentEffect> effects;
     private final SoundEvent equipSound;
+    @Nullable
+    private ItemSet itemSet;
+
+    /** The level a player needs to wear it. */
+    public int getLevel() {
+        return this.level;
+    }
 
     public DofusEquipmentItem(Item.Properties settings, DofusEquipmentType type, int level, List<EquipmentEffect> effects, Holder<SoundEvent> equipSound) {
         super(settings.stacksTo(1));
@@ -38,37 +48,60 @@ public class DofusEquipmentItem extends Item {
         this.equipSound = equipSound.value();
     }
 
+    /** Puts it in a set, when registered. */
+    public DofusEquipmentItem inSet(ItemSet itemSet) {
+        this.itemSet = itemSet;
+        itemSet.add(this);
+        return this;
+    }
+
+    @Nullable
+    public ItemSet getItemSet() {
+        return this.itemSet;
+    }
+
+    /**
+     * Like in Dofus, under its name, smaller (see SmallTooltip): its level, its effects (rolled, or what they can be),
+     * and its set with how many of its items the player wears and, from two, the bonus they give.
+     */
     @Override
-    public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay displayComponent,
-                              Consumer<Component> tooltip, TooltipFlag type) {
-        tooltip.accept(Component.translatable("item.modifiers." + this.type.getName()).withStyle(ChatFormatting.GRAY));
-
-        var effectsNbt = getRolledEffects(stack);
-        for (var effect : this.effects) {
-            var characteristic = effect.getEffect();
-            var key = characteristic.getTranslationKey();
-
-            String value;
-            if (effectsNbt == null) {
-                // item doesn't have nbt: we display possible values
-                if (effect.getMinValue() == effect.getMaxValue()) {
-                    value = String.valueOf(effect.getMinValue());
-                }
-                else {
-                    value = effect.getMinValue() + "-" + effect.getMaxValue();
-                }
+    public Optional<TooltipComponent> getTooltipImage(ItemStack stack) {
+        List<Component> lines = new ArrayList<>();
+        // in red when the player reading it can't wear it yet
+        Player viewer = SpellTooltip.viewer.get();
+        boolean tooHigh = viewer != null && PlayerLevel.getLevel(viewer) < this.level;
+        lines.add(Component.translatable("dofuscraft.item.level", this.level).withStyle(tooHigh ? ChatFormatting.RED : ChatFormatting.GRAY));
+        CompoundTag rolled = getRolledEffects(stack);
+        for (EquipmentEffect effect : this.effects) {
+            Characteristic characteristic = effect.getEffect();
+            if (rolled != null && rolled.contains(characteristic.getName())) {
+                lines.add(effectLine(characteristic, signed(rolled.getIntOr(characteristic.getName(), 0))));
+            } else if (effect.getMinValue() == effect.getMaxValue()) {
+                lines.add(effectLine(characteristic, signed(effect.getMinValue())));
+            } else {
+                lines.add(effectLine(characteristic, signed(effect.getMinValue()) + "-" + effect.getMaxValue()));
             }
-            else {
-                // item does have nbt: we display its value
-                value = String.valueOf(effectsNbt.getIntOr(characteristic.getName(), 0));
-            }
-
-            var text = MutableComponent.create(new PlainTextContents.LiteralContents("+" + value + " "))
-                    .append(Component.translatable(key)
-                    .withStyle(characteristic.getColor()));
-
-            tooltip.accept(text);
         }
+
+        if (this.itemSet != null) {
+            int worn = viewer != null ? this.itemSet.countWorn(viewer) : 0;
+            lines.add(Component.empty());
+            lines.add(Component.translatable(this.itemSet.getTranslationKey())
+                    .append(" (" + worn + "/" + this.itemSet.getItems().size() + ")").withStyle(ChatFormatting.GOLD));
+            for (EquipmentEffect bonus : this.itemSet.getBonus(worn)) {
+                lines.add(effectLine(bonus.getEffect(), signed(bonus.getMinValue())));
+            }
+        }
+        return Optional.of(new SmallTooltip(lines));
+    }
+
+    private static Component effectLine(Characteristic characteristic, String value) {
+        return Component.literal(value + (characteristic.isPercent() ? "% " : " "))
+                .append(Component.translatable(characteristic.getTranslationKey()).withStyle(characteristic.getColor()));
+    }
+
+    private static String signed(int value) {
+        return value < 0 ? String.valueOf(value) : "+" + value;
     }
 
     /** Rolls its effects when crafted, on the server, which sends them to the client. */
@@ -80,18 +113,31 @@ public class DofusEquipmentItem extends Item {
         }
     }
 
-    /** Rolls the values of the effects of a stack between their minimum and maximum, unless already done. */
+    /**
+     * Rolls the values of the effects of a stack between their minimum and maximum, those it doesn't have yet: all of
+     * them when never rolled, the new ones of an item whose effects changed since (and the ones it no longer has go).
+     */
     public static void roll(ItemStack stack, RandomSource random) {
-        if (!(stack.getItem() instanceof DofusEquipmentItem item) || getRolledEffects(stack) != null) {
+        if (!(stack.getItem() instanceof DofusEquipmentItem item) || item.isRolled(stack)) {
             return;
         }
+        CompoundTag before = getRolledEffects(stack);
         CustomData.update(DataComponents.CUSTOM_DATA, stack, data -> {
             CompoundTag effects = new CompoundTag();
             for (EquipmentEffect effect : item.getEffects()) {
-                effects.putInt(effect.getEffect().getName(), random.nextIntBetweenInclusive(effect.getMinValue(), effect.getMaxValue()));
+                String name = effect.getEffect().getName();
+                effects.putInt(name, before != null && before.contains(name)
+                        ? before.getIntOr(name, 0) : random.nextIntBetweenInclusive(effect.getMinValue(), effect.getMaxValue()));
             }
             data.put(ROLLED_EFFECTS, effects);
         });
+    }
+
+    /** Whether all its effects have a value rolled, and only them. */
+    public boolean isRolled(ItemStack stack) {
+        CompoundTag rolled = getRolledEffects(stack);
+        return rolled != null && rolled.size() == this.effects.size()
+                && this.effects.stream().allMatch(effect -> rolled.contains(effect.getEffect().getName()));
     }
 
     /** The values rolled for the effects of a stack, by name, or null if it has none (not crafted). */
