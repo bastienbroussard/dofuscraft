@@ -103,6 +103,11 @@ public class SlobberPuddleEntity extends Entity {
         }
     }
 
+    /** Whether it slobbered the player, who kept its points or not: on the server. */
+    public boolean hasSlobbered(Player player) {
+        return this.slobbered.contains(player.getUUID());
+    }
+
     /** Client side: bubbles bursting on it, fewer as it dries up. */
     private void bubble() {
         if (this.random.nextFloat() > 0.5f * this.getOpacity(0)) {

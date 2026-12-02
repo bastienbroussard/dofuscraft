@@ -31,6 +31,10 @@
   "attribute.name.generic.initiative": "Initiative",
   "attribute.name.generic.dodge": "Dodge",
   "attribute.name.generic.heals": "Heals",
+  "attribute.name.generic.ap_reduction": "AP Reduction",
+  "attribute.name.generic.mp_reduction": "MP Reduction",
+  "attribute.name.generic.ap_parry": "AP Parry",
+  "attribute.name.generic.mp_parry": "MP Parry",
 
   "item.dofuscraft.red_piwi_hat": "Red Piwi Hat",
   "item.dofuscraft.blue_piwi_hat": "Blue Piwi Hat",
@@ -83,8 +87,12 @@
 
   "item.dofuscraft.hand": "Hand",
   "item.dofuscraft.retreat_arrow": "Retreat Arrow",
+  "item.dofuscraft.lashing_arrow": "Lashing Arrow",
 
   "dofuscraft.spell.action_points": "%s AP",
+  "dofuscraft.spell.removal": "-%s %s for %s s",
+  "dofuscraft.points_lost.action_points": "-%s AP",
+  "dofuscraft.points_lost.movement_points": "-%s MP",
   "dofuscraft.spell.level": "Level %s",
   "dofuscraft.spell.damage": "%s to %s %s damage",
   "dofuscraft.spell.critical": "Critical (%s%%): %s to %s %s damage",
@@ -105,6 +113,7 @@
   "dofuscraft.characteristics.capital": "Capital",
   "dofuscraft.characteristics.capital.tooltip": "Capital points to spend with the +",
   "dofuscraft.characteristics.capital.per_level": "5 points per level",
+  "dofuscraft.characteristics.from_wisdom": "%s from wisdom (1 per 10)",
   "dofuscraft.characteristics.buy": "+1 %s",
   "dofuscraft.characteristics.buy.cost": "Capital cost: %s",
   "dofuscraft.characteristics.buy.more": "Shift + click: up to +10",
@@ -145,6 +154,7 @@
   "entity.dofuscraft.slobber": "Slobber",
   "entity.dofuscraft.slobber_puddle": "Slobber Puddle",
   "entity.dofuscraft.retreat_arrow": "Retreat Arrow",
+  "entity.dofuscraft.lashing_arrow": "Lashing Arrow",
 
   "block.dofuscraft.blue_slate_tiles": "Blue Slate Tiles",
   "block.dofuscraft.blue_slate_tile_stairs": "Blue Slate Tile Stairs",

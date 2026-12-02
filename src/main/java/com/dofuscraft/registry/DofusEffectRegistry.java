@@ -1,5 +1,6 @@
 package com.dofuscraft.registry;
 
+import com.dofuscraft.Characteristic;
 import com.dofuscraft.DofusCraft;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
@@ -34,6 +35,15 @@ public final class DofusEffectRegistry {
     public static int pointsTakenOff(LivingEntity entity, Holder<MobEffect> effect) {
         MobEffectInstance instance = entity.getEffect(effect);
         return instance != null ? instance.getAmplifier() + 1 : 0;
+    }
+
+    /** The effect taking off these points: action or movement points. */
+    public static Holder<MobEffect> lossOf(Characteristic points) {
+        return switch (points) {
+            case ACTION_POINTS -> ACTION_POINTS_LOSS;
+            case MOVEMENT_POINTS -> MOVEMENT_POINTS_LOSS;
+            default -> throw new IllegalArgumentException("no effect takes off " + points.getName());
+        };
     }
 
     private static Holder<MobEffect> register(String name, MobEffect effect) {

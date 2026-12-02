@@ -15,7 +15,7 @@ public class DofusSoundEventRegistry {
     public static SoundEvent ROYAL_GOBBALL_CHARGE;
     public static SoundEvent ROYAL_GOBBALL_RUN;
     public static SoundEvent ROYAL_GOBBALL_WALK;
-    public static SoundEvent ROYAL_GOBBALL_ROCK_THROW;
+    public static SoundEvent GOBBALL_ROCK_THROW;
     public static SoundEvent ROYAL_GOBBALL_STOMP;
     public static SoundEvent ROYAL_GOBBALL_CHARGE_HIT;
     public static SoundEvent ROYAL_GOBBALL_HURT;
@@ -57,6 +57,9 @@ public class DofusSoundEventRegistry {
     public static SoundEvent RETREAT_ARROW_DRAW;
     public static SoundEvent RETREAT_ARROW_SHOOT;
     public static SoundEvent RETREAT_ARROW_IMPACT;
+    public static SoundEvent LASHING_ARROW_DRAW;
+    public static SoundEvent LASHING_ARROW_SHOOT;
+    public static SoundEvent LASHING_ARROW_IMPACT;
 
     public static void registerAll() {
         PIWI_ATTACK = register("piwi_attack");
@@ -66,7 +69,7 @@ public class DofusSoundEventRegistry {
         ROYAL_GOBBALL_CHARGE = register("royal_gobball_charge");
         ROYAL_GOBBALL_RUN = register("royal_gobball_run");
         ROYAL_GOBBALL_WALK = register("royal_gobball_walk");
-        ROYAL_GOBBALL_ROCK_THROW = register("royal_gobball_rock_throw");
+        GOBBALL_ROCK_THROW = register("gobball_rock_throw");
         ROYAL_GOBBALL_STOMP = register("royal_gobball_stomp");
         ROYAL_GOBBALL_CHARGE_HIT = register("royal_gobball_charge_hit");
         ROYAL_GOBBALL_HURT = register("royal_gobball_hurt");
@@ -105,6 +108,9 @@ public class DofusSoundEventRegistry {
         RETREAT_ARROW_DRAW = register("retreat_arrow_draw");
         RETREAT_ARROW_SHOOT = register("retreat_arrow_shoot");
         RETREAT_ARROW_IMPACT = register("retreat_arrow_impact");
+        LASHING_ARROW_DRAW = register("lashing_arrow_draw");
+        LASHING_ARROW_SHOOT = register("lashing_arrow_shoot");
+        LASHING_ARROW_IMPACT = register("lashing_arrow_impact");
     }
 
     private static SoundEvent register(String name) {

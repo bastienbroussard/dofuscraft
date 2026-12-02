@@ -1,7 +1,8 @@
 package com.dofuscraft.entity;
 
+import com.dofuscraft.Characteristic;
 import com.dofuscraft.fight.Fights;
-import com.dofuscraft.registry.DofusEffectRegistry;
+import com.dofuscraft.fight.PointsRemoval;
 import com.dofuscraft.registry.DofusEntityRegistry;
 import com.dofuscraft.registry.DofusSoundEventRegistry;
 import com.dofuscraft.spell.Spell;
@@ -14,7 +15,6 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.EntityType;
@@ -146,14 +146,15 @@ public class SlobberEntity extends ThrowableProjectile {
 
     /**
      * Slobbers a player, from the spit or its puddle: it loses points for a while, more on a critical hit (the spell of
-     * the gobbly, plus its Critical), and is in the fight of the gobbly.
+     * the gobbly, plus its Critical), but keeps some by its parry (see PointsRemoval), and is in the fight of the gobbly.
      */
     public static void slobber(@Nullable LivingEntity spitter, Player player, boolean green) {
         Spell spell = green ? Spell.BLACK_GOBBLY_SLOBBER : Spell.WHITE_GOBBLY_SLOBBER;
         boolean critical = player.getRandom().nextInt(100) < SpellDamage.criticalChance(spitter, spell.ranks().getFirst());
         int points = critical ? CRITICAL_POINTS : POINTS;
-        player.addEffect(new MobEffectInstance(green ? DofusEffectRegistry.MOVEMENT_POINTS_LOSS : DofusEffectRegistry.ACTION_POINTS_LOSS,
-                EFFECT_TICKS, points - 1), spitter);
+        // up to as many in all as one slobber takes off: a second one only puts back the ones the player kept
+        PointsRemoval.takeOff(player, new Spell.Removal(green ? Characteristic.MOVEMENT_POINTS : Characteristic.ACTION_POINTS,
+                points, EFFECT_TICKS), points, points, spitter);
         if (spitter instanceof DofusMobEntity mob && player instanceof ServerPlayer serverPlayer) {
             Fights.engage(mob, serverPlayer);
         }

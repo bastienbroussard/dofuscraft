@@ -9,6 +9,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.ARGB;
@@ -19,12 +20,17 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix3x2fStack;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
- * The health a mob loses, popping out of it and rising while it fades: "-12", bigger the more of its health it was.
- * A critical hit is bigger still and shakes, with the exclamation mark and the sound of the critical hits of Dofus.
- * Drawn on the HUD over the world, like the damage of Dofus.
+ * What a mob or another player loses, popping out of it and rising while it fades, like in Dofus: its health, "-12" in
+ * red, bigger the more of its health it was, and its action and movement points taken off by a spell, "-2 PA" in blue
+ * and "-2 PM" in green. A critical hit is bigger still and shakes, with the exclamation mark and the sound of the
+ * critical hits of Dofus. The numbers of an entity pop out one after the other, not to hide each other: the damage of
+ * the Flèche Cinglante, then the movement points it took off. Never above the player itself. Drawn on the HUD over the
+ * world, like the damage of Dofus.
  */
 public final class DamageNumbers {
     private static final int LIFETIME = 22;
@@ -48,8 +54,18 @@ public final class DamageNumbers {
     private static final float BIG_HIT = 0.5f;
     private static final float CRITICAL_SIZE = 1.3f;
 
+    // the next number of an entity pops out this many ticks after the last one
+    private static final int STAGGER = 8;
+    // the points lost, all as big
+    private static final float POINTS_SIZE = 1.1f;
+
     private static final int COLOR = 0xFFFF5A3C;
     private static final int OUTLINE = 0xFF3A0A04;
+    // the colors of the points in the HUD, see PointsHud
+    private static final int ACTION_POINTS_COLOR = 0xFF4FB0FF;
+    private static final int ACTION_POINTS_OUTLINE = 0xFF0A2440;
+    private static final int MOVEMENT_POINTS_COLOR = 0xFF6ED048;
+    private static final int MOVEMENT_POINTS_OUTLINE = 0xFF10330A;
     // a critical hit: the exclamation mark of Dofus next to the number (made by tools/textures/critical_hit.py), this
     // many pixels of the font high, and its size in the texture
     private static final Identifier CRITICAL_MARK = Identifier.fromNamespaceAndPath(DofusCraft.MOD_ID, "textures/gui/critical_hit.png");
@@ -58,22 +74,33 @@ public final class DamageNumbers {
     private static final float MARK_SIZE = 14;
 
     private static final List<DamageNumber> NUMBERS = new ArrayList<>();
+    // the tick from which the next number of an entity can pop out, by its id
+    private static final Map<Integer, Integer> NEXT_START = new HashMap<>();
     private static final RandomSource RANDOM = RandomSource.create();
+    private static int ticks;
 
     private static final class DamageNumber {
-        private final Vec3 position;
+        private final int entityId;
+        private Vec3 position;
         private final String text;
         private final float size;
         private final boolean critical;
+        private final int color;
+        private final int outline;
         private final int lifetime;
+        // negative while it waits for the one before it
         private int age;
 
-        private DamageNumber(Vec3 position, String text, float size, boolean critical) {
+        private DamageNumber(int entityId, Vec3 position, String text, float size, boolean critical, int color, int outline, int age) {
+            this.entityId = entityId;
             this.position = position;
             this.text = text;
             this.size = size;
             this.critical = critical;
+            this.color = color;
+            this.outline = outline;
             this.lifetime = critical ? CRITICAL_LIFETIME : LIFETIME;
+            this.age = age;
         }
     }
 
@@ -87,37 +114,88 @@ public final class DamageNumbers {
     private static void add(DamageNumberPayload payload) {
         Minecraft client = Minecraft.getInstance();
         Entity mob = client.level != null ? client.level.getEntity(payload.entityId()) : null;
-        if (mob == null) {
+        if (mob == null || mob == client.player) {
             return;
         }
-        // to the side as seen from the camera
-        Vec3 right = Vec3.directionFromRotation(0, client.gameRenderer.mainCamera().yRot() + 90);
-        Vec3 position = mob.position()
-                .add(right.scale((RANDOM.nextFloat() * 2 - 1) * SPREAD))
-                .add(0, mob.getBbHeight() * START_HEIGHT, 0);
-        float size = Mth.lerp(Mth.sqrt(Mth.clamp(payload.ratio() / BIG_HIT, 0, 1)), MIN_SIZE, MAX_SIZE);
+        String text;
+        float size;
+        int color;
+        int outline;
+        switch (payload.kind()) {
+            case ACTION_POINTS -> {
+                text = Component.translatable("dofuscraft.points_lost.action_points", payload.points()).getString();
+                size = POINTS_SIZE;
+                color = ACTION_POINTS_COLOR;
+                outline = ACTION_POINTS_OUTLINE;
+            }
+            case MOVEMENT_POINTS -> {
+                text = Component.translatable("dofuscraft.points_lost.movement_points", payload.points()).getString();
+                size = POINTS_SIZE;
+                color = MOVEMENT_POINTS_COLOR;
+                outline = MOVEMENT_POINTS_OUTLINE;
+            }
+            default -> {
+                text = "-" + payload.points();
+                size = Mth.lerp(Mth.sqrt(Mth.clamp(payload.ratio() / BIG_HIT, 0, 1)), MIN_SIZE, MAX_SIZE);
+                color = COLOR;
+                outline = OUTLINE;
+            }
+        }
         if (payload.critical()) {
             size *= CRITICAL_SIZE;
             // the effect 1062 of Dofus 3, played as the hit lands
             client.level.playLocalSound(mob.getX(), mob.getY(0.5), mob.getZ(), DofusSoundEventRegistry.CRITICAL_HIT,
                     SoundSource.PLAYERS, 1f, 1f, false);
         }
-        NUMBERS.add(new DamageNumber(position, "-" + payload.points(), size, payload.critical()));
+        // after the last number of the entity
+        int start = Math.max(ticks, NEXT_START.getOrDefault(mob.getId(), ticks));
+        NEXT_START.put(mob.getId(), start + STAGGER);
+        NUMBERS.add(new DamageNumber(mob.getId(), position(client, mob), text, size, payload.critical(), color, outline, ticks - start));
+    }
+
+    /** Where a number of the entity pops out: a little above its middle, to the side as seen from the camera. */
+    private static Vec3 position(Minecraft client, Entity mob) {
+        Vec3 right = Vec3.directionFromRotation(0, client.gameRenderer.mainCamera().yRot() + 90);
+        return mob.position()
+                .add(right.scale((RANDOM.nextFloat() * 2 - 1) * SPREAD))
+                .add(0, mob.getBbHeight() * START_HEIGHT, 0);
     }
 
     public static void tick() {
-        NUMBERS.removeIf(number -> ++number.age >= number.lifetime);
+        ticks++;
+        Minecraft client = Minecraft.getInstance();
+        NUMBERS.removeIf(number -> {
+            if (++number.age == 0 && client.level != null) {
+                // its turn: where the entity is now if it is still there, as high as it was hit (not where the hit
+                // knocked it up)
+                Entity mob = client.level.getEntity(number.entityId);
+                if (mob != null) {
+                    Vec3 now = position(client, mob);
+                    number.position = new Vec3(now.x, number.position.y, now.z);
+                }
+            }
+            return number.age >= number.lifetime;
+        });
+        NEXT_START.values().removeIf(start -> start <= ticks);
     }
 
     public static void clear() {
         NUMBERS.clear();
+        NEXT_START.clear();
+    }
+
+    /** The texts of the numbers shown now, the first ones first: for the tests. */
+    public static List<String> shown() {
+        return NUMBERS.stream().filter(number -> number.age >= 0).map(number -> number.text).toList();
     }
 
     /** Draws the numbers on the HUD, the last ones over the others. */
     public static void draw(GuiGraphicsExtractor graphics) {
         float partialTick = WorldProjection.partialTick();
         for (DamageNumber number : NUMBERS) {
-            draw(graphics, number, number.age + partialTick);
+            if (number.age >= 0) {
+                draw(graphics, number, number.age + partialTick);
+            }
         }
     }
 
@@ -150,11 +228,11 @@ public final class DamageNumbers {
         // the number and its exclamation mark centered together
         float width = number.critical ? textWidth + 1 + MARK_WIDTH * markScale : textWidth;
         pose.translate(-width / 2f, -4);
-        int outline = ARGB.multiplyAlpha(OUTLINE, alpha);
+        int outline = ARGB.multiplyAlpha(number.outline, alpha);
         for (int[] offset : OUTLINE_OFFSETS) {
             graphics.text(font, number.text, offset[0], offset[1], outline, false);
         }
-        graphics.text(font, number.text, 0, 0, ARGB.multiplyAlpha(COLOR, alpha), false);
+        graphics.text(font, number.text, 0, 0, ARGB.multiplyAlpha(number.color, alpha), false);
         if (number.critical) {
             // as high as the number twice, centered on it
             pose.translate(textWidth + 1, 3.5f - MARK_SIZE / 2);

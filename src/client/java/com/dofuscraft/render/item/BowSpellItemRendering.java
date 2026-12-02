@@ -4,7 +4,7 @@ import com.dofuscraft.BowSpellItem;
 import com.dofuscraft.DofusCraft;
 import com.dofuscraft.particle.SnowstormParticleEffect;
 import com.dofuscraft.registry.DofusItemRegistry;
-import com.dofuscraft.render.entity.RetreatArrowEntityRenderer;
+import com.dofuscraft.render.entity.SpellArrowEntityRenderer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.fabricmc.api.EnvType;
@@ -84,11 +84,15 @@ public final class BowSpellItemRendering {
     /** Called by the client initializer, after the items are registered. */
     public static void registerAll() {
         // the glow of the head of its projectile
-        GLOWS.put(DofusItemRegistry.SPELLITEM_RETREAT_ARROW, new Glow(RetreatArrowEntityRenderer.TEXTURE,
-                RetreatArrowEntityRenderer.HEAD_U0, 0, RetreatArrowEntityRenderer.HEAD_U1, RetreatArrowEntityRenderer.HEAD_V));
+        GLOWS.put(DofusItemRegistry.SPELLITEM_RETREAT_ARROW, arrowHeadGlow(SpellArrowEntityRenderer.RETREAT_ARROW));
+        GLOWS.put(DofusItemRegistry.SPELLITEM_LASHING_ARROW, arrowHeadGlow(SpellArrowEntityRenderer.LASHING_ARROW));
 
         ClientTickEvents.END_LEVEL_TICK.register(BowSpellItemRendering::tick);
         BowSpellItem.clientShot = BowSpellItemRendering::playShot;
+    }
+
+    private static Glow arrowHeadGlow(Identifier texture) {
+        return new Glow(texture, SpellArrowEntityRenderer.HEAD_U0, 0, SpellArrowEntityRenderer.HEAD_U1, SpellArrowEntityRenderer.HEAD_V);
     }
 
     /** How far the bow is drawn, as the vanilla bow: seconds of drawing. */
@@ -147,7 +151,7 @@ public final class BowSpellItemRendering {
 
     // a square facing the camera, a little in front of the head: made in the view (looking along -z), turned to the world
     private static void drawGlow(VertexConsumer buffer, Quaternionf view, Vector3f head, float radius, Glow glow) {
-        Vector3f normal = RetreatArrowEntityRenderer.litNormal();
+        Vector3f normal = SpellArrowEntityRenderer.litNormal();
         float z = radius * 0.5f;
         glowVertex(buffer, view, head, -radius, -radius, z, glow.u0(), glow.v1(), normal);
         glowVertex(buffer, view, head, radius, -radius, z, glow.u1(), glow.v1(), normal);

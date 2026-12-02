@@ -1,18 +1,22 @@
 package com.dofuscraft.spell;
 
+import com.dofuscraft.Characteristic;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
 /**
  * A spell of Dofus, with the values of its ranks from the data of Dofus 3: the rank of a spell item is its level
- * ("spell_level" in its custom data, 1 if it has none).
+ * ("spell_level" in its custom data, 1 if it has none). Some also take points off their target for a while.
  */
-public record Spell(Element element, List<Rank> ranks) {
+public record Spell(Element element, List<Rank> ranks, @Nullable Removal removal) {
     private static final String LEVEL = "spell_level";
+    /** A turn of Dofus, in ticks: the time the action points take to come back. */
+    public static final int TURN_TICKS = ActionPoints.FILL_TICKS;
 
     /**
      * A rank: the level of character it needs, its cost, its damage (minimum and maximum, rolled), and on a critical
@@ -22,11 +26,28 @@ public record Spell(Element element, List<Rank> ranks) {
                        int maxCriticalDamage, int criticalChance) {
     }
 
+    /**
+     * Action or movement points taken off the target, for this many ticks, as many on a critical hit: up to that many,
+     * the target keeping some by its parry (see PointsRemoval).
+     */
+    public record Removal(Characteristic points, int amount, int ticks) {
+    }
+
+    public Spell(Element element, List<Rank> ranks) {
+        this(element, ranks, null);
+    }
+
     /** Flèche de Recul, Dofus 3 spell 32426: Air damage, pushes the target back. */
     public static final Spell RETREAT_ARROW = new Spell(Element.AIR, List.of(
             new Rank(1, 1, 3, 15, 17, 18, 20, 10),
             new Rank(2, 66, 3, 20, 22, 23, 26, 10),
             new Rank(3, 132, 3, 25, 28, 30, 34, 10)));
+    /** Flèche Cinglante, Dofus 3 spell 32427: Air damage, takes 2 movement points off the target for a turn. */
+    public static final Spell LASHING_ARROW = new Spell(Element.AIR, List.of(
+            new Rank(1, 25, 2, 9, 11, 12, 14, 5),
+            new Rank(2, 92, 2, 12, 14, 15, 18, 5),
+            new Rank(3, 159, 2, 15, 18, 19, 23, 5)),
+            new Removal(Characteristic.MOVEMENT_POINTS, 2, TURN_TICKS));
 
     // the spells of the mobs, a single rank each
 

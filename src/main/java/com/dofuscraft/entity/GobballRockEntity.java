@@ -30,9 +30,9 @@ import net.minecraft.world.phys.Vec3;
  * it lands, hurting and pushing away what is close with the spell of its thrower. Nothing is taken from the ground: it
  * only looks like the block it was dug from. Smaller ones hit a smaller area.
  */
-public class RoyalGobballRockEntity extends ThrowableProjectile {
-    private static final EntityDataAccessor<BlockState> BLOCK = SynchedEntityData.defineId(RoyalGobballRockEntity.class, EntityDataSerializers.BLOCK_STATE);
-    private static final EntityDataAccessor<Float> SCALE = SynchedEntityData.defineId(RoyalGobballRockEntity.class, EntityDataSerializers.FLOAT);
+public class GobballRockEntity extends ThrowableProjectile {
+    private static final EntityDataAccessor<BlockState> BLOCK = SynchedEntityData.defineId(GobballRockEntity.class, EntityDataSerializers.BLOCK_STATE);
+    private static final EntityDataAccessor<Float> SCALE = SynchedEntityData.defineId(GobballRockEntity.class, EntityDataSerializers.FLOAT);
 
     // heavier than a snowball (0.03); thrown entities also lose 1% of their speed every tick
     public static final float GRAVITY = 0.05f;
@@ -47,12 +47,12 @@ public class RoyalGobballRockEntity extends ThrowableProjectile {
     // what it does to what it hits, cast by its thrower
     private Spell spell = Spell.ROYAL_GOBBALL_CLOD;
 
-    public RoyalGobballRockEntity(EntityType<? extends RoyalGobballRockEntity> type, Level world) {
+    public GobballRockEntity(EntityType<? extends GobballRockEntity> type, Level world) {
         super(type, world);
     }
 
-    public RoyalGobballRockEntity(Level world, LivingEntity thrower, Vec3 position, BlockState block) {
-        super(DofusEntityRegistry.ROYAL_GOBBALL_ROCK, position.x, position.y, position.z, world);
+    public GobballRockEntity(Level world, LivingEntity thrower, Vec3 position, BlockState block) {
+        super(DofusEntityRegistry.GOBBALL_ROCK, position.x, position.y, position.z, world);
         this.setOwner(thrower);
         this.entityData.set(BLOCK, block);
     }
@@ -74,13 +74,13 @@ public class RoyalGobballRockEntity extends ThrowableProjectile {
     }
 
     /** What it does to what it hits: the clod of the royal gobball by default. */
-    public RoyalGobballRockEntity spell(Spell spell) {
+    public GobballRockEntity spell(Spell spell) {
         this.spell = spell;
         return this;
     }
 
     /** Its size compared to the one of the royal gobball, the area it hits too. */
-    public RoyalGobballRockEntity scale(float scale) {
+    public GobballRockEntity scale(float scale) {
         this.entityData.set(SCALE, scale);
         return this;
     }

@@ -42,6 +42,15 @@ public class CharacteristicsPanelTest implements FabricClientGameTest {
 
             openInventory(context);
             context.takeScreenshot("characteristics_panel");
+            // the reduction of the action points, the first cell of the last row at the right: 23 of wisdom and 2 of
+            // equipment, 4 in all
+            server.runCommand("attribute @p dofuscraft:wisdom base set 23");
+            server.runCommand("attribute @p dofuscraft:ap_reduction base set 2");
+            context.waitTicks(5);
+            moveTo(context, 56 + 4, 21 + 5 * 11 + 1 + 1);
+            context.takeScreenshot("characteristics_reduction");
+            server.runCommand("attribute @p dofuscraft:wisdom base set 0");
+            server.runCommand("attribute @p dofuscraft:ap_reduction base set 0");
             click(context, server, failures, Characteristic.VITALITY, 0);
             click(context, server, failures, Characteristic.WISDOM, 5);
             click(context, server, failures, Characteristic.STRENGTH, 1);
@@ -102,10 +111,15 @@ public class CharacteristicsPanelTest implements FabricClientGameTest {
 
     /** The mouse on the middle of the button of the column of "+" this far below the top of the panel. */
     private static void moveTo(ClientGameTestContext context, int y) {
+        moveTo(context, 47 + 3.5, y + 3.5);
+    }
+
+    /** The mouse there in the panel, from its top left corner. */
+    private static void moveTo(ClientGameTestContext context, double x, double y) {
         double[] gui = context.computeOnClient(client -> {
             ContainerScreenAccessor screen = (ContainerScreenAccessor) client.gui.screen();
             int left = screen.dofuscraft$getLeftPos() - 4 - CharacteristicsPanel.WIDTH;
-            return new double[]{left + 47 + 3.5, screen.dofuscraft$getTopPos() + y + 3.5};
+            return new double[]{left + x, screen.dofuscraft$getTopPos() + y};
         });
         int scale = context.computeOnClient(client -> client.getWindow().getGuiScale());
         context.getInput().setCursorPos(gui[0] * scale, gui[1] * scale);

@@ -2,7 +2,7 @@ package com.dofuscraft.test;
 
 import com.dofuscraft.entity.DofusMobEntity;
 import com.dofuscraft.entity.ProjectileArc;
-import com.dofuscraft.entity.RoyalGobballRockEntity;
+import com.dofuscraft.entity.GobballRockEntity;
 import com.dofuscraft.entity.SlobberEntity;
 import com.dofuscraft.entity.SlobberPuddleEntity;
 import com.dofuscraft.entity.ai.EntityState;
@@ -195,6 +195,10 @@ public class GobballZoneTest implements FabricClientGameTest {
             var effect = black ? DofusEffectRegistry.MOVEMENT_POINTS_LOSS : DofusEffectRegistry.ACTION_POINTS_LOSS;
             this.command(server, "summon dofuscraft:%s %.2f %d %.2f {Tags:[\"gobbly\"],Rotation:[180f,0f]}", name,
                     this.ox + 0.5, this.oy, this.oz + 11.5);
+            // a reduction well above the parry of the player: it keeps each point 10 % of the time only (see
+            // PointsRemoval), and the next slobber will do if it kept them all
+            this.command(server, "attribute @e[tag=gobbly,limit=1] dofuscraft:ap_reduction base set 100");
+            this.command(server, "attribute @e[tag=gobbly,limit=1] dofuscraft:mp_reduction base set 100");
             this.engage(server, "gobbly");
             if (waitUntil(context, server, minecraft -> slobber(minecraft) != null, 160) >= 0) {
                 double distance = server.computeOnServer(minecraft -> find(minecraft, "gobbly").distanceTo(player(minecraft)));
@@ -210,12 +214,13 @@ public class GobballZoneTest implements FabricClientGameTest {
                 check(failures, updates == 0, "the client got " + updates + " positions of the slobber of the " + name
                         + " in flight (-1: never saw it), which make it jump");
             }
-            int waited = waitUntil(context, server, minecraft -> player(minecraft).hasEffect(effect), 60);
+            int waited = waitUntil(context, server, minecraft -> player(minecraft).hasEffect(effect), 160);
             LOGGER.info("[test] {}: slobbered after {} ticks", name, waited);
             check(failures, waited >= 0, "the " + name + " didn't slobber the player in 8 seconds");
             if (waited >= 0) {
+                // 2 points, 3 on a critical hit, but the player may keep some
                 int points = server.computeOnServer(minecraft -> player(minecraft).getEffect(effect).getAmplifier() + 1);
-                check(failures, points == 2 || points == 3, "the slobber of the " + name + " took " + points + " points off");
+                check(failures, points >= 1 && points <= 3, "the slobber of the " + name + " took " + points + " points off");
                 context.takeScreenshot("gobball_zone_slobbered_" + name);
             }
         }
@@ -246,7 +251,10 @@ public class GobballZoneTest implements FabricClientGameTest {
         context.takeScreenshot("gobball_zone_puddle");
         Vec3 at = server.computeOnServer(minecraft -> puddle(minecraft).position());
         this.command(server, "tp @p %.2f %.2f %.2f", at.x, at.y, at.z);
-        int slobbered = waitUntil(context, server, minecraft -> player(minecraft).hasEffect(DofusEffectRegistry.ACTION_POINTS_LOSS), 5);
+        // slobbered, whether it kept its points or not: spat by an armor stand, with no reduction, it keeps each one
+        // time in two
+        int slobbered = waitUntil(context, server, minecraft -> puddle(minecraft) != null
+                && puddle(minecraft).hasSlobbered(player(minecraft)), 5);
         check(failures, slobbered >= 0, "stepping in the puddle didn't slobber the player");
     }
 
@@ -269,7 +277,7 @@ public class GobballZoneTest implements FabricClientGameTest {
             check(failures, scale < 1, "the rock of the black gobball is as big as the one of the royal gobball: " + scale);
             context.waitTicks(4);
             context.takeScreenshot("gobball_zone_black_gobball_rock");
-            float seen = context.computeOnClient(client -> client.level.getEntity(id) instanceof RoyalGobballRockEntity rock ? rock.getScale() : -1f);
+            float seen = context.computeOnClient(client -> client.level.getEntity(id) instanceof GobballRockEntity rock ? rock.getScale() : -1f);
             check(failures, seen == scale, "the client sees the rock of the black gobball at the scale " + seen + " instead of " + scale);
             int updates = positionUpdates(context, id, 60);
             LOGGER.info("[test] rock of the black gobball: {} positions sent in flight", updates);
@@ -593,9 +601,9 @@ public class GobballZoneTest implements FabricClientGameTest {
     }
 
     @Nullable
-    private static RoyalGobballRockEntity rock(MinecraftServer minecraft) {
+    private static GobballRockEntity rock(MinecraftServer minecraft) {
         for (Entity entity : minecraft.overworld().getAllEntities()) {
-            if (entity instanceof RoyalGobballRockEntity rock) {
+            if (entity instanceof GobballRockEntity rock) {
                 return rock;
             }
         }

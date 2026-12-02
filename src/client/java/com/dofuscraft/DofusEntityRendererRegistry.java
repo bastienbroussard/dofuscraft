@@ -1,11 +1,11 @@
 package com.dofuscraft;
 
 import com.dofuscraft.render.entity.DofusMobRenderer;
+import com.dofuscraft.render.entity.GobballRockEntityRenderer;
 import com.dofuscraft.render.entity.GroundShockwaveEntityRenderer;
-import com.dofuscraft.render.entity.RetreatArrowEntityRenderer;
-import com.dofuscraft.render.entity.RoyalGobballRockEntityRenderer;
 import com.dofuscraft.render.entity.SlobberEntityRenderer;
 import com.dofuscraft.render.entity.SlobberPuddleEntityRenderer;
+import com.dofuscraft.render.entity.SpellArrowEntityRenderer;
 import com.dofuscraft.render.entity.TelegraphEntityRenderer;
 import com.dofuscraft.render.entity.model.mob.DofusMobModel;
 import com.dofuscraft.render.entity.model.mob.GobballEntityModel;
@@ -28,13 +28,14 @@ public class DofusEntityRendererRegistry {
 
         // spells
         EntityRendererRegistry.register(HAND, (context) -> new GeoEntityRenderer<>(context, new HandEntityModel()));
-        EntityRendererRegistry.register(RETREAT_ARROW, RetreatArrowEntityRenderer::new);
+        EntityRendererRegistry.register(RETREAT_ARROW, (context) -> new SpellArrowEntityRenderer<>(context, SpellArrowEntityRenderer.RETREAT_ARROW));
+        EntityRendererRegistry.register(LASHING_ARROW, (context) -> new SpellArrowEntityRenderer<>(context, SpellArrowEntityRenderer.LASHING_ARROW));
 
         // mobs, with their name and health above them
         PIWIS.values().forEach(piwi -> EntityRendererRegistry.register(piwi, (context) -> new DofusMobRenderer<>(context, new PiwiEntityModel())));
         EntityRendererRegistry.register(ROYAL_GOBBALL, (context) -> new DofusMobRenderer<>(context, new RoyalGobballEntityModel())
                 .withScale(ROYAL_GOBBALL_SCALE));
-        EntityRendererRegistry.register(ROYAL_GOBBALL_ROCK, RoyalGobballRockEntityRenderer::new);
+        EntityRendererRegistry.register(GOBBALL_ROCK, GobballRockEntityRenderer::new);
         EntityRendererRegistry.register(GOBBALL, (context) -> new DofusMobRenderer<>(context, new GobballEntityModel()));
         EntityRendererRegistry.register(GROUND_SHOCKWAVE, GroundShockwaveEntityRenderer::new);
         EntityRendererRegistry.register(BLACK_GOBBALL, (context) -> new DofusMobRenderer<>(context, new DofusMobModel<>("black_gobball")));

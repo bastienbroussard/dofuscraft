@@ -146,11 +146,11 @@ public class GobballWarChiefEntity extends DofusMobEntity implements GeoEntity {
      * charge (4) and its rally (2). Weak to Water, it resists Neutral and Air.
      */
     private static final List<MobGrade> GRADES = List.of(
-            new MobGrade(22, 3168, 170, 6, 88, 88, 88, 88, 66, 11, 0, 0, -9, 11),
-            new MobGrade(24, 3552, 190, 6, 96, 96, 96, 96, 72, 12, 0, 0, -8, 12),
-            new MobGrade(26, 3952, 220, 6, 104, 104, 104, 104, 78, 13, 0, 0, -7, 13),
-            new MobGrade(28, 4368, 250, 6, 112, 112, 112, 112, 84, 14, 0, 0, -6, 14),
-            new MobGrade(30, 4800, 280, 6, 120, 120, 120, 120, 90, 15, 0, 0, -5, 15));
+            new MobGrade(22, 3168, 170, 6, 88, 88, 88, 88, 66, 11, 0, 0, -9, 11, 13, 20),
+            new MobGrade(24, 3552, 190, 6, 96, 96, 96, 96, 72, 12, 0, 0, -8, 12, 12, 20),
+            new MobGrade(26, 3952, 220, 6, 104, 104, 104, 104, 78, 13, 0, 0, -7, 13, 12, 20),
+            new MobGrade(28, 4368, 250, 6, 112, 112, 112, 112, 84, 14, 0, 0, -6, 14, 12, 20),
+            new MobGrade(30, 4800, 280, 6, 120, 120, 120, 120, 90, 15, 0, 0, -5, 15, 12, 20));
 
     private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
     // game times from which it can charge and rally again

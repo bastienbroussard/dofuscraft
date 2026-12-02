@@ -1,7 +1,7 @@
 package com.dofuscraft.render.entity;
 
 import com.dofuscraft.DofusCraft;
-import com.dofuscraft.entity.spell.RetreatArrowEntity;
+import com.dofuscraft.entity.spell.SpellArrowEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.fabricmc.api.EnvType;
@@ -22,14 +22,15 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 
 /**
- * The Flèche de Recul in flight, after the projectile of Dofus 3 (bone 8201): a streak of green glow around a white
+ * A magic arrow of the Cra in flight, after the projectile of its spell in Dofus 3: a streak of glow around a white
  * line, stretched behind it by its speed, turned around its line to face the camera, and a glow on its head that shows
- * from behind. See textures/entity/spell/retreat_arrow.png (made by tools/textures/effect_textures.py).
+ * from behind. Its texture, made by tools/textures/effect_textures.py: textures/entity/spell/retreat_arrow.png, green
+ * after bone 8201 (Flèche de Recul), lashing_arrow.png, lime after bone 8195 (Flèche Cinglante).
  */
 @Environment(EnvType.CLIENT)
-public class RetreatArrowEntityRenderer extends EntityRenderer<RetreatArrowEntity, RetreatArrowEntityRenderer.State> {
-    public static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(DofusCraft.MOD_ID, "textures/entity/spell/retreat_arrow.png");
-    private static final RenderType LAYER = RenderTypes.entityTranslucentEmissive(TEXTURE);
+public class SpellArrowEntityRenderer<T extends SpellArrowEntity> extends EntityRenderer<T, SpellArrowEntityRenderer.State> {
+    public static final Identifier RETREAT_ARROW = texture("retreat_arrow");
+    public static final Identifier LASHING_ARROW = texture("lashing_arrow");
     // in the 39x8 texture: the streak is the first 32x7 pixels, from its tail to its head, its head glow the next 7x7
     // (also drawn on the head of the arrow of the fully drawn bow, see BowSpellItemRendering)
     private static final float STREAK_U = 32 / 39f;
@@ -61,8 +62,15 @@ public class RetreatArrowEntityRenderer extends EntityRenderer<RetreatArrowEntit
         final Vector3f toCamera = new Vector3f();
     }
 
-    public RetreatArrowEntityRenderer(EntityRendererProvider.Context context) {
+    private final RenderType layer;
+
+    public SpellArrowEntityRenderer(EntityRendererProvider.Context context, Identifier texture) {
         super(context);
+        this.layer = RenderTypes.entityTranslucentEmissive(texture);
+    }
+
+    private static Identifier texture(String spell) {
+        return Identifier.fromNamespaceAndPath(DofusCraft.MOD_ID, "textures/entity/spell/" + spell + ".png");
     }
 
     @Override
@@ -71,7 +79,7 @@ public class RetreatArrowEntityRenderer extends EntityRenderer<RetreatArrowEntit
     }
 
     @Override
-    public void extractRenderState(RetreatArrowEntity arrow, State state, float tickDelta) {
+    public void extractRenderState(T arrow, State state, float tickDelta) {
         super.extractRenderState(arrow, state, tickDelta);
         Entity viewer = this.entityRenderDispatcher.camera != null ? this.entityRenderDispatcher.camera.entity() : null;
         Vec3 velocity = arrow.getDeltaMovement();
@@ -104,7 +112,7 @@ public class RetreatArrowEntityRenderer extends EntityRenderer<RetreatArrowEntit
             Vector3f tail = new Vector3f(direction).mul(-state.length);
             Vector3f head = new Vector3f(direction).mul(HEAD_OVERHANG);
             // in this order its front faces the camera: the back of a quad is lit as if its normal were reversed
-            queue.submitCustomGeometry(matrices, LAYER, (entry, buffer) -> {
+            queue.submitCustomGeometry(matrices, this.layer, (entry, buffer) -> {
                 vertex(buffer, entry, new Vector3f(head).add(side), STREAK_U, 0, normal);
                 vertex(buffer, entry, new Vector3f(head).sub(side), STREAK_U, BOTTOM_V, normal);
                 vertex(buffer, entry, new Vector3f(tail).sub(side), 0, BOTTOM_V, normal);
@@ -115,7 +123,7 @@ public class RetreatArrowEntityRenderer extends EntityRenderer<RetreatArrowEntit
             matrices.pushPose();
             matrices.rotate(camera.orientation);
             float half = HEAD_SIZE / 2 * (1 + 0.12f * Mth.sin(state.ageInTicks * 1.7f));
-            queue.submitCustomGeometry(matrices, LAYER, (entry, buffer) -> {
+            queue.submitCustomGeometry(matrices, this.layer, (entry, buffer) -> {
                 vertex(buffer, entry, new Vector3f(-half, -half, 0), STREAK_U, BOTTOM_V, normal);
                 vertex(buffer, entry, new Vector3f(half, -half, 0), HEAD_U1, BOTTOM_V, normal);
                 vertex(buffer, entry, new Vector3f(half, half, 0), HEAD_U1, 0, normal);

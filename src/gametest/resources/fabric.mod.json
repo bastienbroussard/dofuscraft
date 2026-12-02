@@ -9,6 +9,7 @@
       "com.dofuscraft.test.CharacteristicsPanelTest",
       "com.dofuscraft.test.FightTest",
       "com.dofuscraft.test.GobballZoneTest",
+      "com.dofuscraft.test.LashingArrowTest",
       "com.dofuscraft.test.MovementPointsTest"
     ]
   },

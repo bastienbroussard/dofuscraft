@@ -1,6 +1,6 @@
 package com.dofuscraft.render.entity;
 
-import com.dofuscraft.entity.RoyalGobballRockEntity;
+import com.dofuscraft.entity.GobballRockEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.fabricmc.api.EnvType;
@@ -21,7 +21,7 @@ import net.minecraft.world.level.block.Blocks;
  * it, tumbling, at its size.
  */
 @Environment(EnvType.CLIENT)
-public class RoyalGobballRockEntityRenderer extends EntityRenderer<RoyalGobballRockEntity, RoyalGobballRockEntityRenderer.State> {
+public class GobballRockEntityRenderer extends EntityRenderer<GobballRockEntity, GobballRockEntityRenderer.State> {
     private static final BlockDisplayContext BLOCK_DISPLAY_CONTEXT = BlockDisplayContext.create();
     private static final float EARTH_SCALE = 0.85f;
     private static final float STONE_SCALE = 0.5f;
@@ -36,7 +36,7 @@ public class RoyalGobballRockEntityRenderer extends EntityRenderer<RoyalGobballR
 
     private final BlockModelResolver blockModelResolver;
 
-    public RoyalGobballRockEntityRenderer(EntityRendererProvider.Context context) {
+    public GobballRockEntityRenderer(EntityRendererProvider.Context context) {
         super(context);
         this.shadowRadius = 0.35f;
         this.blockModelResolver = context.getBlockModelResolver();
@@ -48,7 +48,7 @@ public class RoyalGobballRockEntityRenderer extends EntityRenderer<RoyalGobballR
     }
 
     @Override
-    public void extractRenderState(RoyalGobballRockEntity rock, State state, float tickDelta) {
+    public void extractRenderState(GobballRockEntity rock, State state, float tickDelta) {
         super.extractRenderState(rock, state, tickDelta);
         this.blockModelResolver.update(state.earth, rock.getBlockState(), BLOCK_DISPLAY_CONTEXT);
         this.blockModelResolver.update(state.stone, Blocks.COBBLESTONE.defaultBlockState(), BLOCK_DISPLAY_CONTEXT);

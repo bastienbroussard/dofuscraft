@@ -29,6 +29,14 @@ RETREAT_ARROW = {
     "shaft": (92, 200, 56, 255),
     "shaft_lit": (226, 255, 200, 255),
 }
+# Flèche Cinglante: white and lime, like its projectile (textures/entity/spell/lashing_arrow.png)
+LASHING_ARROW = {
+    "tip": (255, 255, 255, 255),
+    "head_lit": (246, 255, 212, 255),
+    "head": (206, 240, 90, 255),
+    "shaft": (150, 204, 16, 255),
+    "shaft_lit": (232, 252, 170, 255),
+}
 
 
 def vanilla_textures():
@@ -54,7 +62,8 @@ def drawn_bow(vanilla, colors):
 
 if __name__ == "__main__":
     OUTPUT.mkdir(parents=True, exist_ok=True)
-    for i, vanilla in enumerate(vanilla_textures()):
-        path = OUTPUT / f"retreat_arrow_pulling_{i}.png"
-        drawn_bow(vanilla, RETREAT_ARROW).save(path)
-        print("wrote", path.relative_to(ROOT))
+    for spell, colors in {"retreat_arrow": RETREAT_ARROW, "lashing_arrow": LASHING_ARROW}.items():
+        for i, vanilla in enumerate(vanilla_textures()):
+            path = OUTPUT / f"{spell}_pulling_{i}.png"
+            drawn_bow(vanilla, colors).save(path)
+            print("wrote", path.relative_to(ROOT))

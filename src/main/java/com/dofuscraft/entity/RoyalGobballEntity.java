@@ -54,11 +54,11 @@ public class RoyalGobballEntity extends DofusMobEntity implements GeoEntity {
      * up), and resisting all the elements, Neutral the most.
      */
     private static final List<MobGrade> GRADES = List.of(
-            new MobGrade(30, 8600, 610, 7, 120, 120, 120, 120, 120, 35, 20, 20, 25, 5),
-            new MobGrade(30, 10000, 690, 7, 120, 120, 120, 120, 120, 35, 20, 20, 25, 5),
-            new MobGrade(30, 12000, 760, 7, 120, 120, 120, 120, 120, 35, 20, 20, 25, 5),
-            new MobGrade(30, 15000, 830, 7, 120, 120, 120, 120, 120, 35, 20, 20, 25, 5),
-            new MobGrade(30, 17280, 900, 7, 120, 120, 120, 120, 120, 35, 20, 20, 25, 5));
+            new MobGrade(30, 8600, 610, 7, 120, 120, 120, 120, 120, 35, 20, 20, 25, 5, 7, 15),
+            new MobGrade(30, 10000, 690, 7, 120, 120, 120, 120, 120, 35, 20, 20, 25, 5, 7, 15),
+            new MobGrade(30, 12000, 760, 7, 120, 120, 120, 120, 120, 35, 20, 20, 25, 5, 7, 15),
+            new MobGrade(30, 15000, 830, 7, 120, 120, 120, 120, 120, 35, 20, 20, 25, 5, 7, 15),
+            new MobGrade(30, 17280, 900, 7, 120, 120, 120, 120, 120, 35, 20, 20, 25, 5, 7, 15));
 
     // animation.model.charge_windup lasts 1.25s: the head lowers, then the time to take cover
     private static final int WINDUP_TICKS = 25;
@@ -207,7 +207,7 @@ public class RoyalGobballEntity extends DofusMobEntity implements GeoEntity {
                         .releasePoint(ROCK_RELEASE_DISTANCE, ROCK_RELEASE_HEIGHT)
                         .onStart(entity -> {
                             ActionPoints.spend(entity, Spell.ROYAL_GOBBALL_CLOD.actionPoints());
-                            entity.setDelayedEvent(ROCK_SOUND_TICK, () -> playSound(entity, DofusSoundEventRegistry.ROYAL_GOBBALL_ROCK_THROW, 2f));
+                            entity.setDelayedEvent(ROCK_SOUND_TICK, () -> playSound(entity, DofusSoundEventRegistry.GOBBALL_ROCK_THROW, 2f));
                         })
                         .onStop(entity -> setState(entity, EntityState.STRAFING))),
                 Pair.of(EntityState.STOMPING, new StompBehavior(STOMP_TICKS, STOMP_IMPACT_TICK)

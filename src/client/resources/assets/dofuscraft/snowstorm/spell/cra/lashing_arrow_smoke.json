@@ -1,0 +1,59 @@
+{
+	"format_version": "1.10.0",
+	"particle_effect": {
+		"description": {
+			"identifier": "dofuscraft:lashing_arrow_smoke",
+			"basic_render_parameters": {
+				"material": "particles_blend",
+				"texture": "textures/particle/lashing_arrow"
+			}
+		},
+		"components": {
+			"minecraft:emitter_rate_instant": {
+				"num_particles": 10
+			},
+			"minecraft:emitter_lifetime_once": {
+				"active_time": 0.05
+			},
+			"minecraft:emitter_shape_point": {},
+			"minecraft:particle_lifetime_expression": {
+				"max_lifetime": "0.5 + 0.25 * variable.particle_random_2"
+			},
+			"minecraft:particle_initial_spin": {
+				"rotation": "math.random(0, 360)",
+				"rotation_rate": "math.random(-200, 200)"
+			},
+			"minecraft:particle_motion_parametric": {
+				"relative_position": [
+					"(0.2 + 0.45 * variable.particle_age / variable.particle_lifetime) * math.cos(360 * variable.particle_random_1 + 600 * variable.particle_age)",
+					"-0.4 + 0.15 * variable.particle_random_3 + 1.1 * math.sqrt(variable.particle_age / variable.particle_lifetime)",
+					"(0.2 + 0.45 * variable.particle_age / variable.particle_lifetime) * math.sin(360 * variable.particle_random_1 + 600 * variable.particle_age)"
+				]
+			},
+			"minecraft:particle_appearance_billboard": {
+				"size": [
+					"(0.12 + 0.14 * variable.particle_random_2) * (0.6 + 0.7 * variable.particle_age / variable.particle_lifetime)",
+					"(0.12 + 0.14 * variable.particle_random_2) * (0.6 + 0.7 * variable.particle_age / variable.particle_lifetime)"
+				],
+				"facing_camera_mode": "rotate_xyz",
+				"uv": {
+					"texture_width": 64,
+					"texture_height": 32,
+					"uv": [16, 16],
+					"uv_size": [16, 16]
+				}
+			},
+			"minecraft:particle_appearance_tinting": {
+				"color": {
+					"interpolant": "variable.particle_age / variable.particle_lifetime",
+					"gradient": {
+						"0.0": "#60FFFFFF",
+						"0.2": "#E0F0F0F4",
+						"0.7": "#B0D8D8DC",
+						"1.0": "#00C8C8CC"
+					}
+				}
+			}
+		}
+	}
+}

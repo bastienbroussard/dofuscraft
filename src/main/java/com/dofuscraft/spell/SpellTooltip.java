@@ -35,6 +35,14 @@ public final class SpellTooltip {
         tooltip.accept(Component.translatable("dofuscraft.spell.level", rank.level()).withStyle(ChatFormatting.GRAY));
         tooltip.accept(ActionPoints.costTooltip(rank.actionPoints()));
 
+        // the points it takes off, first like in Dofus: "-2 MP for 6 s"
+        Spell.Removal removal = spell.removal();
+        if (removal != null) {
+            tooltip.accept(Component.translatable("dofuscraft.spell.removal", removal.amount(),
+                            Component.translatable("dofuscraft.characteristics.short." + removal.points().getName()), removal.ticks() / 20)
+                    .withStyle(removal.points().getColor()));
+        }
+
         Player player = viewer.get();
         Element element = spell.element();
         Component elementName = Component.translatable(element.getTranslationKey());

@@ -45,7 +45,7 @@
       "dofuscraft:royal_gobball/walk/step_3"
     ]
   },
-  "royal_gobball_rock_throw": {
+  "gobball_rock_throw": {
     "sounds": [
       "dofuscraft:royal_gobball/attack/rock_throw"
     ]
@@ -87,6 +87,21 @@
   "retreat_arrow_impact": {
     "sounds": [
       "dofuscraft:spell/cra/retreat_arrow_impact"
+    ]
+  },
+  "lashing_arrow_draw": {
+    "sounds": [
+      "dofuscraft:spell/cra/lashing_arrow_draw"
+    ]
+  },
+  "lashing_arrow_shoot": {
+    "sounds": [
+      "dofuscraft:spell/cra/lashing_arrow_shoot"
+    ]
+  },
+  "lashing_arrow_impact": {
+    "sounds": [
+      "dofuscraft:spell/cra/lashing_arrow_impact"
     ]
   },
   "gobball_ambient": {

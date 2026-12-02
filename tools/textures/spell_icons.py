@@ -53,12 +53,33 @@ RETREAT_ARROW = [
     "................",
 ]
 
+# Flèche Cinglante: an arrow hitting a leg at its ankle, sparks flying (S leg, T its shaded side, B the boot, A arrow,
+# F its feathers, Z sparks): the leg of the Dofus icon, the movement points it takes away.
+LASHING_ARROW = [
+    "................",
+    "................",
+    "................",
+    "...F......ST....",
+    "...AF.....ST....",
+    "..FFA....ST.....",
+    ".....A...ST.....",
+    "......A..ST.....",
+    ".......AAST.....",
+    "...Z..AAAST.....",
+    "..Z.Z..BBBT.....",
+    "...Z.BBBBBB.....",
+    "................",
+    "................",
+    "................",
+    "................",
+]
+
 # the fire palette of hand.png turned to the green of the Air spells: same values, a frame of one saturated color
 # barely darker on its border, a soft gradient on the disc from mint to cream, the symbol in the colors of the frame
 GREEN = {
     "a": "#4e8510", "b": "#59990f", "c": "#62a811", "d": "#2a5404", "f": "#2b5704",
     "e": "#bbf5a6", "g": "#d2f7b2", "i": "#f1fac3", "h": "#c1eb83",
-    "S": "#62a811", "T": "#59990f", "A": "#2a5404", "F": "#4e8510", "M": "#a0d36a",
+    "S": "#62a811", "T": "#59990f", "A": "#2a5404", "F": "#4e8510", "M": "#a0d36a", "B": "#2a5404", "Z": "#4e8510",
 }
 
 
@@ -79,5 +100,7 @@ def icon(symbol, palette):
 
 if __name__ == "__main__":
     OUTPUT.mkdir(parents=True, exist_ok=True)
-    icon(RETREAT_ARROW, GREEN).save(OUTPUT / "retreat_arrow.png")
-    print("wrote", OUTPUT / "retreat_arrow.png")
+    # retreat_arrow.png was retouched by hand after being drawn from RETREAT_ARROW: not written again
+    for name, symbol in {"lashing_arrow": LASHING_ARROW}.items():
+        icon(symbol, GREEN).save(OUTPUT / f"{name}.png")
+        print("wrote", OUTPUT / f"{name}.png")

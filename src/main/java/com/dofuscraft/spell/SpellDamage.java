@@ -1,7 +1,7 @@
 package com.dofuscraft.spell;
 
 import com.dofuscraft.Characteristic;
-import com.dofuscraft.entity.DofusMobEntity;
+import com.dofuscraft.network.DamageNumberPayload;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -42,8 +42,8 @@ public final class SpellDamage {
         float resistance = Math.min(100, element.getResistance().getValue(target));
         float afterFixed = Math.max(0, rawDamage(caster, element, base, critical) - fixedResistance);
         int damage = Mth.floor(afterFixed * (1 - resistance / 100));
-        if (critical && target instanceof DofusMobEntity mob) {
-            mob.markCriticalHit();
+        if (critical) {
+            DamageNumberPayload.markCriticalHit(target);
         }
         if (target.level() instanceof ServerLevel level) {
             target.hurtServer(level, source, damage);

@@ -54,8 +54,6 @@ public abstract class DofusMobEntity extends PathfinderMob {
 
     protected final DofusEntityBrain brain = new DofusEntityBrain(this);
     private final List<EntityEvent> events = new ArrayList<>();
-    // game time of a critical hit about to be dealt to it, see markCriticalHit
-    private long criticalHitTime = -1;
     // from 1, 0 before it gets one
     private int grade;
     @Nullable
@@ -125,8 +123,10 @@ public abstract class DofusMobEntity extends PathfinderMob {
         if (grade > 0 && !grades.isEmpty()) {
             MobGrade values = grades.get(Mth.clamp(grade, 1, grades.size()) - 1);
             if (values.isApplied(this)) {
-                // saved with it: its health too
+                // saved with it: its health too, its values brought up to the ones of its grade now (the parries of
+                // the points, added later)
                 this.grade = Mth.clamp(grade, 1, grades.size());
+                values.apply(this);
                 this.entityData.set(LEVEL, values.level());
             } else {
                 // summoned with {grade:3}
@@ -190,10 +190,10 @@ public abstract class DofusMobEntity extends PathfinderMob {
 
     /**
      * Its speed follows its movement points, the same for all the mobs (see MovementPoints#mobSpeed): a mob losing
-     * some slows down at once, and stops with none.
+     * some, taken off by a spell for a while (MovementPoints#locked), slows down at once, and stops with none.
      */
     private void updateSpeed() {
-        double points = this.getAttributeValue(DofusAttributeRegistry.MOVEMENT_POINTS);
+        double points = this.getAttributeValue(DofusAttributeRegistry.MOVEMENT_POINTS) - MovementPoints.locked(this);
         if (points != this.speedPoints) {
             this.speedPoints = points;
             this.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(MovementPoints.mobSpeed(points));
@@ -293,11 +293,6 @@ public abstract class DofusMobEntity extends PathfinderMob {
         }
     }
 
-    /** The damage it takes next, during this tick, is a critical hit: shown as such to the players around. */
-    public void markCriticalHit() {
-        this.criticalHitTime = this.level().getGameTime();
-    }
-
     /**
      * Like in Dofus, the experience of its grade goes to the players who won: the ones of its fight as it dies, shared
      * by the formulas of Dofus for a group (see PlayerLevel). None out of a fight. It leaves its fight.
@@ -327,15 +322,7 @@ public abstract class DofusMobEntity extends PathfinderMob {
 
         float healthBefore = this.getHealth();
         boolean hurt = super.hurtServer(world, source, amount);
-        boolean critical = this.criticalHitTime == world.getGameTime();
-        this.criticalHitTime = -1;
-        // the health it really lost, after its armor and without what was beyond its health, counted like the health
-        // shown above it (rounded up)
-        float healthAfter = Math.max(this.getHealth(), 0);
-        if (healthAfter < healthBefore) {
-            int points = Math.max(1, Mth.ceil(healthBefore) - Mth.ceil(healthAfter));
-            DamageNumberPayload.send(this, points, (healthBefore - healthAfter) / this.getMaxHealth(), critical);
-        }
+        DamageNumberPayload.healthLost(this, healthBefore);
         return hurt;
     }
 

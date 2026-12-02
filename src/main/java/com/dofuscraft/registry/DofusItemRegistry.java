@@ -1,6 +1,7 @@
 package com.dofuscraft.registry;
 
 import com.dofuscraft.*;
+import com.dofuscraft.entity.spell.LashingArrowEntity;
 import com.dofuscraft.entity.spell.RetreatArrowEntity;
 import com.dofuscraft.spell.Spell;
 import net.minecraft.core.Registry;
@@ -119,6 +120,10 @@ public class DofusItemRegistry {
             () -> DofusSoundEventRegistry.RETREAT_ARROW_DRAW, () -> DofusSoundEventRegistry.RETREAT_ARROW_SHOOT, Spell.RETREAT_ARROW,
             new BowSpellItem.Effects("retreat_arrow_drawing",
                     "retreat_arrow_shot_burst", "retreat_arrow_shot_wind", "retreat_arrow_shot_sparks")));
+    // lime energy instead (Dofus 3: AnimAttaque911)
+    public static final Item SPELLITEM_LASHING_ARROW = register("lashing_arrow", settings -> new BowSpellItem(settings, LashingArrowEntity::shoot,
+            () -> DofusSoundEventRegistry.LASHING_ARROW_DRAW, () -> DofusSoundEventRegistry.LASHING_ARROW_SHOOT, Spell.LASHING_ARROW,
+            new BowSpellItem.Effects("lashing_arrow_drawing", "lashing_arrow_shot_burst", "lashing_arrow_shot_sparks")));
 
     /** Registers the items, which happens when this class loads: called by the common initializer. */
     public static void registerAll() {

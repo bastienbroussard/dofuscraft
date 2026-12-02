@@ -90,21 +90,21 @@ public class GobblyEntity extends DofusMobEntity implements GeoEntity {
      * (3). Weak to Fire and Water, it resists Earth and Air.
      */
     private static final List<MobGrade> WHITE_GRADES = List.of(
-            new MobGrade(22, 3168, 150, 5, 88, 88, 88, 88, 10, 1, 16, -9, -14, 11),
-            new MobGrade(24, 3552, 170, 5, 96, 96, 96, 96, 12, 2, 17, -8, -13, 12),
-            new MobGrade(26, 3952, 200, 5, 104, 104, 104, 104, 14, 3, 18, -7, -12, 13),
-            new MobGrade(28, 4368, 220, 5, 112, 112, 112, 112, 16, 4, 19, -6, -11, 14),
-            new MobGrade(30, 4800, 250, 5, 120, 120, 120, 120, 18, 5, 20, -5, -10, 15));
+            new MobGrade(22, 3168, 150, 5, 88, 88, 88, 88, 10, 1, 16, -9, -14, 11, 0, 0),
+            new MobGrade(24, 3552, 170, 5, 96, 96, 96, 96, 12, 2, 17, -8, -13, 12, 0, 0),
+            new MobGrade(26, 3952, 200, 5, 104, 104, 104, 104, 14, 3, 18, -7, -12, 13, 0, 0),
+            new MobGrade(28, 4368, 220, 5, 112, 112, 112, 112, 16, 4, 19, -6, -11, 14, 0, 0),
+            new MobGrade(30, 4800, 250, 5, 120, 120, 120, 120, 18, 5, 20, -5, -10, 15, 0, 0));
     /**
      * The black gobbly of Dofus 3 (monster 149): the same, its bite of Water. Weak to Earth and Air, it resists Fire
      * and Water.
      */
     private static final List<MobGrade> BLACK_GRADES = List.of(
-            new MobGrade(22, 3168, 150, 5, 88, 88, 88, 88, 66, 1, -14, 11, 16, -9),
-            new MobGrade(24, 3552, 170, 5, 96, 96, 96, 96, 72, 2, -13, 12, 17, -8),
-            new MobGrade(26, 3952, 200, 5, 104, 104, 104, 104, 78, 3, -12, 13, 18, -7),
-            new MobGrade(28, 4368, 220, 5, 112, 112, 112, 112, 84, 4, -11, 14, 19, -6),
-            new MobGrade(30, 4800, 250, 5, 120, 120, 120, 120, 90, 5, -10, 15, 20, -5));
+            new MobGrade(22, 3168, 150, 5, 88, 88, 88, 88, 66, 1, -14, 11, 16, -9, -1, 5),
+            new MobGrade(24, 3552, 170, 5, 96, 96, 96, 96, 72, 2, -13, 12, 17, -8, -2, 5),
+            new MobGrade(26, 3952, 200, 5, 104, 104, 104, 104, 78, 3, -12, 13, 18, -7, -2, 5),
+            new MobGrade(28, 4368, 220, 5, 112, 112, 112, 112, 84, 4, -11, 14, 19, -6, -2, 5),
+            new MobGrade(30, 4800, 250, 5, 120, 120, 120, 120, 90, 5, -10, 15, 20, -5, -2, 5));
 
     private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
 

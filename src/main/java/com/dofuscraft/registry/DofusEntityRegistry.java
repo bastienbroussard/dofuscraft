@@ -3,16 +3,17 @@ package com.dofuscraft.registry;
 import com.dofuscraft.DofusCraft;
 import com.dofuscraft.entity.BlackGobballEntity;
 import com.dofuscraft.entity.GobballEntity;
+import com.dofuscraft.entity.GobballRockEntity;
 import com.dofuscraft.entity.GobballWarChiefEntity;
 import com.dofuscraft.entity.GobblyEntity;
 import com.dofuscraft.entity.GroundShockwaveEntity;
 import com.dofuscraft.entity.PiwiEntity;
 import com.dofuscraft.entity.RoyalGobballEntity;
-import com.dofuscraft.entity.RoyalGobballRockEntity;
 import com.dofuscraft.entity.SlobberEntity;
 import com.dofuscraft.entity.SlobberPuddleEntity;
 import com.dofuscraft.entity.TelegraphEntity;
 import com.dofuscraft.entity.spell.HandEntity;
+import com.dofuscraft.entity.spell.LashingArrowEntity;
 import com.dofuscraft.entity.spell.RetreatArrowEntity;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.core.Registry;
@@ -70,14 +71,14 @@ public class DofusEntityRegistry {
     public static final EntityType<RoyalGobballEntity> ROYAL_GOBBALL = register("royal_gobball", 2f, 2.4f, RoyalGobballEntity::new, MobCategory.MONSTER);
     // the clod of earth it throws, flown by the clients from the packet spawning it with no update (see
     // ProjectileArc#launch)
-    public static final EntityType<RoyalGobballRockEntity> ROYAL_GOBBALL_ROCK = Registry.register(BuiltInRegistries.ENTITY_TYPE,
-            Identifier.fromNamespaceAndPath(DofusCraft.MOD_ID, "royal_gobball_rock"),
-            EntityType.Builder.<RoyalGobballRockEntity>of(RoyalGobballRockEntity::new, MobCategory.MISC)
+    public static final EntityType<GobballRockEntity> GOBBALL_ROCK = Registry.register(BuiltInRegistries.ENTITY_TYPE,
+            Identifier.fromNamespaceAndPath(DofusCraft.MOD_ID, "gobball_rock"),
+            EntityType.Builder.<GobballRockEntity>of(GobballRockEntity::new, MobCategory.MISC)
                     .sized(0.9f, 0.9f)
                     .clientTrackingRange(4)
                     .noUpdateInterval()
                     .noSave()
-                    .build(key("royal_gobball_rock")));
+                    .build(key("gobball_rock")));
     // the shockwave its stomp sends along the ground: lives a few seconds, never saved
     public static final EntityType<GroundShockwaveEntity> GROUND_SHOCKWAVE = Registry.register(BuiltInRegistries.ENTITY_TYPE,
             Identifier.fromNamespaceAndPath(DofusCraft.MOD_ID, "ground_shockwave"),
@@ -99,6 +100,15 @@ public class DofusEntityRegistry {
                     .updateInterval(20)
                     .noSave()
                     .build(key("retreat_arrow")));
+    // the arrow of the Flèche Cinglante, the same way
+    public static final EntityType<LashingArrowEntity> LASHING_ARROW = Registry.register(BuiltInRegistries.ENTITY_TYPE,
+            Identifier.fromNamespaceAndPath(DofusCraft.MOD_ID, "lashing_arrow"),
+            EntityType.Builder.<LashingArrowEntity>of(LashingArrowEntity::new, MobCategory.MISC)
+                    .sized(0.5f, 0.5f)
+                    .clientTrackingRange(4)
+                    .updateInterval(20)
+                    .noSave()
+                    .build(key("lashing_arrow")));
 
     /**
      * Called by the common initializer: attributes must also exist on a dedicated server.

@@ -31,6 +31,10 @@
   "attribute.name.generic.initiative": "Initiative",
   "attribute.name.generic.dodge": "Fuite",
   "attribute.name.generic.heals": "Soins",
+  "attribute.name.generic.ap_reduction": "Retrait PA",
+  "attribute.name.generic.mp_reduction": "Retrait PM",
+  "attribute.name.generic.ap_parry": "Esquive PA",
+  "attribute.name.generic.mp_parry": "Esquive PM",
 
   "item.dofuscraft.red_piwi_hat": "Chapeau du Piou Rouge",
   "item.dofuscraft.blue_piwi_hat": "Chapeau du Piou Bleu",
@@ -83,8 +87,12 @@
 
   "item.dofuscraft.hand": "Aiguille",
   "item.dofuscraft.retreat_arrow": "Flèche de Recul",
+  "item.dofuscraft.lashing_arrow": "Flèche Cinglante",
 
   "dofuscraft.spell.action_points": "%s PA",
+  "dofuscraft.spell.removal": "-%s %s pendant %s s",
+  "dofuscraft.points_lost.action_points": "-%s PA",
+  "dofuscraft.points_lost.movement_points": "-%s PM",
   "dofuscraft.spell.level": "Niveau %s",
   "dofuscraft.spell.damage": "%s à %s dommages %s",
   "dofuscraft.spell.critical": "Critique (%s %%) : %s à %s dommages %s",
@@ -105,6 +113,7 @@
   "dofuscraft.characteristics.capital": "Capital",
   "dofuscraft.characteristics.capital.tooltip": "Points de capital à répartir avec les +",
   "dofuscraft.characteristics.capital.per_level": "5 points par niveau",
+  "dofuscraft.characteristics.from_wisdom": "dont %s par la sagesse (1 par 10)",
   "dofuscraft.characteristics.buy": "+1 %s",
   "dofuscraft.characteristics.buy.cost": "Coût en capital : %s",
   "dofuscraft.characteristics.buy.more": "Maj + clic : jusqu'à +10",
@@ -145,6 +154,7 @@
   "entity.dofuscraft.slobber": "Bave",
   "entity.dofuscraft.slobber_puddle": "Flaque de bave",
   "entity.dofuscraft.retreat_arrow": "Flèche de Recul",
+  "entity.dofuscraft.lashing_arrow": "Flèche Cinglante",
 
   "block.dofuscraft.blue_slate_tiles": "Tuiles d'ardoise bleue",
   "block.dofuscraft.blue_slate_tile_stairs": "Escalier en tuiles d'ardoise bleue",

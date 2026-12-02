@@ -130,7 +130,8 @@ public class PiwiEntity extends DofusMobEntity implements GeoEntity {
             int resistance = single ? 25 + 2 * grade : 13 + grade;
             grades.add(new MobGrade(11 + grade, EXPERIENCE[grade], HEALTH[grade], 3,
                     characteristic, characteristic, characteristic, characteristic, 33 + 3 * grade,
-                    0, earth ? resistance : 0, fire ? resistance : 0, water ? resistance : 0, air ? resistance : 0));
+                    0, earth ? resistance : 0, fire ? resistance : 0, water ? resistance : 0, air ? resistance : 0,
+                    grade < 3 ? 0 : -1, 0));
         }
         return List.copyOf(grades);
     }

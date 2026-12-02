@@ -93,11 +93,11 @@ public class BlackGobballEntity extends DofusMobEntity implements GeoEntity {
      * Grognement and Haleine du Bouftou) and its bite of Neutral (3). Weak to Earth and Air, it resists Fire and Water.
      */
     private static final List<MobGrade> GRADES = List.of(
-            new MobGrade(22, 3168, 180, 6, 88, 88, 88, 88, 66, 1, -9, 16, 11, -14),
-            new MobGrade(24, 3552, 210, 6, 96, 96, 96, 96, 72, 2, -8, 17, 12, -13),
-            new MobGrade(26, 3952, 240, 6, 104, 104, 104, 104, 78, 3, -7, 18, 13, -12),
-            new MobGrade(28, 4368, 270, 6, 112, 112, 112, 112, 84, 4, -6, 19, 14, -11),
-            new MobGrade(30, 4800, 300, 6, 120, 120, 120, 120, 90, 5, -5, 20, 15, -10));
+            new MobGrade(22, 3168, 180, 6, 88, 88, 88, 88, 66, 1, -9, 16, 11, -14, -1, 0),
+            new MobGrade(24, 3552, 210, 6, 96, 96, 96, 96, 72, 2, -8, 17, 12, -13, -2, 0),
+            new MobGrade(26, 3952, 240, 6, 104, 104, 104, 104, 78, 3, -7, 18, 13, -12, -2, 0),
+            new MobGrade(28, 4368, 270, 6, 112, 112, 112, 112, 84, 4, -6, 19, 14, -11, -2, 0),
+            new MobGrade(30, 4800, 300, 6, 120, 120, 120, 120, 90, 5, -5, 20, 15, -10, -2, 0));
 
     private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
     // when it attacks again after a bite
@@ -159,7 +159,7 @@ public class BlackGobballEntity extends DofusMobEntity implements GeoEntity {
                         .rockScale(ROCK_SCALE)
                         .onStart(entity -> {
                             ActionPoints.spend(entity, Spell.BLACK_GOBBALL_ROCK.actionPoints());
-                            entity.setDelayedEvent(ROCK_SOUND_TICK, () -> playSound(entity, DofusSoundEventRegistry.ROYAL_GOBBALL_ROCK_THROW, 1.2f, ROCK_THROW_PITCH));
+                            entity.setDelayedEvent(ROCK_SOUND_TICK, () -> playSound(entity, DofusSoundEventRegistry.GOBBALL_ROCK_THROW, 1.2f, ROCK_THROW_PITCH));
                         })
                         .onStop(entity -> setState(entity, entity.getValidAttackTarget() != null ? EntityState.APPROACHING : EntityState.IDLING))),
                 Pair.of(EntityState.ATTACKING, bite)

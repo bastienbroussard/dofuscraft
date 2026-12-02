@@ -50,7 +50,13 @@ public enum Characteristic {
     RANGE("range"),
     INITIATIVE("initiative"),
     DODGE("dodge"),
-    HEALS("heals");
+    HEALS("heals"),
+    // to take action or movement points off a target, and to keep one's own: a point of each per 10 wisdom besides
+    // (see PointsRemoval)
+    AP_REDUCTION("ap_reduction"),
+    MP_REDUCTION("mp_reduction"),
+    AP_PARRY("ap_parry"),
+    MP_PARRY("mp_parry");
 
     private final String name;
     private final double defaultValue;
@@ -103,8 +109,8 @@ public enum Characteristic {
             case INTELLIGENCE, FIRE_DAMAGE, FIRE_RESISTANCE, FIRE_FIXED_RESISTANCE -> ChatFormatting.RED;
             case AGILITY, AIR_DAMAGE, AIR_RESISTANCE, AIR_FIXED_RESISTANCE -> ChatFormatting.GREEN;
             case NEUTRAL_DAMAGE, NEUTRAL_RESISTANCE, NEUTRAL_FIXED_RESISTANCE -> ChatFormatting.GRAY;
-            case ACTION_POINTS -> ChatFormatting.AQUA;
-            case MOVEMENT_POINTS -> ChatFormatting.GREEN;
+            case ACTION_POINTS, AP_REDUCTION, AP_PARRY -> ChatFormatting.AQUA;
+            case MOVEMENT_POINTS, MP_REDUCTION, MP_PARRY -> ChatFormatting.GREEN;
             default -> ChatFormatting.WHITE;
         };
     }

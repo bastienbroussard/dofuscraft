@@ -69,11 +69,11 @@ public class GobballEntity extends DofusMobEntity implements GeoEntity {
      * and Water, it resists Earth and Air.
      */
     private static final List<MobGrade> GRADES = List.of(
-            new MobGrade(22, 3168, 170, 6, 88, 88, 88, 88, 66, 1, 11, -14, -9, 16),
-            new MobGrade(24, 3552, 190, 6, 96, 96, 96, 96, 72, 2, 12, -13, -8, 17),
-            new MobGrade(26, 3952, 220, 6, 104, 104, 104, 104, 78, 3, 13, -12, -7, 18),
-            new MobGrade(28, 4368, 250, 6, 112, 112, 112, 112, 84, 4, 14, -11, -6, 19),
-            new MobGrade(30, 4800, 280, 6, 120, 120, 120, 120, 90, 5, 15, -10, -5, 20));
+            new MobGrade(22, 3168, 170, 6, 88, 88, 88, 88, 66, 1, 11, -14, -9, 16, 2, 5),
+            new MobGrade(24, 3552, 190, 6, 96, 96, 96, 96, 72, 2, 12, -13, -8, 17, 2, 5),
+            new MobGrade(26, 3952, 220, 6, 104, 104, 104, 104, 78, 3, 13, -12, -7, 18, 2, 5),
+            new MobGrade(28, 4368, 250, 6, 112, 112, 112, 112, 84, 4, 14, -11, -6, 19, 2, 5),
+            new MobGrade(30, 4800, 280, 6, 120, 120, 120, 120, 90, 5, 15, -10, -5, 20, 1, 5));
 
     private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
 

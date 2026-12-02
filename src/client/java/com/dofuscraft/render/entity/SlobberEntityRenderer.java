@@ -23,7 +23,7 @@ import org.joml.Vector3f;
  * The slobber spat by a gobbly: a blob of its color facing the camera, wobbling as it flies, see
  * textures/entity/effect/slobber_orange.png and slobber_green.png (made by tools/textures/effect_textures.py). Like
  * the Flèche de Recul, it is as bright in the shade as in the sun, whatever its wobble: no light from the world, and a
- * normal of its own (see RetreatArrowEntityRenderer#litNormal).
+ * normal of its own (see SpellArrowEntityRenderer#litNormal).
  */
 @Environment(EnvType.CLIENT)
 public class SlobberEntityRenderer extends EntityRenderer<SlobberEntity, SlobberEntityRenderer.State> {
@@ -64,7 +64,7 @@ public class SlobberEntityRenderer extends EntityRenderer<SlobberEntity, Slobber
         matrices.rotateDegrees(Axis.ZP, state.ageInTicks * WOBBLE_DEGREES_PER_TICK);
         matrices.scale(SIZE, SIZE, SIZE);
         // turned with the blob, its normal would light it more or less at each turn of its wobble: it flickered
-        Vector3f normal = RetreatArrowEntityRenderer.litNormal();
+        Vector3f normal = SpellArrowEntityRenderer.litNormal();
         queue.submitCustomGeometry(matrices, state.green ? GREEN : ORANGE, (pose, buffer) -> {
             vertex(buffer, pose, normal, -0.5f, -0.5f, 0, 1);
             vertex(buffer, pose, normal, 0.5f, -0.5f, 1, 1);

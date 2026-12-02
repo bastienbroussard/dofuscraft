@@ -3,6 +3,7 @@ package com.dofuscraft.render.screen;
 import com.dofuscraft.Characteristic;
 import com.dofuscraft.DofusCraft;
 import com.dofuscraft.PlayerLevel;
+import com.dofuscraft.fight.PointsRemoval;
 import com.dofuscraft.network.BuyCharacteristicPayload;
 import com.dofuscraft.network.ResetCharacteristicsPayload;
 import com.mojang.blaze3d.platform.InputConstants;
@@ -29,9 +30,11 @@ import static com.dofuscraft.Characteristic.*;
 /**
  * The characteristics of the player, at the left of its inventory, laid out like the window of Dofus 3: its level and
  * its experience on top, the main characteristics in a column of blocks (its health points with its vitality, the four
- * elements, wisdom) with a "+" to spend its capital on each and below them a button to get it all back, the others
- * beside them with its capital, and below a table of the damage and the resistances of each element. With the colors and the icons of Dofus 3 (Standard theme),
- * in the small text of the tooltips but for the title, the characteristics at 0 darker. Hovering one gives its name.
+ * elements, wisdom) with a "+" to spend its capital on each, and below them its capital and a button to get it all
+ * back; the others beside them, with in their last row the reduction and the parry of the action and movement points
+ * (their icons and values only, a point per 10 wisdom included); and below a table of the damage and the resistances
+ * of each element. With the colors and the icons of Dofus 3 (Standard theme), in the small text of the tooltips but for
+ * the title, the characteristics at 0 darker. Hovering one gives its name.
  */
 public final class CharacteristicsPanel {
     public static final int WIDTH = 140;
@@ -58,19 +61,20 @@ public final class CharacteristicsPanel {
     private static final int EXPERIENCE_Y = 17;
     private static final int EXPERIENCE_HEIGHT = 2;
     private static final int EXPERIENCE_SECTIONS = 10;
-    // the main characteristics in their column of blocks, a button to buy each at their right, the others beside them
-    // and the capital below the others
+    // the main characteristics in their column of blocks, a button to buy each at their right, the others beside them,
+    // the last row of the others shared by the reductions and the parries, in cells of an icon and a value
     private static final Characteristic[] MAIN = {VITALITY, STRENGTH, INTELLIGENCE, CHANCE, AGILITY, WISDOM};
     private static final Characteristic[] OTHERS = {ACTION_POINTS, MOVEMENT_POINTS, CRITICAL, POWER, SUMMON};
+    private static final Characteristic[] REMOVAL = {AP_REDUCTION, MP_REDUCTION, AP_PARRY, MP_PARRY};
     private static final int BLOCKS_Y = 21;
     private static final int BLOCKS_WIDTH = 40;
     private static final int ROW = 11;
     private static final int BUTTON = 7;
     private static final int BUTTON_X = PADDING + BLOCKS_WIDTH + 1;
     private static final int OTHERS_X = BUTTON_X + BUTTON + 2;
-    private static final int CAPITAL_ROW = 5;
-    // under the "+", a button to take back all the points bought and give back their capital, with the icon of the one
-    // of Dofus 3
+    private static final int REMOVAL_CELL = 20;
+    // under the blocks, the capital, and under the "+" a button to take back all the points bought and give back
+    // their capital, with the icon of the one of Dofus 3
     public static final int RESET_Y = BLOCKS_Y + MAIN.length * ROW + 2;
     private static final Identifier RESET_ICON = Identifier.fromNamespaceAndPath(DofusCraft.MOD_ID, "textures/gui/reset.png");
     private static final int RESET_TEXTURE = 28;
@@ -165,11 +169,25 @@ public final class CharacteristicsPanel {
                 tooltip = tooltip(OTHERS[row], player);
             }
         }
-        int capitalY = top + BLOCKS_Y + CAPITAL_ROW * ROW + 1;
-        SmallText.draw(graphics, font, Component.translatable("dofuscraft.characteristics.capital"), left + OTHERS_X + ICON + 3,
+        int removalY = top + BLOCKS_Y + OTHERS.length * ROW + 1;
+        for (int cell = 0; cell < REMOVAL.length; cell++) {
+            int x = left + OTHERS_X + cell * REMOVAL_CELL;
+            icon(graphics, REMOVAL[cell], x, removalY);
+            int value = PointsRemoval.value(player, REMOVAL[cell]);
+            SmallText.drawRight(graphics, font, String.valueOf(value), x + REMOVAL_CELL - 2, removalY + 1, valueColor(value));
+            if (inside(mouseX, mouseY, x, removalY - 1, REMOVAL_CELL, ROW)) {
+                tooltip = List.of(Component.translatable(REMOVAL[cell].getTranslationKey()).withStyle(REMOVAL[cell].getColor()).getVisualOrderText(),
+                        Component.translatable("dofuscraft.characteristics.from_wisdom", PointsRemoval.fromWisdom(player))
+                                .withStyle(ChatFormatting.GRAY).getVisualOrderText());
+            }
+        }
+        // under the blocks, level with the head of the table of the elements
+        int capitalY = top + RESET_Y;
+        SmallText.draw(graphics, font, Component.translatable("dofuscraft.characteristics.capital"), left + PADDING + 2,
                 capitalY + 1, LABEL, false);
-        SmallText.drawRight(graphics, font, String.valueOf(capital), left + WIDTH - PADDING, capitalY + 1, capital > 0 ? HIGHLIGHT : ZERO);
-        if (inside(mouseX, mouseY, left + OTHERS_X, capitalY - 1, WIDTH - PADDING - OTHERS_X, ROW)) {
+        SmallText.drawRight(graphics, font, String.valueOf(capital), left + PADDING + BLOCKS_WIDTH - 2, capitalY + 1,
+                capital > 0 ? HIGHLIGHT : ZERO);
+        if (inside(mouseX, mouseY, left + PADDING, capitalY - 1, BLOCKS_WIDTH, ROW)) {
             tooltip = List.of(Component.translatable("dofuscraft.characteristics.capital.tooltip").getVisualOrderText(),
                     Component.translatable("dofuscraft.characteristics.capital.per_level").withStyle(ChatFormatting.GRAY).getVisualOrderText());
         }

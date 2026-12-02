@@ -3,12 +3,19 @@ Draws the textures of the effects of the mod that are not made by hand:
 - entity/effect/ground_shockwave: a band of dust, opaque at the bottom and fading to nothing at the top, with streaks,
   wrapped around the ground shockwave (GroundShockwaveEntityRenderer)
 - entity/spell/retreat_arrow: the Flèche de Recul in flight, after the projectile of Dofus 3 (bone 8201): a green glow
-  around a white line, brightest near its head (RetreatArrowEntityRenderer). The streak is the first 32x7 pixels, the
+  around a white line, brightest near its head (SpellArrowEntityRenderer). The streak is the first 32x7 pixels, the
   glow of its head the 7x7 pixels next to it.
+- entity/spell/lashing_arrow: the Flèche Cinglante in flight (bone 8195), the same in lime.
 - particle/retreat_arrow: the pieces of the impact of the Flèche de Recul (Dofus 3 bone 8183) for its Snowstorm
   effects (snowstorm/spell/cra/retreat_arrow_*.json), a 64x32 sheet:
     (0, 0) spark, (8, 0) green orb, (16, 0) leaf, (24, 2) streak of wind (8x4), all 8x8 cells
     (32, 0) glowing ring, (48, 0) wind crescent, (0, 16) flash, all 16x16
+- particle/lashing_arrow: the pieces of the impact of the Flèche Cinglante (Dofus 3 bone 8167) for its Snowstorm
+  effects (snowstorm/spell/cra/lashing_arrow_*.json), a 64x32 sheet:
+    (0, 0) spark, (8, 0) green orb, (16, 0) curl of smoke, (24, 0) yellow streak, (0, 8) wisp of smoke,
+    (8, 8) puff of smoke, all 8x8 cells; (24, 8) vertical ray, 8x24;
+    (32, 0) net seen from above, a ring around a four-pointed star, 32x32;
+    (0, 16) flash, (16, 16) cloud of smoke, both 16x16
 - entity/effect/slobber_orange and slobber_green: the slobber spat by the white and the black gobbly (Bavouille and
   Crachouille), a glistening blob with a droplet (SlobberEntityRenderer, drawn cut out: opaque pixels only)
 - entity/effect/puddle_orange and puddle_green: the puddle the slobber leaves when it misses, flat on the ground
@@ -49,6 +56,20 @@ CREAM = [(232, 216, 178, 200), (255, 244, 220, 255), (255, 255, 250, 255)]
 RING = [(150, 226, 70, 120), (196, 244, 96, 230), (240, 255, 170, 255)]
 WIND = [(214, 236, 224, 150), (246, 252, 248, 230), (255, 255, 255, 255)]
 FLASH = [(150, 240, 190, 90), (196, 255, 220, 170), (236, 255, 236, 235), (255, 255, 255, 255)]
+
+# Flèche Cinglante: a lime glow (#A0F040 to #C0F040 in Dofus), green orbs, a grey smoke, yellow streaks and a pale green
+# net on the ground (#C0E0A0 and #B0D030)
+LIME = [
+    (150, 204, 16, 110),
+    (184, 236, 48, 190),
+    (222, 252, 130, 240),
+    (246, 255, 212, 255),
+    (255, 255, 255, 255),
+]
+LIME_ORB = [(48, 150, 16, 150), (96, 204, 24, 255), (184, 240, 48, 255), (240, 255, 160, 255)]
+SMOKE = [(122, 124, 130, 150), (168, 170, 176, 210), (208, 210, 214, 240), (240, 241, 243, 255)]
+STREAK = [(214, 196, 20, 255), (250, 236, 70, 255)]
+NET = [(140, 196, 60, 60), (176, 208, 48, 255), (192, 224, 160, 255)]
 
 # slobber of the gobblies, from its outline to its highlight: orange for the white one (action points), green for the
 # black one (movement points), like SlobberEntity#ORANGE_COLOR and GREEN_COLOR
@@ -109,7 +130,7 @@ def disc(image, left, top, size, palette, radius=None, power=1.0):
             put(image, left + x, top + y, band(palette, max(0, 1 - d) ** power))
 
 
-def retreat_arrow_projectile(length=32, height=7):
+def spell_arrow_projectile(glow, length=32, height=7):
     image = Image.new("RGBA", (length + height, 8))
     center = height // 2
     for x in range(length):
@@ -131,20 +152,24 @@ def retreat_arrow_projectile(length=32, height=7):
             # fading out toward the tail
             if t < 0.3:
                 value *= t / 0.3
-            put(image, x, y, band(GLOW, value))
-    disc(image, length, 0, height, GLOW, radius=3.6)
+            put(image, x, y, band(glow, value))
+    disc(image, length, 0, height, glow, radius=3.6)
     return image
+
+
+def spark(image, left, top, palette):
+    """A small four-pointed star in an 8x8 cell."""
+    for y in range(8):
+        for x in range(8):
+            dx, dy = abs(x + 0.5 - 4), abs(y + 0.5 - 4)
+            star = 1 - min(math.hypot(dx, dy) / 3.2, (dx * dy) ** 0.5 / 1.1 + max(dx, dy) / 4)
+            put(image, left + x, top + y, band(palette, star))
 
 
 def retreat_arrow_particles(seed=8183):
     rng = random.Random(seed)
     image = Image.new("RGBA", (64, 32))
-    # spark: a small four-pointed star
-    for y in range(8):
-        for x in range(8):
-            dx, dy = abs(x + 0.5 - 4), abs(y + 0.5 - 4)
-            star = 1 - min(math.hypot(dx, dy) / 3.2, (dx * dy) ** 0.5 / 1.1 + max(dx, dy) / 4)
-            put(image, x, y, band(GLOW[1:], star))
+    spark(image, 0, 0, GLOW[1:])
     # green orb, lit from the top left
     for y in range(8):
         for x in range(8):
@@ -196,6 +221,110 @@ def retreat_arrow_particles(seed=8183):
             if straight or diagonal:
                 value = max(value, 1 - d)
             put(image, x, 16 + y, band(FLASH, value))
+    return image
+
+
+def angle_between(a, b):
+    """How far apart two angles are, in degrees, from 0 to 180."""
+    return abs((a - b + 180) % 360 - 180)
+
+
+def smoke_arc(image, left, top, cx, cy, inner, outer, gap_from, gap_to):
+    """A curl of smoke in an 8x8 cell: a thick arc around (cx, cy), open between two angles (degrees, y down),
+    thinner toward its ends."""
+    middle = (inner + outer) / 2
+    gap = (gap_to - gap_from) % 360
+    for y in range(8):
+        for x in range(8):
+            dx, dy = x + 0.5 - cx, y + 0.5 - cy
+            angle = (math.degrees(math.atan2(dy, dx)) - gap_from) % 360
+            if angle < gap:
+                continue
+            # 0 at the ends of the arc, 1 in its middle
+            along = min(angle - gap, 360 - angle) / ((360 - gap) / 2)
+            thickness = (outer - inner) / 2 * min(1, 0.35 + along * 1.6)
+            value = 1 - abs(math.hypot(dx, dy) - middle) / thickness
+            put(image, left + x, top + y, band(SMOKE, value))
+
+
+def lashing_arrow_particles(seed=8167):
+    rng = random.Random(seed)
+    image = Image.new("RGBA", (64, 32))
+    spark(image, 0, 0, LIME[1:])
+    # green orb: a pale yellow heart in a green glow
+    for y in range(8):
+        for x in range(8):
+            d = math.hypot(x + 0.5 - 4, y + 0.5 - 4) / 3.8
+            if d < 1:
+                put(image, 8 + x, y, LIME_ORB[3 if d < 0.3 else 2 if d < 0.55 else 1 if d < 0.8 else 0])
+    # curls of smoke: a hook open to the bottom right, and a wisp of two half hooks
+    smoke_arc(image, 16, 0, 4, 4, 1.4, 3.6, -30, 70)
+    smoke_arc(image, 0, 8, 3.2, 3.2, 1.0, 2.8, 20, 160)
+    smoke_arc(image, 0, 8, 4.8, 5.2, 1.0, 2.6, 200, 340)
+    # yellow streak: a short bent stroke, brighter in its middle
+    for i in range(24):
+        a = math.radians(-70 + 140 * i / 23)
+        x, y = 1.5 + 3.4 * math.cos(a), 4 + 3.4 * math.sin(a)
+        put(image, 24 + int(x), int(y), STREAK[1] if 0.25 < i / 23 < 0.75 else STREAK[0])
+    # puff of smoke: a round puff bitten on one side, lit from the top
+    for y in range(8):
+        for x in range(8):
+            body = 1 - math.hypot(x + 0.5 - 3.8, y + 0.5 - 4.2) / 3.4
+            bite = 1 - math.hypot(x + 0.5 - 6.4, y + 0.5 - 6.2) / 2.2
+            if body > 0 and bite <= 0:
+                put(image, 8 + x, 8 + y, SMOKE[0] if body < 0.2 else SMOKE[3 if y < 3 else 2 if y < 5 else 1])
+    # vertical ray: a white core in a lime glow, thin at its top, widest low, rounded at its base
+    for y in range(24):
+        t = (y + 0.5) / 24  # 0 at the top, 1 at the base
+        half = 0.7 + 2.6 * math.sin(math.pi * t ** 0.7)
+        for x in range(8):
+            dx = abs(x + 0.5 - 4)
+            value = 1 - dx / half
+            if dx < 0.6 and 0.06 < t < 0.94:
+                value = 1
+            value *= min(1, t / 0.3) ** 0.5
+            put(image, 24 + x, 8 + y, band(LIME, value))
+    # net seen from above: a faint disc in a ring, and two four-pointed stars with curved sides (astroids), the second
+    # turned by 45 degrees, a hole in their middle
+    for y in range(32):
+        for x in range(32):
+            r = math.hypot(x + 0.5 - 16, y + 0.5 - 16)
+            if 14.2 <= r < 15.4:
+                put(image, 32 + x, y, NET[2])
+            elif 2.5 <= r < 14.2:
+                put(image, 32 + x, y, NET[0])
+    for radius, turn in ((14.8, 0), (10.6, math.pi / 4)):
+        for i in range(720):
+            t = 2 * math.pi * i / 720
+            x, y = radius * math.cos(t) ** 3, radius * math.sin(t) ** 3
+            x, y = x * math.cos(turn) - y * math.sin(turn), x * math.sin(turn) + y * math.cos(turn)
+            if math.hypot(x, y) >= 2.5:
+                put(image, 32 + int(16 + x), int(16 + y), NET[1])
+    # flash: a white jagged burst in a lime glow
+    spikes = [(rng.uniform(-180, 180), rng.uniform(5.0, 7.6)) for _ in range(7)]
+    for y in range(16):
+        for x in range(16):
+            dx, dy = x + 0.5 - 8, y + 0.5 - 8
+            r = math.hypot(dx, dy)
+            angle = math.degrees(math.atan2(dy, dx))
+            burst = 2.2 + sum(max(0.0, length - 2.2) * max(0.0, 1 - angle_between(angle, at) / 16)
+                              for at, length in spikes)
+            value = 1 if r < burst else min(0.79, max(0, 1 - r / 8 * 1.15) ** 1.2 * 1.3)
+            put(image, x, 16 + y, band(LIME, value))
+    # cloud of smoke: round lobes, lit from the top, a darker curl turning in it
+    lobes = [(8, 9.5, 4.4), (4.8, 8, 3.2), (11.4, 8, 3.4), (6.8, 4.8, 2.8), (10.6, 4.6, 2.6)]
+    for y in range(16):
+        for x in range(16):
+            inside = max(1 - math.hypot(x + 0.5 - lx, y + 0.5 - ly) / lr for lx, ly, lr in lobes)
+            if inside <= 0:
+                continue
+            light = min(0.99, max(0.0, 0.45 + (8 - y) / 12 + rng.uniform(-0.08, 0.08)))
+            put(image, 16 + x, 16 + y, SMOKE[0] if inside < 0.16 else SMOKE[1 + int(light * 3)])
+    for i in range(160):
+        a = 4 * math.pi * i / 160
+        r = 0.8 + 0.42 * a
+        if r < 4.6:
+            put(image, 16 + int(8 + r * math.cos(a)), 16 + int(8.5 + r * math.sin(a)), SMOKE[1])
     return image
 
 
@@ -320,8 +449,10 @@ def war_rally_particles():
 if __name__ == "__main__":
     outputs = {
         "entity/effect/ground_shockwave.png": ground_shockwave(),
-        "entity/spell/retreat_arrow.png": retreat_arrow_projectile(),
+        "entity/spell/retreat_arrow.png": spell_arrow_projectile(GLOW),
         "particle/retreat_arrow.png": retreat_arrow_particles(),
+        "entity/spell/lashing_arrow.png": spell_arrow_projectile(LIME),
+        "particle/lashing_arrow.png": lashing_arrow_particles(),
         "entity/effect/slobber_orange.png": slobber(SLOBBER_ORANGE),
         "entity/effect/slobber_green.png": slobber(SLOBBER_GREEN),
         "entity/effect/puddle_orange.png": puddle(SLOBBER_ORANGE, seed=3680),

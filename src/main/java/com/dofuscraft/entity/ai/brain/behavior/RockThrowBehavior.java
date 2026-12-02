@@ -2,7 +2,7 @@ package com.dofuscraft.entity.ai.brain.behavior;
 
 import com.dofuscraft.entity.DofusMobEntity;
 import com.dofuscraft.entity.ProjectileArc;
-import com.dofuscraft.entity.RoyalGobballRockEntity;
+import com.dofuscraft.entity.GobballRockEntity;
 import com.dofuscraft.entity.ai.Behavior;
 import com.dofuscraft.entity.ai.MemoryCell;
 import com.dofuscraft.spell.Spell;
@@ -116,8 +116,8 @@ public class RockThrowBehavior extends Behavior {
         if (!entity.hasLineOfSight(target)) {
             flight *= this.hiddenTargetFlight;
         }
-        var rock = new RoyalGobballRockEntity(entity.level(), entity, from, this.dugOut(entity)).spell(this.spell).scale(this.rockScale);
-        ProjectileArc.launch(rock, RoyalGobballRockEntity.launchVelocity(from, to, (int) Math.round(flight)));
+        var rock = new GobballRockEntity(entity.level(), entity, from, this.dugOut(entity)).spell(this.spell).scale(this.rockScale);
+        ProjectileArc.launch(rock, GobballRockEntity.launchVelocity(from, to, (int) Math.round(flight)));
     }
 
     /** Ticks during which earth flies from the ground in front of it. */
