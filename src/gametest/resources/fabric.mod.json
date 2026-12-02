@@ -7,7 +7,8 @@
   "entrypoints": {
     "fabric-client-gametest": [
       "com.dofuscraft.test.CharacteristicsPanelTest",
-      "com.dofuscraft.test.FightTest"
+      "com.dofuscraft.test.FightTest",
+      "com.dofuscraft.test.MovementPointsTest"
     ]
   },
   "depends": {

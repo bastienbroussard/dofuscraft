@@ -1,5 +1,6 @@
 package com.dofuscraft.entity;
 
+import com.dofuscraft.Characteristic;
 import com.dofuscraft.entity.ai.EntityState;
 import com.dofuscraft.entity.ai.MemoryCell;
 import com.dofuscraft.entity.ai.brain.behavior.ChargeBehavior;
@@ -74,8 +75,10 @@ public class RoyalGobballEntity extends DofusMobEntity implements GeoEntity {
     private static final int STUN_TICKS = 24;
     // after a charge it steps a little sideways relative to its target, never towards it, then prepares the next one
     // right away: it only stands still to lower its head and when dazed. Hiding behind the same statue is not enough.
-    // about 1 block per second (2.2 x speed² per tick), animation.model.walk is made for it
-    private static final double WALK_SPEED = 0.15;
+    // about 1 block per second, animation.model.walk being made for it: a sixth of its running speed, 6 blocks per
+    // second with its 5 movement points (see MovementPoints#gait). Its charges don't depend on them
+    private static final int MOVEMENT_POINTS = 5;
+    private static final double STRAFE_SPEED = 1.0 / 6;
     private static final double MIN_STRAFE_DISTANCE = 1.5;
     private static final double MAX_STRAFE_DISTANCE = 3;
     private static final int MAX_STRAFE_TICKS = 60;
@@ -158,7 +161,7 @@ public class RoyalGobballEntity extends DofusMobEntity implements GeoEntity {
         return createDofusMobAttributes()
                 .add(Attributes.MAX_HEALTH, GRADES.getFirst().health())
                 .add(Attributes.KNOCKBACK_RESISTANCE, 1)
-                .add(Attributes.MOVEMENT_SPEED, WALK_SPEED);
+                .add(Characteristic.MOVEMENT_POINTS.getAttribute(), MOVEMENT_POINTS);
     }
 
     @Override
@@ -197,6 +200,7 @@ public class RoyalGobballEntity extends DofusMobEntity implements GeoEntity {
                 Pair.of(EntityState.STUNNED, new WaitBehavior(STUN_TICKS)
                         .onStop(entity -> setState(entity, EntityState.STRAFING))),
                 Pair.of(EntityState.STRAFING, new StrafeBehavior()
+                        .speed(STRAFE_SPEED)
                         .distance(MIN_STRAFE_DISTANCE, MAX_STRAFE_DISTANCE)
                         .maxDuration(MAX_STRAFE_TICKS)
                         .onStop(entity -> setState(entity, nextAttack(entity)))),

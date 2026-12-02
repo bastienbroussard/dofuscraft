@@ -3,6 +3,7 @@ package com.dofuscraft.entity.ai.brain.behavior;
 import com.dofuscraft.entity.DofusMobEntity;
 import com.dofuscraft.entity.ai.Behavior;
 import com.dofuscraft.entity.ai.MemoryCell;
+import com.dofuscraft.fight.MovementPoints;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.Vec3;
@@ -49,7 +50,7 @@ public class StrafeBehavior extends Behavior {
             Vec3 destination = entity.position().add(direction.scale(distance));
             Path path = entity.getNavigation().createPath(destination.x, destination.y, destination.z, 1);
             if (path != null && path.canReach()) {
-                return entity.getNavigation().moveTo(path, this.speed);
+                return entity.getNavigation().moveTo(path, MovementPoints.gait(this.speed));
             }
         }
         return false;
@@ -73,7 +74,7 @@ public class StrafeBehavior extends Behavior {
         return this;
     }
 
-    /** Multiplies the movement speed of the mob. */
+    /** At this share of its running speed: 1, the default, runs (see MovementPoints#gait). */
     public StrafeBehavior speed(double speed) {
         this.speed = speed;
         return this;

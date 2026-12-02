@@ -2,6 +2,7 @@ package com.dofuscraft.entity.ai.brain.behavior;
 
 import com.dofuscraft.entity.DofusMobEntity;
 import com.dofuscraft.entity.ai.Behavior;
+import com.dofuscraft.fight.MovementPoints;
 import net.minecraft.world.entity.LivingEntity;
 
 /**
@@ -10,6 +11,7 @@ import net.minecraft.world.entity.LivingEntity;
  */
 public class WalkToTargetBehavior extends Behavior {
     private int closeEnoughDistance = 3;
+    private double speed = 1;
 
     @Override
     public void tick(DofusMobEntity entity) {
@@ -25,7 +27,7 @@ public class WalkToTargetBehavior extends Behavior {
             this.stop(entity);
         }
         else {
-            entity.getNavigation().moveTo(attackTarget, 0.5f);
+            entity.getNavigation().moveTo(attackTarget, MovementPoints.gait(this.speed));
         }
     }
 
@@ -34,6 +36,12 @@ public class WalkToTargetBehavior extends Behavior {
         super.stop(entity);
 
         entity.getNavigation().stop();
+    }
+
+    /** At this share of its running speed: 1, the default, runs (see MovementPoints#gait). */
+    public WalkToTargetBehavior speed(double speed) {
+        this.speed = speed;
+        return this;
     }
 
     public WalkToTargetBehavior closeEnoughDistance(int distance) {

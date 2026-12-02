@@ -17,7 +17,8 @@
     "GameRendererMixin",
     "ItemModelManagerMixin",
     "ItemRenderStateMixin",
-    "ItemLayerRenderStateMixin"
+    "ItemLayerRenderStateMixin",
+    "LocalPlayerMixin"
   ],
   "injectors": {
     "defaultRequire": 1

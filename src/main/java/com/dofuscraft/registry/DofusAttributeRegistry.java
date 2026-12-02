@@ -13,10 +13,10 @@ import java.util.EnumMap;
 import java.util.Map;
 
 public class DofusAttributeRegistry {
-    // the characteristics can be negative (equipment with maluses), the action points can't
+    // the characteristics can be negative (equipment with maluses), the action and movement points can't
     private static final double MIN_VALUE = -100_000;
     private static final double MAX_VALUE = 100_000;
-    private static final double MAX_ACTION_POINTS = 30;
+    private static final double MAX_POINTS = 30;
 
     /**
      * The characteristics of the players, given to them by PlayerEntityMixin: dofuscraft:vitality,
@@ -26,8 +26,9 @@ public class DofusAttributeRegistry {
 
     static {
         for (Characteristic characteristic : Characteristic.values()) {
-            double min = characteristic == Characteristic.ACTION_POINTS ? 0 : MIN_VALUE;
-            double max = characteristic == Characteristic.ACTION_POINTS ? MAX_ACTION_POINTS : MAX_VALUE;
+            boolean points = characteristic == Characteristic.ACTION_POINTS || characteristic == Characteristic.MOVEMENT_POINTS;
+            double min = points ? 0 : MIN_VALUE;
+            double max = points ? MAX_POINTS : MAX_VALUE;
             ATTRIBUTES.put(characteristic, Registry.registerForHolder(BuiltInRegistries.ATTRIBUTE,
                     Identifier.fromNamespaceAndPath(DofusCraft.MOD_ID, characteristic.getName()),
                     new RangedAttribute(characteristic.getTranslationKey(), characteristic.getDefaultValue(), min, max)
@@ -36,6 +37,7 @@ public class DofusAttributeRegistry {
     }
 
     public static final Holder<Attribute> ACTION_POINTS = get(Characteristic.ACTION_POINTS);
+    public static final Holder<Attribute> MOVEMENT_POINTS = get(Characteristic.MOVEMENT_POINTS);
 
     public static Holder<Attribute> get(Characteristic characteristic) {
         return ATTRIBUTES.get(characteristic);

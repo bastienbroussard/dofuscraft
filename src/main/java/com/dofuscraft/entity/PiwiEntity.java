@@ -1,5 +1,6 @@
 package com.dofuscraft.entity;
 
+import com.dofuscraft.Characteristic;
 import com.dofuscraft.DofusCraft;
 import com.dofuscraft.entity.ai.EntityState;
 import com.dofuscraft.entity.ai.MemoryCell;
@@ -44,6 +45,8 @@ public class PiwiEntity extends DofusMobEntity implements GeoEntity {
     private static final RawAnimation PECK_ANIM = RawAnimation.begin().thenPlay("animation.model.peck");
     private static final RawAnimation ATTACK_ANIM = RawAnimation.begin().thenPlay("animation.model.attack");
 
+    // its speed, like in Dofus 3: it runs at 3.6 blocks per second (see MovementPoints), slower than a walking player
+    private static final int MOVEMENT_POINTS = 3;
     // by grade, before the grades made from them
     private static final int[] EXPERIENCE = {1342, 1488, 1638, 1792, 1950};
     private static final int[] HEALTH = {49, 56, 64, 72, 81};
@@ -115,7 +118,8 @@ public class PiwiEntity extends DofusMobEntity implements GeoEntity {
     }
 
     public static AttributeSupplier.Builder createPiwiAttributes() {
-        return createDofusMobAttributes().add(Attributes.MAX_HEALTH, HEALTH[0]);
+        return createDofusMobAttributes().add(Attributes.MAX_HEALTH, HEALTH[0])
+                .add(Characteristic.MOVEMENT_POINTS.getAttribute(), MOVEMENT_POINTS);
     }
 
     private static List<MobGrade> grades(boolean earth, boolean fire, boolean water, boolean air) {

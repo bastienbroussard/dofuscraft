@@ -61,7 +61,7 @@ public final class CharacteristicsPanel {
     // the main characteristics in their column of blocks, a button to buy each at their right, the others beside them
     // and the capital below the others
     private static final Characteristic[] MAIN = {VITALITY, STRENGTH, INTELLIGENCE, CHANCE, AGILITY, WISDOM};
-    private static final Characteristic[] OTHERS = {ACTION_POINTS, CRITICAL, POWER, SUMMON};
+    private static final Characteristic[] OTHERS = {ACTION_POINTS, MOVEMENT_POINTS, CRITICAL, POWER, SUMMON};
     private static final int BLOCKS_Y = 21;
     private static final int BLOCKS_WIDTH = 40;
     private static final int ROW = 11;
@@ -295,7 +295,7 @@ public final class CharacteristicsPanel {
         };
     }
 
-    /** The name in the window: the element alone for its damage, "PA" for the action points. */
+    /** The name in the window: the element alone for its damage, "PA" and "PM" for the action and movement points. */
     private static Component shortName(Characteristic characteristic) {
         return switch (characteristic) {
             case NEUTRAL_DAMAGE -> Component.translatable("dofuscraft.element.neutral");
@@ -303,7 +303,7 @@ public final class CharacteristicsPanel {
             case FIRE_DAMAGE -> Component.translatable("dofuscraft.element.fire");
             case WATER_DAMAGE -> Component.translatable("dofuscraft.element.water");
             case AIR_DAMAGE -> Component.translatable("dofuscraft.element.air");
-            case ACTION_POINTS, CRITICAL_DAMAGE -> Component.translatable("dofuscraft.characteristics.short." + characteristic.getName());
+            case ACTION_POINTS, MOVEMENT_POINTS, CRITICAL_DAMAGE -> Component.translatable("dofuscraft.characteristics.short." + characteristic.getName());
             default -> Component.translatable(characteristic.getTranslationKey());
         };
     }

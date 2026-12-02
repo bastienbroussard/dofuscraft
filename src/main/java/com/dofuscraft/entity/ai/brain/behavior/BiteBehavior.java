@@ -3,6 +3,7 @@ package com.dofuscraft.entity.ai.brain.behavior;
 import com.dofuscraft.entity.DofusMobEntity;
 import com.dofuscraft.entity.ai.Behavior;
 import com.dofuscraft.entity.ai.MemoryCell;
+import com.dofuscraft.fight.MovementPoints;
 import com.dofuscraft.spell.ActionPoints;
 import com.dofuscraft.spell.Spell;
 import com.dofuscraft.spell.SpellDamage;
@@ -43,7 +44,10 @@ public class BiteBehavior extends Behavior {
         this.biteTick = biteTick;
     }
 
-    /** Keeps going towards its target while it opens its mouth, at this times its movement speed. */
+    /**
+     * Keeps going towards its target while it opens its mouth, at this share of its running speed (see
+     * MovementPoints#gait).
+     */
     public BiteBehavior advance(double speed) {
         this.advanceSpeed = speed;
         return this;
@@ -95,7 +99,7 @@ public class BiteBehavior extends Behavior {
             entity.getLookControl().setLookAt(target);
             if (this.advanceSpeed > 0) {
                 if (this.ticks % REPATH_INTERVAL == 1 || entity.getNavigation().isDone()) {
-                    entity.getNavigation().moveTo(target, this.advanceSpeed);
+                    entity.getNavigation().moveTo(target, MovementPoints.gait(this.advanceSpeed));
                 }
             } else {
                 float wanted = DofusMobEntity.yawTowards(entity.position(), target.position());

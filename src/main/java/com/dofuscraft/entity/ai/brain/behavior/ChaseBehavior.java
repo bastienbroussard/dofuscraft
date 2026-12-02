@@ -2,6 +2,7 @@ package com.dofuscraft.entity.ai.brain.behavior;
 
 import com.dofuscraft.entity.DofusMobEntity;
 import com.dofuscraft.entity.ai.Behavior;
+import com.dofuscraft.fight.MovementPoints;
 import net.minecraft.world.entity.LivingEntity;
 
 /**
@@ -17,7 +18,7 @@ public class ChaseBehavior extends Behavior {
     private double reach = 0.5;
     private int repathCooldown;
 
-    /** Multiplies the movement speed of the mob. */
+    /** At this share of its running speed: 1, the default, runs (see MovementPoints#gait). */
     public ChaseBehavior speed(double speed) {
         this.speed = speed;
         return this;
@@ -47,7 +48,7 @@ public class ChaseBehavior extends Behavior {
         entity.getLookControl().setLookAt(target);
         if (--this.repathCooldown <= 0 || entity.getNavigation().isDone()) {
             this.repathCooldown = REPATH_INTERVAL;
-            entity.getNavigation().moveTo(target, this.speed);
+            entity.getNavigation().moveTo(target, MovementPoints.gait(this.speed));
         }
     }
 

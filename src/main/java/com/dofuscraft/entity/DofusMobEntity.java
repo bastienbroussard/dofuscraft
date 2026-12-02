@@ -9,6 +9,8 @@ import com.dofuscraft.entity.ai.EntityState;
 import com.dofuscraft.entity.ai.MemoryCell;
 import com.dofuscraft.fight.Fight;
 import com.dofuscraft.fight.Fights;
+import com.dofuscraft.fight.MovementPoints;
+import com.dofuscraft.registry.DofusAttributeRegistry;
 import com.dofuscraft.network.DamageNumberPayload;
 import com.dofuscraft.registry.DofusTrackedDataHandlerRegistry;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -22,6 +24,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.ValueInput;
@@ -35,9 +38,10 @@ import java.util.function.Consumer;
 
 /**
  * A mob of Dofus: its AI is a brain going from a behavior to the next (see DofusEntityBrain), and it has the
- * characteristics of Dofus (see Characteristic) and action points to cast its spells. A monster of Dofus gets one of
- * its grades at random when it appears ({@link #getGrades}, or {grade:3} when summoned): its level, shown above it,
- * its health, characteristics and resistances, and the experience it gives when killed.
+ * characteristics of Dofus (see Characteristic), action points to cast its spells and movement points for its speed.
+ * A monster of Dofus gets one of its grades at random when it appears ({@link #getGrades}, or {grade:3} when
+ * summoned): its level, shown above it, its health, characteristics and resistances, and the experience it gives
+ * when killed.
  * <p>
  * It fights the players in fights (see Fights): its targets are the players of its fight, and it gets its health back
  * once out of one.
@@ -56,6 +60,8 @@ public abstract class DofusMobEntity extends PathfinderMob {
     private int grade;
     @Nullable
     private Fight fight;
+    // the movement points its speed was worked out for, see updateSpeed
+    private double speedPoints = -1;
 
     protected DofusMobEntity(EntityType<? extends DofusMobEntity> entityType, Level world) {
         super(entityType, world);
@@ -139,6 +145,7 @@ public abstract class DofusMobEntity extends PathfinderMob {
             if (this.grade == 0 && !this.getGrades().isEmpty()) {
                 this.setGrade(1 + this.random.nextInt(this.getGrades().size()));
             }
+            this.updateSpeed();
             this.brain.tick();
             // its wounds heal out of a fight, like the ones of the players
             if (this.fight == null && this.isAlive() && this.tickCount % HealthRegeneration.INTERVAL_TICKS == 0) {
@@ -179,6 +186,18 @@ public abstract class DofusMobEntity extends PathfinderMob {
 
     public void setDelayedEvent(int ticks, Runnable callback) {
         this.events.add(new EntityEvent(ticks, callback));
+    }
+
+    /**
+     * Its speed follows its movement points, the same for all the mobs (see MovementPoints#mobSpeed): a mob losing
+     * some slows down at once, and stops with none.
+     */
+    private void updateSpeed() {
+        double points = this.getAttributeValue(DofusAttributeRegistry.MOVEMENT_POINTS);
+        if (points != this.speedPoints) {
+            this.speedPoints = points;
+            this.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(MovementPoints.mobSpeed(points));
+        }
     }
 
     /** Turns the whole mob, body and head, to this yaw in degrees. */

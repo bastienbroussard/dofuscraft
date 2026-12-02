@@ -21,6 +21,8 @@ public enum Characteristic {
     AGILITY("agility"),
     WISDOM("wisdom"),
     ACTION_POINTS("action_points", 6),
+    // to sprint in a fight for the players (see MovementPoints), their speed for the mobs
+    MOVEMENT_POINTS("movement_points", 3),
     POWER("power"),
     CRITICAL("critical"),
     SUMMON("summon"),
@@ -102,6 +104,7 @@ public enum Characteristic {
             case AGILITY, AIR_DAMAGE, AIR_RESISTANCE, AIR_FIXED_RESISTANCE -> ChatFormatting.GREEN;
             case NEUTRAL_DAMAGE, NEUTRAL_RESISTANCE, NEUTRAL_FIXED_RESISTANCE -> ChatFormatting.GRAY;
             case ACTION_POINTS -> ChatFormatting.AQUA;
+            case MOVEMENT_POINTS -> ChatFormatting.GREEN;
             default -> ChatFormatting.WHITE;
         };
     }

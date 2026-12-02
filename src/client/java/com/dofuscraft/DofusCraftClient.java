@@ -12,9 +12,9 @@ import com.dofuscraft.render.effect.DamageNumbers;
 import com.dofuscraft.render.effect.ScreenShake;
 import com.dofuscraft.render.effect.Shockwaves;
 import com.dofuscraft.render.entity.MobLabels;
-import com.dofuscraft.render.hud.ActionPointsHud;
 import com.dofuscraft.render.hud.FightHud;
 import com.dofuscraft.render.hud.HealthHud;
+import com.dofuscraft.render.hud.PointsHud;
 import com.dofuscraft.render.item.BowSpellItemRendering;
 import com.dofuscraft.mixin.client.ContainerScreenAccessor;
 import com.dofuscraft.render.screen.CharacteristicsPanel;
@@ -92,9 +92,9 @@ public class DofusCraftClient implements ClientModInitializer {
 			}
 		});
 
-		// the action points, in place of the experience bar
-		ActionPointsHud.register();
-		ClientTickEvents.END_CLIENT_TICK.register(ActionPointsHud::tick);
+		// the action and movement points, in place of the experience bar
+		PointsHud.register();
+		ClientTickEvents.END_CLIENT_TICK.register(PointsHud::tick);
 		// and the health in health points above them, instead of the hearts
 		HealthHud.register();
 		ClientTickEvents.END_CLIENT_TICK.register(HealthHud::tick);

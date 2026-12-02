@@ -4,6 +4,7 @@ import com.dofuscraft.entity.DofusMobEntity;
 import com.dofuscraft.entity.ai.Behavior;
 import com.dofuscraft.entity.ai.MemoryCell;
 import com.dofuscraft.fight.Fights;
+import com.dofuscraft.fight.MovementPoints;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.ai.util.LandRandomPos;
 import net.minecraft.world.entity.player.Player;
@@ -34,7 +35,8 @@ public class FindTargetBehavior extends Behavior {
 
     /**
      * Walks to a random spot nearby every {@code minDelay} to {@code maxDelay} ticks while looking for a target, at
-     * {@code speed} times its movement speed. Without it, it stays where it is.
+     * {@code speed} times its running speed, e.g. 0.4 to stroll (see MovementPoints#gait). Without it, it stays where
+     * it is.
      */
     public FindTargetBehavior wander(double speed, int minDelay, int maxDelay) {
         this.wanderSpeed = speed;
@@ -57,7 +59,8 @@ public class FindTargetBehavior extends Behavior {
             this.wanderCooldown = this.nextWanderDelay(entity);
             Vec3 destination = LandRandomPos.getPos(entity, WANDER_DISTANCE, WANDER_HEIGHT);
             if (destination != null) {
-                entity.getNavigation().moveTo(destination.x, destination.y, destination.z, this.wanderSpeed);
+                entity.getNavigation().moveTo(destination.x, destination.y, destination.z,
+                        MovementPoints.gait(this.wanderSpeed));
             }
         }
 

@@ -1,5 +1,6 @@
 package com.dofuscraft.entity;
 
+import com.dofuscraft.Characteristic;
 import com.dofuscraft.entity.ai.EntityState;
 import com.dofuscraft.entity.ai.brain.behavior.BiteBehavior;
 import com.dofuscraft.entity.ai.brain.behavior.ChaseBehavior;
@@ -42,19 +43,19 @@ public class GobballEntity extends DofusMobEntity implements GeoEntity {
     // aggressive: spots the closest player within this distance (not in creative or spectator mode), which gets them
     // into a fight. It then chases the players of its fight until they lose it (see Fights)
     private static final int TARGET_RADIUS = 12;
-    // a mob moves 2.2 x speed² blocks per tick on the ground (speed: attribute x modifier), a player 0.216 walking
-    // and 0.281 sprinting. It strolls slowly (1.9 blocks per second), and runs a bit faster than a walking player
-    // (4.8 against 4.3) but slower than a sprinting one (5.6)
-    private static final double MOVEMENT_SPEED = 0.3;
-    private static final double WANDER_SPEED = 0.7;
+    // its speed, like in Dofus 3: it runs at 1.2 blocks per second per point (see MovementPoints), 4.8, a bit faster
+    // than a walking player (4.3) but slower than a sprinting one (5.6). It strolls at 40 % of that (1.9 blocks per
+    // second): the speeds of its behaviors are shares of its running speed (see MovementPoints#gait)
+    private static final int MOVEMENT_POINTS = 4;
+    private static final double WANDER_SPEED = 0.4;
     private static final int MIN_WANDER_DELAY = 60;
     private static final int MAX_WANDER_DELAY = 160;
-    private static final double CHASE_SPEED = 1.1;
+    private static final double CHASE_SPEED = 1;
 
     // starts biting at most this many blocks from its target (between their boxes), and goes on at 4 blocks per
     // second while it opens its mouth: a walking player (4.3) stays within reach, a sprinting one (5.6) gets away
     private static final double BITE_START_DISTANCE = 0.6;
-    private static final double BITE_ADVANCE_SPEED = 1;
+    private static final double BITE_ADVANCE_SPEED = 0.83;
     // animation.model.bite snaps the mouth shut at 0.35s like the one of Dofus, on the server 2 ticks later, the time
     // for the clients to start the animation. It then stands still until the end of the bite: the time to hit it back
     private static final int BITE_TICK = 9;
@@ -86,7 +87,7 @@ public class GobballEntity extends DofusMobEntity implements GeoEntity {
     public static AttributeSupplier.Builder createGobballAttributes() {
         return createDofusMobAttributes()
                 .add(Attributes.MAX_HEALTH, GRADES.getFirst().health())
-                .add(Attributes.MOVEMENT_SPEED, MOVEMENT_SPEED);
+                .add(Characteristic.MOVEMENT_POINTS.getAttribute(), MOVEMENT_POINTS);
     }
 
     @Override
