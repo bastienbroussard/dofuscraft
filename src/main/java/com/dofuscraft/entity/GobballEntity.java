@@ -25,7 +25,7 @@ import net.minecraft.world.level.Level;
 import java.util.List;
 
 /**
- * The gobball of Dofus: it runs at the closest player and bites it once close enough, if it has the action points for
+ * The gobball of Dofus: aggressive, it runs at the closest player and bites it once close enough, if it has the action points for
  * its spell (else it waits for them there). It opens its mouth for a moment before biting, still running: a player
  * sprinting away is out of reach when it snaps shut, one standing or walking is bitten.
  */
@@ -39,9 +39,9 @@ public class GobballEntity extends DofusMobEntity implements GeoEntity {
     private static final String BITE_TRIGGER = "bite";
     private static final int ANIMATION_TRANSITION_TICKS = 3;
 
-    // runs at the closest player within this distance (not in creative or spectator mode), until it is this far
+    // aggressive: spots the closest player within this distance (not in creative or spectator mode), which gets them
+    // into a fight. It then chases the players of its fight until they lose it (see Fights)
     private static final int TARGET_RADIUS = 12;
-    private static final int LOSE_TARGET_DISTANCE = 20;
     // a mob moves 2.2 x speed² blocks per tick on the ground (speed: attribute x modifier), a player 0.216 walking
     // and 0.281 sprinting. It strolls slowly (1.9 blocks per second), and runs a bit faster than a walking player
     // (4.8 against 4.3) but slower than a sprinting one (5.6)
@@ -112,7 +112,7 @@ public class GobballEntity extends DofusMobEntity implements GeoEntity {
                         playSound(entity, DofusSoundEventRegistry.GOBBALL_ATTACK, 0.8f);
                     }
                 })
-                .onStop(entity -> setState(entity, entity.getValidAttackTarget(LOSE_TARGET_DISTANCE) != null
+                .onStop(entity -> setState(entity, entity.getValidAttackTarget() != null
                         ? EntityState.APPROACHING : EntityState.IDLING));
         this.brain.setBehaviors(
                 Pair.of(EntityState.IDLING, new FindTargetBehavior(TARGET_RADIUS)
@@ -121,9 +121,8 @@ public class GobballEntity extends DofusMobEntity implements GeoEntity {
                 Pair.of(EntityState.APPROACHING, new ChaseBehavior()
                         .speed(CHASE_SPEED)
                         .reach(BITE_START_DISTANCE)
-                        .loseDistance(LOSE_TARGET_DISTANCE)
                         // close enough: it bites if it has the action points, else waits there for them
-                        .onStop(entity -> setState(entity, entity.getValidAttackTarget(LOSE_TARGET_DISTANCE) == null
+                        .onStop(entity -> setState(entity, entity.getValidAttackTarget() == null
                                 ? EntityState.IDLING : bite.canStart(entity) ? EntityState.ATTACKING : EntityState.APPROACHING))),
                 Pair.of(EntityState.ATTACKING, bite)
         );

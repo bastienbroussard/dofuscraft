@@ -29,6 +29,8 @@ public class DofusSoundEventRegistry {
     public static SoundEvent GOBBALL_DEATH;
     public static SoundEvent GOBBALL_FALL;
     public static SoundEvent CRITICAL_HIT;
+    // the jingle of Dofus 3 as a fight starts (Fight_Intro)
+    public static SoundEvent FIGHT_START;
 
     // spells
     public static SoundEvent HAND;
@@ -58,6 +60,7 @@ public class DofusSoundEventRegistry {
         GOBBALL_DEATH = register("gobball_death");
         GOBBALL_FALL = register("gobball_fall");
         CRITICAL_HIT = register("critical_hit");
+        FIGHT_START = register("fight_start");
         HAND = register("hand");
         RETREAT_ARROW_DRAW = register("retreat_arrow_draw");
         RETREAT_ARROW_SHOOT = register("retreat_arrow_shoot");

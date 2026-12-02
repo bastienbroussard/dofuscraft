@@ -6,8 +6,8 @@ import net.minecraft.world.entity.LivingEntity;
 
 /**
  * Runs after the attack target, finding its way to it, until it is close enough to attack it ({@link #reach}) or
- * until there is no target anymore (lost, dead, too far, see {@link DofusMobEntity#getValidAttackTarget}): then it
- * stops, and the mob can tell which one happened from its target.
+ * until there is no target anymore (dead, out of its fight, see {@link DofusMobEntity#getValidAttackTarget}): then
+ * it stops, and the mob can tell which one happened from its target.
  */
 public class ChaseBehavior extends Behavior {
     // the path to a moving target is worked out again this often
@@ -15,7 +15,6 @@ public class ChaseBehavior extends Behavior {
 
     private double speed = 1;
     private double reach = 0.5;
-    private double loseDistance = 24;
     private int repathCooldown;
 
     /** Multiplies the movement speed of the mob. */
@@ -30,12 +29,6 @@ public class ChaseBehavior extends Behavior {
         return this;
     }
 
-    /** Gives up a target farther than this many blocks. */
-    public ChaseBehavior loseDistance(double loseDistance) {
-        this.loseDistance = loseDistance;
-        return this;
-    }
-
     @Override
     public void start(DofusMobEntity entity) {
         super.start(entity);
@@ -46,7 +39,7 @@ public class ChaseBehavior extends Behavior {
     public void tick(DofusMobEntity entity) {
         super.tick(entity);
 
-        LivingEntity target = entity.getValidAttackTarget(this.loseDistance);
+        LivingEntity target = entity.getValidAttackTarget();
         if (target == null || gap(entity, target) <= this.reach) {
             this.stop(entity);
             return;

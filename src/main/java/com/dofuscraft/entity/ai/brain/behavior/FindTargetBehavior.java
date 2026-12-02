@@ -3,15 +3,17 @@ package com.dofuscraft.entity.ai.brain.behavior;
 import com.dofuscraft.entity.DofusMobEntity;
 import com.dofuscraft.entity.ai.Behavior;
 import com.dofuscraft.entity.ai.MemoryCell;
-import net.minecraft.world.entity.EntitySelector;
+import com.dofuscraft.fight.Fights;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.ai.util.LandRandomPos;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Looks for the closest player within a radius, a few times per second, ignoring players in creative or spectator
- * mode. Once found, it becomes the attack target and the behavior stops. Can also stroll around meanwhile, see
- * {@link #wander}.
+ * Looks for a target a few times per second. In a fight: the closest player of its fight, wherever it is. Otherwise,
+ * for an aggressive mob: the closest player within its radius (its own, the fights having one zone for all), which
+ * gets it into a fight with that player (see Fights). Once found, it becomes the attack target and the behavior stops.
+ * Can also stroll around meanwhile, see {@link #wander}.
  */
 public class FindTargetBehavior extends Behavior {
     private static final int SEARCH_INTERVAL = 10;
@@ -64,8 +66,16 @@ public class FindTargetBehavior extends Behavior {
         }
         this.cooldown = SEARCH_INTERVAL;
 
-        Player player = entity.level().getNearestPlayer(entity.getX(), entity.getY(), entity.getZ(), this.radius,
-                EntitySelector.NO_CREATIVE_OR_SPECTATOR.and(EntitySelector.LIVING_ENTITY_STILL_ALIVE));
+        Player player;
+        if (entity.getFight() != null) {
+            player = entity.getFight().closestParticipant(entity);
+        } else {
+            player = entity.level().getNearestPlayer(entity.getX(), entity.getY(), entity.getZ(), this.radius,
+                    other -> other instanceof Player candidate && Fights.canFight(candidate));
+            if (player instanceof ServerPlayer spotted) {
+                Fights.engage(entity, spotted);
+            }
+        }
         if (player != null) {
             entity.getDofusBrain().setMemory(MemoryCell.ATTACK_TARGET, player);
             if (this.wanderSpeed > 0) {

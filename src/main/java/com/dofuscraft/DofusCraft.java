@@ -1,5 +1,6 @@
 package com.dofuscraft;
 
+import com.dofuscraft.fight.Fights;
 import com.dofuscraft.network.BuyCharacteristicPayload;
 import com.dofuscraft.network.DamageNumberPayload;
 import com.dofuscraft.network.ResetCharacteristicsPayload;
@@ -56,5 +57,6 @@ public class DofusCraft implements ModInitializer {
 		VanillaExperience.register();
 		// the health comes back on its own, whatever the hunger
 		HealthRegeneration.register();
+		Fights.register();
 	}
 }

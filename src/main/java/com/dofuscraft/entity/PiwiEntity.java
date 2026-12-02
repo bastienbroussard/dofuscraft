@@ -75,7 +75,9 @@ public class PiwiEntity extends DofusMobEntity implements GeoEntity {
         this.brain.setBehaviors(
                 Pair.of(EntityState.APPROACHING, new WalkToTargetBehavior()
                         .closeEnoughDistance(2)
-                        .onStop(entity -> entity.getEntityData().set(STATE, EntityState.ATTACKING))),
+                        // back to doing nothing once its fight is over
+                        .onStop(entity -> entity.getEntityData().set(STATE, entity.getValidAttackTarget() != null
+                                ? EntityState.ATTACKING : EntityState.IDLING))),
                 Pair.of(EntityState.ATTACKING, new AttackWithTelegraphBehavior()
                         .onStart(entity -> {
                             entity.setDelayedEvent(15, () -> {
@@ -97,7 +99,8 @@ public class PiwiEntity extends DofusMobEntity implements GeoEntity {
                             var angleToTarget = (float) Math.toDegrees(Math.atan2(attackTarget.getZ() - entity.getZ(), attackTarget.getX() - entity.getX())) - 90;
                             entity.teleportTo((ServerLevel) entity.level(), entity.getX(), entity.getY(), entity.getZ(), Set.of(), angleToTarget, entity.getXRot(), false);
                         })
-                        .onStop(entity -> entity.getEntityData().set(STATE, EntityState.APPROACHING)))
+                        .onStop(entity -> entity.getEntityData().set(STATE, entity.getValidAttackTarget() != null
+                                ? EntityState.APPROACHING : EntityState.IDLING)))
         );
     }
 

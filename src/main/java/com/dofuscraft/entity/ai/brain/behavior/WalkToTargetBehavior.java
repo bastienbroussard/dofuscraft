@@ -2,9 +2,12 @@ package com.dofuscraft.entity.ai.brain.behavior;
 
 import com.dofuscraft.entity.DofusMobEntity;
 import com.dofuscraft.entity.ai.Behavior;
-import com.dofuscraft.entity.ai.MemoryCell;
 import net.minecraft.world.entity.LivingEntity;
 
+/**
+ * Walks to the attack target until close enough, then stops. Stops too once it has no target anymore (dead, out of its
+ * fight, see {@link DofusMobEntity#getValidAttackTarget}): the mob can tell which one happened from its target.
+ */
 public class WalkToTargetBehavior extends Behavior {
     private int closeEnoughDistance = 3;
 
@@ -12,8 +15,9 @@ public class WalkToTargetBehavior extends Behavior {
     public void tick(DofusMobEntity entity) {
         super.tick(entity);
 
-        var attackTarget = (LivingEntity) entity.getDofusBrain().getMemory(MemoryCell.ATTACK_TARGET);
+        LivingEntity attackTarget = entity.getValidAttackTarget();
         if (attackTarget == null) {
+            this.stop(entity);
             return;
         }
 

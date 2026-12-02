@@ -18,14 +18,15 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
 /**
  * The level of a player, like in Dofus: from 1 to 200, reached with the experience of the table of Dofus 3 and won only
- * by killing the Dofus mobs (see DofusMobEntity). The experience of Minecraft is gone (no more orbs, see
- * VanillaExperience): what still gives it, the /xp command, gives this one, and the level of Minecraft is this one, for
- * /xp query and the selectors (@p[level=10..]).
+ * in fights against the Dofus mobs (see DofusMobEntity and Fights). The experience of Minecraft is gone (no more orbs,
+ * see VanillaExperience): what still gives it, the /xp command, gives this one, and the level of Minecraft is this one,
+ * for /xp query and the selectors (@p[level=10..]).
  * <p>
  * Each level gives 5 health points (see EquipmentCharacteristics) and 5 points of capital, spent on the six main
  * characteristics for points of base, for more capital as they grow, and all given back by a reset; the level 100
@@ -38,6 +39,8 @@ public final class PlayerLevel {
     public static final int EXTRA_ACTION_POINT_LEVEL = 100;
     // the most a monster gives at once in Dofus 3
     private static final long MAX_FIGHT_EXPERIENCE = 2_000_000_000L;
+    // the experience of a group times this, by number of players: 1 alone, 1.1 for 2, 1.5 for 3... 6.2 from 12 on
+    private static final double[] GROUP_BONUS = {1, 1.1, 1.5, 2.3, 3.1, 3.6, 4.2, 4.7, 5.15, 5.55, 5.9, 6.2};
 
     /** The experience to reach each level, from the level 1: the table of Dofus 3 (characterxpmappings). */
     private static final long[] EXPERIENCE = {
@@ -186,33 +189,67 @@ public final class PlayerLevel {
     }
 
     /**
-     * The experience a player of this level and wisdom wins for a monster of this level and experience, killed alone:
-     * the formulas of Dofus 3 for a fight (luaformulas), with a group of one. Fewer when the levels are far apart: the
-     * monster's experience times its level over the player's when the player is more than 5 levels above, times the
-     * player's level plus 10 over the monster's when the monster is more than 10 levels above; and fewer again when
-     * the player is more than 2.5 times the level of the monster. Then more with wisdom, 1 % per point (none taken off
-     * when negative). At least 1.
+     * The experience a group of players of these levels wins together for a monster of this level and experience: the
+     * formula of Dofus 3 for a fight (luaformulas 24), the monster alone. Fewer when the levels are far apart: times the
+     * monster's level over the sum of the players' when that sum is more than 5 above it, times that sum plus 10 over
+     * the monster's level when the monster is more than 10 above it. Then more for a group (GROUP_BONUS), counting only
+     * the players above a third of the highest level.
      */
-    public static long fightExperience(int playerLevel, int wisdom, int monsterLevel, long monsterExperience) {
-        double coefficient = 1;
-        if (playerLevel - 5 > monsterLevel) {
-            coefficient = (double) monsterLevel / playerLevel;
-        } else if (monsterLevel > playerLevel + 10) {
-            coefficient = (playerLevel + 10.0) / monsterLevel;
+    public static long groupExperience(int[] levels, int monsterLevel, long monsterExperience) {
+        int total = 0;
+        int max = 0;
+        for (int level : levels) {
+            total += level;
+            max = Math.max(max, level);
         }
-        double experience = Math.floor(monsterExperience * coefficient) * Math.min(playerLevel, monsterLevel * 2.5) / playerLevel;
+        double coefficient = 1;
+        if (total - 5 > monsterLevel) {
+            coefficient = (double) monsterLevel / total;
+        } else if (monsterLevel > total + 10) {
+            coefficient = (total + 10.0) / monsterLevel;
+        }
+        int players = 0;
+        for (int level : levels) {
+            if (level > max / 3.0) {
+                players++;
+            }
+        }
+        double bonus = players > 0 ? GROUP_BONUS[Math.min(players, GROUP_BONUS.length) - 1] : 1;
+        return (long) Math.floor(monsterExperience * coefficient * bonus);
+    }
+
+    /**
+     * The share of a player of this level and wisdom in the experience its group won for a monster of this level (see
+     * {@link #groupExperience}), the highest level of the group being {@code maxLevel}: the formula of Dofus 3
+     * (luaformulas 25). All of it for the highest level, the lower ones times their level over the highest; fewer for
+     * a player more than 2.5 times the level of the monster. Then more with wisdom, 1 % per point (none taken off when
+     * negative). At least 1. Alone, a player of level 30 wins all the 3952 of a gobball of level 26; two of them win
+     * 1883 each, the group 1.1 times more but the monster's level over the sum of theirs.
+     */
+    public static long fightExperience(long groupExperience, int playerLevel, int maxLevel, int wisdom, int monsterLevel) {
+        double experience = groupExperience * Math.min(playerLevel, monsterLevel * 2.5) / maxLevel;
         if (wisdom > 0) {
             experience *= (100 + wisdom) / 100.0;
         }
         return Math.min((long) Math.floor(Math.max(1, experience)), MAX_FIGHT_EXPERIENCE);
     }
 
-    /** A player killed a monster: it wins its experience, and sees how much. */
-    public static void winFight(ServerPlayer player, int monsterLevel, long monsterExperience) {
-        long experience = fightExperience(getLevel(player), Characteristic.WISDOM.getValue(player), monsterLevel, monsterExperience);
-        addExperience(player, experience);
-        player.sendOverlayMessage(Component.translatable("dofuscraft.level.experience_gained", format(experience))
-                .withStyle(ChatFormatting.YELLOW));
+    /** Players won a fight against a monster: each wins its share of the experience of the group, and sees how much. */
+    public static void winFight(List<ServerPlayer> players, int monsterLevel, long monsterExperience) {
+        int[] levels = new int[players.size()];
+        int maxLevel = 1;
+        for (int i = 0; i < levels.length; i++) {
+            levels[i] = getLevel(players.get(i));
+            maxLevel = Math.max(maxLevel, levels[i]);
+        }
+        long group = groupExperience(levels, monsterLevel, monsterExperience);
+        for (int i = 0; i < levels.length; i++) {
+            ServerPlayer player = players.get(i);
+            long experience = fightExperience(group, levels[i], maxLevel, Characteristic.WISDOM.getValue(player), monsterLevel);
+            addExperience(player, experience);
+            player.sendOverlayMessage(Component.translatable("dofuscraft.level.experience_gained", format(experience))
+                    .withStyle(ChatFormatting.YELLOW));
+        }
     }
 
     public static void addExperience(ServerPlayer player, long experience) {

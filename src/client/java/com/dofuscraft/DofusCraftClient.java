@@ -13,6 +13,7 @@ import com.dofuscraft.render.effect.ScreenShake;
 import com.dofuscraft.render.effect.Shockwaves;
 import com.dofuscraft.render.entity.MobLabels;
 import com.dofuscraft.render.hud.ActionPointsHud;
+import com.dofuscraft.render.hud.FightHud;
 import com.dofuscraft.render.hud.HealthHud;
 import com.dofuscraft.render.item.BowSpellItemRendering;
 import com.dofuscraft.mixin.client.ContainerScreenAccessor;
@@ -97,6 +98,9 @@ public class DofusCraftClient implements ClientModInitializer {
 		// and the health in health points above them, instead of the hearts
 		HealthHud.register();
 		ClientTickEvents.END_CLIENT_TICK.register(HealthHud::tick);
+		// the fight mode: crossed swords at their left, and the jingle of Dofus as a fight starts
+		FightHud.register();
+		ClientTickEvents.END_CLIENT_TICK.register(FightHud::tick);
 
 		// the name and health of the mobs looked at or hurt
 		ClientTickEvents.END_CLIENT_TICK.register(MobLabels::tick);

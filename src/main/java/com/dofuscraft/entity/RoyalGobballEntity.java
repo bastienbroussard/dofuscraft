@@ -59,9 +59,9 @@ public class RoyalGobballEntity extends DofusMobEntity implements GeoEntity {
             new MobGrade(30, 15000, 830, 7, 120, 120, 120, 120, 120, 35, 20, 20, 25, 5),
             new MobGrade(30, 17280, 900, 7, 120, 120, 120, 120, 120, 35, 20, 20, 25, 5));
 
-    // charges the closest player within this distance (not in creative or spectator mode), until it is this far
+    // aggressive: spots the closest player within this distance (not in creative or spectator mode), farther than the
+    // zone of a fight, which gets them into a fight. It then attacks the players of its fight until they lose it
     private static final int TARGET_RADIUS = 24;
-    private static final int LOSE_TARGET_DISTANCE = 40;
     // animation.model.charge_windup lasts 1.25s: the head lowers, then the time to take cover
     private static final int WINDUP_TICKS = 25;
     // twice as fast as a sprinting player, and turning fast enough to catch one running sideways
@@ -173,7 +173,7 @@ public class RoyalGobballEntity extends DofusMobEntity implements GeoEntity {
                         .onStop(entity -> setState(entity, nextAttack(entity)))),
                 Pair.of(EntityState.PREPARING_CHARGE, new PrepareChargeBehavior(WINDUP_TICKS)
                         .onStart(entity -> ActionPoints.spend(entity, Spell.ROYAL_GOBBALL_CHARGE.actionPoints()))
-                        .onStop(entity -> setState(entity, entity.getValidAttackTarget(LOSE_TARGET_DISTANCE) != null
+                        .onStop(entity -> setState(entity, entity.getValidAttackTarget() != null
                                 ? EntityState.CHARGING : EntityState.IDLING))),
                 Pair.of(EntityState.CHARGING, new ChargeBehavior()
                         .speed(CHARGE_SPEED)
@@ -236,7 +236,7 @@ public class RoyalGobballEntity extends DofusMobEntity implements GeoEntity {
      * for a target once it has none.
      */
     private static EntityState nextAttack(DofusMobEntity entity) {
-        LivingEntity target = entity.getValidAttackTarget(LOSE_TARGET_DISTANCE);
+        LivingEntity target = entity.getValidAttackTarget();
         if (target == null) {
             return EntityState.IDLING;
         }

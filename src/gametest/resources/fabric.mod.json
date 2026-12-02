@@ -6,7 +6,8 @@
   "environment": "client",
   "entrypoints": {
     "fabric-client-gametest": [
-      "com.dofuscraft.test.CharacteristicsPanelTest"
+      "com.dofuscraft.test.CharacteristicsPanelTest",
+      "com.dofuscraft.test.FightTest"
     ]
   },
   "depends": {

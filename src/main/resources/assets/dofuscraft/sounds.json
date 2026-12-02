@@ -162,5 +162,10 @@
     "sounds": [
       "dofuscraft:combat/critical_hit"
     ]
+  },
+  "fight_start": {
+    "sounds": [
+      "dofuscraft:combat/fight_start"
+    ]
   }
 }

@@ -1,11 +1,14 @@
 package com.dofuscraft.entity;
 
 import com.dofuscraft.Characteristic;
+import com.dofuscraft.HealthRegeneration;
 import com.dofuscraft.PlayerLevel;
 import com.dofuscraft.entity.ai.DofusEntityBrain;
 import com.dofuscraft.entity.ai.EntityEvent;
 import com.dofuscraft.entity.ai.EntityState;
 import com.dofuscraft.entity.ai.MemoryCell;
+import com.dofuscraft.fight.Fight;
+import com.dofuscraft.fight.Fights;
 import com.dofuscraft.network.DamageNumberPayload;
 import com.dofuscraft.registry.DofusTrackedDataHandlerRegistry;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -15,11 +18,11 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -35,6 +38,9 @@ import java.util.function.Consumer;
  * characteristics of Dofus (see Characteristic) and action points to cast its spells. A monster of Dofus gets one of
  * its grades at random when it appears ({@link #getGrades}, or {grade:3} when summoned): its level, shown above it,
  * its health, characteristics and resistances, and the experience it gives when killed.
+ * <p>
+ * It fights the players in fights (see Fights): its targets are the players of its fight, and it gets its health back
+ * once out of one.
  */
 public abstract class DofusMobEntity extends PathfinderMob {
     public static final EntityDataAccessor<EntityState> STATE;
@@ -48,6 +54,8 @@ public abstract class DofusMobEntity extends PathfinderMob {
     private long criticalHitTime = -1;
     // from 1, 0 before it gets one
     private int grade;
+    @Nullable
+    private Fight fight;
 
     protected DofusMobEntity(EntityType<? extends DofusMobEntity> entityType, Level world) {
         super(entityType, world);
@@ -132,6 +140,10 @@ public abstract class DofusMobEntity extends PathfinderMob {
                 this.setGrade(1 + this.random.nextInt(this.getGrades().size()));
             }
             this.brain.tick();
+            // its wounds heal out of a fight, like the ones of the players
+            if (this.fight == null && this.isAlive() && this.tickCount % HealthRegeneration.INTERVAL_TICKS == 0) {
+                HealthRegeneration.heal(this);
+            }
         }
 
         // handle events
@@ -186,19 +198,65 @@ public abstract class DofusMobEntity extends PathfinderMob {
     }
 
     /**
-     * The attack target in memory, as long as it can still be attacked: alive, in the same world, not in creative or
-     * spectator mode and closer than {@code maxDistance}. Otherwise it is forgotten and this returns null.
+     * The attack target in memory, as long as it can still be attacked: a player of its fight, wherever it is (see
+     * Fight#hasParticipant). Otherwise it is forgotten and this returns null.
      */
     @Nullable
-    public LivingEntity getValidAttackTarget(double maxDistance) {
-        if (this.brain.getMemory(MemoryCell.ATTACK_TARGET) instanceof LivingEntity target
-                && target.isAlive() && target.level() == this.level()
-                && EntitySelector.NO_CREATIVE_OR_SPECTATOR.test(target)
-                && target.distanceToSqr(this) <= maxDistance * maxDistance) {
+    public LivingEntity getValidAttackTarget() {
+        if (this.brain.getMemory(MemoryCell.ATTACK_TARGET) instanceof Player target
+                && this.fight != null && this.fight.hasParticipant(target)) {
             return target;
         }
         this.brain.setMemory(MemoryCell.ATTACK_TARGET, null);
         return null;
+    }
+
+    /** Its fight, null out of one. */
+    @Nullable
+    public Fight getFight() {
+        return this.fight;
+    }
+
+    /** Only for Fight, which keeps its mobs. */
+    public void setFight(@Nullable Fight fight) {
+        this.fight = fight;
+    }
+
+    /**
+     * It joined the fight another mob of its zone started: it turns on the closest player of the fight, unless it
+     * already has a target. Other AIs may pick another way.
+     */
+    public void onFightJoined() {
+        if (this.fight == null || this.getValidAttackTarget() != null) {
+            return;
+        }
+        Player closest = this.fight.closestParticipant(this);
+        if (closest != null) {
+            this.attack(closest);
+        }
+    }
+
+    /**
+     * Its fight ended, no player left in it: it forgets its target, and its AI goes back to exploring once done with
+     * what it is doing (its behaviors see that it has no target anymore).
+     */
+    public void onFightLeft() {
+        this.brain.setMemory(MemoryCell.ATTACK_TARGET, null);
+    }
+
+    /**
+     * Turns on this player of its fight, unless it already has a target: it runs at it if it was idle and has a
+     * behavior for that (APPROACHING). Mobs that can't fight back (no APPROACHING) keep doing what they do, their AI
+     * finding the player of its fight by itself.
+     */
+    protected void attack(Player player) {
+        if (this.getValidAttackTarget() != null) {
+            return;
+        }
+        this.brain.setMemory(MemoryCell.ATTACK_TARGET, player);
+        if (this.entityData.get(STATE) == EntityState.IDLING && this.brain.hasBehavior(EntityState.APPROACHING)) {
+            this.entityData.set(STATE, EntityState.APPROACHING);
+        }
     }
 
     /** The damage it takes next, during this tick, is a critical hit: shown as such to the players around. */
@@ -207,32 +265,30 @@ public abstract class DofusMobEntity extends PathfinderMob {
     }
 
     /**
-     * Like in Dofus, the experience of its grade goes to the player who won the fight: for now the one who killed it,
-     * alone (see PlayerLevel).
+     * Like in Dofus, the experience of its grade goes to the players who won: the ones of its fight as it dies, shared
+     * by the formulas of Dofus for a group (see PlayerLevel). None out of a fight. It leaves its fight.
      */
     @Override
     public void die(DamageSource source) {
         boolean dying = !this.isRemoved() && !this.dead;
+        List<ServerPlayer> winners = dying && this.fight != null ? this.fight.participants() : List.of();
         super.die(source);
-        if (!dying || this.grade == 0 || !(this.level() instanceof ServerLevel)) {
+        if (!dying) {
             return;
         }
-        ServerPlayer player = source.getEntity() instanceof ServerPlayer killer ? killer
-                : this.getKillCredit() instanceof ServerPlayer credited ? credited : null;
-        if (player != null) {
+        Fights.leave(this);
+        if (this.grade > 0 && !winners.isEmpty()) {
             MobGrade grade = this.getGrades().get(this.grade - 1);
-            PlayerLevel.winFight(player, grade.level(), grade.experience());
+            PlayerLevel.winFight(winners, grade.level(), grade.experience());
         }
     }
 
     @Override
     public boolean hurtServer(ServerLevel world, DamageSource source, float amount) {
-        // mobs that can't fight back yet (no APPROACHING behavior) keep doing what they do
-        if (this.entityData.get(STATE) == EntityState.IDLING && this.brain.hasBehavior(EntityState.APPROACHING)) {
-            if (source.getEntity() instanceof LivingEntity attacker && attacker.isAlive() && attacker.level() == this.level()) {
-                this.brain.setMemory(MemoryCell.ATTACK_TARGET, attacker);
-                this.entityData.set(STATE, EntityState.APPROACHING);
-            }
+        // hit by a player (an arrow from afar too): it gets into a fight with it, and turns on it if it had no target
+        if (source.getEntity() instanceof ServerPlayer player && Fights.canFight(player) && this.isAlive()) {
+            Fights.engage(this, player);
+            this.attack(player);
         }
 
         float healthBefore = this.getHealth();
