@@ -4,7 +4,10 @@ import com.dofuscraft.render.entity.DofusMobRenderer;
 import com.dofuscraft.render.entity.GroundShockwaveEntityRenderer;
 import com.dofuscraft.render.entity.RetreatArrowEntityRenderer;
 import com.dofuscraft.render.entity.RoyalGobballRockEntityRenderer;
+import com.dofuscraft.render.entity.SlobberEntityRenderer;
+import com.dofuscraft.render.entity.SlobberPuddleEntityRenderer;
 import com.dofuscraft.render.entity.TelegraphEntityRenderer;
+import com.dofuscraft.render.entity.model.mob.DofusMobModel;
 import com.dofuscraft.render.entity.model.mob.GobballEntityModel;
 import com.dofuscraft.render.entity.model.mob.PiwiEntityModel;
 import com.dofuscraft.render.entity.model.mob.RoyalGobballEntityModel;
@@ -34,5 +37,11 @@ public class DofusEntityRendererRegistry {
         EntityRendererRegistry.register(ROYAL_GOBBALL_ROCK, RoyalGobballRockEntityRenderer::new);
         EntityRendererRegistry.register(GOBBALL, (context) -> new DofusMobRenderer<>(context, new GobballEntityModel()));
         EntityRendererRegistry.register(GROUND_SHOCKWAVE, GroundShockwaveEntityRenderer::new);
+        EntityRendererRegistry.register(BLACK_GOBBALL, (context) -> new DofusMobRenderer<>(context, new DofusMobModel<>("black_gobball")));
+        EntityRendererRegistry.register(GOBBALL_WAR_CHIEF, (context) -> new DofusMobRenderer<>(context, new DofusMobModel<>("gobball_war_chief")));
+        EntityRendererRegistry.register(WHITE_GOBBLY, (context) -> new DofusMobRenderer<>(context, new DofusMobModel<>("white_gobbly")));
+        EntityRendererRegistry.register(BLACK_GOBBLY, (context) -> new DofusMobRenderer<>(context, new DofusMobModel<>("black_gobbly")));
+        EntityRendererRegistry.register(SLOBBER, SlobberEntityRenderer::new);
+        EntityRendererRegistry.register(SLOBBER_PUDDLE, SlobberPuddleEntityRenderer::new);
     }
 }

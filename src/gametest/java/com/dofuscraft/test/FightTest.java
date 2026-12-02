@@ -23,10 +23,11 @@ import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
- * The fights in the open world (see Fights): an aggressive mob spotting the player gets it into a fight, known by its
- * client, which plays the jingle of a fight starting; out of the zone of the mob with no blow for 10 seconds, the player lost it and the mob heals. Hitting a mob
- * from afar starts a fight with the mobs of its zone, not the others; its experience goes to the player of the fight
- * when it dies. A player in creative mode is in no fight, and a fight with no player ends.
+ * The fights in the open world (see Fights): a peaceful mob next to the player leaves it alone; hit, it gets it into a
+ * fight, known by its client, which plays the jingle of a fight starting; out of the zone of the mob with no blow for
+ * 10 seconds, the player lost it and the mob heals. Hitting a mob from afar starts a fight with the mobs of its zone,
+ * not the others; its experience goes to the player of the fight when it dies. A player in creative mode is in no
+ * fight, and a fight with no player ends.
  */
 public class FightTest implements FabricClientGameTest {
     private static final Logger LOGGER = LoggerFactory.getLogger("dofuscraft-test");
@@ -43,23 +44,28 @@ public class FightTest implements FabricClientGameTest {
             server.runCommand("effect give @a resistance infinite 4 true");
             context.waitTicks(5);
 
-            // an aggressive gobball spots the player 8 blocks away: the jingle of a fight starting, the first one too
-            List<Identifier> sounds = new CopyOnWriteArrayList<>();
-            SoundEventListener listener = (sound, events, range) -> sounds.add(sound.getIdentifier());
-            context.runOnClient(client -> client.getSoundManager().addListener(listener));
+            // a peaceful gobball 8 blocks from the player leaves it alone
             server.runCommand("execute at @p run summon dofuscraft:gobball ~8 ~ ~ {Tags:[\"gobball\"]}");
             server.runCommand("effect give @e[tag=gobball] slowness infinite 255 true");
             context.waitTicks(30);
+            check(failures, !inFight(server), "a peaceful gobball 8 blocks away got the player into a fight");
+
+            // hit, it gets it into a fight: the jingle of a fight starting, the first one too
+            List<Identifier> sounds = new CopyOnWriteArrayList<>();
+            SoundEventListener listener = (sound, events, range) -> sounds.add(sound.getIdentifier());
+            context.runOnClient(client -> client.getSoundManager().addListener(listener));
+            server.runCommand("execute as @p run damage @e[tag=gobball,limit=1] 1 minecraft:player_attack by @s");
+            context.waitTicks(30);
             context.runOnClient(client -> client.getSoundManager().removeListener(listener));
-            check(failures, inFight(server), "the player isn't in a fight after a gobball spotted it");
+            check(failures, inFight(server), "the player isn't in a fight after hitting a gobball");
             check(failures, context.computeOnClient(client -> Fights.isInFight(client.player)),
                     "the client of the player doesn't know it is in a fight");
             check(failures, sounds.contains(DofusSoundEventRegistry.FIGHT_START.location()),
                     "no jingle as the fight starts, only " + sounds);
             context.takeScreenshot("fight_hud");
 
-            // wounded, then left behind out of the zone (16 blocks) and of its sight (12): after 10 seconds with no
-            // blow, the player lost it, and it heals
+            // wounded, then left behind out of the zone (16 blocks): after 10 seconds with no blow, the player lost
+            // it, and it heals
             server.runCommand("execute as @p run damage @e[tag=gobball,limit=1] 30 minecraft:player_attack by @s");
             server.runCommand("execute as @e[tag=gobball] at @s run tp @s ~16 ~ ~");
             context.waitTicks(2);

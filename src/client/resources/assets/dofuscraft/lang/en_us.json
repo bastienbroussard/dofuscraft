@@ -126,6 +126,9 @@
   "dofuscraft.item_set.bonus": "%s items:",
   "dofuscraft.vanilla_experience.disabled": "The experience of Minecraft can no longer be spent",
 
+  "effect.dofuscraft.action_points_loss": "Action Points Lost",
+  "effect.dofuscraft.movement_points_loss": "Movement Points Lost",
+
   "dofuscraft.mob.name_level": "%s (lvl %s)",
   "entity.dofuscraft.red_piwi": "Red Piwi",
   "entity.dofuscraft.blue_piwi": "Blue Piwi",
@@ -135,6 +138,12 @@
   "entity.dofuscraft.green_piwi": "Green Piwi",
   "entity.dofuscraft.gobball": "Gobball",
   "entity.dofuscraft.royal_gobball": "Royal Gobball",
+  "entity.dofuscraft.white_gobbly": "White Gobbly",
+  "entity.dofuscraft.black_gobbly": "Black Gobbly",
+  "entity.dofuscraft.black_gobball": "Black Gobball",
+  "entity.dofuscraft.gobball_war_chief": "Gobball War Chief",
+  "entity.dofuscraft.slobber": "Slobber",
+  "entity.dofuscraft.slobber_puddle": "Slobber Puddle",
   "entity.dofuscraft.retreat_arrow": "Retreat Arrow",
 
   "block.dofuscraft.blue_slate_tiles": "Blue Slate Tiles",

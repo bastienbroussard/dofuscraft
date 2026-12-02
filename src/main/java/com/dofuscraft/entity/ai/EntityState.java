@@ -17,5 +17,9 @@ public enum EntityState {
     // digging the ground to throw what comes out
     THROWING_ROCK,
     // rearing up to slam the ground
-    STOMPING
+    STOMPING,
+    // spitting at the target
+    SPITTING,
+    // calling its allies to the attack
+    RALLYING
 }

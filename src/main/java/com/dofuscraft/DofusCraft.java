@@ -9,6 +9,7 @@ import com.dofuscraft.particle.ShockwaveParticleEffect;
 import com.dofuscraft.particle.SnowstormParticleEffect;
 import com.dofuscraft.registry.DofusAttributeRegistry;
 import com.dofuscraft.registry.DofusBlockRegistry;
+import com.dofuscraft.registry.DofusEffectRegistry;
 import com.dofuscraft.registry.DofusEntityRegistry;
 import com.dofuscraft.registry.DofusItemRegistry;
 import com.dofuscraft.registry.DofusSoundEventRegistry;
@@ -33,6 +34,7 @@ public class DofusCraft implements ModInitializer {
 		// first: the characteristics are attributes of the players, made as soon as anything needs them
 		DofusAttributeRegistry.registerAll();
 		DofusSoundEventRegistry.registerAll();
+		DofusEffectRegistry.registerAll();
 		// also on a dedicated server, where nothing else loads the item registry
 		DofusItemRegistry.registerAll();
 		DofusEquipment.register();

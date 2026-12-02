@@ -126,6 +126,9 @@
   "dofuscraft.item_set.bonus": "%s objets :",
   "dofuscraft.vanilla_experience.disabled": "L'expérience de Minecraft ne se dépense plus",
 
+  "effect.dofuscraft.action_points_loss": "PA perdus",
+  "effect.dofuscraft.movement_points_loss": "PM perdus",
+
   "dofuscraft.mob.name_level": "%s (niv. %s)",
   "entity.dofuscraft.red_piwi": "Piou Rouge",
   "entity.dofuscraft.blue_piwi": "Piou Bleu",
@@ -135,6 +138,12 @@
   "entity.dofuscraft.green_piwi": "Piou Vert",
   "entity.dofuscraft.gobball": "Bouftou",
   "entity.dofuscraft.royal_gobball": "Bouftou Royal",
+  "entity.dofuscraft.white_gobbly": "Boufton Blanc",
+  "entity.dofuscraft.black_gobbly": "Boufton Noir",
+  "entity.dofuscraft.black_gobball": "Bouftou Noir",
+  "entity.dofuscraft.gobball_war_chief": "Chef de Guerre Bouftou",
+  "entity.dofuscraft.slobber": "Bave",
+  "entity.dofuscraft.slobber_puddle": "Flaque de bave",
   "entity.dofuscraft.retreat_arrow": "Flèche de Recul",
 
   "block.dofuscraft.blue_slate_tiles": "Tuiles d'ardoise bleue",

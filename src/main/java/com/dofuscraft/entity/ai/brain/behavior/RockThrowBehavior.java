@@ -1,9 +1,11 @@
 package com.dofuscraft.entity.ai.brain.behavior;
 
 import com.dofuscraft.entity.DofusMobEntity;
+import com.dofuscraft.entity.ProjectileArc;
 import com.dofuscraft.entity.RoyalGobballRockEntity;
 import com.dofuscraft.entity.ai.Behavior;
 import com.dofuscraft.entity.ai.MemoryCell;
+import com.dofuscraft.spell.Spell;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -33,6 +35,9 @@ public class RockThrowBehavior extends Behavior {
     private int flightBase = 8;
     private double flightPerBlock = 1;
     private double hiddenTargetFlight = 1.35;
+    // what the clod does to what it hits, and its size
+    private Spell spell = Spell.ROYAL_GOBBALL_CLOD;
+    private float rockScale = 1;
 
     private int ticks;
 
@@ -111,15 +116,26 @@ public class RockThrowBehavior extends Behavior {
         if (!entity.hasLineOfSight(target)) {
             flight *= this.hiddenTargetFlight;
         }
-        var rock = new RoyalGobballRockEntity(entity.level(), entity, from, this.dugOut(entity));
-        rock.setDeltaMovement(RoyalGobballRockEntity.launchVelocity(from, to, (int) Math.round(flight)));
-        entity.level().addFreshEntity(rock);
+        var rock = new RoyalGobballRockEntity(entity.level(), entity, from, this.dugOut(entity)).spell(this.spell).scale(this.rockScale);
+        ProjectileArc.launch(rock, RoyalGobballRockEntity.launchVelocity(from, to, (int) Math.round(flight)));
     }
 
     /** Ticks during which earth flies from the ground in front of it. */
     public RockThrowBehavior digging(int fromTick, int toTick) {
         this.digFrom = fromTick;
         this.digTo = toTick;
+        return this;
+    }
+
+    /** What the clod does to what it hits, with the characteristics of the mob: the one of the royal gobball by default. */
+    public RockThrowBehavior spell(Spell spell) {
+        this.spell = spell;
+        return this;
+    }
+
+    /** The size of the clod compared to the one of the royal gobball, and of the area it hits. */
+    public RockThrowBehavior rockScale(float scale) {
+        this.rockScale = scale;
         return this;
     }
 

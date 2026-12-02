@@ -85,9 +85,10 @@ public class MovementPointsTest implements FabricClientGameTest {
             check(failures, server.computeOnServer(minecraft -> speed(minecraft) == 0), "the gobball can still move with no movement point");
 
             // how fast a gobball really goes: it runs at 1.2 blocks per second per movement point, 4.8, after a player
-            // standing still that it spotted (hit, it would fly back first)
+            // standing still in a fight with it, got into it without a blow (hit, it would fly back first)
             server.runCommand("kill @e[tag=gobball]");
             server.runCommand("execute at @p run summon dofuscraft:gobball ~ ~ ~11 {Tags:[\"gobball\"]}");
+            server.runOnServer(minecraft -> Fights.engage(gobball(minecraft), player(minecraft)));
             context.waitTicks(15);
             double running = blocksPerSecond(context, server);
             LOGGER.info("[test] a gobball runs at {} blocks per second", running);

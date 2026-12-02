@@ -15,6 +15,7 @@ import com.dofuscraft.render.entity.MobLabels;
 import com.dofuscraft.render.hud.FightHud;
 import com.dofuscraft.render.hud.HealthHud;
 import com.dofuscraft.render.hud.PointsHud;
+import com.dofuscraft.render.hud.PointsLossHud;
 import com.dofuscraft.render.item.BowSpellItemRendering;
 import com.dofuscraft.mixin.client.ContainerScreenAccessor;
 import com.dofuscraft.render.screen.CharacteristicsPanel;
@@ -101,6 +102,8 @@ public class DofusCraftClient implements ClientModInitializer {
 		// the fight mode: crossed swords at their left, and the jingle of Dofus as a fight starts
 		FightHud.register();
 		ClientTickEvents.END_CLIENT_TICK.register(FightHud::tick);
+		// the points taken off by a spell: how many and for how long, on the icons of their effects
+		PointsLossHud.register();
 
 		// the name and health of the mobs looked at or hurt
 		ClientTickEvents.END_CLIENT_TICK.register(MobLabels::tick);

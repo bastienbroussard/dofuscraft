@@ -26,22 +26,26 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Clod of earth dug out and thrown by the royal gobball: flies in an arc, then breaks apart where it lands, hurting
- * and pushing away what is close. Nothing is taken from the ground: it only looks like the block it was dug from.
+ * Clod of earth dug out and thrown by the royal gobball, or the black gobball: flies in an arc, then breaks apart where
+ * it lands, hurting and pushing away what is close with the spell of its thrower. Nothing is taken from the ground: it
+ * only looks like the block it was dug from. Smaller ones hit a smaller area.
  */
 public class RoyalGobballRockEntity extends ThrowableProjectile {
     private static final EntityDataAccessor<BlockState> BLOCK = SynchedEntityData.defineId(RoyalGobballRockEntity.class, EntityDataSerializers.BLOCK_STATE);
+    private static final EntityDataAccessor<Float> SCALE = SynchedEntityData.defineId(RoyalGobballRockEntity.class, EntityDataSerializers.FLOAT);
 
     // heavier than a snowball (0.03); thrown entities also lose 1% of their speed every tick
     public static final float GRAVITY = 0.05f;
-    private static final double DRAG = 0.99;
-    // what is this close to where it lands is hit
+    // what is this close to where it lands is hit, for a rock of scale 1
     private static final double RADIUS = 1.5;
     private static final double KNOCKBACK = 0.7;
     private static final double KNOCKBACK_UP = 0.35;
     // in case it never lands
     private static final int MAX_AGE = 100;
     private static final ShockwaveParticleEffect IMPACT_SHOCKWAVE = new ShockwaveParticleEffect(2.5f, 0.5f, 10, 0.5f, 1, 0);
+
+    // what it does to what it hits, cast by its thrower
+    private Spell spell = Spell.ROYAL_GOBBALL_CLOD;
 
     public RoyalGobballRockEntity(EntityType<? extends RoyalGobballRockEntity> type, Level world) {
         super(type, world);
@@ -56,6 +60,7 @@ public class RoyalGobballRockEntity extends ThrowableProjectile {
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         builder.define(BLOCK, Blocks.COARSE_DIRT.defaultBlockState());
+        builder.define(SCALE, 1f);
     }
 
     /** The block it looks like. */
@@ -63,21 +68,31 @@ public class RoyalGobballRockEntity extends ThrowableProjectile {
         return this.entityData.get(BLOCK);
     }
 
+    /** Its size compared to the one of the royal gobball, for the clients. */
+    public float getScale() {
+        return this.entityData.get(SCALE);
+    }
+
+    /** What it does to what it hits: the clod of the royal gobball by default. */
+    public RoyalGobballRockEntity spell(Spell spell) {
+        this.spell = spell;
+        return this;
+    }
+
+    /** Its size compared to the one of the royal gobball, the area it hits too. */
+    public RoyalGobballRockEntity scale(float scale) {
+        this.entityData.set(SCALE, scale);
+        return this;
+    }
+
     @Override
     protected double getDefaultGravity() {
         return GRAVITY;
     }
 
-    /**
-     * Speed to give it so that it lands on {@code to} after {@code ticks} ticks. Each tick a thrown entity moves by
-     * its speed, then its speed is multiplied by the drag and loses the gravity: after t ticks it went
-     * v * S - g / (1 - drag) * (t - S) with S = (1 - drag^t) / (1 - drag).
-     */
+    /** Speed to give it so that it lands on {@code to} after {@code ticks} ticks. */
     public static Vec3 launchVelocity(Vec3 from, Vec3 to, int ticks) {
-        double s = (1 - Math.pow(DRAG, ticks)) / (1 - DRAG);
-        double fall = GRAVITY / (1 - DRAG) * (ticks - s);
-        Vec3 distance = to.subtract(from);
-        return new Vec3(distance.x / s, (distance.y + fall) / s, distance.z / s);
+        return ProjectileArc.launchVelocity(from, to, ticks, GRAVITY);
     }
 
     @Override
@@ -106,11 +121,11 @@ public class RoyalGobballRockEntity extends ThrowableProjectile {
         ServerLevel world = (ServerLevel) this.level();
         Entity thrower = this.getOwner();
         var source = this.damageSources().mobProjectile(this, thrower instanceof LivingEntity living ? living : null);
-        var victims = world.getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(RADIUS), entity -> entity != thrower
+        var victims = world.getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(RADIUS * this.getScale()), entity -> entity != thrower
                 && entity.isAlive() && EntitySelector.NO_CREATIVE_OR_SPECTATOR.test(entity));
         for (LivingEntity victim : victims) {
-            // the spell of the royal gobball, with its characteristics
-            SpellDamage.cast(thrower instanceof LivingEntity living ? living : null, victim, Spell.ROYAL_GOBBALL_CLOD, source);
+            // the spell of its thrower, with its characteristics
+            SpellDamage.cast(thrower instanceof LivingEntity living ? living : null, victim, this.spell, source);
             // pushed away from where it landed, replacing the small knockback of the damage
             Vec3 away = new Vec3(victim.getX() - at.x, 0, victim.getZ() - at.z);
             away = away.lengthSqr() > 1e-4 ? away.normalize() : this.getDeltaMovement().multiply(1, 0, 1).normalize();

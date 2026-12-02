@@ -4,11 +4,15 @@ import com.dofuscraft.entity.DofusMobEntity;
 import com.dofuscraft.entity.ai.Behavior;
 import com.dofuscraft.fight.MovementPoints;
 import net.minecraft.world.entity.LivingEntity;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.function.BiPredicate;
 
 /**
- * Runs after the attack target, finding its way to it, until it is close enough to attack it ({@link #reach}) or
- * until there is no target anymore (dead, out of its fight, see {@link DofusMobEntity#getValidAttackTarget}): then
- * it stops, and the mob can tell which one happened from its target.
+ * Runs after the attack target, finding its way to it, until it is close enough to attack it ({@link #reach}), until
+ * there is no target anymore (dead, out of its fight, see {@link DofusMobEntity#getValidAttackTarget}), or until it can
+ * do something else on the way ({@link #until}, e.g. attack from afar): then it stops, and the mob can tell which one
+ * happened from its target.
  */
 public class ChaseBehavior extends Behavior {
     // the path to a moving target is worked out again this often
@@ -16,6 +20,8 @@ public class ChaseBehavior extends Behavior {
 
     private double speed = 1;
     private double reach = 0.5;
+    @Nullable
+    private BiPredicate<DofusMobEntity, LivingEntity> until;
     private int repathCooldown;
 
     /** At this share of its running speed: 1, the default, runs (see MovementPoints#gait). */
@@ -30,6 +36,15 @@ public class ChaseBehavior extends Behavior {
         return this;
     }
 
+    /**
+     * Also stops as soon as this is true of the mob and its target, e.g. once it can attack it from where it is. It
+     * should then start doing something else: the chase would stop again every tick.
+     */
+    public ChaseBehavior until(BiPredicate<DofusMobEntity, LivingEntity> condition) {
+        this.until = condition;
+        return this;
+    }
+
     @Override
     public void start(DofusMobEntity entity) {
         super.start(entity);
@@ -41,7 +56,7 @@ public class ChaseBehavior extends Behavior {
         super.tick(entity);
 
         LivingEntity target = entity.getValidAttackTarget();
-        if (target == null || gap(entity, target) <= this.reach) {
+        if (target == null || gap(entity, target) <= this.reach || (this.until != null && this.until.test(entity, target))) {
             this.stop(entity);
             return;
         }

@@ -18,8 +18,9 @@ import java.util.function.ToIntFunction;
 /**
  * The action points and the movement points on the HUD, in place of the experience bar: a blue bar for the action
  * points at the left, a green one for the movement points at the right, each cut in as many sectors as the player has
- * points, each one filled a point to spend. Gives way to the bar of the jump of a mount while charging it. Not in
- * creative mode, where spells are free.
+ * points, each one filled a point to spend. The points taken off by a spell for a while are its last sectors, locked
+ * (see ActionPoints#locked). Gives way to the bar of the jump of a mount while charging it. Not in creative mode,
+ * where spells are free.
  */
 public final class PointsHud {
     // the size and place of the experience bar, shared by the two bars
@@ -35,15 +36,18 @@ public final class PointsHud {
     private static final int REFUSED_TICKS = 10;
     // a sector just filled lights up
     private static final int GLOW_TICKS = 6;
+    // a sector locked by a spell: dark red, crossed by light stripes
+    private static final int LOCKED = 0xFF4A1714;
+    private static final int LOCKED_STRIPE = 0xFF9A3A2E;
 
     // the 3 rows inside a bar, from the top: a point to spend, and the sector filling up (or being spent)
     private static final Bar ACTION_POINTS = new Bar(0xFF1D3245,
             new int[]{0xFF9AD8FF, 0xFF3FA2F2, 0xFF1F6CC0}, new int[]{0xFF5E8CB5, 0xFF336A9C, 0xFF224E78},
-            ActionPoints::max, ActionPoints::fill, ActionPoints::available);
+            ActionPoints::max, ActionPoints::fill, ActionPoints::available, ActionPoints::locked);
     // green like the ones of Dofus
     private static final Bar MOVEMENT_POINTS = new Bar(0xFF1C3A22,
             new int[]{0xFFB4F08C, 0xFF5EC23C, 0xFF3A8A24}, new int[]{0xFF7CA866, 0xFF4E7F38, 0xFF355F27},
-            MovementPoints::max, MovementPoints::fill, MovementPoints::available);
+            MovementPoints::max, MovementPoints::fill, MovementPoints::available, MovementPoints::locked);
 
     private PointsHud() {
     }
@@ -94,6 +98,7 @@ public final class PointsHud {
         private final ToIntFunction<LivingEntity> max;
         private final BiFunction<LivingEntity, Float, Float> fill;
         private final ToIntFunction<LivingEntity> available;
+        private final ToIntFunction<LivingEntity> locked;
 
         private int refusedTicks;
         private int glowTicks;
@@ -101,13 +106,15 @@ public final class PointsHud {
         private int lastAvailable = -1;
 
         private Bar(int empty, int[] full, int[] filling, ToIntFunction<LivingEntity> max,
-                    BiFunction<LivingEntity, Float, Float> fill, ToIntFunction<LivingEntity> available) {
+                    BiFunction<LivingEntity, Float, Float> fill, ToIntFunction<LivingEntity> available,
+                    ToIntFunction<LivingEntity> locked) {
             this.empty = empty;
             this.full = full;
             this.filling = filling;
             this.max = max;
             this.fill = fill;
             this.available = available;
+            this.locked = locked;
         }
 
         private void tick(LocalPlayer player) {
@@ -131,8 +138,10 @@ public final class PointsHud {
 
         private void draw(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, LocalPlayer player, int left, int top) {
             int max = this.max.applyAsInt(player);
-            // in sectors: 3.4 is 3 points to spend and the fourth sector 40% full
-            float filled = this.fill.apply(player, deltaTracker.getGameTimeDeltaPartialTick(false)) * max;
+            int locked = Math.min(max, this.locked.applyAsInt(player));
+            // in sectors: 3.4 is 3 points to spend and the fourth sector 40% full. The points locked are taken off
+            // what is filled, and shown at the end
+            float filled = this.fill.apply(player, deltaTracker.getGameTimeDeltaPartialTick(false)) * max - locked;
             graphics.fill(left, top, left + BAR_WIDTH, top + HEIGHT, BORDER);
             boolean blink = this.refusedTicks > 0 && this.refusedTicks / 2 % 2 == 1;
             // the sectors share the inside of the bar, a line of the border between each two
@@ -140,6 +149,10 @@ public final class PointsHud {
             for (int sector = 0; sector < max; sector++) {
                 int x0 = left + 1 + Math.round((float) sector * inside / max);
                 int x1 = left + Math.round((float) (sector + 1) * inside / max);
+                if (sector >= max - locked) {
+                    lockedSector(graphics, x0, x1, top);
+                    continue;
+                }
                 float part = Mth.clamp(filled - sector, 0, 1);
                 graphics.fill(x0, top + 1, x1, top + HEIGHT - 1, blink && part < 1 ? REFUSED : this.empty);
                 if (part >= 1) {
@@ -149,6 +162,18 @@ public final class PointsHud {
                 }
                 if (this.glowTicks > 0 && sector == this.glowSector) {
                     graphics.fill(x0, top + 1, x1, top + HEIGHT - 1, ARGB.white(0.7f * this.glowTicks / GLOW_TICKS));
+                }
+            }
+        }
+
+        private static void lockedSector(GuiGraphicsExtractor graphics, int x0, int x1, int top) {
+            graphics.fill(x0, top + 1, x1, top + HEIGHT - 1, LOCKED);
+            // stripes going up to the right, one pixel wide, every 3 pixels
+            for (int x = x0; x < x1; x++) {
+                for (int row = 0; row < HEIGHT - 2; row++) {
+                    if ((x + row) % 3 == 0) {
+                        graphics.fill(x, top + HEIGHT - 2 - row, x + 1, top + HEIGHT - 1 - row, LOCKED_STRIPE);
+                    }
                 }
             }
         }

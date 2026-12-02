@@ -2,6 +2,7 @@ package com.dofuscraft.fight;
 
 import com.dofuscraft.DofusCraft;
 import com.dofuscraft.registry.DofusAttributeRegistry;
+import com.dofuscraft.registry.DofusEffectRegistry;
 import com.dofuscraft.spell.ActionPoints;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
@@ -86,9 +87,22 @@ public final class MovementPoints {
         return Math.min(1, state.fill() + elapsed / FILL_TICKS);
     }
 
-    /** The whole points it has: its sectors filled. */
+    /**
+     * Its points taken off for a while by a spell (see DofusEffectRegistry.MOVEMENT_POINTS_LOSS): the last sectors of
+     * its bar are locked, it has that many points less while the effect lasts.
+     */
+    public static int locked(LivingEntity entity) {
+        return Math.min(max(entity), DofusEffectRegistry.pointsTakenOff(entity, DofusEffectRegistry.MOVEMENT_POINTS_LOSS));
+    }
+
+    /** The whole points it has: its sectors filled, less the ones locked. */
     public static int available(LivingEntity entity) {
-        return Mth.floor(fill(entity, 0) * max(entity) + 1e-4f);
+        return Math.max(0, Mth.floor(fill(entity, 0) * max(entity) + 1e-4f) - locked(entity));
+    }
+
+    /** Whether some of its bar is left to spend, above the points locked. */
+    private static boolean hasPointsLeft(LivingEntity entity) {
+        return fill(entity, 0) * max(entity) > locked(entity);
     }
 
     /** Whether sprinting spends its points: in a fight, not in creative mode. */
@@ -101,23 +115,24 @@ public final class MovementPoints {
         return !isSpentBySprint(player) || available(player) >= 1;
     }
 
-    /** Whether it has to stop sprinting: no point left in a fight. */
+    /** Whether it has to stop sprinting: no point left in a fight, the ones locked aside. */
     public static boolean isExhausted(Player player) {
-        return isSpentBySprint(player) && fill(player, 0) <= 0;
+        return isSpentBySprint(player) && !hasPointsLeft(player);
     }
 
     /**
      * Starts or stops spending the points of a player as it sprints or not, on the server. Out of points, it stops
-     * sprinting (its client stops it too, see LocalPlayerMixin).
+     * sprinting (its client stops it too, see LocalPlayerMixin). The points locked are never spent.
      */
     private static void update(ServerPlayer player) {
         State state = player.getAttachedOrElse(STATE, FULL);
         float fill = fill(player, 0);
-        boolean spending = player.isSprinting() && isSpentBySprint(player) && max(player) > 0 && fill > 0;
+        boolean left = hasPointsLeft(player);
+        boolean spending = player.isSprinting() && isSpentBySprint(player) && max(player) > 0 && left;
         if (spending != state.spending()) {
             player.setAttached(STATE, new State(fill, player.level().getGameTime(), spending));
         }
-        if (player.isSprinting() && isSpentBySprint(player) && fill <= 0) {
+        if (player.isSprinting() && isSpentBySprint(player) && !left) {
             player.setSprinting(false);
         }
     }

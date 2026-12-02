@@ -17,7 +17,8 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.world.level.block.Blocks;
 
 /**
- * The clod of earth thrown by the royal gobball: the block it was dug from with a stone stuck to it, tumbling.
+ * The clod of earth thrown by the royal gobball or the black gobball: the block it was dug from with a stone stuck to
+ * it, tumbling, at its size.
  */
 @Environment(EnvType.CLIENT)
 public class RoyalGobballRockEntityRenderer extends EntityRenderer<RoyalGobballRockEntity, RoyalGobballRockEntityRenderer.State> {
@@ -30,6 +31,7 @@ public class RoyalGobballRockEntityRenderer extends EntityRenderer<RoyalGobballR
         final BlockModelRenderState earth = new BlockModelRenderState();
         final BlockModelRenderState stone = new BlockModelRenderState();
         float yaw;
+        float scale;
     }
 
     private final BlockModelResolver blockModelResolver;
@@ -51,6 +53,7 @@ public class RoyalGobballRockEntityRenderer extends EntityRenderer<RoyalGobballR
         this.blockModelResolver.update(state.earth, rock.getBlockState(), BLOCK_DISPLAY_CONTEXT);
         this.blockModelResolver.update(state.stone, Blocks.COBBLESTONE.defaultBlockState(), BLOCK_DISPLAY_CONTEXT);
         state.yaw = rock.getYRot();
+        state.scale = rock.getScale();
     }
 
     @Override
@@ -61,6 +64,7 @@ public class RoyalGobballRockEntityRenderer extends EntityRenderer<RoyalGobballR
         matrices.rotateDegrees(Axis.YP, state.yaw);
         matrices.rotateDegrees(Axis.XP, tumble);
         matrices.rotateDegrees(Axis.ZP, tumble * 0.4f);
+        matrices.scale(state.scale, state.scale, state.scale);
 
         matrices.pushPose();
         matrices.scale(EARTH_SCALE, EARTH_SCALE, EARTH_SCALE);

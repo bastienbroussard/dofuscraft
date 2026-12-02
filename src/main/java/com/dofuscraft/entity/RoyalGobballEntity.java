@@ -60,9 +60,6 @@ public class RoyalGobballEntity extends DofusMobEntity implements GeoEntity {
             new MobGrade(30, 15000, 830, 7, 120, 120, 120, 120, 120, 35, 20, 20, 25, 5),
             new MobGrade(30, 17280, 900, 7, 120, 120, 120, 120, 120, 35, 20, 20, 25, 5));
 
-    // aggressive: spots the closest player within this distance (not in creative or spectator mode), farther than the
-    // zone of a fight, which gets them into a fight. It then attacks the players of its fight until they lose it
-    private static final int TARGET_RADIUS = 24;
     // animation.model.charge_windup lasts 1.25s: the head lowers, then the time to take cover
     private static final int WINDUP_TICKS = 25;
     // twice as fast as a sprinting player, and turning fast enough to catch one running sideways
@@ -172,7 +169,8 @@ public class RoyalGobballEntity extends DofusMobEntity implements GeoEntity {
     @Override
     protected void initBrain() {
         this.brain.setBehaviors(
-                Pair.of(EntityState.IDLING, new FindTargetBehavior(TARGET_RADIUS)
+                // peaceful: it fights the players who hit it or a mob around it, until they lose it (see Fights)
+                Pair.of(EntityState.IDLING, new FindTargetBehavior()
                         .onStop(entity -> setState(entity, nextAttack(entity)))),
                 Pair.of(EntityState.PREPARING_CHARGE, new PrepareChargeBehavior(WINDUP_TICKS)
                         .onStart(entity -> ActionPoints.spend(entity, Spell.ROYAL_GOBBALL_CHARGE.actionPoints()))

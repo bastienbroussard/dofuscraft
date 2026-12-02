@@ -44,6 +44,41 @@ public record Spell(Element element, List<Rank> ranks) {
     /** The wave running along the ground from its stomp, to jump over: half of it, its points are those of the stomp. */
     public static final Spell ROYAL_GOBBALL_SHOCKWAVE = mob(Element.NEUTRAL, 0, 13, 19, 20, 28, 10);
 
+    // the white gobbly of Dofus 3 (Boufton Blanc, monster 134)
+    /**
+     * Bavouille, spell 249: slobber spat at a player, taking 2 of its action points off for a turn (3 on a critical
+     * hit). No damage.
+     */
+    public static final Spell WHITE_GOBBLY_SLOBBER = mob(Element.NEUTRAL, 3, 0, 0, 0, 0, 10);
+    /** Mâchouillage, spell 259. */
+    public static final Spell WHITE_GOBBLY_BITE = mob(Element.AIR, 3, 19, 26, 28, 39, 10);
+
+    // the black gobbly of Dofus 3 (Boufton Noir, monster 149)
+    /** Crachouille, spell 250: the same slobber, taking 2 movement points off for a turn (3 on a critical hit). */
+    public static final Spell BLACK_GOBBLY_SLOBBER = mob(Element.NEUTRAL, 3, 0, 0, 0, 0, 10);
+    /** Mordillement, spell 29773. */
+    public static final Spell BLACK_GOBBLY_BITE = mob(Element.WATER, 3, 19, 26, 28, 39, 10);
+
+    // the black gobball of Dofus 3 (Bouftou Noir, monster 4822)
+    /** Morsure Obscure, spell 29776. */
+    public static final Spell BLACK_GOBBALL_BITE = mob(Element.NEUTRAL, 3, 16, 25, 26, 40, 10);
+    /**
+     * The rock it digs out and throws like the royal gobball, in place of its Grognement and its Haleine du Bouftou:
+     * the damage of the Haleine (spell 8568: 4 PA, 14 to 19 Air, 22 to 30 on a critical hit), of Earth.
+     */
+    public static final Spell BLACK_GOBBALL_ROCK = mob(Element.EARTH, 4, 14, 19, 22, 30, 10);
+
+    // the gobball war chief of Dofus 3 (Chef de Guerre Bouftou, monster 148)
+    /** Morsure de Guerre, spell 8704. */
+    public static final Spell GOBBALL_WAR_CHIEF_BITE = mob(Element.NEUTRAL, 3, 21, 30, 31, 45, 10);
+    /** Its charge, in place of its leap, Fureur du Bouftou (spell 253: 4 PA, never critical), with its damage. */
+    public static final Spell GOBBALL_WAR_CHIEF_CHARGE = mob(Element.EARTH, 4, 16, 25, 26, 40, 0);
+    /**
+     * Ralliement de Guerre, spell 29774: its allies charge, and the players next to it are slowed for a turn (-15 %
+     * Fuite, -25 % on a critical hit). No damage.
+     */
+    public static final Spell GOBBALL_WAR_CHIEF_RALLY = mob(Element.NEUTRAL, 2, 0, 0, 0, 0, 10);
+
     private static Spell mob(Element element, int actionPoints, int minDamage, int maxDamage, int minCriticalDamage,
                              int maxCriticalDamage, int criticalChance) {
         return new Spell(element, List.of(new Rank(1, 1, actionPoints, minDamage, maxDamage, minCriticalDamage, maxCriticalDamage,

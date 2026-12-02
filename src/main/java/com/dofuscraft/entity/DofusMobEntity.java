@@ -278,6 +278,21 @@ public abstract class DofusMobEntity extends PathfinderMob {
         }
     }
 
+    /**
+     * Called to the attack by a chief of its fight (see GobballWarChiefEntity): it turns on this player of its fight,
+     * even if it had another target, and runs at it if it was idle. Its other behaviors go on, with the new target.
+     */
+    public void rallyTo(Player player) {
+        if (this.fight == null || !this.fight.hasParticipant(player)) {
+            return;
+        }
+        this.brain.setMemory(MemoryCell.ATTACK_TARGET, player);
+        EntityState state = this.entityData.get(STATE);
+        if ((state == EntityState.IDLING || state == EntityState.WAITING) && this.brain.hasBehavior(EntityState.APPROACHING)) {
+            this.entityData.set(STATE, EntityState.APPROACHING);
+        }
+    }
+
     /** The damage it takes next, during this tick, is a critical hit: shown as such to the players around. */
     public void markCriticalHit() {
         this.criticalHitTime = this.level().getGameTime();

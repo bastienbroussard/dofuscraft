@@ -2,6 +2,7 @@ package com.dofuscraft.spell;
 
 import com.dofuscraft.DofusCraft;
 import com.dofuscraft.registry.DofusAttributeRegistry;
+import com.dofuscraft.registry.DofusEffectRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
@@ -66,9 +67,17 @@ public final class ActionPoints {
         return Math.min(1, state.fill() + elapsed / FILL_TICKS);
     }
 
-    /** The points it can spend: its sectors filled. */
+    /**
+     * Its points taken off for a while by a spell (see DofusEffectRegistry.ACTION_POINTS_LOSS): the last sectors of
+     * its bar are locked, it has that many points less while the effect lasts.
+     */
+    public static int locked(LivingEntity entity) {
+        return Math.min(max(entity), DofusEffectRegistry.pointsTakenOff(entity, DofusEffectRegistry.ACTION_POINTS_LOSS));
+    }
+
+    /** The points it can spend: its sectors filled, less the ones locked. */
     public static int available(LivingEntity entity) {
-        return Mth.floor(fill(entity, 0) * max(entity) + 1e-4f);
+        return Math.max(0, Mth.floor(fill(entity, 0) * max(entity) + 1e-4f) - locked(entity));
     }
 
     /** A player in creative mode. */

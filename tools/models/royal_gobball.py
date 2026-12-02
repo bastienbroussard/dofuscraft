@@ -20,6 +20,7 @@ from pathlib import Path
 
 import numpy as np
 
+import gobball_family as fam
 import model_kit as kit
 
 REPO = Path(__file__).resolve().parents[2]
@@ -338,15 +339,15 @@ def build():
     head_bone = model.bone("head", (0, 17, -13), body)
     jaw_bone = model.bone("jaw", (0, 12.5, -16.5), head_bone)
     crown_bone = model.bone("crown", (0, 25, -18), head_bone)
-    tail = model.bone("tail", (0, 23, 14), body)
+    tail = model.bone("tail", (0, 22, 11), body)
 
     for name, x, z in (("leg_front_left", -7.5, -6.5), ("leg_front_right", 7.5, -6.5),
                        ("leg_back_left", -7.5, 10.5), ("leg_back_right", 7.5, 10.5)):
         bone = model.bone(name, (x, 7, z), body)
         model.cube(bone, (x - 2.5, 0, z - 2.5), (x + 2.5, 7, z + 2.5), leg, name=name)
 
-    model.cube(body, (-13, 7, -11), (13, 23, 15), wool, name="body", ground=9)
-    model.cube(body, (-10, 9, -13), (10, 22, -11), wool, name="chest", ground=11)
+    # a ball of wool, rounded like the one of every gobball, its chest round in front too, as wide as the head
+    fam.fleece(model, body, (-13, 7, -13), (13, 23, 15), wool, ground=9, front=True)
 
     # a short skull: the locks of the fringe right above the eyes
     model.cube(head_bone, (-7, 12, HEAD_FRONT), (7, 21, -13), head, name="head")
@@ -375,8 +376,8 @@ def build():
     model.cube(crown_bone, (-7, 25.25, HEAD_FRONT - 2), (7, 25.25, HEAD_FRONT + 12), leaf_star(3.2, 7),
                name="crown_leaves")
 
-    model.cube(tail, (-0.5, 23, 13.5), (0.5, 30, 14.5), stem, rotation=(25, 0, 0), origin=(0, 23, 14), name="tail_stem")
-    top = np.array([0, 23, 14]) + kit.euler_matrix(25, 0, 0) @ np.array([0, 7, 0])
+    model.cube(tail, (-0.5, 22, 10.5), (0.5, 29, 11.5), stem, rotation=(25, 0, 0), origin=(0, 22, 11), name="tail_stem")
+    top = np.array([0, 22, 11]) + kit.euler_matrix(25, 0, 0) @ np.array([0, 7, 0])
     model.cube(tail, (top[0] - 4.5, top[1] - 3, top[2]), (top[0] + 4.5, top[1] + 7, top[2]), sapling, name="tail_plant",
                axis="x")
     model.cube(tail, (top[0], top[1] - 3, top[2] - 4.5), (top[0], top[1] + 7, top[2] + 4.5), sapling, name="tail_plant",

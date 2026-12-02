@@ -13,8 +13,9 @@ import net.minecraft.world.phys.Vec3;
 /**
  * Looks for a target a few times per second. In a fight: the closest player of its fight, wherever it is. Otherwise,
  * for an aggressive mob: the closest player within its radius (its own, the fights having one zone for all), which
- * gets it into a fight with that player (see Fights). Once found, it becomes the attack target and the behavior stops.
- * Can also stroll around meanwhile, see {@link #wander}.
+ * gets it into a fight with that player (see Fights); a peaceful mob waits for a player to get it into one, by hitting
+ * it or a mob around it. Once found, it becomes the attack target and the behavior stops. Can also stroll around
+ * meanwhile, see {@link #wander}.
  */
 public class FindTargetBehavior extends Behavior {
     private static final int SEARCH_INTERVAL = 10;
@@ -22,6 +23,7 @@ public class FindTargetBehavior extends Behavior {
     private static final int WANDER_DISTANCE = 8;
     private static final int WANDER_HEIGHT = 4;
 
+    // how far an aggressive mob spots the players, 0 for a peaceful one
     private final int radius;
     private int cooldown;
     private double wanderSpeed = 0;
@@ -29,6 +31,12 @@ public class FindTargetBehavior extends Behavior {
     private int maxWanderDelay;
     private int wanderCooldown;
 
+    /** For a peaceful mob: it fights only the players who got it into a fight. */
+    public FindTargetBehavior() {
+        this(0);
+    }
+
+    /** For an aggressive mob: it spots the closest player within this radius, which gets them into a fight. */
     public FindTargetBehavior(int radius) {
         this.radius = radius;
     }
@@ -69,10 +77,10 @@ public class FindTargetBehavior extends Behavior {
         }
         this.cooldown = SEARCH_INTERVAL;
 
-        Player player;
+        Player player = null;
         if (entity.getFight() != null) {
             player = entity.getFight().closestParticipant(entity);
-        } else {
+        } else if (this.radius > 0) {
             player = entity.level().getNearestPlayer(entity.getX(), entity.getY(), entity.getZ(), this.radius,
                     other -> other instanceof Player candidate && Fights.canFight(candidate));
             if (player instanceof ServerPlayer spotted) {

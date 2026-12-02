@@ -26,8 +26,8 @@ import net.minecraft.world.level.Level;
 import java.util.List;
 
 /**
- * The gobball of Dofus: aggressive, it runs at the closest player and bites it once close enough, if it has the action points for
- * its spell (else it waits for them there). It opens its mouth for a moment before biting, still running: a player
+ * The gobball of Dofus: peaceful until a player gets it into a fight, it then runs at the closest player of its fight
+ * and bites it once close enough, if it has the action points for its spell (else it waits for them there). It opens its mouth for a moment before biting, still running: a player
  * sprinting away is out of reach when it snaps shut, one standing or walking is bitten.
  */
 public class GobballEntity extends DofusMobEntity implements GeoEntity {
@@ -40,9 +40,6 @@ public class GobballEntity extends DofusMobEntity implements GeoEntity {
     private static final String BITE_TRIGGER = "bite";
     private static final int ANIMATION_TRANSITION_TICKS = 3;
 
-    // aggressive: spots the closest player within this distance (not in creative or spectator mode), which gets them
-    // into a fight. It then chases the players of its fight until they lose it (see Fights)
-    private static final int TARGET_RADIUS = 12;
     // its speed, like in Dofus 3: it runs at 1.2 blocks per second per point (see MovementPoints), 4.8, a bit faster
     // than a walking player (4.3) but slower than a sprinting one (5.6). It strolls at 40 % of that (1.9 blocks per
     // second): the speeds of its behaviors are shares of its running speed (see MovementPoints#gait)
@@ -116,7 +113,8 @@ public class GobballEntity extends DofusMobEntity implements GeoEntity {
                 .onStop(entity -> setState(entity, entity.getValidAttackTarget() != null
                         ? EntityState.APPROACHING : EntityState.IDLING));
         this.brain.setBehaviors(
-                Pair.of(EntityState.IDLING, new FindTargetBehavior(TARGET_RADIUS)
+                // peaceful: it fights the players who hit it or a mob around it, until they lose it (see Fights)
+                Pair.of(EntityState.IDLING, new FindTargetBehavior()
                         .wander(WANDER_SPEED, MIN_WANDER_DELAY, MAX_WANDER_DELAY)
                         .onStop(entity -> setState(entity, EntityState.APPROACHING))),
                 Pair.of(EntityState.APPROACHING, new ChaseBehavior()

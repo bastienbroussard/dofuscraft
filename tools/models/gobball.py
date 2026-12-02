@@ -20,6 +20,7 @@ from pathlib import Path
 
 import numpy as np
 
+import gobball_family as fam
 import model_kit as kit
 
 REPO = Path(__file__).resolve().parents[2]
@@ -211,13 +212,8 @@ def build():
         bone = model.bone(name, (x, 5, z), body)
         model.cube(bone, (x - 1.5, 0, z - 1.5), (x + 1.5, 5, z + 1.5), leg, name=name)
 
-    # a ball of wool: a big cube, rounded by a smaller one on top and on each side
-    model.cube(body, (-7, 4, -7), (7, 15, 8), wool, name="body", ground=7)
-    model.cube(body, (-5, 15, -5), (5, 16, 6), wool, name="body_top")
-    for side in (1, -1):
-        x0, x1 = (7, 8) if side == 1 else (-8, -7)
-        model.cube(body, (x0, 6, -5), (x1, 13, 6), wool, name="body_side", ground=7)
-    model.cube(body, (-5, 6, 8), (5, 13, 9), wool, name="body_back", ground=7)
+    # a ball of wool, rounded like the one of every gobball
+    fam.fleece(model, body, (-8, 4, -7), (8, 16, 9), wool, ground=7)
 
     # the face under a fringe of wool, the locks hanging over the eyes
     model.cube(head_bone, (-4, 7, HEAD_FRONT), (4, 12, -7), head, name="head")
@@ -237,7 +233,7 @@ def build():
     model.cube(jaw_bone, (-4, 5, HEAD_FRONT - 0.5), (4, 7, -7.5), jaw, name="jaw")
     model.cube(jaw_bone, (-3.5, 7, HEAD_FRONT + 0.25), (3.5, 9, HEAD_FRONT + 1.25), teeth, name="teeth")
 
-    model.cube(tail, (-2, 11, 8.5), (2, 14, 11.5), wool, name="tail")
+    model.cube(tail, (-2, 11, 7.5), (2, 14, 10.5), wool, name="tail")
     # faces of two cubes in the same plane flicker in game: shrink one of them a tiny bit
     for smaller, other in kit.separate_touching_faces(model):
         print(f"  {smaller.name} shrunk a little, it touched {other.name}")

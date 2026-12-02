@@ -167,5 +167,125 @@
     "sounds": [
       "dofuscraft:combat/fight_start"
     ]
+  },
+  "gobbly_walk": {
+    "sounds": [
+      "dofuscraft:gobbly/walk/step_1",
+      "dofuscraft:gobbly/walk/step_2",
+      "dofuscraft:gobbly/walk/step_3"
+    ]
+  },
+  "gobbly_run": {
+    "sounds": [
+      "dofuscraft:gobbly/gallop/step_1",
+      "dofuscraft:gobbly/gallop/step_2",
+      "dofuscraft:gobbly/gallop/step_3"
+    ]
+  },
+  "gobbly_spit": {
+    "sounds": [
+      "dofuscraft:gobbly/attack/spit"
+    ]
+  },
+  "gobbly_slobber": {
+    "sounds": [
+      "dofuscraft:gobbly/slobber"
+    ]
+  },
+  "gobbly_hurt": {
+    "sounds": [
+      "dofuscraft:gobbly/voice/hurt_1",
+      "dofuscraft:gobbly/voice/hurt_2",
+      "dofuscraft:gobbly/voice/hurt_3"
+    ]
+  },
+  "gobbly_death": {
+    "sounds": [
+      "dofuscraft:gobbly/voice/death"
+    ]
+  },
+  "white_gobbly_ambient": {
+    "sounds": [
+      "dofuscraft:gobbly/fun",
+      "dofuscraft:gobbly/fun_white"
+    ]
+  },
+  "black_gobbly_ambient": {
+    "sounds": [
+      "dofuscraft:gobbly/fun",
+      "dofuscraft:gobbly/fun_black"
+    ]
+  },
+  "gobball_war_chief_walk": {
+    "sounds": [
+      "dofuscraft:gobball_war_chief/walk/step_1",
+      "dofuscraft:gobball_war_chief/walk/step_2",
+      "dofuscraft:gobball_war_chief/walk/step_3"
+    ]
+  },
+  "gobball_war_chief_run": {
+    "sounds": [
+      "dofuscraft:gobball_war_chief/gallop/step_1",
+      "dofuscraft:gobball_war_chief/gallop/step_2",
+      "dofuscraft:gobball_war_chief/gallop/step_3"
+    ]
+  },
+  "gobball_war_chief_bite": {
+    "sounds": [
+      "dofuscraft:gobball_war_chief/attack/bite"
+    ]
+  },
+  "gobball_war_chief_strike": {
+    "sounds": [
+      "dofuscraft:gobball_war_chief/attack/horn_strike"
+    ]
+  },
+  "gobball_war_chief_charge_hit": {
+    "sounds": [
+      "dofuscraft:gobball_war_chief/attack/charge_hit"
+    ]
+  },
+  "gobball_war_chief_rally_arrow": {
+    "sounds": [
+      "dofuscraft:gobball_war_chief/rally/arrow"
+    ]
+  },
+  "gobball_war_chief_rally_strike": {
+    "sounds": [
+      "dofuscraft:gobball_war_chief/rally/strike"
+    ]
+  },
+  "gobball_war_chief_attack": {
+    "sounds": [
+      "dofuscraft:gobball_war_chief/voice/attack_1",
+      "dofuscraft:gobball_war_chief/voice/attack_2",
+      "dofuscraft:gobball_war_chief/voice/attack_3"
+    ]
+  },
+  "gobball_war_chief_hurt": {
+    "sounds": [
+      "dofuscraft:gobball_war_chief/voice/hurt_1",
+      "dofuscraft:gobball_war_chief/voice/hurt_2",
+      "dofuscraft:gobball_war_chief/voice/hurt_3"
+    ]
+  },
+  "gobball_war_chief_death": {
+    "sounds": [
+      "dofuscraft:gobball_war_chief/voice/death"
+    ]
+  },
+  "gobball_war_chief_fall": {
+    "sounds": [
+      "dofuscraft:gobball_war_chief/death"
+    ]
+  },
+  "gobball_war_chief_ambient": {
+    "sounds": [
+      "dofuscraft:gobball_war_chief/fun_1",
+      "dofuscraft:gobball_war_chief/fun_2",
+      "dofuscraft:gobball_war_chief/fun_3",
+      "dofuscraft:gobball_war_chief/fun_4",
+      "dofuscraft:gobball_war_chief/fun_5"
+    ]
   }
 }

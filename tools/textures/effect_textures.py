@@ -9,6 +9,14 @@ Draws the textures of the effects of the mod that are not made by hand:
   effects (snowstorm/spell/cra/retreat_arrow_*.json), a 64x32 sheet:
     (0, 0) spark, (8, 0) green orb, (16, 0) leaf, (24, 2) streak of wind (8x4), all 8x8 cells
     (32, 0) glowing ring, (48, 0) wind crescent, (0, 16) flash, all 16x16
+- entity/effect/slobber_orange and slobber_green: the slobber spat by the white and the black gobbly (Bavouille and
+  Crachouille), a glistening blob with a droplet (SlobberEntityRenderer, drawn cut out: opaque pixels only)
+- entity/effect/puddle_orange and puddle_green: the puddle the slobber leaves when it misses, flat on the ground
+  (SlobberPuddleEntityRenderer, drawn half transparent)
+- particle/war_rally: the pieces of the rally of the gobball war chief for its Snowstorm effects
+  (snowstorm/mob/gobball_war_chief_rally_*.json), a 64x32 sheet:
+    (0, 0) cyan arrow pointing down, 16x32; (16, 0) ring seen from above, 32x32;
+    (48, 0) spark, 16x16
 
 Pixel art: every color comes from a short palette, in bands, no smooth gradient.
 
@@ -41,6 +49,20 @@ CREAM = [(232, 216, 178, 200), (255, 244, 220, 255), (255, 255, 250, 255)]
 RING = [(150, 226, 70, 120), (196, 244, 96, 230), (240, 255, 170, 255)]
 WIND = [(214, 236, 224, 150), (246, 252, 248, 230), (255, 255, 255, 255)]
 FLASH = [(150, 240, 190, 90), (196, 255, 220, 170), (236, 255, 236, 235), (255, 255, 255, 255)]
+
+# slobber of the gobblies, from its outline to its highlight: orange for the white one (action points), green for the
+# black one (movement points), like SlobberEntity#ORANGE_COLOR and GREEN_COLOR
+SLOBBER_ORANGE = [(150, 70, 14), (204, 108, 30), (232, 134, 42), (246, 176, 86), (255, 236, 196)]
+SLOBBER_GREEN = [(60, 104, 26), (104, 164, 46), (134, 196, 64), (178, 226, 110), (236, 255, 206)]
+
+# rally of the gobball war chief, from the outside of the glow to its white core
+RALLY = [
+    (36, 150, 214, 100),
+    (70, 196, 240, 180),
+    (140, 228, 255, 235),
+    (214, 248, 255, 255),
+    (255, 255, 255, 255),
+]
 
 
 def mix(a, b, t):
@@ -177,11 +199,134 @@ def retreat_arrow_particles(seed=8183):
     return image
 
 
+def blob(image, left, top, size, palette, lobes, light=(0.35, 0.35)):
+    """A glistening blob in a size x size cell, union of round lobes (x, y, radius in pixels), lit from the light
+    point (in 0..1 of the cell): its palette from the outline to the highlight, all opaque."""
+    for y in range(size):
+        for x in range(size):
+            px, py = x + 0.5, y + 0.5
+            inside = max(1 - math.hypot(px - lx, py - ly) / r for lx, ly, r in lobes)
+            if inside <= 0:
+                continue
+            if inside < 0.22:
+                color = palette[0]
+            else:
+                lit = 1 - math.hypot(px - light[0] * size, py - light[1] * size) / (size * 0.62)
+                color = palette[1 + min(len(palette) - 2, max(0, int(lit * (len(palette) - 1))))]
+            put(image, left + x, top + y, color + (255,))
+
+
+def slobber(palette):
+    image = Image.new("RGBA", (16, 16))
+    # a round drop with a smaller one stuck to it, and a droplet flying apart
+    blob(image, 0, 0, 16, palette, [(8.5, 9, 5), (11.5, 5, 2.6), (4, 4, 1.6)])
+    # the glint on the drop
+    for x, y in ((6, 6), (7, 6), (6, 7)):
+        put(image, x, y, palette[-1] + (255,))
+    return image
+
+
+def puddle(palette, seed, size=32):
+    """A splash flat on the ground: a ragged pool with droplets around it, its rim darker and glossy streaks in it."""
+    rng = random.Random(seed)
+    image = Image.new("RGBA", (size, size))
+    center = size / 2
+    waves = [(3, rng.uniform(0, 6.3), 1.3), (5, rng.uniform(0, 6.3), 0.8), (7, rng.uniform(0, 6.3), 0.5)]
+    droplets = []
+    for i in range(7):
+        angle = (i + rng.uniform(0.1, 0.9)) / 7 * 2 * math.pi
+        distance = rng.uniform(12.5, 14.4)
+        droplets.append((center + math.cos(angle) * distance, center + math.sin(angle) * distance, rng.uniform(0.8, 1.7)))
+    rim, body, inner, gloss = palette[1] + (235,), palette[2] + (205,), palette[3] + (190,), palette[4] + (225,)
+    for y in range(size):
+        for x in range(size):
+            dx, dy = x + 0.5 - center, y + 0.5 - center
+            angle = math.atan2(dy, dx)
+            radius = 10.5 + sum(amplitude * math.sin(k * angle + phase) for k, phase, amplitude in waves)
+            d = math.hypot(dx, dy) / radius
+            if d < 1:
+                if d > 0.86:
+                    color = rim
+                elif 0.5 < d < 0.64 and -2.8 < angle < -1.9:
+                    # a glossy streak on the top left
+                    color = gloss
+                elif d < 0.42:
+                    color = inner
+                else:
+                    color = body
+                put(image, x, y, color)
+                continue
+            for cx, cy, r in droplets:
+                if math.hypot(x + 0.5 - cx, y + 0.5 - cy) < r:
+                    put(image, x, y, rim)
+    # a glint in the middle
+    put(image, 13, 14, gloss)
+    put(image, 14, 14, gloss)
+    return image
+
+
+def war_rally_particles():
+    image = Image.new("RGBA", (64, 32))
+    # cyan arrow pointing down: shaft, head at the bottom, feathers at the top, in a glow
+    core = set()
+    feathers = set()
+    for y in range(3, 23):
+        core.update({(7, y), (8, y)})
+    for y in range(21, 31):
+        half = 0.5 + (30 - y) * 0.45
+        for x in range(16):
+            if abs(x + 0.5 - 8) <= half:
+                core.add((x, y))
+    for y in range(1, 9):
+        spread = 1 + (8 - y) * 0.55
+        for x in range(16):
+            if abs(abs(x + 0.5 - 8) - spread) < 0.75:
+                feathers.add((x, y))
+    shape = core | feathers
+    for y in range(32):
+        for x in range(16):
+            if (x, y) in core:
+                put(image, x, y, RALLY[4])
+            elif (x, y) in feathers:
+                put(image, x, y, RALLY[3])
+            else:
+                d = min(math.hypot(x - sx, y - sy) for sx, sy in shape)
+                put(image, x, y, band(RALLY[:3], 1 - (d - 0.5) / 2.6))
+    # ring seen from above, brightest on its outer edge, faint inside
+    for y in range(32):
+        for x in range(32):
+            r = math.hypot(x + 0.5 - 16, y + 0.5 - 16)
+            if 13 <= r < 14.4:
+                color = RALLY[4]
+            elif 11.8 <= r < 13 or 14.4 <= r < 15.2:
+                color = RALLY[3]
+            elif 10.4 <= r < 11.8 or 15.2 <= r < 16:
+                color = RALLY[2]
+            elif r < 10.4:
+                color = band(RALLY[:2], (r - 6) / 6)
+            else:
+                color = None
+            put(image, 16 + x, y, color)
+    # spark: a round heart with four thin rays
+    for y in range(16):
+        for x in range(16):
+            dx, dy = abs(x + 0.5 - 8), abs(y + 0.5 - 8)
+            heart = 1 - math.hypot(dx, dy) / 3.4
+            rays = max(0, 1 - max(dx, dy) / 7.6) * max(0, 1 - min(dx, dy) / 1.1)
+            put(image, 48 + x, y, band(RALLY[1:], max(heart, rays)))
+    return image
+
+
 if __name__ == "__main__":
     outputs = {
         "entity/effect/ground_shockwave.png": ground_shockwave(),
         "entity/spell/retreat_arrow.png": retreat_arrow_projectile(),
         "particle/retreat_arrow.png": retreat_arrow_particles(),
+        "entity/effect/slobber_orange.png": slobber(SLOBBER_ORANGE),
+        "entity/effect/slobber_green.png": slobber(SLOBBER_GREEN),
+        "entity/effect/puddle_orange.png": puddle(SLOBBER_ORANGE, seed=3680),
+        "entity/effect/puddle_green.png": puddle(SLOBBER_GREEN, seed=3684),
+        "particle/war_rally.png": war_rally_particles(),
     }
     for path, image in outputs.items():
         (TEXTURES / path).parent.mkdir(parents=True, exist_ok=True)

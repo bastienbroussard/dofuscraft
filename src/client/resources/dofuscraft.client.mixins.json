@@ -18,7 +18,8 @@
     "ItemModelManagerMixin",
     "ItemRenderStateMixin",
     "ItemLayerRenderStateMixin",
-    "LocalPlayerMixin"
+    "LocalPlayerMixin",
+    "HudMixin"
   ],
   "injectors": {
     "defaultRequire": 1

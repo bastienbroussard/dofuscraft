@@ -1,11 +1,16 @@
 package com.dofuscraft.registry;
 
 import com.dofuscraft.DofusCraft;
+import com.dofuscraft.entity.BlackGobballEntity;
 import com.dofuscraft.entity.GobballEntity;
+import com.dofuscraft.entity.GobballWarChiefEntity;
+import com.dofuscraft.entity.GobblyEntity;
 import com.dofuscraft.entity.GroundShockwaveEntity;
 import com.dofuscraft.entity.PiwiEntity;
 import com.dofuscraft.entity.RoyalGobballEntity;
 import com.dofuscraft.entity.RoyalGobballRockEntity;
+import com.dofuscraft.entity.SlobberEntity;
+import com.dofuscraft.entity.SlobberPuddleEntity;
 import com.dofuscraft.entity.TelegraphEntity;
 import com.dofuscraft.entity.spell.HandEntity;
 import com.dofuscraft.entity.spell.RetreatArrowEntity;
@@ -37,15 +42,40 @@ public class DofusEntityRegistry {
     }
 
     public static final EntityType<GobballEntity> GOBBALL = register("gobball", 0.9f, 1f, GobballEntity::new, MobCategory.MONSTER);
+    // the gobblies, the same mob told apart by its type (see GobblyEntity#isBlack)
+    public static final EntityType<GobblyEntity> WHITE_GOBBLY = register("white_gobbly", 0.75f, 0.85f, GobblyEntity::new, MobCategory.MONSTER);
+    public static final EntityType<GobblyEntity> BLACK_GOBBLY = register("black_gobbly", 0.75f, 0.85f, GobblyEntity::new, MobCategory.MONSTER);
+    // the size of a gobball, its horns standing above its box
+    public static final EntityType<BlackGobballEntity> BLACK_GOBBALL = register("black_gobball", 0.9f, 1f, BlackGobballEntity::new, MobCategory.MONSTER);
+    public static final EntityType<GobballWarChiefEntity> GOBBALL_WAR_CHIEF = register("gobball_war_chief", 1.25f, 1.4f, GobballWarChiefEntity::new, MobCategory.MONSTER);
+    // the slobber the gobblies spit, flown by the clients from the packet spawning it with no update (see
+    // ProjectileArc#launch), and the puddle it leaves: never saved
+    public static final EntityType<SlobberEntity> SLOBBER = Registry.register(BuiltInRegistries.ENTITY_TYPE,
+            Identifier.fromNamespaceAndPath(DofusCraft.MOD_ID, "slobber"),
+            EntityType.Builder.<SlobberEntity>of(SlobberEntity::new, MobCategory.MISC)
+                    .sized(0.3f, 0.3f)
+                    .clientTrackingRange(4)
+                    .noUpdateInterval()
+                    .noSave()
+                    .build(key("slobber")));
+    public static final EntityType<SlobberPuddleEntity> SLOBBER_PUDDLE = Registry.register(BuiltInRegistries.ENTITY_TYPE,
+            Identifier.fromNamespaceAndPath(DofusCraft.MOD_ID, "slobber_puddle"),
+            EntityType.Builder.<SlobberPuddleEntity>of(SlobberPuddleEntity::new, MobCategory.MISC)
+                    .sized(SlobberPuddleEntity.RADIUS * 2, 0.25f)
+                    .clientTrackingRange(8)
+                    .noSave()
+                    .fireImmune()
+                    .build(key("slobber_puddle")));
     // its model is drawn 1.25 times bigger: about 2 blocks wide and 2.4 tall without the horns and the crown
     public static final EntityType<RoyalGobballEntity> ROYAL_GOBBALL = register("royal_gobball", 2f, 2.4f, RoyalGobballEntity::new, MobCategory.MONSTER);
-    // the clod of earth it throws, tracked like the vanilla thrown items
+    // the clod of earth it throws, flown by the clients from the packet spawning it with no update (see
+    // ProjectileArc#launch)
     public static final EntityType<RoyalGobballRockEntity> ROYAL_GOBBALL_ROCK = Registry.register(BuiltInRegistries.ENTITY_TYPE,
             Identifier.fromNamespaceAndPath(DofusCraft.MOD_ID, "royal_gobball_rock"),
             EntityType.Builder.<RoyalGobballRockEntity>of(RoyalGobballRockEntity::new, MobCategory.MISC)
                     .sized(0.9f, 0.9f)
                     .clientTrackingRange(4)
-                    .updateInterval(10)
+                    .noUpdateInterval()
                     .noSave()
                     .build(key("royal_gobball_rock")));
     // the shockwave its stomp sends along the ground: lives a few seconds, never saved
@@ -77,6 +107,10 @@ public class DofusEntityRegistry {
         PIWIS.values().forEach(piwi -> FabricDefaultAttributeRegistry.register(piwi, PiwiEntity.createPiwiAttributes()));
         FabricDefaultAttributeRegistry.register(ROYAL_GOBBALL, RoyalGobballEntity.createRoyalGobballAttributes());
         FabricDefaultAttributeRegistry.register(GOBBALL, GobballEntity.createGobballAttributes());
+        FabricDefaultAttributeRegistry.register(WHITE_GOBBLY, GobblyEntity.createGobblyAttributes());
+        FabricDefaultAttributeRegistry.register(BLACK_GOBBLY, GobblyEntity.createGobblyAttributes());
+        FabricDefaultAttributeRegistry.register(BLACK_GOBBALL, BlackGobballEntity.createBlackGobballAttributes());
+        FabricDefaultAttributeRegistry.register(GOBBALL_WAR_CHIEF, GobballWarChiefEntity.createGobballWarChiefAttributes());
     }
 
     private static <E extends Entity> EntityType<E> register(
