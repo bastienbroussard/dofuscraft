@@ -106,7 +106,7 @@ public record Spell(Element element, List<Rank> ranks, @Nullable Removal removal
     public static final Spell BROWN_SNAPPER_BURNING_SAND = mob(Element.FIRE, 3, 13, 16, 19, 24, 10);
     /**
      * Sel Marin, spell 10212: -50 Intelligence (-75 on a critical hit) to the players around it for 2 turns, and its
-     * allies healed by this much, now and a turn later.
+     * allies healed by this much (once: not again a turn later as in Dofus).
      */
     public static final Spell BROWN_SNAPPER_SEA_SALT = mob(Element.FIRE, 3, 9, 12, 13, 18, 10);
     /**
@@ -133,8 +133,6 @@ public record Spell(Element element, List<Rank> ranks, @Nullable Removal removal
      * of its target and of Fire at its end: a second and three seconds later.
      */
     public static final Spell KLOON_SNAPPER_JOKE = mob(Element.EARTH, 3, 7, 10, 10, 15, 10);
-    /** Klounerie, spell 10207: for a turn, it sends 16 damage (24) back to who hits it. */
-    public static final Spell KLOON_SNAPPER_ANTIKS = mob(Element.NEUTRAL, 2, 16, 16, 24, 24, 10);
 
     // Mob l'Éponge (monster 928, level 20), the boss of the snappers: its three spells of Dofus, and Essorage, made up
     /**

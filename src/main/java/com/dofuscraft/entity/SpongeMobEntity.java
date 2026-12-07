@@ -18,12 +18,12 @@ import com.mojang.datafixers.util.Pair;
 import net.minecraft.core.Holder;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.BossEvent;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -87,10 +87,11 @@ public class SpongeMobEntity extends SnapperEntity {
     private static final int RINSE_SHORTENING_TICKS = 2 * Spell.TURN_TICKS;
     private static final int RINSE_COLOR = 0x7CD0F0;
 
-    // Régénération Spontanée: animation.model.heal springs up at 0.7 s; every 2 turns, for an ally (itself too) this hurt
+    // Régénération Spontanée: animation.model.heal springs up at 0.7 s; every 5 turns (2 in Dofus: too strong, healing
+    // its allies by a third of their health each time), for an ally (itself too) this hurt
     private static final int HEAL_TICKS = 26;
     private static final int HEAL_RELEASE_TICK = 16;
-    private static final int HEAL_COOLDOWN_TICKS = 2 * Spell.TURN_TICKS;
+    private static final int HEAL_COOLDOWN_TICKS = 5 * Spell.TURN_TICKS;
     private static final float HURT_ALLY_HEALTH = 0.8f;
 
     // Essorage: the first one 2 turns into its fight, then 4 turns after the last one; it soaks up water for 3 seconds
@@ -106,8 +107,6 @@ public class SpongeMobEntity extends SnapperEntity {
     // the soap stays on the players hit for 2 turns, if they don't rinse it off in the water first
     private static final int SOAPED_TICKS = 2 * Spell.TURN_TICKS;
     private static final float DRY_DAMAGE_FACTOR = 1.5f;
-    // the players warned of its Essorage this far from it
-    private static final double WARNING_RADIUS = 32;
 
     // a new fight when it has not chosen what to do for that long
     private static final int NEW_FIGHT_TICKS = 2 * Spell.TURN_TICKS;
@@ -132,6 +131,11 @@ public class SpongeMobEntity extends SnapperEntity {
     @Override
     protected List<MobGrade> getGrades() {
         return GRADES;
+    }
+
+    @Override
+    public BossEvent.BossBarColor getBossBarColor() {
+        return BossEvent.BossBarColor.YELLOW;
     }
 
     @Override
@@ -381,16 +385,13 @@ public class SpongeMobEntity extends SnapperEntity {
         }
     }
 
-    /** Its Essorage begins: the players around it warned, the water starting to rise into it. */
+    /** Its Essorage begins: a cry, the water starting to rise into it. */
     private void soakStarted() {
         if (!(this.level() instanceof ServerLevel world)) {
             return;
         }
         playSound(this, DofusSoundEventRegistry.SPONGE_MOB_ATTACK_VOICE, 1f, 1.2f);
         world.playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.BUCKET_FILL, SoundSource.HOSTILE, 1.2f, 0.7f);
-        for (ServerPlayer player : world.getPlayers(player -> player.distanceTo(this) <= WARNING_RADIUS)) {
-            player.sendOverlayMessage(Component.translatable("entity.dofuscraft.sponge_mob.soaking"));
-        }
     }
 
     /**

@@ -24,11 +24,13 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.BushBlock;
 import net.minecraft.world.level.block.SlabBlock;
+import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
 
 import java.util.function.Function;
 
@@ -47,6 +49,13 @@ public class DofusBlockRegistry {
     // decorations
     public static final Block GOBBALL_STATUE = register("gobball_statue",
             GobballStatueBlock::new, BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).noOcclusion());
+
+    // the doors of the dungeons: they fill the doorways of a room while its fight goes on (see com.dofuscraft.dungeon),
+    // nothing breaks them nor moves them
+    public static final Block SAND_SEAL = register("sand_seal",
+            Block::new, BlockBehaviour.Properties.ofFullCopy(Blocks.RED_SANDSTONE).strength(-1.0F, 3600000.0F)
+                    .noLootTable().sound(SoundType.SAND).pushReaction(PushReaction.IMMOVEABLE)
+                    .isValidSpawn((state, level, pos, type) -> false));
 
     // the workshops of the craft jobs of Dofus, where they make their materials (see WorkshopRecipe): the sewing machine
     // of the tailor, the workbenches of the shoemaker and of the jeweller

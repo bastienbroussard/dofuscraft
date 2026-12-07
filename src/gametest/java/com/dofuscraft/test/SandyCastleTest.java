@@ -1,6 +1,7 @@
 package com.dofuscraft.test;
 
 import com.dofuscraft.DofusCraft;
+import com.dofuscraft.registry.DofusBlockRegistry;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
@@ -134,17 +135,25 @@ public class SandyCastleTest implements FabricClientGameTest {
     /** Each room has what makes it, where sandy_castle.py puts it. */
     private void landmarks(TestServerContext server, List<String> failures) {
         this.expect(server, failures, "the gate of the gatehouse", -40, 1, -4, BlockState::isAir);
+        // the dungeon is in place: the entrances of its rooms open, their exits sealed (each gate is the exit of the
+        // room before on one side, the entrance of the next one on the other)
         this.expect(server, failures, "the gate of the courtyard", -31, 1, -4, BlockState::isAir);
-        this.expect(server, failures, "the doorway of the passage (room 2)", 4, 9, -23, BlockState::isAir);
-        this.expect(server, failures, "the doorway of the gorge (room 3)", 23, 17, 4, BlockState::isAir);
-        this.expect(server, failures, "the doorway of the pineapple's room (4)", -4, 25, 23, BlockState::isAir);
+        this.expect(server, failures, "the doorway of the passage (room 2)", 4, 9, -23, SandyCastleTest::sealed);
+        this.expect(server, failures, "the entrance of the passage (room 2)", 5, 9, -23, BlockState::isAir);
+        this.expect(server, failures, "the doorway of the gorge (room 3)", 23, 17, 4, SandyCastleTest::sealed);
+        this.expect(server, failures, "the doorway of the pineapple's room (4)", -4, 25, 23, SandyCastleTest::sealed);
         this.expect(server, failures, "the moat around the pineapple", -24, 24, 17, state -> state.is(Blocks.WATER));
-        this.expect(server, failures, "the door of the pineapple", -18, 25, 13, BlockState::isAir);
+        this.expect(server, failures, "the door of the pineapple", -18, 25, 13, SandyCastleTest::sealed);
         this.expect(server, failures, "the door of the pineapple onto the balcony", -14, 33, 14, BlockState::isAir);
+        this.expect(server, failures, "the lid of the well", 13, 32, 13, SandyCastleTest::sealed);
         this.expect(server, failures, "the floor of the balcony", 0, 32, 0, state -> state.is(Blocks.SAND));
         this.expect(server, failures, "a moat of the balcony", 0, 32, 11, state -> state.is(Blocks.WATER));
         this.expect(server, failures, "the pool at the bottom of the well", 13, 0, 13, state -> state.is(Blocks.WATER));
         this.expect(server, failures, "the door onto the beach", 12, 1, 32, state -> state.getBlock() instanceof DoorBlock);
+    }
+
+    private static boolean sealed(BlockState state) {
+        return state.is(DofusBlockRegistry.SAND_SEAL);
     }
 
     private void expect(TestServerContext server, List<String> failures, String what, int x, int y, int z,

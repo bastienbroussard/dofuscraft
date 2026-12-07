@@ -29,7 +29,8 @@ import java.util.WeakHashMap;
 /**
  * The name and health of the Dofus mobs above them, on the HUD: a bar with the number of health points on it. Shown
  * for the mob looked at (like Cobblemon does for its Pokémon), for a moment after, and for the ones just hurt, to
- * follow a fight.
+ * follow a fight. Not for the bosses: their health is in a bar at the top of the screen, see
+ * DofusMobEntity#getBossBarColor.
  */
 public final class MobLabels {
     // looked at from this far, in blocks, through nothing solid
@@ -81,7 +82,8 @@ public final class MobLabels {
         Entity camera = client.getCameraEntity();
         DofusMobEntity lookedAt = findLookedAt(camera);
         for (Entity entity : client.level.entitiesForRendering()) {
-            if (!(entity instanceof DofusMobEntity mob)) {
+            // a boss has its bar at the top of the screen instead
+            if (!(entity instanceof DofusMobEntity mob) || mob.getBossBarColor() != null) {
                 continue;
             }
             int show = mob == lookedAt ? LINGER_TICKS : isHurtInSight(mob, camera) ? HURT_TICKS : 0;
@@ -110,7 +112,7 @@ public final class MobLabels {
         Vec3 to = from.add(look.scale(distance));
         AABB area = camera.getBoundingBox().expandTowards(look.scale(distance)).inflate(1);
         EntityHitResult hit = ProjectileUtil.getEntityHitResult(camera, from, to, area,
-                entity -> entity instanceof DofusMobEntity && !entity.isInvisible(), distance * distance);
+                entity -> entity instanceof DofusMobEntity mob && mob.getBossBarColor() == null && !entity.isInvisible(), distance * distance);
         return hit != null ? (DofusMobEntity) hit.getEntity() : null;
     }
 

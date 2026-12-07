@@ -1,7 +1,8 @@
 """
 Generates the Château Ensablé, the dungeon of Mob l'Éponge, as vanilla structure templates
-(src/main/resources/data/dofuscraft/structure/chateau_ensable/*.nbt) and the function that places them all at once
-(src/main/resources/data/dofuscraft/function/chateau_ensable.mcfunction).
+(src/main/resources/data/dofuscraft/structure/chateau_ensable/*.nbt), the function that places them all at once
+(src/main/resources/data/dofuscraft/function/chateau_ensable.mcfunction) and the plan of the dungeon it makes then
+(src/main/resources/data/dofuscraft/dungeon/chateau_ensable.json: its rooms, their mobs, their doors).
 
 In game: stand where its entrance should be, look where the castle should go and run
     /function dofuscraft:chateau_ensable
@@ -17,7 +18,7 @@ dofus-tools/cartes/chateau_ensable). Its rooms go around the keep, each one a te
 - 5. the balcony on top of the keep (+32), the boss room: a round terrace over the sea, four little sandcastles in
   their moats, where the players get into the water when Mob l'Éponge wrings itself out (its Essorage);
 - the way out: from the balcony, a well 32 blocks deep down into a pool, then a tunnel to a door onto the beach.
-A wall with a doorway closes each room, where the doors of the dungeon will go.
+A wall with a doorway closes each room: the dungeon seals it while the fight of the room goes on (see GATE_ROOMS).
 
 Local coordinates: x east (where the player who places it looks), z toward the sea (south), y up, y = 0 the sand
 under the feet of that player, the middle of the keep at x = z = 0. The castle is cut in four templates (a structure block saves up to 48
@@ -27,6 +28,7 @@ one goes. Running this script again overwrites them.
 Run with: python tools/structures/sandy_castle.py
 Only the standard library is needed (and structure_kit.py next to it).
 """
+import json
 import math
 
 from structure_kit import STRUCTURES, Structure, write
@@ -44,6 +46,7 @@ TOP = 32  # floor of the balcony, on top of the keep
 ARENA = 13.2  # the balcony's floor up to this distance from the middle, its parapet up to PARAPET
 PARAPET = 14.4
 ANCHOR = (-49, 1, -4)  # the feet of the player who places it: in front of the gatehouse, looking at its gate (east)
+RESPAWN = (-36, 1, -4)  # the players who die in the castle come back there (feet), in the middle of the sas
 FLOORS = {1: 0, 2: 8, 3: 16, 4: 24}  # floor of each room
 BANDS = (8, 16, 24)  # a band of cut sandstone at the height of each terrace
 
@@ -61,6 +64,35 @@ PINE = (-17, 17)
 PINE_RADIUS, PINE_MIDDLE, PINE_HALF = 5.2, 29, 9
 PINE_DOOR, PINE_EXIT = -103, -45  # angles (degrees, atan2(z, x)) of its door to room 4 and of its door to the balcony
 SPIRAL_START = -118  # the stairs start there and go round clockwise (seen from above) for 270 degrees
+
+# The dungeon (written in data/dofuscraft/dungeon/chateau_ensable.json, run by com.dofuscraft.dungeon): each room has
+# a door in (its entrance) and a door out (its exit), so that a group can do a room while another one does the room
+# before. Room 1 is entered by the doorway from the sas, the gates between the terraces, two blocks thick, are the exit
+# of the room before on its side and the entrance of the next one on the other side. Room 4 is left by the door of the
+# pineapple, the way up inside it leads to the balcony by its door at the top. Room 5 is left by the lid of the well.
+GATE_ROOMS = {FLOORS[2]: 1, FLOORS[3]: 2, FLOORS[4]: 3}  # the room before each gate, by the floor of the next one
+# the mobs of each room, of the grade of the room (its number): the first BASE_MOBS from 1 to 4 players, then one each,
+# up to 8 (1v4, 2v4, 3v4, 4v4, 5v5...). As in Dofus: the first four are the group of a player alone (dofuspourlesnoobs.com/
+# chateau-ensable.html, screenshots of the rooms and of the boss), the eight the whole group (dofus.jeuxonline.info/
+# article/13373). In which order the four others come is not known: those of a kind not there yet first.
+# Orange: brown_snapper, Bleu: blue, Blanc: white, Vert: green, Kloune: kloon.
+BASE_MOBS = 4
+ROOM_MOBS = {
+    1: ["brown_snapper", "brown_snapper", "white_snapper", "green_snapper",
+        "blue_snapper", "brown_snapper", "white_snapper", "green_snapper"],
+    2: ["kloon_snapper", "green_snapper", "blue_snapper", "blue_snapper",
+        "brown_snapper", "blue_snapper", "kloon_snapper", "green_snapper"],
+    3: ["kloon_snapper", "kloon_snapper", "green_snapper", "white_snapper",
+        "brown_snapper", "kloon_snapper", "white_snapper", "green_snapper"],
+    4: ["green_snapper", "green_snapper", "white_snapper", "blue_snapper",
+        "brown_snapper", "green_snapper", "blue_snapper", "white_snapper"],
+    5: ["sponge_mob", "white_snapper", "kloon_snapper", "brown_snapper",
+        "green_snapper", "blue_snapper", "kloon_snapper", "green_snapper"],
+}
+# where the players caught in the doorway of a room are put as it closes: just past it (feet)
+ENTRIES = {1: (-30, 1, -4), 2: (6, 9, -23), 3: (23, 17, 6), 4: (-6, 25, 23), 5: (-12, TOP + 1, 12)}
+WELL = range(12, 15)  # x and z of the well, from the balcony down to the pool
+PLANTS = ("short_dry_grass", "tall_dry_grass", "dead_bush")
 
 STAR = ["..O..", "OOYOO", ".OOO.", ".O.O.", "O...O"]
 SMALL_STAR = [".O.", "OYO", "O.O"]
@@ -149,6 +181,10 @@ class Castle:
     def __init__(self):
         self.s = Structure(SEED)
         self.floor = {}  # (x, z) -> height of the block one walks on there: the air above it is cleared
+        self.doors = {}  # ("entrance" or "exit", room) -> the cells of the doorway that the dungeon seals
+
+    def door(self, kind, room, x, y, z):
+        self.doors.setdefault((kind, room), []).append((x, y, z))
 
     # --- blocks ---------------------------------------------------------------------------------------------------
 
@@ -230,6 +266,15 @@ class Castle:
             self.set(x, floor, z, SAND)
             if along in doorway:
                 self.air(x, floor + 1, z, floor + 4)
+                for y in range(floor + 1, floor + 5):
+                    # the half on the side of the stairs is the exit of the room before, the other half the entrance
+                    # of the next one
+                    across = ((x - 1, z), (x + 1, z)) if axis == "z" else ((x, z - 1), (x, z + 1))
+                    before = GATE_ROOMS[floor]
+                    if any(room_cell(u, v)[0] == "stairs" for u, v in across):
+                        self.door("exit", before, x, y, z)
+                    else:
+                        self.door("entrance", before + 1, x, y, z)
                 self.set(x, floor + 5, z, "chiseled_sandstone" if along == doorway[1] else "cut_sandstone")
                 self.mass(x, floor + 6, z)
             else:
@@ -337,6 +382,8 @@ class Castle:
             for z in (-5, -4, -3):
                 self.air(x, 1, z, 4)
                 self.set(x, 5, z, "chiseled_sandstone" if z == -4 else "cut_sandstone")
+                for y in range(1, 5):
+                    self.door("entrance", 1, x, y, z)
         for cz, banner in ((-11, "red"), (3, "yellow")):
             self.tower(-41, cz, 3, BASE, 10, banner)
         self.star(-OUTER - 7, 3, -7, "x", SMALL_STAR)
@@ -402,6 +449,7 @@ class Castle:
                 self.set(x, 0, z, "water", level="0")
                 self.air(x, 1, z, TOP)
                 self.floor.pop((x, z), None)
+                self.door("exit", 5, x, TOP, z)  # its lid, until the boss is dead
         for y in (8, 16, 24):
             self.set(11, y, 13, "sea_lantern")
         for z in range(15, OUTER + 1):
@@ -458,6 +506,10 @@ class Castle:
                         window = y in (floor + 5, floor + 6) and min(abs(angle_between(phi, a)) for a in (90, 180)) <= 6
                         if door or exit_ or window:
                             self.air(x, y, z)
+                            if door:
+                                self.door("exit", 4, x, y, z)
+                            elif exit_:
+                                self.door("entrance", 5, x, y, z)
                         else:
                             # the skin: diamonds of smooth sandstone between lines of plain sandstone
                             u = math.radians(phi) * PINE_RADIUS
@@ -772,6 +824,8 @@ def write_functions(placed):
             f"data modify storage {storage} placed set from entity @s data.placed",
             f"execute if data entity @s {all_placed} run "
             'tellraw @a[distance=..150] {"text":"Le Château Ensablé est posé.","color":"gold"}',
+            "# its rooms and its doors work from then on (com.dofuscraft.dungeon, plan in data/dofuscraft/dungeon)",
+            f"execute if data entity @s {all_placed} run dofuscraft dungeon add {NAME} ~ ~ ~ {rotation}",
             f"execute unless data entity @s {all_placed} if data entity @s data.tries[29] run "
             'tellraw @a[distance=..150] {"text":"Le Château Ensablé n\'a pas pu être posé en entier : des chunks ne se '
             'sont pas chargés en 30 secondes, ou il dépasse du monde. Relance la fonction au même endroit, en regardant du même côté.",'
@@ -804,6 +858,125 @@ def chunks_to_load(placed, turn):
     return min(xs) - 1, min(zs) - 1, max(xs) + 1, max(zs) + 1
 
 
+def room_of(x, z):
+    """
+    The room a column belongs to (1 to 5), the stairs to the room under them, None for the walls, the well and the
+    inside of the pineapple (between rooms 4 and 5).
+    """
+    px, pz = PINE
+    if math.hypot(x - px, z - pz) <= PINE_RADIUS - 1.2:
+        return None
+    ring = max(abs(x), abs(z))
+    if ring <= CORE:
+        return None if x in WELL and z in WELL else 5
+    if ring > RING:
+        return None
+    kind, _, extra = room_cell(x, z)
+    if kind == "stairs":
+        return {"east": 1, "south": 2, "west": 3}[extra]
+    return kind if kind in FLOORS else None
+
+
+def room_floor(room):
+    return FLOORS[room] if room in FLOORS else TOP
+
+
+def spawn_points(castle, room, count, taken):
+    """
+    Where the mobs of a room come out of the sand: on sand with room around (no wall, water nor decoration next to
+    it), away from the way in, each as far as can be from the others (up to 8 blocks) and not too far from the way in.
+    """
+    floor = room_floor(room)
+    ex, _, ez = ENTRIES[room]
+    clear = lambda name: name in (None, "air") + PLANTS
+    candidates = []
+    for x in range(-RING, RING + 1):
+        for z in range(-RING, RING + 1):
+            if room_of(x, z) != room or (room == 5 and math.hypot(x, z) > ARENA - 1.5):
+                continue
+            if room == 4 and math.hypot(x - PINE[0], z - PINE[1]) <= 8.5:
+                continue  # not on the island of the pineapple
+            around = [(x + dx, z + dz) for dx in (-1, 0, 1) for dz in (-1, 0, 1)]
+            if any(castle.s.get(u, floor, v) != SAND or not clear(castle.s.get(u, floor + 1, v))
+                   or not clear(castle.s.get(u, floor + 2, v)) for u, v in around):
+                continue
+            entry = math.hypot(x - ex, z - ez)
+            if 7 <= entry <= 22:
+                candidates.append((x, z, entry))
+    points = []
+    for _ in range(count):
+        def score(c):
+            spread = min([math.hypot(c[0] - tx, c[1] - tz) for tx, tz in taken + [(ex, ez)]])
+            return min(spread, 8), -abs(c[2] - 12)
+        x, z, _ = max(candidates, key=score)
+        taken.append((x, z))
+        points.append((x, floor + 1, z))
+    return points
+
+
+def write_plan(castle):
+    """The plan of the dungeon in local coordinates, for com.dofuscraft.dungeon.DungeonPlan."""
+    rooms = []
+    for room in range(1, 6):
+        floor = room_floor(room)
+        columns = []
+        for z in range(-RING, RING + 1):
+            run = None
+            for x in range(-RING, RING + 2):
+                if x <= RING and room_of(x, z) == room:
+                    run = [z, x, x] if run is None else [z, run[1], x]
+                elif run is not None:
+                    columns.append(run)
+                    run = None
+        ex, ey, ez = ENTRIES[room]
+        assert room_of(ex, ez) == room and castle.s.get(ex, ey - 1, ez) not in (None, "air", "water"), room
+        assert all(castle.s.get(ex, y, ez) in (None, "air") for y in (ey, ey + 1)), room
+        mobs = ROOM_MOBS[room]
+        taken = []
+        points = []
+        if mobs[0] == "sponge_mob":
+            assert castle.s.get(0, TOP, 0) == SAND
+            taken.append((0, 0))
+            points.append((0, TOP + 1, 0))  # the boss in the middle of its balcony
+        points += spawn_points(castle, room, len(mobs) - len(points), taken)
+        rooms.append({
+            "name": f"dungeon.dofuscraft.{NAME}.room.{room}",
+            # where the players are in the room: these columns, from the bottom of its water up to above its towers
+            "y": [floor - 2, floor + 14],
+            "columns": columns,
+            "entry": list(ENTRIES[room]),
+            # its doors: open while it waits for players, the entrance closed from the fight on, the exit open once
+            # its mobs are dead until its players went through it
+            "entrance": [list(cell) for cell in sorted(castle.doors[("entrance", room)], key=lambda c: (c[1], c[0], c[2]))],
+            "exit": [list(cell) for cell in sorted(castle.doors[("exit", room)], key=lambda c: (c[1], c[0], c[2]))],
+            "grade": room,
+            "base": BASE_MOBS,  # those always there, the others one per player after the fourth, in this order
+            "mobs": [{"type": f"dofuscraft:{mob}", "pos": list(pos)} for mob, pos in zip(mobs, points)],
+        })
+    for key, cells in castle.doors.items():
+        assert all(castle.s.get(*cell) == "air" for cell in cells), key
+    rx, ry, rz = RESPAWN
+    assert room_of(rx, rz) is None and castle.s.get(rx, ry - 1, rz) not in (None, "air", "water")
+    assert all(castle.s.get(rx, y, rz) in (None, "air") for y in (ry, ry + 1))
+    plan = {
+        "_comment": "made by tools/structures/sandy_castle.py: local coordinates of the castle (x east, z south, "
+                    "y up), the anchor is where the player who placed it stood",
+        "name": f"dungeon.dofuscraft.{NAME}",
+        "anchor": list(ANCHOR),
+        # the castle and its sas: players there keep the dungeon as it is
+        "bounds": [-40, BASE, -OUTER, OUTER, CEILING + 3, OUTER],
+        # the players who die in it come back there, looking at the first room
+        "respawn": list(RESPAWN),
+        "rooms": rooms,
+    }
+    path = STRUCTURES.parent / "dungeon" / f"{NAME}.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(plan, indent=1) + "\n", encoding="utf-8", newline="\n")
+    for room in rooms:
+        print(f"{room['name']}: {len(room['columns'])} rows, mobs at " + ", ".join(str(m["pos"]) for m in room["mobs"]))
+    print("doors (entrance/exit): " + ", ".join(f"{len(r['entrance'])}/{len(r['exit'])}" for r in rooms) + " cells")
+
+
 def main():
     castle = Castle()
     castle.build_body()
@@ -824,6 +997,7 @@ def main():
         placed[name] = (origin, size)
         print(f"{NAME}/{name}: {size[0]} x {size[1]} x {size[2]} from {origin}, {count} blocks, {palette} states")
     write_functions(placed)
+    write_plan(castle)
 
 
 if __name__ == "__main__":

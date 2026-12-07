@@ -24,8 +24,8 @@ import java.util.List;
 /**
  * The brown snapper of Dofus 3, the Pichon Orange (monster 920): it keeps its distance and throws burning sand at its
  * target (Sable Brûlant: Fire damage, and again a while later, see SnapperProjectileEntity). Its Sel Marin, around
- * it, takes Intelligence off the players and heals its allies, now and again a turn later. Resists Fire, weak to
- * Earth and Air.
+ * it, takes Intelligence off the players and heals its allies once (not again a turn later as in Dofus: they were
+ * soon back to full health). Resists Fire, weak to Earth and Air.
  */
 public class BrownSnapperEntity extends SnapperEntity {
     private static final List<MobGrade> GRADES = List.of(
@@ -100,7 +100,7 @@ public class BrownSnapperEntity extends SnapperEntity {
         return this.alliesAround(ZONE_RADIUS).stream().anyMatch(ally -> ally.getHealth() < ally.getMaxHealth() * HURT_ALLY_HEALTH);
     }
 
-    /** Sel Marin: Intelligence taken off the players around it, its allies there healed, now and a turn later. */
+    /** Sel Marin: Intelligence taken off the players around it, its allies there healed. */
     private void seaSalt(boolean critical) {
         if (!(this.level() instanceof ServerLevel world)) {
             return;
@@ -108,11 +108,6 @@ public class BrownSnapperEntity extends SnapperEntity {
         this.weakenAround(DofusEffectRegistry.INTELLIGENCE_LOSS, critical);
         this.healAround(world, critical);
         this.showZone(world, SALT_COLOR, ParticleTypes.WHITE_ASH);
-        this.setDelayedEvent(Spell.TURN_TICKS, () -> {
-            if (this.isAlive()) {
-                this.healAround(world, critical);
-            }
-        });
     }
 
     /** Heals its allies around it, itself included, by the values of Sel Marin with its Intelligence. */

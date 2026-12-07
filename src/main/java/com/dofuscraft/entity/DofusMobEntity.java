@@ -14,13 +14,16 @@ import com.dofuscraft.fight.MovementPoints;
 import com.dofuscraft.registry.DofusAttributeRegistry;
 import com.dofuscraft.network.DamageNumberPayload;
 import com.dofuscraft.registry.DofusTrackedDataHandlerRegistry;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
+import net.minecraft.world.BossEvent;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -67,6 +70,9 @@ public abstract class DofusMobEntity extends PathfinderMob {
     private Fight fight;
     // the movement points its speed was worked out for, see updateSpeed
     private double speedPoints = -1;
+    // a boss: its health at the top of the screens, see getBossBarColor
+    @Nullable
+    private ServerBossEvent bossBar;
 
     protected DofusMobEntity(EntityType<? extends DofusMobEntity> entityType, Level world) {
         super(entityType, world);
@@ -156,6 +162,7 @@ public abstract class DofusMobEntity extends PathfinderMob {
             this.brain.tick();
             // after the brain, which may have just started or ended a charge
             this.updateSteadiness();
+            this.updateBossBar();
             // its wounds heal out of a fight, like the ones of the players
             if (this.fight == null && this.isAlive() && this.tickCount % HealthRegeneration.INTERVAL_TICKS == 0) {
                 HealthRegeneration.heal(this);
@@ -175,6 +182,51 @@ public abstract class DofusMobEntity extends PathfinderMob {
             }
 
             this.events.removeAll(triggeredEvents);
+        }
+    }
+
+    /**
+     * A boss: the color of its big health bar at the top of the screens of the players of its fight, as the bosses of
+     * Minecraft have (then no label over it, see MobLabels). Null for the other mobs.
+     */
+    @Nullable
+    public BossEvent.BossBarColor getBossBarColor() {
+        return null;
+    }
+
+    /**
+     * Its boss bar follows its name, level and health, shown to the players of its fight only: not to the ones of the
+     * other rooms of its dungeon, nor anymore once it is dead.
+     */
+    private void updateBossBar() {
+        BossEvent.BossBarColor color = this.getBossBarColor();
+        if (color == null) {
+            return;
+        }
+        Component name = this.getDofusLevel() > 0
+                ? Component.translatable("dofuscraft.mob.name_level", this.getName(), this.getDofusLevel())
+                : this.getName();
+        if (this.bossBar == null) {
+            this.bossBar = new ServerBossEvent(this.getUUID(), name, color, BossEvent.BossBarOverlay.PROGRESS);
+        } else {
+            // sent only when changed
+            this.bossBar.setName(name);
+        }
+        this.bossBar.setProgress(Mth.clamp(this.getHealth() / this.getMaxHealth(), 0.0F, 1.0F));
+        List<ServerPlayer> shown = this.fight != null && this.isAlive() ? this.fight.participants() : List.of();
+        for (ServerPlayer player : List.copyOf(this.bossBar.getPlayers())) {
+            if (!shown.contains(player)) {
+                this.bossBar.removePlayer(player);
+            }
+        }
+        shown.forEach(this.bossBar::addPlayer);
+    }
+
+    @Override
+    public void onRemoval(RemovalReason reason) {
+        super.onRemoval(reason);
+        if (this.bossBar != null) {
+            this.bossBar.removeAllPlayers();
         }
     }
 

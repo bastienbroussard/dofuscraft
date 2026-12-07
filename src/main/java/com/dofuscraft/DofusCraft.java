@@ -1,5 +1,6 @@
 package com.dofuscraft;
 
+import com.dofuscraft.dungeon.Dungeons;
 import com.dofuscraft.fight.Fights;
 import com.dofuscraft.fight.MovementPoints;
 import com.dofuscraft.network.BuyCharacteristicPayload;
@@ -74,5 +75,8 @@ public class DofusCraft implements ModInitializer {
 		HealthRegeneration.register();
 		Fights.register();
 		MovementPoints.register();
+		// the rooms of the dungeons: their mobs, their doors
+		Dungeons.register();
+		HealCommand.register();
 	}
 }

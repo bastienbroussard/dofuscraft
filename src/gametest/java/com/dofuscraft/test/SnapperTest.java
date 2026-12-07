@@ -1,7 +1,6 @@
 package com.dofuscraft.test;
 
 import com.dofuscraft.entity.DofusMobEntity;
-import com.dofuscraft.entity.KloonSnapperEntity;
 import com.dofuscraft.entity.SnapperProjectileEntity;
 import com.dofuscraft.entity.SpongeMobEntity;
 import com.dofuscraft.entity.WaveletEntity;
@@ -42,10 +41,10 @@ import java.util.Map;
  * The snappers (Pichons): their drops (55 % their resource, 9.24 % the slimy scale), how they live in the water (never
  * drowning, swimming to their target and out onto the bank), and their spells: the Vaguelette bursting in a T where
  * it ends, sent by the blue one; the Sel Marin and the burning sand of the brown one; the white one swimming under the
- * ground, out of reach, to come out next to its target; the Klounerie of the kloon one sending damage back. Their boss,
- * Mob l'Éponge: its Dégraissage stealing life, its Régénération Spontanée, its Rinçage shortening the effects of the
- * player, and its Essorage, soaping the player on the ground, not the one in the water. The player resists all damage:
- * it counts as resisted (Stats.DAMAGE_RESISTED), which tells it was hit.
+ * ground, out of reach, to come out next to its target. Their boss, Mob l'Éponge: its Dégraissage stealing life, its
+ * Régénération Spontanée, its Rinçage shortening the effects of the player, and its Essorage, soaping the player on
+ * the ground, not the one in the water. The player resists all damage: it counts as resisted (Stats.DAMAGE_RESISTED),
+ * which tells it was hit.
  */
 public class SnapperTest implements FabricClientGameTest {
     private static final Logger LOGGER = LoggerFactory.getLogger("dofuscraft-test");
@@ -99,7 +98,6 @@ public class SnapperTest implements FabricClientGameTest {
             this.blueSendsWavelet(context, server, failures);
             this.brownSaltAndSand(context, server, failures);
             this.whiteSwimsUnderGround(context, server, failures);
-            this.kloonAntiks(context, server, failures);
             this.spongeDegreasing(context, server, failures);
             this.spongeHealsAndRinses(context, server, failures);
             this.spongeWringsOut(context, server, failures, false);
@@ -350,35 +348,6 @@ public class SnapperTest implements FabricClientGameTest {
         if (!shot) {
             context.takeScreenshot("snapper_white_under_ground");
         }
-    }
-
-    /** The kloon one casts its Klounerie a turn after it saw the player: the player hitting it then takes damage back. */
-    private void kloonAntiks(ClientGameTestContext context, TestServerContext server, List<String> failures) {
-        this.reset(context, server, false, 0);
-        this.command(server, "summon dofuscraft:kloon_snapper %.2f %d %.2f {Tags:[\"kloon\"],Rotation:[180f,0f]}", this.ox + 0.5, this.oy,
-                this.oz + 4.0);
-        boolean antiks = false;
-        for (int tick = 0; tick < 220 && !antiks; tick += 2) {
-            context.waitTicks(2);
-            antiks = server.computeOnServer(minecraft -> mob(minecraft, "kloon") instanceof KloonSnapperEntity kloon && kloon.hasAntiks());
-        }
-        check(failures, antiks, "the kloon snapper didn't cast its Klounerie");
-        if (!antiks) {
-            return;
-        }
-        context.takeScreenshot("snapper_kloon_antiks");
-        int sentBack = server.computeOnServer(minecraft -> {
-            ServerPlayer player = player(minecraft);
-            DofusMobEntity kloon = mob(minecraft, "kloon");
-            int before = player.getStats().getValue(Stats.CUSTOM.get(Stats.DAMAGE_RESISTED));
-            kloon.hurtServer(minecraft.overworld(), player.damageSources().playerAttack(player), 2);
-            return player.getStats().getValue(Stats.CUSTOM.get(Stats.DAMAGE_RESISTED)) - before;
-        });
-        LOGGER.info("[test] the Klounerie sent back {} damage", sentBack / 10.0);
-        check(failures, sentBack >= 150, "the Klounerie sent back " + sentBack / 10.0 + " damage, not 16 or 24");
-        // its projectiles in flight could hit the next test
-        server.runOnServer(minecraft -> minecraft.overworld().getEntities(DofusEntityRegistry.JOKE, joke -> true)
-                .forEach(SnapperProjectileEntity::discard));
     }
 
     /**
