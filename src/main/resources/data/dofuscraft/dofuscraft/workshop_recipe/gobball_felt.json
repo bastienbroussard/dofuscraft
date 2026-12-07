@@ -1,0 +1,21 @@
+{
+  "workshop": "dofuscraft:shoemaker_workbench",
+  "ingredients": [
+    {
+      "ingredient": "dofuscraft:gobball_wool",
+      "count": 1
+    },
+    {
+      "ingredient": "dofuscraft:black_gobbly_wool",
+      "count": 1
+    },
+    {
+      "ingredient": "#dofuscraft:chestnut_logs",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "dofuscraft:gobball_felt",
+    "count": 4
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "dofuscraft:block/jeweller_workbench"
+    },
+    "facing=east": {
+      "model": "dofuscraft:block/jeweller_workbench",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "dofuscraft:block/jeweller_workbench",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "dofuscraft:block/jeweller_workbench",
+      "y": 270
+    }
+  }
+}

@@ -2,6 +2,7 @@ package com.dofuscraft.registry;
 
 import com.dofuscraft.DofusCraft;
 import com.dofuscraft.block.GobballStatueBlock;
+import com.dofuscraft.workshop.WorkshopBlock;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
@@ -10,6 +11,8 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTabs;
@@ -45,6 +48,12 @@ public class DofusBlockRegistry {
     public static final Block GOBBALL_STATUE = register("gobball_statue",
             GobballStatueBlock::new, BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).noOcclusion());
 
+    // the workshops of the craft jobs of Dofus, where they make their materials (see WorkshopRecipe): the sewing machine
+    // of the tailor, the workbenches of the shoemaker and of the jeweller
+    public static final WorkshopBlock SEWING_MACHINE = workshop("sewing_machine", SoundEvents.VILLAGER_WORK_SHEPHERD);
+    public static final WorkshopBlock SHOEMAKER_WORKBENCH = workshop("shoemaker_workbench", SoundEvents.VILLAGER_WORK_LEATHERWORKER);
+    public static final WorkshopBlock JEWELLER_WORKBENCH = workshop("jeweller_workbench", SoundEvents.VILLAGER_WORK_TOOLSMITH);
+
     // harvest resources of Dofus
     // the Ortie (Dofus item 421, level 1, Alchimiste): it grows in patches in the grass of the biomes of the tag
     // dofuscraft:has_nettles (placed feature dofuscraft:nettle_patch), and bone meal spreads it like a bush
@@ -65,11 +74,20 @@ public class DofusBlockRegistry {
         });
         CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.FUNCTIONAL_BLOCKS).register(entries -> {
             entries.accept(GOBBALL_STATUE);
+            entries.accept(SEWING_MACHINE);
+            entries.accept(SHOEMAKER_WORKBENCH);
+            entries.accept(JEWELLER_WORKBENCH);
         });
         CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.NATURAL_BLOCKS).register(entries ->
                 entries.insertAfter(Items.BUSH, NETTLE));
 
         BiomeModifications.addFeature(BiomeSelectors.tag(HAS_NETTLES), GenerationStep.Decoration.VEGETAL_DECORATION, NETTLE_PATCH);
+    }
+
+    // a workshop: wood like the crafting table, its model not filling the block
+    private static WorkshopBlock workshop(String name, SoundEvent craftSound) {
+        return (WorkshopBlock) register(name, settings -> new WorkshopBlock(settings, craftSound),
+                BlockBehaviour.Properties.ofFullCopy(Blocks.CRAFTING_TABLE).noOcclusion());
     }
 
     // the settings given to a block (and to its item) know its id, which it needs from its constructor on

@@ -1,0 +1,17 @@
+{
+  "workshop": "dofuscraft:jeweller_workbench",
+  "ingredients": [
+    {
+      "ingredient": "dofuscraft:gobbly_horn",
+      "count": 2
+    },
+    {
+      "ingredient": "#dofuscraft:ash_logs",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "dofuscraft:molded_gobbly_horn",
+    "count": 4
+  }
+}

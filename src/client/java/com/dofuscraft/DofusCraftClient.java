@@ -20,6 +20,9 @@ import com.dofuscraft.render.item.BowSpellItemRendering;
 import com.dofuscraft.mixin.client.ContainerScreenAccessor;
 import com.dofuscraft.render.screen.CharacteristicsPanel;
 import com.dofuscraft.render.screen.ClientSmallTooltip;
+import com.dofuscraft.render.screen.WorkshopScreen;
+import com.dofuscraft.registry.DofusMenuRegistry;
+import com.dofuscraft.workshop.WorkshopMenu;
 import com.dofuscraft.spell.SpellTooltip;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.fabricmc.api.ClientModInitializer;
@@ -37,12 +40,14 @@ import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents;
 import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
@@ -56,6 +61,11 @@ public class DofusCraftClient implements ClientModInitializer {
 		DofusWoodRendering.registerAll();
 		// spells shot with a bow: their effects on the head of the arrow (their models: assets/dofuscraft/items)
 		BowSpellItemRendering.registerAll();
+
+		// the screens of the workshops of the jobs
+		for (MenuType<WorkshopMenu> workshop : DofusMenuRegistry.workshops()) {
+			MenuScreens.register(workshop, WorkshopScreen::new);
+		}
 
 		// Snowstorm (Blockbench) particle effects
 		ResourceManagerHelper.get(PackType.CLIENT_RESOURCES).registerReloadListener(SnowstormEffects.INSTANCE);

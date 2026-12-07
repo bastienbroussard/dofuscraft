@@ -12,6 +12,7 @@ import com.dofuscraft.registry.DofusBlockRegistry;
 import com.dofuscraft.registry.DofusEffectRegistry;
 import com.dofuscraft.registry.DofusEntityRegistry;
 import com.dofuscraft.registry.DofusItemRegistry;
+import com.dofuscraft.registry.DofusMenuRegistry;
 import com.dofuscraft.registry.DofusSoundEventRegistry;
 import com.dofuscraft.registry.DofusWoodRegistry;
 import com.dofuscraft.spell.ActionPoints;
@@ -42,6 +43,8 @@ public class DofusCraft implements ModInitializer {
 		DofusEquipment.register();
 		DofusBlockRegistry.registerAll();
 		DofusWoodRegistry.registerAll();
+		// the workshops of the jobs: their menus and their recipes
+		DofusMenuRegistry.registerAll();
 		DofusEntityRegistry.registerAttributes();
 		// the characteristics of the players, from their equipment and their level
 		EquipmentCharacteristics.register();
@@ -65,6 +68,8 @@ public class DofusCraft implements ModInitializer {
 		VanillaMobs.register();
 		// no wood of Minecraft, the ash and the chestnut take its place
 		VanillaWood.register();
+		// no ores nor fish of Minecraft that Dofus does not have
+		VanillaResources.register();
 		// the health comes back on its own, whatever the hunger
 		HealthRegeneration.register();
 		Fights.register();

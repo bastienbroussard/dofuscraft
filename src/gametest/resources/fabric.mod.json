@@ -13,8 +13,10 @@
       "com.dofuscraft.test.LashingArrowTest",
       "com.dofuscraft.test.MovementPointsTest",
       "com.dofuscraft.test.VanillaMobsTest",
+      "com.dofuscraft.test.VanillaResourcesTest",
       "com.dofuscraft.test.VanillaStructuresTest",
-      "com.dofuscraft.test.WoodTest"
+      "com.dofuscraft.test.WoodTest",
+      "com.dofuscraft.test.WorkshopTest"
     ]
   },
   "depends": {

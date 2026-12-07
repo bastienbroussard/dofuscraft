@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "group": "gobball_set",
+  "key": {
+    "F": "dofuscraft:gobball_felt"
+  },
+  "pattern": [
+    "F F",
+    "F F"
+  ],
+  "result": {
+    "id": "dofuscraft:gobball_boots"
+  }
+}

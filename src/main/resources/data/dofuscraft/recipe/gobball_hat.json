@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "group": "gobball_set",
+  "key": {
+    "K": "dofuscraft:gobbly_horn",
+    "T": "dofuscraft:gobball_cloth"
+  },
+  "pattern": [
+    "KTK",
+    "T T"
+  ],
+  "result": {
+    "id": "dofuscraft:gobball_hat"
+  }
+}

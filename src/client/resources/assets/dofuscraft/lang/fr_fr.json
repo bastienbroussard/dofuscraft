@@ -232,5 +232,14 @@
   "block.dofuscraft.blue_slate_tile_slab": "Dalle en tuiles d'ardoise bleue",
   "block.dofuscraft.plaster": "Crépi",
   "block.dofuscraft.gobball_statue": "Statue de bouftou",
-  "block.dofuscraft.nettle": "Ortie"
+  "block.dofuscraft.nettle": "Ortie",
+  "block.dofuscraft.sewing_machine": "Machine à coudre",
+  "block.dofuscraft.shoemaker_workbench": "Établi de cordonnier",
+  "block.dofuscraft.jeweller_workbench": "Établi de bijoutier",
+  "container.dofuscraft.workshop.craft": "Fabriquer",
+  "container.dofuscraft.workshop.craft_all": "Tout ×%s",
+  "container.dofuscraft.workshop.craft_all.none": "Tout",
+  "container.dofuscraft.workshop.craft_all.tooltip": "Fabrique autant de fois que l'inventaire le permet",
+  "container.dofuscraft.workshop.in_inventory": "Dans l'inventaire : %s / %s",
+  "container.dofuscraft.workshop.no_recipe": "Aucune recette"
 }

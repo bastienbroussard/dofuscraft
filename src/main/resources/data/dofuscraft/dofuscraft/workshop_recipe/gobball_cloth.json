@@ -1,0 +1,17 @@
+{
+  "workshop": "dofuscraft:sewing_machine",
+  "ingredients": [
+    {
+      "ingredient": "dofuscraft:gobball_war_chief_wool",
+      "count": 2
+    },
+    {
+      "ingredient": "dofuscraft:nettle",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "dofuscraft:gobball_cloth",
+    "count": 4
+  }
+}

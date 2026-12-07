@@ -232,5 +232,14 @@
   "block.dofuscraft.blue_slate_tile_slab": "Blue Slate Tile Slab",
   "block.dofuscraft.plaster": "Plaster",
   "block.dofuscraft.gobball_statue": "Gobball Statue",
-  "block.dofuscraft.nettle": "Nettles"
+  "block.dofuscraft.nettle": "Nettles",
+  "block.dofuscraft.sewing_machine": "Sewing Machine",
+  "block.dofuscraft.shoemaker_workbench": "Shoemaker's Workbench",
+  "block.dofuscraft.jeweller_workbench": "Jeweller's Workbench",
+  "container.dofuscraft.workshop.craft": "Craft",
+  "container.dofuscraft.workshop.craft_all": "All ×%s",
+  "container.dofuscraft.workshop.craft_all.none": "All",
+  "container.dofuscraft.workshop.craft_all.tooltip": "Crafts as many times as the inventory allows",
+  "container.dofuscraft.workshop.in_inventory": "In inventory: %s / %s",
+  "container.dofuscraft.workshop.no_recipe": "No recipe"
 }
