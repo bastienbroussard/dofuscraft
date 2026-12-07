@@ -365,13 +365,23 @@ public class WoodTest implements FabricClientGameTest {
         }
     }
 
-    /** A block broken drops the item expected only. */
+    /**
+     * A block broken drops the item expected only. Only the items it drops count: items may already lie around, like
+     * seeds of grass broken when the ground was flattened (1 in 8), they are removed first.
+     */
     private void checkDrops(ServerLevel level, ServerPlayer player, BlockPos pos, Block block, Item expected,
                             List<String> failures) {
+        AABB around = new AABB(pos).inflate(2);
+        List<ItemEntity> lying = level.getEntitiesOfClass(ItemEntity.class, around);
+        if (!lying.isEmpty()) {
+            LOGGER.info("[test] items lying around {} before breaking it, removed: {}", pos.toShortString(),
+                    lying.stream().map(item -> item.getItem().getItem()).toList());
+            lying.forEach(ItemEntity::discard);
+        }
         level.setBlock(pos, block.defaultBlockState(), Block.UPDATE_ALL);
         level.destroyBlock(pos, true, player);
         List<Item> dropped = new ArrayList<>();
-        for (ItemEntity item : level.getEntitiesOfClass(ItemEntity.class, new AABB(pos).inflate(2))) {
+        for (ItemEntity item : level.getEntitiesOfClass(ItemEntity.class, around)) {
             dropped.add(item.getItem().getItem());
             item.discard();
         }
