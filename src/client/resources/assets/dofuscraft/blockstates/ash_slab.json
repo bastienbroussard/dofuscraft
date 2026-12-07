@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "dofuscraft:block/ash_slab"
+    },
+    "type=double": {
+      "model": "dofuscraft:block/ash_planks"
+    },
+    "type=top": {
+      "model": "dofuscraft:block/ash_slab_top"
+    }
+  }
+}

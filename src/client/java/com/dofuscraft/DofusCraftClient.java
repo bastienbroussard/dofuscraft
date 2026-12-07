@@ -53,6 +53,7 @@ public class DofusCraftClient implements ClientModInitializer {
 		DofusEquipmentRendererRegistry.registerAll();
 		DofusEntityRendererRegistry.registerAll();
 		DofusBlockRendererRegistry.registerAll();
+		DofusWoodRendering.registerAll();
 		// spells shot with a bow: their effects on the head of the arrow (their models: assets/dofuscraft/items)
 		BowSpellItemRendering.registerAll();
 

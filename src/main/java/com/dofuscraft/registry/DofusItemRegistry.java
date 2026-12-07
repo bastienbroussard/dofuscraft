@@ -4,12 +4,14 @@ import com.dofuscraft.*;
 import com.dofuscraft.entity.spell.LashingArrowEntity;
 import com.dofuscraft.entity.spell.RetreatArrowEntity;
 import com.dofuscraft.spell.Spell;
+import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 
 import java.util.EnumMap;
@@ -125,8 +127,71 @@ public class DofusItemRegistry {
             () -> DofusSoundEventRegistry.LASHING_ARROW_DRAW, () -> DofusSoundEventRegistry.LASHING_ARROW_SHOOT, Spell.LASHING_ARROW,
             new BowSpellItem.Effects("lashing_arrow_drawing", "lashing_arrow_shot_burst", "lashing_arrow_shot_sparks")));
 
+    // resources (made with tools/items/dofus_items.py, their textures with tools/textures/gobball_drops.py)
+    // the drops of the gobball family, items of Dofus 3 (see their mobs' loot tables)
+    public static final Item GOBBALL_WOOL = register("gobball_wool", Item::new);
+    public static final Item GOBBLY_HORN = register("gobbly_horn", Item::new);
+    public static final Item BLACK_GOBBLY_WOOL = register("black_gobbly_wool", Item::new);
+    public static final Item GOBBALL_WAR_CHIEF_WOOL = register("gobball_war_chief_wool", Item::new);
+    public static final Item BLACK_GOBBALL_LEATHER = register("black_gobball_leather", Item::new);
+    public static final Item ROYAL_GOBBALL_LEATHER = register("royal_gobball_leather", Item::new);
+    public static final Item ROYAL_GOBBALL_WOOL = register("royal_gobball_wool", Item::new);
+    // dropped by all of them
+    public static final Item GOBBALL_BLOOD = register("gobball_blood", Item::new);
+    // the materials of the gobball set, made in the job workshops (not there yet):
+    // the Tissu (Tailleur, hat and cape) of gobball war chief wool and nettles,
+    // the Feutre (Cordonnier, boots and belt) of gobball wool, black gobbly wool and chestnut wood,
+    // the Corne moulée (Bijoutier, ring and amulet) of gobbly horns and ash wood
+    public static final Item GOBBALL_CLOTH = register("gobball_cloth", Item::new);
+    public static final Item GOBBALL_FELT = register("gobball_felt", Item::new);
+    public static final Item MOLDED_GOBBLY_HORN = register("molded_gobbly_horn", Item::new);
+
+    // the gobball set of Dofus 3 (Panoplie du Bouftou, level 20), with the effects of Dofus (the pods of the belt
+    // do nothing yet). Its hammer and shield have no item yet: the bonuses go up to its 6 other items (Dofus: 8, the last two
+    // bonuses give 1 action point, then 5 damage and 50 of each characteristic)
+    public static final ItemSet GOBBALL_SET = new ItemSet("gobball", List.of(
+            List.of(effect(STRENGTH, 5), effect(INTELLIGENCE, 5), effect(VITALITY, 5)),
+            List.of(effect(STRENGTH, 10), effect(INTELLIGENCE, 10), effect(VITALITY, 10)),
+            List.of(effect(STRENGTH, 10), effect(INTELLIGENCE, 10), effect(VITALITY, 10),
+                    effect(NEUTRAL_DAMAGE, 1), effect(EARTH_DAMAGE, 1), effect(FIRE_DAMAGE, 1)),
+            List.of(effect(STRENGTH, 20), effect(INTELLIGENCE, 20), effect(VITALITY, 20),
+                    effect(NEUTRAL_DAMAGE, 2), effect(EARTH_DAMAGE, 2), effect(FIRE_DAMAGE, 2)),
+            List.of(effect(STRENGTH, 30), effect(INTELLIGENCE, 30), effect(VITALITY, 30),
+                    effect(NEUTRAL_DAMAGE, 3), effect(EARTH_DAMAGE, 3), effect(FIRE_DAMAGE, 3))));
+    // Coiffe du Bouftou, Cape Bouffante, Amulette du Bouftou, Anneau de Bouze le Clerc, Ceinture du Bouftou, Boufbottes
+    public static final DofusEquipmentItem GOBBALL_HAT = equipment("gobball_hat", GOBBALL_SET,
+            piece(HAT, 20, effect(STRENGTH, 16, 20), effect(INTELLIGENCE, 16, 20)));
+    public static final DofusEquipmentItem GOBBALL_CAPE = equipment("gobball_cape", GOBBALL_SET,
+            piece(CLOAK, 20, effect(INITIATIVE, 151, 200), effect(VITALITY, 36, 40)));
+    public static final DofusEquipmentItem GOBBALL_AMULET = equipment("gobball_amulet", GOBBALL_SET,
+            piece(AMULET, 20, effect(VITALITY, 11, 15), effect(STRENGTH, 11, 15), effect(INTELLIGENCE, 11, 15)));
+    public static final DofusEquipmentItem GOBBALL_RING = equipment("gobball_ring", GOBBALL_SET,
+            piece(RING, 20, effect(VITALITY, 21, 30), effect(INITIATIVE, 71, 100)));
+    public static final DofusEquipmentItem GOBBALL_BELT = equipment("gobball_belt", GOBBALL_SET,
+            piece(BELT, 20, effect(PODS, 401, 500), effect(INTELLIGENCE, 11, 15), effect(STRENGTH, 11, 15)));
+    public static final DofusEquipmentItem GOBBALL_BOOTS = equipment("gobball_boots", GOBBALL_SET,
+            piece(BOOTS, 20, effect(POWER, 11, 15), effect(VITALITY, 16, 20)));
+
     /** Registers the items, which happens when this class loads: called by the common initializer. */
     public static void registerAll() {
+        CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.INGREDIENTS).register(entries -> {
+            entries.accept(GOBBALL_WOOL);
+            entries.accept(GOBBLY_HORN);
+            entries.accept(BLACK_GOBBLY_WOOL);
+            entries.accept(GOBBALL_WAR_CHIEF_WOOL);
+            entries.accept(BLACK_GOBBALL_LEATHER);
+            entries.accept(ROYAL_GOBBALL_LEATHER);
+            entries.accept(ROYAL_GOBBALL_WOOL);
+            entries.accept(GOBBALL_BLOOD);
+            entries.accept(GOBBALL_CLOTH);
+            entries.accept(GOBBALL_FELT);
+            entries.accept(MOLDED_GOBBLY_HORN);
+        });
+        CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.COMBAT).register(entries -> {
+            for (DofusEquipmentItem item : GOBBALL_SET.getItems()) {
+                entries.accept(item);
+            }
+        });
     }
 
     private record Piece(DofusEquipmentType type, int level, List<EquipmentEffect> effects) {
@@ -142,6 +207,12 @@ public class DofusItemRegistry {
 
     private static EquipmentEffect effect(Characteristic characteristic, int value) {
         return new EquipmentEffect(characteristic, value, value);
+    }
+
+    /** A piece of equipment of a set. */
+    private static DofusEquipmentItem equipment(String name, ItemSet set, Piece piece) {
+        return register(name, settings -> new DofusEquipmentItem(settings, piece.type(), piece.level(), piece.effects(),
+                SoundEvents.ARMOR_EQUIP_LEATHER).inSet(set));
     }
 
     /** The items of a set of a color of piwi, and its feather. */

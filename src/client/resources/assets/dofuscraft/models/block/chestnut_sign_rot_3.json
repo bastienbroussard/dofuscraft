@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/template_sign_rot_3",
+  "textures": {
+    "all": "dofuscraft:block/chestnut_sign",
+    "particle": "dofuscraft:block/chestnut_planks"
+  }
+}

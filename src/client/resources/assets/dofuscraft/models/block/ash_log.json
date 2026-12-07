@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "dofuscraft:block/ash_log_top",
+    "side": "dofuscraft:block/ash_log"
+  }
+}

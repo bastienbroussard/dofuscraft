@@ -3,6 +3,7 @@ package com.dofuscraft.test;
 import com.dofuscraft.Characteristic;
 import com.dofuscraft.PlayerLevel;
 import com.dofuscraft.mixin.client.ContainerScreenAccessor;
+import com.dofuscraft.registry.DofusWoodRegistry;
 import com.dofuscraft.render.screen.CharacteristicsPanel;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
@@ -13,6 +14,9 @@ import net.minecraft.client.gui.screens.DeathScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.inventory.InventoryMenu;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -22,7 +26,8 @@ import java.util.List;
 /**
  * A click on a "+" of the characteristics panel buys a point of its characteristic with the capital: with the left
  * button of SDL (1, where GLFW had 0), after opening the inventory with its key, and again after a death. A click on
- * the reset below them gives back all the capital spent.
+ * the reset below them gives back all the capital spent. The crafting grid of the inventory makes things: a click on
+ * its result takes them.
  */
 public class CharacteristicsPanelTest implements FabricClientGameTest {
     private static final Logger LOGGER = LoggerFactory.getLogger("dofuscraft-test");
@@ -80,6 +85,20 @@ public class CharacteristicsPanelTest implements FabricClientGameTest {
             if (spent == 0 || spentAfter != 0 || capitalAfter != capital + spent) {
                 failures.add("the reset left " + spentAfter + " of the " + spent + " points of capital spent, capital " + capital + " -> " + capitalAfter);
             }
+
+            // the crafting grid of the inventory: a log of ash in it, its 4 planks taken from the result with a click
+            server.runOnServer(minecraft -> player(minecraft).inventoryMenu.getSlot(InventoryMenu.CRAFT_SLOT_START)
+                    .set(new ItemStack(DofusWoodRegistry.ASH.log)));
+            context.waitTicks(5);
+            context.takeScreenshot("inventory_crafting");
+            moveToSlot(context, InventoryMenu.RESULT_SLOT);
+            context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+            context.waitTicks(5);
+            ItemStack carried = server.computeOnServer(minecraft -> player(minecraft).inventoryMenu.getCarried().copy());
+            LOGGER.info("[test] crafting in the inventory: {}", carried);
+            if (!carried.is(DofusWoodRegistry.ASH.planks.asItem()) || carried.getCount() != 4) {
+                failures.add("the crafting grid of the inventory gave " + carried + ", not 4 planks of ash");
+            }
             context.getInput().pressKey(InputConstants.KEY_ESCAPE);
         }
         if (!failures.isEmpty()) {
@@ -120,6 +139,18 @@ public class CharacteristicsPanelTest implements FabricClientGameTest {
             ContainerScreenAccessor screen = (ContainerScreenAccessor) client.gui.screen();
             int left = screen.dofuscraft$getLeftPos() - 4 - CharacteristicsPanel.WIDTH;
             return new double[]{left + x, screen.dofuscraft$getTopPos() + y};
+        });
+        int scale = context.computeOnClient(client -> client.getWindow().getGuiScale());
+        context.getInput().setCursorPos(gui[0] * scale, gui[1] * scale);
+        context.waitTick();
+    }
+
+    /** The mouse on the middle of a slot of the inventory. */
+    private static void moveToSlot(ClientGameTestContext context, int index) {
+        double[] gui = context.computeOnClient(client -> {
+            ContainerScreenAccessor screen = (ContainerScreenAccessor) client.gui.screen();
+            Slot slot = client.player.inventoryMenu.getSlot(index);
+            return new double[]{screen.dofuscraft$getLeftPos() + slot.x + 8, screen.dofuscraft$getTopPos() + slot.y + 8};
         });
         int scale = context.computeOnClient(client -> client.getWindow().getGuiScale());
         context.getInput().setCursorPos(gui[0] * scale, gui[1] * scale);

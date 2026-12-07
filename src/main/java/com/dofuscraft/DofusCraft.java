@@ -13,7 +13,9 @@ import com.dofuscraft.registry.DofusEffectRegistry;
 import com.dofuscraft.registry.DofusEntityRegistry;
 import com.dofuscraft.registry.DofusItemRegistry;
 import com.dofuscraft.registry.DofusSoundEventRegistry;
+import com.dofuscraft.registry.DofusWoodRegistry;
 import com.dofuscraft.spell.ActionPoints;
+import com.dofuscraft.wood.VanillaWood;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -39,6 +41,7 @@ public class DofusCraft implements ModInitializer {
 		DofusItemRegistry.registerAll();
 		DofusEquipment.register();
 		DofusBlockRegistry.registerAll();
+		DofusWoodRegistry.registerAll();
 		DofusEntityRegistry.registerAttributes();
 		// the characteristics of the players, from their equipment and their level
 		EquipmentCharacteristics.register();
@@ -58,6 +61,10 @@ public class DofusCraft implements ModInitializer {
 		// spells cost action points, the experience of Minecraft is no longer spent
 		ActionPoints.register();
 		VanillaExperience.register();
+		// no mobs of Minecraft, those of Dofus take their place
+		VanillaMobs.register();
+		// no wood of Minecraft, the ash and the chestnut take its place
+		VanillaWood.register();
 		// the health comes back on its own, whatever the hunger
 		HealthRegeneration.register();
 		Fights.register();

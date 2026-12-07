@@ -8,9 +8,13 @@
     "fabric-client-gametest": [
       "com.dofuscraft.test.CharacteristicsPanelTest",
       "com.dofuscraft.test.FightTest",
+      "com.dofuscraft.test.GobballDropsTest",
       "com.dofuscraft.test.GobballZoneTest",
       "com.dofuscraft.test.LashingArrowTest",
-      "com.dofuscraft.test.MovementPointsTest"
+      "com.dofuscraft.test.MovementPointsTest",
+      "com.dofuscraft.test.VanillaMobsTest",
+      "com.dofuscraft.test.VanillaStructuresTest",
+      "com.dofuscraft.test.WoodTest"
     ]
   },
   "depends": {

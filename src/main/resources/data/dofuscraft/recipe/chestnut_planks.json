@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    "#dofuscraft:chestnut_logs"
+  ],
+  "result": {
+    "count": 4,
+    "id": "dofuscraft:chestnut_planks"
+  }
+}

@@ -7,9 +7,12 @@
 		"ArmorStandEntityMixin",
 		"ExperienceOrbMixin",
 		"FoodDataMixin",
+		"MobMixin",
 		"PlayerEntityMixin",
 		"ServerLevelMixin",
-		"ServerPlayerMixin"
+		"ServerPlayerMixin",
+		"StructureTemplateMixin",
+		"WorldGenRegionMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

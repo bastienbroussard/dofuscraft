@@ -56,7 +56,9 @@ public enum Characteristic {
     AP_REDUCTION("ap_reduction"),
     MP_REDUCTION("mp_reduction"),
     AP_PARRY("ap_parry"),
-    MP_PARRY("mp_parry");
+    MP_PARRY("mp_parry"),
+    // the weight a player can carry in Dofus, given by equipment: without effect for now
+    PODS("pods");
 
     private final String name;
     private final double defaultValue;

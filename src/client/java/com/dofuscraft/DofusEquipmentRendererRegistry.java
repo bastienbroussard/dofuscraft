@@ -5,10 +5,13 @@ import com.dofuscraft.render.entity.DofusEquipmentRenderer;
 import com.dofuscraft.render.entity.model.equipment.*;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.Item;
 
 import java.util.*;
+import java.util.function.Supplier;
 
 @Environment(EnvType.CLIENT)
 public class DofusEquipmentRendererRegistry {
@@ -30,6 +33,20 @@ public class DofusEquipmentRendererRegistry {
                 case BOOTS -> register(item, new DofusEquipmentRenderer(name, () -> new PiwiSandalsModel(PiwiSandalsModel.getTexturedModelData().bakeRoot())));
             }
         }));
+
+        // the gobball set, its models made by tools/models/gobball_set.py (and the ring a second one, for slim arms)
+        register(DofusItemRegistry.GOBBALL_HAT, generated("gobball_hat", GobballSetModels::hat));
+        register(DofusItemRegistry.GOBBALL_CAPE, generated("gobball_cape", GobballSetModels::cape));
+        register(DofusItemRegistry.GOBBALL_AMULET, generated("gobball_amulet", GobballSetModels::amulet));
+        register(DofusItemRegistry.GOBBALL_RING, generated("gobball_ring", GobballSetModels::ring));
+        register(DofusItemRegistry.GOBBALL_RING, generated("gobball_ring_slim", GobballSetModels::ringSlim));
+        register(DofusItemRegistry.GOBBALL_BELT, generated("gobball_belt", GobballSetModels::belt));
+        register(DofusItemRegistry.GOBBALL_BOOTS, generated("gobball_boots", GobballSetModels::boots));
+    }
+
+    // a piece whose layer has cubes only in its own parts, so that a plain humanoid model draws nothing else
+    private static DofusEquipmentRenderer generated(String texture, Supplier<LayerDefinition> layer) {
+        return new DofusEquipmentRenderer(texture, () -> new HumanoidModel<>(layer.get().bakeRoot()));
     }
 
     private static void register(Item item, DofusEquipmentRenderer renderer) {

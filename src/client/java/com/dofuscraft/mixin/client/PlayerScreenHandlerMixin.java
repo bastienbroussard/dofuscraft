@@ -26,10 +26,11 @@ public abstract class PlayerScreenHandlerMixin extends AbstractCraftingMenu {
 
 	@Inject(at = @At("TAIL"), method = "<init>")
 	public void PlayerScreenHandler(Inventory inventory, boolean onServer, final Player owner, CallbackInfo callBack) {
-		// disable crafting slots, armor slots and offhand slot
+		// disable the armor slots (5 to 8) and the offhand slot (45), the Dofus equipment taking their place. The crafting
+		// grid (1 to 4) and its result (0) stay
 		for (int i = this.slots.size() - 1; i >= 0; i--) {
 			var slot = this.slots.get(i);
-			if ((slot.index >= 0 && slot.index <= 8) || (slot.index == 45)) {
+			if ((slot.index >= 5 && slot.index <= 8) || (slot.index == 45)) {
 				this.slots.remove(i);
 				this.slots.add(i, new Slot(inventory, 80, slot.x, slot.y) {
 					@Override

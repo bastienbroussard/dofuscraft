@@ -2,21 +2,29 @@ package com.dofuscraft.registry;
 
 import com.dofuscraft.DofusCraft;
 import com.dofuscraft.block.GobballStatueBlock;
+import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
+import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.BushBlock;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.levelgen.GenerationStep;
+import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 import net.minecraft.world.level.material.MapColor;
 
 import java.util.function.Function;
@@ -37,6 +45,16 @@ public class DofusBlockRegistry {
     public static final Block GOBBALL_STATUE = register("gobball_statue",
             GobballStatueBlock::new, BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).noOcclusion());
 
+    // harvest resources of Dofus
+    // the Ortie (Dofus item 421, level 1, Alchimiste): it grows in patches in the grass of the biomes of the tag
+    // dofuscraft:has_nettles (placed feature dofuscraft:nettle_patch), and bone meal spreads it like a bush
+    public static final Block NETTLE = register("nettle",
+            BushBlock::new, BlockBehaviour.Properties.ofFullCopy(Blocks.POPPY).mapColor(MapColor.PLANT));
+    private static final TagKey<Biome> HAS_NETTLES = TagKey.create(Registries.BIOME,
+            Identifier.fromNamespaceAndPath(DofusCraft.MOD_ID, "has_nettles"));
+    private static final ResourceKey<PlacedFeature> NETTLE_PATCH = ResourceKey.create(Registries.PLACED_FEATURE,
+            Identifier.fromNamespaceAndPath(DofusCraft.MOD_ID, "nettle_patch"));
+
     public static void registerAll() {
         // the blocks are registered when this class loads, this adds them to the creative inventory
         CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.BUILDING_BLOCKS).register(entries -> {
@@ -48,6 +66,10 @@ public class DofusBlockRegistry {
         CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.FUNCTIONAL_BLOCKS).register(entries -> {
             entries.accept(GOBBALL_STATUE);
         });
+        CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.NATURAL_BLOCKS).register(entries ->
+                entries.insertAfter(Items.BUSH, NETTLE));
+
+        BiomeModifications.addFeature(BiomeSelectors.tag(HAS_NETTLES), GenerationStep.Decoration.VEGETAL_DECORATION, NETTLE_PATCH);
     }
 
     // the settings given to a block (and to its item) know its id, which it needs from its constructor on
