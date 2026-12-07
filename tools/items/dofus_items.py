@@ -45,6 +45,14 @@ ITEMS = [
     Item("royal_gobball_leather", 886, "drop"),
     Item("royal_gobball_wool", 880, "drop"),
     Item("gobball_blood", 2455, "drop"),  # dropped by all of them
+    # the drops of the snappers (Pichons, level 16 to 20 in Dofus)
+    Item("suntan_lotion", 13727, "drop"),  # brown snapper
+    Item("prize_fin", 13494, "drop"),  # blue snapper
+    Item("beach_towel", 13487, "drop"),  # white snapper
+    Item("marine_conch", 13726, "drop"),  # green snapper
+    Item("glacial_fluid", 13502, "drop"),  # kloon snapper
+    Item("slimy_scale", 8680, "drop"),  # dropped by all of them
+    Item("sponge_mob_skin", 8682, "drop"),  # Mob l'Éponge, their boss
     # harvest resources
     Item("nettle", 421, "resource", block=True),  # Ortie, Alchimiste level 1
     # the gobball set (Panoplie du Bouftou, level 20): the hammer (2416) and the shield (18666) have their textures,

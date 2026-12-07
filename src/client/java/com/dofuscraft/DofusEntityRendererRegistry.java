@@ -1,5 +1,6 @@
 package com.dofuscraft;
 
+import com.dofuscraft.entity.GreenSnapperEntity;
 import com.dofuscraft.render.entity.DofusMobRenderer;
 import com.dofuscraft.render.entity.GobballRockEntityRenderer;
 import com.dofuscraft.render.entity.GroundShockwaveEntityRenderer;
@@ -13,7 +14,11 @@ import com.dofuscraft.render.entity.model.mob.PiwiEntityModel;
 import com.dofuscraft.render.entity.model.mob.RoyalGobballEntityModel;
 import com.dofuscraft.render.entity.model.spell.HandEntityModel;
 import com.geckolib.renderer.GeoEntityRenderer;
+import com.geckolib.renderer.layer.builtin.AutoGlowingGeoLayer;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
+import net.minecraft.client.renderer.entity.NoopRenderer;
+import net.minecraft.client.renderer.entity.ThrownItemRenderer;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
 
 import static com.dofuscraft.registry.DofusEntityRegistry.*;
 
@@ -44,5 +49,18 @@ public class DofusEntityRendererRegistry {
         EntityRendererRegistry.register(BLACK_GOBBLY, (context) -> new DofusMobRenderer<>(context, new DofusMobModel<>("black_gobbly")));
         EntityRendererRegistry.register(SLOBBER, SlobberEntityRenderer::new);
         EntityRendererRegistry.register(SLOBBER_PUDDLE, SlobberPuddleEntityRenderer::new);
+        EntityRendererRegistry.register(BROWN_SNAPPER, (context) -> new DofusMobRenderer<>(context, new DofusMobModel<>("brown_snapper")));
+        EntityRendererRegistry.register(BLUE_SNAPPER, (context) -> new DofusMobRenderer<>(context, new DofusMobModel<>("blue_snapper")));
+        EntityRendererRegistry.register(WHITE_SNAPPER, (context) -> new DofusMobRenderer<>(context, new DofusMobModel<>("white_snapper")));
+        // its lure glows in the dark (textures/entity/mob/green_snapper_glowmask.png)
+        EntityRendererRegistry.register(GREEN_SNAPPER, (context) -> new DofusMobRenderer<GreenSnapperEntity, EntityRenderState>(context,
+                new DofusMobModel<>("green_snapper")).withRenderLayer(AutoGlowingGeoLayer::new));
+        EntityRendererRegistry.register(KLOON_SNAPPER, (context) -> new DofusMobRenderer<>(context, new DofusMobModel<>("kloon_snapper")));
+        EntityRendererRegistry.register(SPONGE_MOB, (context) -> new DofusMobRenderer<>(context, new DofusMobModel<>("sponge_mob")));
+        // the sand and the cream they throw, drawn as the items they are (see SnapperProjectileEntity#getDefaultItem)
+        EntityRendererRegistry.register(BURNING_SAND, ThrownItemRenderer::new);
+        EntityRendererRegistry.register(JOKE, ThrownItemRenderer::new);
+        // its water is all particles, see WaveletEntity
+        EntityRendererRegistry.register(WAVELET, NoopRenderer::new);
     }
 }

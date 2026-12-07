@@ -13,6 +13,7 @@
       "com.dofuscraft.test.LashingArrowTest",
       "com.dofuscraft.test.MovementPointsTest",
       "com.dofuscraft.test.PushTest",
+      "com.dofuscraft.test.SnapperTest",
       "com.dofuscraft.test.VanillaMobsTest",
       "com.dofuscraft.test.VanillaResourcesTest",
       "com.dofuscraft.test.VanillaStructuresTest",

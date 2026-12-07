@@ -2,16 +2,24 @@ package com.dofuscraft.registry;
 
 import com.dofuscraft.DofusCraft;
 import com.dofuscraft.entity.BlackGobballEntity;
+import com.dofuscraft.entity.BlueSnapperEntity;
+import com.dofuscraft.entity.BrownSnapperEntity;
 import com.dofuscraft.entity.GobballEntity;
 import com.dofuscraft.entity.GobballRockEntity;
 import com.dofuscraft.entity.GobballWarChiefEntity;
 import com.dofuscraft.entity.GobblyEntity;
+import com.dofuscraft.entity.GreenSnapperEntity;
 import com.dofuscraft.entity.GroundShockwaveEntity;
+import com.dofuscraft.entity.KloonSnapperEntity;
 import com.dofuscraft.entity.PiwiEntity;
 import com.dofuscraft.entity.RoyalGobballEntity;
 import com.dofuscraft.entity.SlobberEntity;
 import com.dofuscraft.entity.SlobberPuddleEntity;
+import com.dofuscraft.entity.SnapperProjectileEntity;
+import com.dofuscraft.entity.SpongeMobEntity;
 import com.dofuscraft.entity.TelegraphEntity;
+import com.dofuscraft.entity.WaveletEntity;
+import com.dofuscraft.entity.WhiteSnapperEntity;
 import com.dofuscraft.entity.spell.HandEntity;
 import com.dofuscraft.entity.spell.LashingArrowEntity;
 import com.dofuscraft.entity.spell.RetreatArrowEntity;
@@ -88,6 +96,27 @@ public class DofusEntityRegistry {
                     .noSave()
                     .fireImmune()
                     .build(key("ground_shockwave")));
+    // the snappers, amphibious (see SnapperEntity), about as wide as their round body; the white one is a bit bigger
+    public static final EntityType<BrownSnapperEntity> BROWN_SNAPPER = register("brown_snapper", 0.8f, 0.9f, BrownSnapperEntity::new, MobCategory.MONSTER);
+    public static final EntityType<BlueSnapperEntity> BLUE_SNAPPER = register("blue_snapper", 0.8f, 0.9f, BlueSnapperEntity::new, MobCategory.MONSTER);
+    public static final EntityType<WhiteSnapperEntity> WHITE_SNAPPER = register("white_snapper", 0.9f, 0.95f, WhiteSnapperEntity::new, MobCategory.MONSTER);
+    public static final EntityType<GreenSnapperEntity> GREEN_SNAPPER = register("green_snapper", 0.85f, 0.9f, GreenSnapperEntity::new, MobCategory.MONSTER);
+    public static final EntityType<KloonSnapperEntity> KLOON_SNAPPER = register("kloon_snapper", 0.9f, 0.95f, KloonSnapperEntity::new, MobCategory.MONSTER);
+    // their boss, a sponge standing up: its body, not its bucket and its spade
+    public static final EntityType<SpongeMobEntity> SPONGE_MOB = register("sponge_mob", 0.95f, 1.5f, SpongeMobEntity::new, MobCategory.MONSTER);
+    // the burning sand of the brown snapper and the joke of the kloon one, flown by the clients from the packet spawning
+    // them with no update (see ProjectileArc#launch)
+    public static final EntityType<SnapperProjectileEntity> BURNING_SAND = snapperProjectile("burning_sand");
+    public static final EntityType<SnapperProjectileEntity> JOKE = snapperProjectile("joke");
+    // the wave of the blue snapper, staying where it was cast (the clients draw it): lives a couple of seconds, never saved
+    public static final EntityType<WaveletEntity> WAVELET = Registry.register(BuiltInRegistries.ENTITY_TYPE,
+            Identifier.fromNamespaceAndPath(DofusCraft.MOD_ID, "wavelet"),
+            EntityType.Builder.<WaveletEntity>of(WaveletEntity::new, MobCategory.MISC)
+                    .sized(0.5f, 0.25f)
+                    .clientTrackingRange(8)
+                    .noSave()
+                    .fireImmune()
+                    .build(key("wavelet")));
 
     // spells
     public static final EntityType<HandEntity> HAND = register("hand", 1f, 1f, HandEntity::new, MobCategory.MISC);
@@ -121,6 +150,12 @@ public class DofusEntityRegistry {
         FabricDefaultAttributeRegistry.register(BLACK_GOBBLY, GobblyEntity.createGobblyAttributes());
         FabricDefaultAttributeRegistry.register(BLACK_GOBBALL, BlackGobballEntity.createBlackGobballAttributes());
         FabricDefaultAttributeRegistry.register(GOBBALL_WAR_CHIEF, GobballWarChiefEntity.createGobballWarChiefAttributes());
+        FabricDefaultAttributeRegistry.register(BROWN_SNAPPER, BrownSnapperEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(BLUE_SNAPPER, BlueSnapperEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(WHITE_SNAPPER, WhiteSnapperEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(GREEN_SNAPPER, GreenSnapperEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(KLOON_SNAPPER, KloonSnapperEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(SPONGE_MOB, SpongeMobEntity.createAttributes());
     }
 
     private static <E extends Entity> EntityType<E> register(
@@ -129,6 +164,17 @@ public class DofusEntityRegistry {
                 Identifier.fromNamespaceAndPath(DofusCraft.MOD_ID, name),
                 EntityType.Builder.of(entityType, spawnGroup)
                         .sized(width, height)
+                        .build(key(name)));
+    }
+
+    private static EntityType<SnapperProjectileEntity> snapperProjectile(String name) {
+        return Registry.register(BuiltInRegistries.ENTITY_TYPE,
+                Identifier.fromNamespaceAndPath(DofusCraft.MOD_ID, name),
+                EntityType.Builder.<SnapperProjectileEntity>of(SnapperProjectileEntity::new, MobCategory.MISC)
+                        .sized(0.25f, 0.25f)
+                        .clientTrackingRange(4)
+                        .noUpdateInterval()
+                        .noSave()
                         .build(key(name)));
     }
 

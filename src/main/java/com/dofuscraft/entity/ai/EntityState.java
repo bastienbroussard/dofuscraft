@@ -21,5 +21,15 @@ public enum EntityState {
     // spitting at the target
     SPITTING,
     // calling its allies to the attack
-    RALLYING
+    RALLYING,
+    // casting a spell around it, on the players and its allies nearby
+    CASTING,
+    // gone under the ground, swimming in it
+    BURROWING,
+    // healing itself and its allies nearby
+    HEALING,
+    // soaking up water, swelling, before wringing itself out all around it
+    SOAKING,
+    // wrung out, dry and shrunk: it stands there, weaker, for a while
+    DRIED
 }

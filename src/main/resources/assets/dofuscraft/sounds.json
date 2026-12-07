@@ -302,5 +302,193 @@
       "dofuscraft:gobball_war_chief/fun_4",
       "dofuscraft:gobball_war_chief/fun_5"
     ]
+  },
+  "snapper_step": {
+    "sounds": [
+      "dofuscraft:snapper/step_1",
+      "dofuscraft:snapper/step_2",
+      "dofuscraft:snapper/step_3",
+      "dofuscraft:snapper/step_4",
+      "dofuscraft:snapper/step_5",
+      "dofuscraft:snapper/step_6"
+    ]
+  },
+  "snapper_hurt": {
+    "sounds": [
+      "dofuscraft:royal_gobball/hit/flesh_1",
+      "dofuscraft:royal_gobball/hit/flesh_2",
+      "dofuscraft:royal_gobball/hit/flesh_3"
+    ]
+  },
+  "snapper_death": {
+    "sounds": [
+      "dofuscraft:snapper/death"
+    ]
+  },
+  "brown_snapper_attack": {
+    "sounds": [
+      "dofuscraft:snapper/brown/attack"
+    ]
+  },
+  "brown_snapper_cast": {
+    "sounds": [
+      "dofuscraft:snapper/brown/cast"
+    ]
+  },
+  "blue_snapper_attack": {
+    "sounds": [
+      "dofuscraft:snapper/blue/attack"
+    ]
+  },
+  "blue_snapper_cast": {
+    "sounds": [
+      "dofuscraft:snapper/blue/cast"
+    ]
+  },
+  "white_snapper_attack": {
+    "sounds": [
+      "dofuscraft:snapper/white/attack"
+    ]
+  },
+  "white_snapper_cast": {
+    "sounds": [
+      "dofuscraft:snapper/white/cast"
+    ]
+  },
+  "green_snapper_attack": {
+    "sounds": [
+      "dofuscraft:snapper/green/attack"
+    ]
+  },
+  "green_snapper_cast": {
+    "sounds": [
+      "dofuscraft:snapper/green/cast"
+    ]
+  },
+  "kloon_snapper_attack": {
+    "sounds": [
+      "dofuscraft:snapper/kloon/attack"
+    ]
+  },
+  "kloon_snapper_cast": {
+    "sounds": [
+      "dofuscraft:snapper/kloon/cast"
+    ]
+  },
+  "blue_snapper_run": {
+    "sounds": [
+      "dofuscraft:snapper/blue/run_1",
+      "dofuscraft:snapper/blue/run_2",
+      "dofuscraft:snapper/blue/run_3"
+    ]
+  },
+  "green_snapper_attack_voice": {
+    "sounds": [
+      "dofuscraft:snapper/green/voice/attack_1",
+      "dofuscraft:snapper/green/voice/attack_2",
+      "dofuscraft:snapper/green/voice/attack_3"
+    ]
+  },
+  "green_snapper_cast_voice": {
+    "sounds": [
+      "dofuscraft:snapper/green/voice/cast_1",
+      "dofuscraft:snapper/green/voice/cast_2",
+      "dofuscraft:snapper/green/voice/cast_3"
+    ]
+  },
+  "green_snapper_hurt": {
+    "sounds": [
+      "dofuscraft:snapper/green/voice/hurt_1",
+      "dofuscraft:snapper/green/voice/hurt_2",
+      "dofuscraft:snapper/green/voice/hurt_3"
+    ]
+  },
+  "green_snapper_ambient": {
+    "sounds": [
+      "dofuscraft:snapper/green/voice/walk_1",
+      "dofuscraft:snapper/green/voice/walk_2",
+      "dofuscraft:snapper/green/voice/walk_3"
+    ]
+  },
+  "green_snapper_death": {
+    "sounds": [
+      "dofuscraft:snapper/green/voice/death_1",
+      "dofuscraft:snapper/green/voice/death_2",
+      "dofuscraft:snapper/green/voice/death_3"
+    ]
+  },
+  "kloon_snapper_walk": {
+    "sounds": [
+      "dofuscraft:snapper/kloon/walk_1",
+      "dofuscraft:snapper/kloon/walk_2",
+      "dofuscraft:snapper/kloon/walk_3"
+    ]
+  },
+  "kloon_snapper_run": {
+    "sounds": [
+      "dofuscraft:snapper/kloon/run_1",
+      "dofuscraft:snapper/kloon/run_2",
+      "dofuscraft:snapper/kloon/run_3"
+    ]
+  },
+  "kloon_snapper_ambient": {
+    "sounds": [
+      "dofuscraft:snapper/kloon/voice/walk_1",
+      "dofuscraft:snapper/kloon/voice/walk_2",
+      "dofuscraft:snapper/kloon/voice/walk_3",
+      "dofuscraft:snapper/kloon/voice/run_1",
+      "dofuscraft:snapper/kloon/voice/run_2",
+      "dofuscraft:snapper/kloon/voice/run_3"
+    ]
+  },
+  "sponge_mob_attack": {
+    "sounds": [
+      "dofuscraft:snapper/sponge_mob/attack"
+    ]
+  },
+  "sponge_mob_attack_voice": {
+    "sounds": [
+      "dofuscraft:snapper/sponge_mob/voice/attack_1",
+      "dofuscraft:snapper/sponge_mob/voice/attack_2",
+      "dofuscraft:snapper/sponge_mob/voice/attack_3",
+      "dofuscraft:snapper/sponge_mob/voice/attack_4",
+      "dofuscraft:snapper/sponge_mob/voice/attack_5"
+    ]
+  },
+  "sponge_mob_cast": {
+    "sounds": [
+      "dofuscraft:snapper/sponge_mob/cast"
+    ]
+  },
+  "sponge_mob_heal": {
+    "sounds": [
+      "dofuscraft:snapper/sponge_mob/heal"
+    ]
+  },
+  "sponge_mob_step": {
+    "sounds": [
+      "dofuscraft:snapper/sponge_mob/step_1",
+      "dofuscraft:snapper/sponge_mob/step_2",
+      "dofuscraft:snapper/sponge_mob/step_3"
+    ]
+  },
+  "sponge_mob_hurt": {
+    "sounds": [
+      "dofuscraft:snapper/sponge_mob/hurt"
+    ]
+  },
+  "sponge_mob_hurt_voice": {
+    "sounds": [
+      "dofuscraft:snapper/sponge_mob/voice/hurt_1",
+      "dofuscraft:snapper/sponge_mob/voice/hurt_2",
+      "dofuscraft:snapper/sponge_mob/voice/hurt_3",
+      "dofuscraft:snapper/sponge_mob/voice/hurt_4",
+      "dofuscraft:snapper/sponge_mob/voice/hurt_5"
+    ]
+  },
+  "sponge_mob_death": {
+    "sounds": [
+      "dofuscraft:snapper/sponge_mob/death"
+    ]
   }
 }

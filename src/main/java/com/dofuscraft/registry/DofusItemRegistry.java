@@ -145,6 +145,16 @@ public class DofusItemRegistry {
     public static final Item GOBBALL_CLOTH = register("gobball_cloth", Item::new);
     public static final Item GOBBALL_FELT = register("gobball_felt", Item::new);
     public static final Item MOLDED_GOBBLY_HORN = register("molded_gobbly_horn", Item::new);
+    // the drops of the snappers, items of Dofus 3 too (their textures made with tools/textures/pichon_drops.py)
+    public static final Item SUNTAN_LOTION = register("suntan_lotion", Item::new);
+    public static final Item PRIZE_FIN = register("prize_fin", Item::new);
+    public static final Item BEACH_TOWEL = register("beach_towel", Item::new);
+    public static final Item MARINE_CONCH = register("marine_conch", Item::new);
+    public static final Item GLACIAL_FLUID = register("glacial_fluid", Item::new);
+    // dropped by all of them
+    public static final Item SLIMY_SCALE = register("slimy_scale", Item::new);
+    // dropped by Mob l'Éponge, their boss
+    public static final Item SPONGE_MOB_SKIN = register("sponge_mob_skin", Item::new);
 
     // the gobball set of Dofus 3 (Panoplie du Bouftou, level 20), with the effects of Dofus (the pods of the belt
     // do nothing yet). Its hammer and shield have no item yet: the bonuses go up to its 6 other items (Dofus: 8, the last two
@@ -186,6 +196,13 @@ public class DofusItemRegistry {
             entries.accept(GOBBALL_CLOTH);
             entries.accept(GOBBALL_FELT);
             entries.accept(MOLDED_GOBBLY_HORN);
+            entries.accept(SUNTAN_LOTION);
+            entries.accept(PRIZE_FIN);
+            entries.accept(BEACH_TOWEL);
+            entries.accept(MARINE_CONCH);
+            entries.accept(GLACIAL_FLUID);
+            entries.accept(SLIMY_SCALE);
+            entries.accept(SPONGE_MOB_SKIN);
         });
         CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.COMBAT).register(entries -> {
             for (DofusEquipmentItem item : GOBBALL_SET.getItems()) {
