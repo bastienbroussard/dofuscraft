@@ -157,7 +157,6 @@ public class RoyalGobballEntity extends DofusMobEntity implements GeoEntity {
     public static AttributeSupplier.Builder createRoyalGobballAttributes() {
         return createDofusMobAttributes()
                 .add(Attributes.MAX_HEALTH, GRADES.getFirst().health())
-                .add(Attributes.KNOCKBACK_RESISTANCE, 1)
                 .add(Characteristic.MOVEMENT_POINTS.getAttribute(), MOVEMENT_POINTS);
     }
 

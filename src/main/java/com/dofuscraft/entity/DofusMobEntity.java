@@ -1,6 +1,7 @@
 package com.dofuscraft.entity;
 
 import com.dofuscraft.Characteristic;
+import com.dofuscraft.DofusCraft;
 import com.dofuscraft.HealthRegeneration;
 import com.dofuscraft.PlayerLevel;
 import com.dofuscraft.entity.ai.DofusEntityBrain;
@@ -16,6 +17,7 @@ import com.dofuscraft.registry.DofusTrackedDataHandlerRegistry;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
@@ -23,6 +25,8 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
@@ -51,6 +55,9 @@ public abstract class DofusMobEntity extends PathfinderMob {
     // the level of its grade, for the clients: 0 without one
     public static final EntityDataAccessor<Integer> LEVEL;
     private static final String GRADE = "grade";
+    // nothing pushes it back while it charges, see updateSteadiness
+    private static final AttributeModifier CHARGING_STEADINESS = new AttributeModifier(
+            Identifier.fromNamespaceAndPath(DofusCraft.MOD_ID, "charging"), 1, AttributeModifier.Operation.ADD_VALUE);
 
     protected final DofusEntityBrain brain = new DofusEntityBrain(this);
     private final List<EntityEvent> events = new ArrayList<>();
@@ -147,6 +154,8 @@ public abstract class DofusMobEntity extends PathfinderMob {
             }
             this.updateSpeed();
             this.brain.tick();
+            // after the brain, which may have just started or ended a charge
+            this.updateSteadiness();
             // its wounds heal out of a fight, like the ones of the players
             if (this.fight == null && this.isAlive() && this.tickCount % HealthRegeneration.INTERVAL_TICKS == 0) {
                 HealthRegeneration.heal(this);
@@ -186,6 +195,27 @@ public abstract class DofusMobEntity extends PathfinderMob {
 
     public void setDelayedEvent(int ticks, Runnable callback) {
         this.events.add(new EntityEvent(ticks, callback));
+    }
+
+    /**
+     * Nothing pushes it back while it charges (the gobball war chief, the royal gobball): its knockback resistance is
+     * full then, back to its own after. Out of its charge, the pushes of the spells, like the Flèche de Recul, move it.
+     */
+    private void updateSteadiness() {
+        // without creating its attribute for nothing: a mob saves the ones created
+        boolean charging = this.entityData.get(STATE) == EntityState.CHARGING;
+        if (charging == this.getAttributes().hasModifier(Attributes.KNOCKBACK_RESISTANCE, CHARGING_STEADINESS.id())) {
+            return;
+        }
+        AttributeInstance resistance = this.getAttribute(Attributes.KNOCKBACK_RESISTANCE);
+        if (resistance == null) {
+            return;
+        }
+        if (charging) {
+            resistance.addTransientModifier(CHARGING_STEADINESS);
+        } else {
+            resistance.removeModifier(CHARGING_STEADINESS.id());
+        }
     }
 
     /**

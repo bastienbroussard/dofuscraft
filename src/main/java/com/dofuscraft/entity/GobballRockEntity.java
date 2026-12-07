@@ -130,8 +130,10 @@ public class GobballRockEntity extends ThrowableProjectile {
             Vec3 away = new Vec3(victim.getX() - at.x, 0, victim.getZ() - at.z);
             away = away.lengthSqr() > 1e-4 ? away.normalize() : this.getDeltaMovement().multiply(1, 0, 1).normalize();
             double strength = 1 - Mth.clamp(victim.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE), 0, 1);
-            victim.setDeltaMovement(away.x * KNOCKBACK * strength, KNOCKBACK_UP * strength, away.z * KNOCKBACK * strength);
-            victim.needsSync = true;
+            if (strength > 0) {
+                victim.setDeltaMovement(away.x * KNOCKBACK * strength, KNOCKBACK_UP * strength, away.z * KNOCKBACK * strength);
+                victim.needsSync = true;
+            }
         }
 
         BlockState block = this.getBlockState();

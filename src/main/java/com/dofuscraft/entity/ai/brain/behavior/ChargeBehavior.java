@@ -221,9 +221,11 @@ public class ChargeBehavior extends Behavior {
         Vec3 away = new Vec3(victim.getX() - entity.getX(), 0, victim.getZ() - entity.getZ());
         Vec3 push = away.lengthSqr() > 1e-4 ? this.direction.add(away.normalize().scale(0.5)).normalize() : this.direction;
         double strength = 1 - Mth.clamp(victim.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE), 0, 1);
-        victim.setDeltaMovement(push.x * this.knockback * strength, Math.max(victim.getDeltaMovement().y, this.knockbackUp * strength), push.z * this.knockback * strength);
-        // sends the new speed to the client, which moves players
-        victim.needsSync = true;
+        if (strength > 0) {
+            victim.setDeltaMovement(push.x * this.knockback * strength, Math.max(victim.getDeltaMovement().y, this.knockbackUp * strength), push.z * this.knockback * strength);
+            // sends the new speed to the client, which moves players
+            victim.needsSync = true;
+        }
 
         if (this.onHitCallback != null) {
             this.onHitCallback.accept(entity, victim);

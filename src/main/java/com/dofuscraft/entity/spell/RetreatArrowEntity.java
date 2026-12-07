@@ -66,9 +66,12 @@ public class RetreatArrowEntity extends SpellArrowEntity {
         // pushed back the way the arrow flew, replacing the small knockback of the damage
         Vec3 push = new Vec3(direction.x, 0, direction.z);
         push = push.lengthSqr() > 1e-4 ? push.normalize() : Vec3.ZERO;
+        // nothing for what resists it all, like a mob charging: its own speed goes on
         double strength = 1 - Mth.clamp(victim.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE), 0, 1);
-        victim.setDeltaMovement(push.x * PUSH * strength, Math.max(victim.getDeltaMovement().y, PUSH_UP * strength), push.z * PUSH * strength);
-        victim.needsSync = true;
+        if (strength > 0) {
+            victim.setDeltaMovement(push.x * PUSH * strength, Math.max(victim.getDeltaMovement().y, PUSH_UP * strength), push.z * PUSH * strength);
+            victim.needsSync = true;
+        }
         // wind streaming off it while it slides back
         SnowstormParticleEffect.spawn(world, "retreat_arrow_push", victim.position(), victim, push.lengthSqr() > 0 ? push : direction);
     }

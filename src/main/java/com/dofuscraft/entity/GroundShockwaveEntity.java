@@ -132,8 +132,10 @@ public class GroundShockwaveEntity extends Entity {
         SpellDamage.cast(this.owner, victim, this.spell, source);
         Vec3 away = distance > 1e-3 ? new Vec3(victim.getX() - this.getX(), 0, victim.getZ() - this.getZ()).normalize() : Vec3.ZERO;
         double strength = 1 - Mth.clamp(victim.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE), 0, 1);
-        victim.setDeltaMovement(away.x * this.knockback * strength, this.knockbackUp * strength, away.z * this.knockback * strength);
-        victim.needsSync = true;
+        if (strength > 0) {
+            victim.setDeltaMovement(away.x * this.knockback * strength, this.knockbackUp * strength, away.z * this.knockback * strength);
+            victim.needsSync = true;
+        }
     }
 
     /** Client side: clods of the ground thrown up along the front. */

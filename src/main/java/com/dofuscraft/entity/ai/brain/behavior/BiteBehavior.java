@@ -135,7 +135,9 @@ public class BiteBehavior extends Behavior {
         Vec3 away = new Vec3(target.getX() - entity.getX(), 0, target.getZ() - entity.getZ());
         away = away.lengthSqr() > 1e-4 ? away.normalize() : Vec3.directionFromRotation(0, entity.getYRot());
         double strength = (1 - Mth.clamp(target.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE), 0, 1)) * this.knockback;
-        target.setDeltaMovement(away.x * strength, Math.max(target.getDeltaMovement().y, 0.2 * strength), away.z * strength);
-        target.needsSync = true;
+        if (strength > 0) {
+            target.setDeltaMovement(away.x * strength, Math.max(target.getDeltaMovement().y, 0.2 * strength), away.z * strength);
+            target.needsSync = true;
+        }
     }
 }

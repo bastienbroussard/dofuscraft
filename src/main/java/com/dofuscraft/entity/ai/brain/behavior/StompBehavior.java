@@ -89,8 +89,10 @@ public class StompBehavior extends Behavior {
             SpellDamage.cast(entity, victim, this.spell, entity.damageSources().mobAttack(entity));
             away = away.lengthSqr() > 1e-4 ? away.normalize() : Vec3.directionFromRotation(0, entity.getYRot());
             double strength = 1 - Mth.clamp(victim.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE), 0, 1);
-            victim.setDeltaMovement(away.x * this.knockback * strength, this.knockbackUp * strength, away.z * this.knockback * strength);
-            victim.needsSync = true;
+            if (strength > 0) {
+                victim.setDeltaMovement(away.x * this.knockback * strength, this.knockbackUp * strength, away.z * this.knockback * strength);
+                victim.needsSync = true;
+            }
         }
 
         if (entity.level() instanceof ServerLevel world) {
