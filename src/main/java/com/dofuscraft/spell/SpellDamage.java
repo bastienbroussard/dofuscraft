@@ -48,13 +48,26 @@ public final class SpellDamage {
      * a single hit (a second hit in the same tick would be lost to the invulnerability of the target after the first).
      */
     public static Hit cast(@Nullable LivingEntity caster, LivingEntity target, List<Spell> lines, DamageSource source) {
+        return cast(caster, target, lines, rollCritical(caster, lines.getFirst(), target.getRandom()), 1, source);
+    }
+
+    /**
+     * The same for a spell cast in a zone: critical or not for all its targets (rolled once, see rollCritical), its
+     * damage this share of it (like in Dofus, less away from the middle of its zone).
+     */
+    public static Hit cast(@Nullable LivingEntity caster, LivingEntity target, List<Spell> lines, boolean critical, float share,
+                           DamageSource source) {
         RandomSource random = target.getRandom();
-        boolean critical = random.nextInt(100) < criticalChance(caster, lines.getFirst().ranks().getFirst());
         int damage = 0;
         for (Spell spell : lines) {
             damage += line(caster, target, spell.element(), spell.ranks().getFirst(), critical, random);
         }
-        return hurt(target, source, critical, damage);
+        return hurt(target, source, critical, Mth.floor(damage * share));
+    }
+
+    /** Whether a cast of a spell (by its first rank) is a critical hit, with the Critical characteristic of the caster. */
+    public static boolean rollCritical(@Nullable LivingEntity caster, Spell spell, RandomSource random) {
+        return random.nextInt(100) < criticalChance(caster, spell.ranks().getFirst());
     }
 
     /** The damage of a line of a spell to its target, rolled, after its resistances. */

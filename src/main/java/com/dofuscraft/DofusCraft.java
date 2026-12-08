@@ -45,6 +45,8 @@ public class DofusCraft implements ModInitializer {
 		// also on a dedicated server, where nothing else loads the item registry
 		DofusItemRegistry.registerAll();
 		DofusEquipment.register();
+		// the weapon worn, held in the hand in place of the item of the hotbar
+		WeaponHolding.register();
 		DofusBlockRegistry.registerAll();
 		DofusWoodRegistry.registerAll();
 		// the workshops of the jobs: their menus and their recipes

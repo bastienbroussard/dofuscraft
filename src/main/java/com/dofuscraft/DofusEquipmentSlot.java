@@ -16,6 +16,9 @@ public class DofusEquipmentSlot extends Slot {
     public static final Identifier EMPTY_RING_SLOT_TEXTURE = Identifier.fromNamespaceAndPath(DofusCraft.MOD_ID, "container/slot/ring");
     public static final Identifier EMPTY_BELT_SLOT_TEXTURE = Identifier.fromNamespaceAndPath(DofusCraft.MOD_ID, "container/slot/belt");
     public static final Identifier EMPTY_BOOTS_SLOT_TEXTURE = Identifier.fromNamespaceAndPath(DofusCraft.MOD_ID, "container/slot/boots");
+    public static final Identifier EMPTY_WEAPON_SLOT_TEXTURE = Identifier.fromNamespaceAndPath(DofusCraft.MOD_ID, "container/slot/weapon");
+    public static final Identifier EMPTY_SHIELD_SLOT_TEXTURE = Identifier.fromNamespaceAndPath(DofusCraft.MOD_ID, "container/slot/shield");
+    public static final Identifier EMPTY_DOFUS_SLOT_TEXTURE = Identifier.fromNamespaceAndPath(DofusCraft.MOD_ID, "container/slot/dofus");
 
     private final Player owner;
 
@@ -67,6 +70,21 @@ public class DofusEquipmentSlot extends Slot {
                 int otherRing = this.getContainerSlot() == DofusEquipment.SECOND_RING ? DofusEquipmentType.RING.getId() : DofusEquipment.SECOND_RING;
                 return DofusEquipment.get(this.owner, otherRing).getItem() != item;
             }
+            // nor the same Dofus twice
+            if (this.slotType == DofusEquipmentType.DOFUS) {
+                for (int slot = DofusEquipment.FIRST_DOFUS; slot < DofusEquipment.FIRST_DOFUS + DofusEquipment.DOFUS_SLOTS; slot++) {
+                    if (slot != this.getContainerSlot() && DofusEquipment.get(this.owner, slot).getItem() == item) {
+                        return false;
+                    }
+                }
+            }
+            // like in Dofus, no shield with a weapon held in both hands
+            if (this.slotType == DofusEquipmentType.WEAPON && dofusEquipmentItem.isTwoHanded()) {
+                return DofusEquipment.get(this.owner, DofusEquipment.SHIELD).isEmpty();
+            }
+            if (this.slotType == DofusEquipmentType.SHIELD) {
+                return !(DofusEquipment.get(this.owner, DofusEquipment.WEAPON).getItem() instanceof DofusEquipmentItem weapon && weapon.isTwoHanded());
+            }
             return true;
         }
         else {
@@ -84,6 +102,9 @@ public class DofusEquipmentSlot extends Slot {
             case RING -> textureIdentifier = EMPTY_RING_SLOT_TEXTURE;
             case BELT -> textureIdentifier = EMPTY_BELT_SLOT_TEXTURE;
             case BOOTS -> textureIdentifier = EMPTY_BOOTS_SLOT_TEXTURE;
+            case WEAPON -> textureIdentifier = EMPTY_WEAPON_SLOT_TEXTURE;
+            case SHIELD -> textureIdentifier = EMPTY_SHIELD_SLOT_TEXTURE;
+            case DOFUS -> textureIdentifier = EMPTY_DOFUS_SLOT_TEXTURE;
         }
         return textureIdentifier;
     }

@@ -1,5 +1,6 @@
 package com.dofuscraft.mixin.client;
 
+import com.dofuscraft.HammerItem;
 import com.dofuscraft.SwordSpellItem;
 import com.dofuscraft.fight.MovementPoints;
 import com.dofuscraft.registry.DofusEffectRegistry;
@@ -19,7 +20,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * the bar shows while the sprint key is held, and the sprint stops with no point left, running or swimming. Casting a
  * spell slows the player down until it strikes (DofusEffectRegistry#CASTING), like drawing a bow: his moves, not his
  * speed, so that the view doesn't narrow. The sword of the Iop doesn't dip in first person as he casts a spell with it,
- * like items as they are used: he casts it with a gesture instead (see SpellGestures).
+ * like items as they are used: he casts it with a gesture instead (see SpellGestures); nor a hammer as it is raised.
  */
 @Mixin(LocalPlayer.class)
 public abstract class LocalPlayerMixin {
@@ -55,7 +56,8 @@ public abstract class LocalPlayerMixin {
 
     @Inject(method = "itemUsed", at = @At("HEAD"), cancellable = true)
     private void dofuscraft$noDipCasting(InteractionHand hand, CallbackInfo callback) {
-        if (((LocalPlayer) (Object) this).getItemInHand(hand).getItem() instanceof SwordSpellItem) {
+        Object item = ((LocalPlayer) (Object) this).getItemInHand(hand).getItem();
+        if (item instanceof SwordSpellItem || item instanceof HammerItem) {
             callback.cancel();
         }
     }

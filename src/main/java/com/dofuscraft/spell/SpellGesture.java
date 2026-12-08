@@ -10,5 +10,10 @@ public enum SpellGesture {
     /** Concentration: the Iop raises his sword in the air, and strikes forward with it as the fists close on his target. */
     RAISE_SWORD,
     /** Bond: the Iop leaps, his sword raised in the air, and strikes forward with it as he lands. */
-    LEAP
+    LEAP,
+    /**
+     * A hammer (HammerItem): raised in the air as long as the player holds the use key, slammed on the ground in front
+     * of him as he lets it go. Told to the players around as he slams it: they see him raise it as he uses it.
+     */
+    RAISE_HAMMER
 }

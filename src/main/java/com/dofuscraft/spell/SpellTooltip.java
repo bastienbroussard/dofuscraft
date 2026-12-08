@@ -66,6 +66,33 @@ public final class SpellTooltip {
                 .withStyle(ChatFormatting.GRAY));
     }
 
+    /**
+     * The lines of a weapon of Dofus, all struck at once: its cost, the damage of each line, then the damage of each on a
+     * critical hit, as struck by the player reading it.
+     */
+    public static void appendWeapon(List<Spell> lines, Consumer<Component> tooltip) {
+        Spell first = lines.getFirst();
+        tooltip.accept(ActionPoints.costTooltip(first.ranks().getFirst().actionPoints()));
+        Player player = viewer.get();
+        for (Spell spell : lines) {
+            Spell.Rank rank = spell.ranks().getFirst();
+            Element element = spell.element();
+            tooltip.accept(Component.translatable("dofuscraft.spell.damage", damage(player, element, rank.minDamage(), false),
+                    damage(player, element, rank.maxDamage(), false), Component.translatable(element.getTranslationKey()))
+                    .withStyle(element.getColor()));
+        }
+        Spell.Rank firstRank = first.ranks().getFirst();
+        int criticalChance = player != null ? SpellDamage.criticalChance(player, firstRank) : firstRank.criticalChance();
+        for (Spell spell : lines) {
+            Spell.Rank rank = spell.ranks().getFirst();
+            Element element = spell.element();
+            tooltip.accept(Component.translatable("dofuscraft.spell.critical", criticalChance,
+                            damage(player, element, rank.minCriticalDamage(), true), damage(player, element, rank.maxCriticalDamage(), true),
+                            Component.translatable(element.getTranslationKey()))
+                    .withStyle(ChatFormatting.GRAY));
+        }
+    }
+
     private static int damage(@Nullable Player player, Element element, int base, boolean critical) {
         return player != null ? SpellDamage.damage(player, element, base, critical) : base;
     }

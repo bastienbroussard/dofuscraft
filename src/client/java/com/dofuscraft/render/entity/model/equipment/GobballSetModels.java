@@ -137,6 +137,44 @@ public final class GobballSetModels {
         return LayerDefinition.create(mesh, 64, 32);
     }
 
+    /** The shield: a round cushion of wool on the forearm, two horns curling out of its top. */
+    public static LayerDefinition shield() {
+        MeshDefinition mesh = emptyMesh();
+        PartDefinition root = mesh.getRoot();
+        root.addOrReplaceChild(PartNames.LEFT_ARM, CubeListBuilder.create()
+                        .texOffs(0, 0).addBox(3F, 1F, -3.5F, 2F, 8F, 7F) // wool
+                        .texOffs(6, 15).addBox(3F, 0F, -2.5F, 2F, 1F, 5F) // wool_top
+                        .texOffs(0, 22).addBox(3F, 9F, -2.5F, 2F, 1F, 5F) // wool_bottom
+                        .texOffs(26, 0).addBox(3F, 2F, -4.5F, 2F, 6F, 1F) // wool_front
+                        .texOffs(0, 15).addBox(3F, 2F, 3.5F, 2F, 6F, 1F) // wool_back
+                        .texOffs(18, 0).addBox(5F, 3F, -1.5F, 1F, 4F, 3F) // bump
+                        .texOffs(14, 22).addBox(3.5F, -1F, -4.5F, 1F, 2F, 1F) // horn_front
+                        .texOffs(22, 22).addBox(3.5F, -2F, -5.5F, 1F, 1F, 1F) // horn_front_tip
+                        .texOffs(18, 22).addBox(3.5F, -1F, 3.5F, 1F, 2F, 1F) // horn_back
+                        .texOffs(26, 22).addBox(3.5F, -2F, 4.5F, 1F, 1F, 1F), // horn_back_tip
+                PartPose.offset(5F, 2F, 0F));
+        return LayerDefinition.create(mesh, 32, 32);
+    }
+
+    /** The shield slim: a round cushion of wool on the forearm, two horns curling out of its top, for slim arms. */
+    public static LayerDefinition shieldSlim() {
+        MeshDefinition mesh = emptyMesh();
+        PartDefinition root = mesh.getRoot();
+        root.addOrReplaceChild(PartNames.LEFT_ARM, CubeListBuilder.create()
+                        .texOffs(0, 0).addBox(2F, 1F, -3.5F, 2F, 8F, 7F) // wool
+                        .texOffs(6, 15).addBox(2F, 0F, -2.5F, 2F, 1F, 5F) // wool_top
+                        .texOffs(0, 22).addBox(2F, 9F, -2.5F, 2F, 1F, 5F) // wool_bottom
+                        .texOffs(26, 0).addBox(2F, 2F, -4.5F, 2F, 6F, 1F) // wool_front
+                        .texOffs(0, 15).addBox(2F, 2F, 3.5F, 2F, 6F, 1F) // wool_back
+                        .texOffs(18, 0).addBox(4F, 3F, -1.5F, 1F, 4F, 3F) // bump
+                        .texOffs(14, 22).addBox(2.5F, -1F, -4.5F, 1F, 2F, 1F) // horn_front
+                        .texOffs(22, 22).addBox(2.5F, -2F, -5.5F, 1F, 1F, 1F) // horn_front_tip
+                        .texOffs(18, 22).addBox(2.5F, -1F, 3.5F, 1F, 2F, 1F) // horn_back
+                        .texOffs(26, 22).addBox(2.5F, -2F, 4.5F, 1F, 1F, 1F), // horn_back_tip
+                PartPose.offset(5F, 2F, 0F));
+        return LayerDefinition.create(mesh, 32, 32);
+    }
+
     /** The parts of the humanoid model, all empty. */
     private static MeshDefinition emptyMesh() {
         MeshDefinition mesh = new MeshDefinition();

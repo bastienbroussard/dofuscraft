@@ -1,6 +1,6 @@
 """
 The worn models of the Gobball set (Panoplie du Bouftou): the hat, the cape, the amulet, the ring (and its variant for
-slim arms), the belt and the boots, which DofusEquipmentRenderer draws over the parts of the same names of the player
+slim arms), the belt, the boots and the shield (and its variant for slim arms), which DofusEquipmentRenderer draws over the parts of the same names of the player
 or the armor stand. Colors of their icons (tools/textures/gobball_set.py): cream wool, steel-blue horns and leather.
 
 The cubes are written like in Java, as ModelPart.addBox takes them (in their part, y down, the front at -z), so that
@@ -267,7 +267,26 @@ def boots():
     return p
 
 
-PIECES = (hat, cape, amulet, ring, lambda: ring(slim=True), belt_piece, boots)
+def shield(slim=False):
+    # on the outer side of the left forearm (x 3 out of the arm, 2 for the slim one), a rounded cushion of wool, a bump in
+    # its middle; at its top corners, a horn curling up and out to the front and to the back, like on its icon
+    name = "shield_slim" if slim else "shield"
+    p = Piece(name, "shieldSlim" if slim else "shield",
+              "a round cushion of wool on the forearm, two horns curling out of its top" + (", for slim arms" if slim else ""), 32)
+    x = 2 if slim else 3
+    p.box("left_arm", x, 1, -3.5, 2, 8, 7, fleece, "wool")
+    p.box("left_arm", x, 0, -2.5, 2, 1, 5, fleece, "wool_top")
+    p.box("left_arm", x, 9, -2.5, 2, 1, 5, fleece, "wool_bottom")
+    p.box("left_arm", x, 2, -4.5, 2, 6, 1, fleece, "wool_front")
+    p.box("left_arm", x, 2, 3.5, 2, 6, 1, fleece, "wool_back")
+    p.box("left_arm", x + 2, 3, -1.5, 1, 4, 3, fleece, "bump")
+    for side, z, out in (("front", -4.5, -1), ("back", 3.5, 1)):
+        p.box("left_arm", x + 0.5, -1, z, 1, 2, 1, horn(), f"horn_{side}")
+        p.box("left_arm", x + 0.5, -2, z + out, 1, 1, 1, horn(tip=True), f"horn_{side}_tip")
+    return p
+
+
+PIECES = (hat, cape, amulet, ring, lambda: ring(slim=True), belt_piece, boots, shield, lambda: shield(slim=True))
 
 # how DofusEquipmentRenderer moves each piece: translation (in blocks, Minecraft space), scale, and rotation (Blockbench
 # space, degrees, the order of the kit: x first)
@@ -279,6 +298,8 @@ WORN = {
     "ring_slim": ((0, 0, 0), 1.2, None),
     "belt": ((0, 0, 0), 1.2, None),
     "boots": ((0, -0.15, 0.02), 1.1, None),
+    "shield": ((0, 0, 0), 1, None),
+    "shield_slim": ((0, 0, 0), 1, None),
 }
 
 
@@ -419,9 +440,9 @@ def worn(model, bone, p, v_offset):
 def preview(pieces, out):
     width = max(p.model.texture_size[0] for p in pieces)
     images, labels = [], []
-    sets = [[p] for p in pieces] + [[p for p in pieces if p.name != "ring_slim"]]
+    sets = [[p] for p in pieces] + [[p for p in pieces if not p.name.endswith("_slim")]]
     for group in sets:
-        slim = any(p.name == "ring_slim" for p in group)
+        slim = any(p.name.endswith("_slim") for p in group)
         model = kit.Model("preview")
         bone = mannequin(model, slim)
         # one texture: a row for the mannequin, then each piece's texture

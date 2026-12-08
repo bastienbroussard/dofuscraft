@@ -176,9 +176,8 @@ public class DofusItemRegistry {
     public static final Item WILD_GRASS = register("wild_grass", Item::new);
     public static final Item MAGIC_FAMISHED_SUNFLOWER_PETAL = register("magic_famished_sunflower_petal", Item::new);
 
-    // the gobball set of Dofus 3 (Panoplie du Bouftou, level 20), with the effects of Dofus (the pods of the belt
-    // do nothing yet). Its hammer and shield have no item yet: the bonuses go up to its 6 other items (Dofus: 8, the last two
-    // bonuses give 1 action point, then 5 damage and 50 of each characteristic)
+    // the gobball set of Dofus 3 (Panoplie du Bouftou, level 20, item set 1), its 8 items with the effects of Dofus (the
+    // pods of the belt do nothing yet)
     public static final ItemSet GOBBALL_SET = new ItemSet("gobball", List.of(
             List.of(effect(STRENGTH, 5), effect(INTELLIGENCE, 5), effect(VITALITY, 5)),
             List.of(effect(STRENGTH, 10), effect(INTELLIGENCE, 10), effect(VITALITY, 10)),
@@ -187,8 +186,13 @@ public class DofusItemRegistry {
             List.of(effect(STRENGTH, 20), effect(INTELLIGENCE, 20), effect(VITALITY, 20),
                     effect(NEUTRAL_DAMAGE, 2), effect(EARTH_DAMAGE, 2), effect(FIRE_DAMAGE, 2)),
             List.of(effect(STRENGTH, 30), effect(INTELLIGENCE, 30), effect(VITALITY, 30),
-                    effect(NEUTRAL_DAMAGE, 3), effect(EARTH_DAMAGE, 3), effect(FIRE_DAMAGE, 3))));
-    // Coiffe du Bouftou, Cape Bouffante, Amulette du Bouftou, Anneau de Bouze le Clerc, Ceinture du Bouftou, Boufbottes
+                    effect(NEUTRAL_DAMAGE, 3), effect(EARTH_DAMAGE, 3), effect(FIRE_DAMAGE, 3)),
+            List.of(effect(STRENGTH, 30), effect(INTELLIGENCE, 30), effect(VITALITY, 30),
+                    effect(NEUTRAL_DAMAGE, 3), effect(EARTH_DAMAGE, 3), effect(FIRE_DAMAGE, 3), effect(ACTION_POINTS, 1)),
+            List.of(effect(STRENGTH, 50), effect(INTELLIGENCE, 50), effect(VITALITY, 50),
+                    effect(NEUTRAL_DAMAGE, 5), effect(EARTH_DAMAGE, 5), effect(FIRE_DAMAGE, 5), effect(ACTION_POINTS, 1))));
+    // Coiffe du Bouftou, Cape Bouffante, Amulette du Bouftou, Anneau de Bouze le Clerc, Ceinture du Bouftou, Boufbottes,
+    // Marteau du Bouftou (item 2416, held in one hand: the shield goes with it) and Bouclier du Bouftou (18666)
     public static final DofusEquipmentItem GOBBALL_HAT = equipment("gobball_hat", GOBBALL_SET,
             piece(HAT, 20, effect(STRENGTH, 16, 20), effect(INTELLIGENCE, 16, 20)));
     public static final DofusEquipmentItem GOBBALL_CAPE = equipment("gobball_cape", GOBBALL_SET,
@@ -201,6 +205,11 @@ public class DofusItemRegistry {
             piece(BELT, 20, effect(PODS, 401, 500), effect(INTELLIGENCE, 11, 15), effect(STRENGTH, 11, 15)));
     public static final DofusEquipmentItem GOBBALL_BOOTS = equipment("gobball_boots", GOBBALL_SET,
             piece(BOOTS, 20, effect(POWER, 11, 15), effect(VITALITY, 16, 20)));
+    public static final DofusEquipmentItem GOBBALL_HAMMER = register("gobball_hammer", settings -> new HammerItem(settings, 20,
+            List.of(effect(VITALITY, 16, 20), effect(SUMMON, 1)), List.of(Spell.GOBBALL_HAMMER, Spell.GOBBALL_HAMMER_EARTH)))
+            .inSet(GOBBALL_SET);
+    public static final DofusEquipmentItem GOBBALL_SHIELD = equipment("gobball_shield", GOBBALL_SET,
+            piece(SHIELD, 20, effect(POWER, 6, 10), effect(VITALITY, 16, 20)));
 
     /** Registers the items, which happens when this class loads: called by the common initializer. */
     public static void registerAll() {
@@ -276,6 +285,7 @@ public class DofusItemRegistry {
                 case RING -> "ring";
                 case BELT -> "belt";
                 case BOOTS -> "sandals";
+                default -> throw new IllegalArgumentException("no piwi " + piece.type().getName());
             };
             items.put(piece.type(), register(name, settings -> new DofusEquipmentItem(settings, piece.type(), piece.level(),
                     piece.effects(), SoundEvents.ARMOR_EQUIP_LEATHER).inSet(set)));

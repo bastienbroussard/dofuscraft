@@ -34,6 +34,7 @@ public class DofusEquipmentItem extends Item {
     private final SoundEvent equipSound;
     @Nullable
     private ItemSet itemSet;
+    private boolean twoHanded;
 
     /** The level a player needs to wear it. */
     public int getLevel() {
@@ -60,6 +61,16 @@ public class DofusEquipmentItem extends Item {
         return this.itemSet;
     }
 
+    /** A weapon held in both hands, when registered: like in Dofus, no shield with it. */
+    public DofusEquipmentItem twoHanded() {
+        this.twoHanded = true;
+        return this;
+    }
+
+    public boolean isTwoHanded() {
+        return this.twoHanded;
+    }
+
     /**
      * Like in Dofus, under its name, smaller (see SmallTooltip): its level, its effects (rolled, or what they can be),
      * and its set with how many of its items the player wears and, from two, the bonus they give.
@@ -71,6 +82,7 @@ public class DofusEquipmentItem extends Item {
         Player viewer = SpellTooltip.viewer.get();
         boolean tooHigh = viewer != null && PlayerLevel.getLevel(viewer) < this.level;
         lines.add(Component.translatable("dofuscraft.item.level", this.level).withStyle(tooHigh ? ChatFormatting.RED : ChatFormatting.GRAY));
+        this.appendWeaponTooltip(lines);
         CompoundTag rolled = getRolledEffects(stack);
         for (EquipmentEffect effect : this.effects) {
             Characteristic characteristic = effect.getEffect();
@@ -93,6 +105,10 @@ public class DofusEquipmentItem extends Item {
             }
         }
         return Optional.of(new SmallTooltip(lines));
+    }
+
+    /** What a weapon does when struck with, under its level: nothing for the other items. */
+    protected void appendWeaponTooltip(List<Component> lines) {
     }
 
     private static Component effectLine(Characteristic characteristic, String value) {

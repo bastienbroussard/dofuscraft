@@ -1,6 +1,7 @@
 package com.dofuscraft.render.player;
 
 import com.dofuscraft.DofusCraft;
+import com.dofuscraft.HammerItem;
 import com.dofuscraft.SwordSpellItem;
 import com.dofuscraft.entity.spell.ConcentrationFistsEntity;
 import com.dofuscraft.network.SpellGesturePayload;
@@ -39,7 +40,9 @@ import java.util.WeakHashMap;
  * casts them (IopSpells#gesturedByClient), by the others as the server tells (SpellGesturePayload). The players making
  * one have it in their render state (PLAYING), for their model to be posed (PlayerModelMixin) and their sword drawn
  * (ItemInHandLayerMixin); the player of this client sees it in first person too (HeldItemRendererMixin). The Iop plants
- * his sword (SwordPlanting), or raises it (SwordRaising).
+ * his sword (SwordPlanting), or raises it (SwordRaising). A player raises his hammer as long as he uses it, any player
+ * seen using one (see HammerItem), and slams it as it strikes: as he lets it go on this client, as the server tells for
+ * the others; lowered back if he let go too soon.
  */
 @Environment(EnvType.CLIENT)
 public final class SpellGestures {
@@ -58,6 +61,8 @@ public final class SpellGestures {
     // Bond: the Iop striking as he lands, on the ground a few ticks after he leapt (like IopSpells), or given up
     private static final int LEAP_MIN_TICKS = 3;
     private static final int LEAP_MAX_TICKS = 60;
+    // a hammer slammed by a player not seen raising it: raised this long before
+    private static final int HAMMER_SEEN_RAISED_TICKS = 20;
 
     // the players making a gesture
     private static final Map<Player, Started> STARTED = new WeakHashMap<>();
@@ -66,18 +71,20 @@ public final class SpellGestures {
     }
 
     /**
-     * A player making a gesture: which, how long since he started, and since he struck with his raised sword (negative
-     * before, and for the gestures without a strike), in seconds.
+     * A player making a gesture: which, how long since he started, since he struck with his raised weapon (negative
+     * before, and for the gestures without a strike), and since he lowered it without striking (negative but then), in
+     * seconds.
      */
-    public record Playing(SpellGesture gesture, float time, float strike) {
+    public record Playing(SpellGesture gesture, float time, float strike, float lowered) {
     }
 
-    // started at that tick count of the player, striking at that one with the raised sword: -1 until the Iop lands for
-    // Bond, and for the gestures without a strike
+    // started at that tick count of the player, striking at that one with the raised weapon: -1 until the Iop lands for
+    // Bond, until the hammer is slammed, and for the gestures without a strike; the hammer lowered at that one, or -1
     private static final class Started {
         private final SpellGesture gesture;
         private final int start;
         private int strike;
+        private int lowered = -1;
 
         private Started(SpellGesture gesture, int start, int strike) {
             this.gesture = gesture;
@@ -88,9 +95,14 @@ public final class SpellGestures {
 
     public static void register() {
         IopSpells.gesturedByClient = SpellGestures::start;
+        HammerItem.slammedByClient = HammerItem.slammedByClient.andThen(SpellGestures::slam);
         ClientPlayNetworking.registerGlobalReceiver(SpellGesturePayload.TYPE, (payload, context) -> {
             if (context.client().level != null && context.client().level.getEntity(payload.entityId()) instanceof Player player) {
-                start(player, payload.gesture());
+                if (payload.gesture() == SpellGesture.RAISE_HAMMER) {
+                    slam(player);
+                } else {
+                    start(player, payload.gesture());
+                }
             }
         });
         ClientTickEvents.END_CLIENT_TICK.register(SpellGestures::tick);
@@ -100,13 +112,44 @@ public final class SpellGestures {
     private static void start(Player player, SpellGesture gesture) {
         int start = player.tickCount + (player == Minecraft.getInstance().player ? 1 : 0);
         // Concentration: the sword struck down as the fists close
-        int strike = gesture == SpellGesture.RAISE_SWORD ? start + ConcentrationFistsEntity.HIT_TICKS - SwordRaising.STRIKE_TICKS : -1;
+        int strike = gesture == SpellGesture.RAISE_SWORD ? start + ConcentrationFistsEntity.HIT_TICKS - SwordRaising.SWORD.strikeTicks() : -1;
         STARTED.put(player, new Started(gesture, start, strike));
+    }
+
+    // a hammer slammed, raised since the player started using it: told once, by the client of its player or by the server
+    private static void slam(Player player) {
+        int now = player.tickCount + (player == Minecraft.getInstance().player ? 1 : 0);
+        Started started = STARTED.get(player);
+        if (started == null || started.gesture != SpellGesture.RAISE_HAMMER) {
+            // not seen raising it (out of sight until then): raised all the way
+            STARTED.put(player, new Started(SpellGesture.RAISE_HAMMER, now - HAMMER_SEEN_RAISED_TICKS, now));
+        } else if (started.strike < 0) {
+            started.strike = now;
+            started.lowered = -1;
+        }
+    }
+
+    // the players raising a hammer, as long as they use it: lowered as they stop, but if they slam it (see slam)
+    private static void raiseHammers(Minecraft client) {
+        if (client.level == null) {
+            return;
+        }
+        for (Player player : client.level.players()) {
+            Started started = STARTED.get(player);
+            boolean raising = player.isUsingItem() && player.getUseItem().getItem() instanceof HammerItem;
+            boolean raised = started != null && started.gesture == SpellGesture.RAISE_HAMMER && started.strike < 0 && started.lowered < 0;
+            if (raising && !raised) {
+                STARTED.put(player, new Started(SpellGesture.RAISE_HAMMER, player.tickCount - Math.max(player.getTicksUsingItem(), 0), -1));
+            } else if (!raising && raised) {
+                started.lowered = player.tickCount;
+            }
+        }
     }
 
     // the Iop landing after Bond; done: forgotten, the sword of the player of this client coming back up in his hand
     // after he planted it, like after an item is used (not as he casts it: see LocalPlayerMixin)
     private static void tick(Minecraft client) {
+        raiseHammers(client);
         Iterator<Map.Entry<Player, Started>> starts = STARTED.entrySet().iterator();
         while (starts.hasNext()) {
             Map.Entry<Player, Started> entry = starts.next();
@@ -118,7 +161,8 @@ public final class SpellGestures {
                 started.strike = player.tickCount;
             }
             boolean done = started.gesture == SpellGesture.PLANT_SWORD ? ticks >= SwordPlanting.LENGTH_TICKS
-                    : started.strike >= 0 && player.tickCount - started.strike >= SwordRaising.LENGTH_TICKS;
+                    : started.strike >= 0 && player.tickCount - started.strike >= SwordRaising.style(started.gesture).lengthTicks()
+                    || started.lowered >= 0 && player.tickCount - started.lowered >= SwordRaising.LOWER_TICKS;
             if (player.isRemoved() || done) {
                 starts.remove();
                 if (player == client.player && started.gesture == SpellGesture.PLANT_SWORD) {
@@ -128,20 +172,27 @@ public final class SpellGestures {
         }
     }
 
-    /** The gesture the player is making, and how far into it; null if he isn't, or holds no sword. */
+    /** The gesture the player is making, and how far into it; null if he isn't, or doesn't hold its weapon. */
     @Nullable
     public static Playing playing(Entity entity, float partialTick) {
-        Started started = entity instanceof Player player && player.getMainHandItem().getItem() instanceof SwordSpellItem
-                ? STARTED.get(player) : null;
-        if (started == null) {
+        Started started = entity instanceof Player player ? STARTED.get(player) : null;
+        if (started == null || !holdsWeapon((Player) entity, started.gesture)) {
             return null;
         }
         float time = Math.max((entity.tickCount - started.start + partialTick) / 20, 0);
         if (started.gesture == SpellGesture.PLANT_SWORD) {
-            return time < SwordPlanting.LENGTH ? new Playing(started.gesture, time, -1) : null;
+            return time < SwordPlanting.LENGTH ? new Playing(started.gesture, time, -1, -1) : null;
         }
         float strike = started.strike >= 0 ? (entity.tickCount - started.strike + partialTick) / 20 : -1;
-        return strike < SwordRaising.LENGTH ? new Playing(started.gesture, time, strike) : null;
+        float lowered = started.lowered >= 0 ? (entity.tickCount - started.lowered + partialTick) / 20 : -1;
+        return strike < SwordRaising.style(started.gesture).length() && lowered < SwordRaising.LOWER_TICKS / 20f
+                ? new Playing(started.gesture, time, strike, lowered) : null;
+    }
+
+    // the hammer for its gesture, the sword for those of the Iop
+    private static boolean holdsWeapon(Player player, SpellGesture gesture) {
+        Object item = player.getMainHandItem().getItem();
+        return gesture == SpellGesture.RAISE_HAMMER ? item instanceof HammerItem : item instanceof SwordSpellItem;
     }
 
     /** Puts in the render state of the player the gesture he is making, if any, and his sword. */
@@ -165,7 +216,7 @@ public final class SpellGestures {
         if (playing.gesture() == SpellGesture.PLANT_SWORD) {
             SwordPlanting.pose(model, state, playing.time());
         } else {
-            SwordRaising.pose(model, state, playing.time(), playing.strike());
+            SwordRaising.pose(model, state, SwordRaising.style(playing.gesture()), playing.time(), playing.strike(), playing.lowered());
         }
     }
 
@@ -184,18 +235,25 @@ public final class SpellGestures {
             SwordPlanting.submitHeld(humanoid, state, playing.time(), arm, sword, poseStack, collector, light);
             return true;
         }
-        return SwordRaising.submitHeld(humanoid, state, playing.time(), playing.strike(), arm, sword, poseStack, collector, light);
+        return SwordRaising.submitHeld(humanoid, state, SwordRaising.style(playing.gesture()), playing.time(), playing.strike(),
+                playing.lowered(), arm, sword, poseStack, collector, light);
     }
 
     /**
      * Draws the sword, its grip where the pose is, its point along y, its flat facing z (sword: in the context NONE).
      */
     static void submitSword(ItemStackRenderState sword, PoseStack poseStack, SubmitNodeCollector collector, int light, int outlineColor) {
+        submitSword(sword, SWORD_SIZE, GRIP, poseStack, collector, light, outlineColor);
+    }
+
+    /** The same for a weapon this big, its middle this far from where it is held. */
+    static void submitSword(ItemStackRenderState sword, float size, float grip, PoseStack poseStack, SubmitNodeCollector collector,
+                            int light, int outlineColor) {
         poseStack.pushPose();
-        poseStack.translate(0, GRIP, 0);
+        poseStack.translate(0, grip, 0);
         // the texture drawn from its bottom left corner to its top right one
         poseStack.rotateDegrees(Axis.ZP, 45);
-        poseStack.scale(SWORD_SIZE, SWORD_SIZE, SWORD_SIZE);
+        poseStack.scale(size, size, size);
         sword.submit(poseStack, collector, light, OverlayTexture.NO_OVERLAY, outlineColor);
         poseStack.popPose();
     }

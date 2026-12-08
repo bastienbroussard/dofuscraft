@@ -34,7 +34,8 @@ public class DofusEquipmentRendererRegistry {
             }
         }));
 
-        // the gobball set, its models made by tools/models/gobball_set.py (and the ring a second one, for slim arms)
+        // the gobball set, its models made by tools/models/gobball_set.py (and the ring and the shield a second one, for
+        // slim arms); its hammer is drawn in the hand only, as it is held (see WeaponHolding)
         register(DofusItemRegistry.GOBBALL_HAT, generated("gobball_hat", GobballSetModels::hat));
         register(DofusItemRegistry.GOBBALL_CAPE, generated("gobball_cape", GobballSetModels::cape));
         register(DofusItemRegistry.GOBBALL_AMULET, generated("gobball_amulet", GobballSetModels::amulet));
@@ -42,6 +43,8 @@ public class DofusEquipmentRendererRegistry {
         register(DofusItemRegistry.GOBBALL_RING, generated("gobball_ring_slim", GobballSetModels::ringSlim));
         register(DofusItemRegistry.GOBBALL_BELT, generated("gobball_belt", GobballSetModels::belt));
         register(DofusItemRegistry.GOBBALL_BOOTS, generated("gobball_boots", GobballSetModels::boots));
+        register(DofusItemRegistry.GOBBALL_SHIELD, generated("gobball_shield", GobballSetModels::shield));
+        register(DofusItemRegistry.GOBBALL_SHIELD, generated("gobball_shield_slim", GobballSetModels::shieldSlim));
     }
 
     // a piece whose layer has cubes only in its own parts, so that a plain humanoid model draws nothing else

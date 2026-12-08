@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "group": "gobball_set",
+  "key": {
+    "C": "dofuscraft:molded_gobbly_horn",
+    "F": "dofuscraft:gobball_felt"
+  },
+  "pattern": [
+    "CFC",
+    "FFF",
+    " F "
+  ],
+  "result": {
+    "id": "dofuscraft:gobball_shield"
+  }
+}

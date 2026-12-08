@@ -236,6 +236,16 @@ public record Spell(Element element, List<Rank> ranks, @Nullable Removal removal
     /** Épines: the thorns of its brambles, on a player walking into them. Costs nothing. */
     public static final Spell FAMISHED_SUNFLOWER_THORNS = mob(Element.EARTH, 0, 7, 10, 10, 14, 10);
 
+    // the weapons of Dofus 3, a single rank each: their critical hits add their critical bonus (criticalHitBonus) to
+    // each line, their critical chance is the one of the weapon (criticalHitProbability)
+    /**
+     * Marteau du Bouftou, Dofus 3 item 2416: 4 to 8 Fire and 4 to 8 Earth (GOBBALL_HAMMER_EARTH) in a single hit, all
+     * around where it strikes, +5 on a critical hit (30 %); once per turn (see HammerItem).
+     */
+    public static final Spell GOBBALL_HAMMER = mob(Element.FIRE, 4, 4, 8, 9, 13, 30);
+    /** Its line of Earth, costing nothing more (see SpellDamage#cast with several lines). */
+    public static final Spell GOBBALL_HAMMER_EARTH = mob(Element.EARTH, 0, 4, 8, 9, 13, 30);
+
     private static Spell mob(Element element, int actionPoints, int minDamage, int maxDamage, int minCriticalDamage,
                              int maxCriticalDamage, int criticalChance) {
         return new Spell(element, List.of(new Rank(1, 1, actionPoints, minDamage, maxDamage, minCriticalDamage, maxCriticalDamage,

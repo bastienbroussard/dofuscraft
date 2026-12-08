@@ -6,7 +6,12 @@ public enum DofusEquipmentType {
     AMULET("amulet", 2),
     RING("ring", 3),
     BELT("belt", 5),
-    BOOTS("boots", 6);
+    BOOTS("boots", 6),
+    /** A weapon: its bonuses like the other items, and struck with when held (see WeaponHolding). */
+    WEAPON("weapon", 7),
+    SHIELD("shield", 8),
+    /** The Dofus and the trophies, six slots (see DofusEquipment#FIRST_DOFUS): none yet. */
+    DOFUS("dofus", 9);
 
     private final String name;
     private final int id;

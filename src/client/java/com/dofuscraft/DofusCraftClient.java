@@ -16,6 +16,7 @@ import com.dofuscraft.render.hud.FightHud;
 import com.dofuscraft.render.hud.HealthHud;
 import com.dofuscraft.render.hud.PointsHud;
 import com.dofuscraft.render.hud.StatesHud;
+import com.dofuscraft.render.hud.WeaponCell;
 import com.dofuscraft.render.item.BowSpellItemRendering;
 import com.dofuscraft.mixin.client.ContainerScreenAccessor;
 import com.dofuscraft.render.player.SpellGestures;
@@ -99,6 +100,9 @@ public class DofusCraftClient implements ClientModInitializer {
 				});
 			}
 		});
+
+		// the weapon worn, in a cell at the left of the hotbar, picked with ² (AZERTY)
+		WeaponCell.register();
 
 		// the action and movement points, in place of the experience bar
 		PointsHud.register();

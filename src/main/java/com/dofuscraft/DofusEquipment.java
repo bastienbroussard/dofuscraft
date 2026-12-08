@@ -20,9 +20,17 @@ import java.util.function.Consumer;
  * entity, made bigger: the armor slots are now fixed.
  */
 public final class DofusEquipment {
-    /** One slot per type of equipment, two for the rings: the slot of a type is its id, see DofusEquipmentType. */
-    public static final int SLOTS = 7;
+    /**
+     * One slot per type of equipment, two for the rings and six for the Dofus: the slot of a type is its id, see
+     * DofusEquipmentType.
+     */
+    public static final int SLOTS = 15;
     public static final int SECOND_RING = 4;
+    public static final int WEAPON = 7;
+    public static final int SHIELD = 8;
+    /** The first of the six slots of the Dofus and the trophies, the others after it. */
+    public static final int FIRST_DOFUS = 9;
+    public static final int DOFUS_SLOTS = 6;
 
     // never changed in place but replaced by a new list, so that the change is saved and sent to the players around.
     // Kept on death with keepInventory: else dropped first, see PlayerEntityMixin

@@ -1,5 +1,6 @@
 package com.dofuscraft.render.effect;
 
+import com.dofuscraft.HammerItem;
 import com.dofuscraft.SpellItem;
 import com.dofuscraft.SwordSpellItem;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -23,7 +24,8 @@ import net.minecraft.world.phys.Vec3;
  * lit up under the cursor in Dofus: a disc under the creature it would hit, as wide as it, in red, or on the ground, in
  * green. Nothing out of its range. As a spell struck with the sword is cast, the disc is pressed down and springs
  * back, lit up. The spells struck with the sword aim the way they are cast (SwordSpellItem#aim), the others
- * (SpellItem) at the block looked at.
+ * (SpellItem) at the block looked at. A hammer raised: the zone it would strike, in front of the player (HammerItem),
+ * faint until it is raised enough to strike, pressed down as it is slammed.
  */
 @Environment(EnvType.CLIENT)
 public final class SpellTelegraph {
@@ -45,8 +47,12 @@ public final class SpellTelegraph {
     private static final float CAST_FILL = 0.6f;
     private static final long PULSE_MILLIS = 300;
 
-    // when the player last cast a spell struck with the sword
+    // a hammer not raised enough yet to strike: fainter
+    private static final float UNREADY = 0.4f;
+
+    // when the player last cast a spell struck with the sword, slammed his hammer
     private static long castAt = Long.MIN_VALUE;
+    private static long slammedAt = Long.MIN_VALUE;
 
     private SpellTelegraph() {
     }
@@ -54,6 +60,7 @@ public final class SpellTelegraph {
     public static void register() {
         LevelRenderEvents.COLLECT_SUBMITS.register(SpellTelegraph::draw);
         SwordSpellItem.castByClient = aim -> castAt = Util.getMillis();
+        HammerItem.slammedByClient = HammerItem.slammedByClient.andThen(player -> slammedAt = Util.getMillis());
     }
 
     private static void draw(LevelRenderContext context) {
@@ -68,7 +75,25 @@ public final class SpellTelegraph {
         double radius = CELL;
         int color = GROUND;
         float fill = FILL;
-        if (stack.getItem() instanceof SwordSpellItem spell) {
+        float line = LINE;
+        if (stack.getItem() instanceof HammerItem) {
+            long since = Util.getMillis() - slammedAt;
+            boolean pulsing = since >= 0 && since < PULSE_MILLIS;
+            boolean raised = player.isUsingItem() && player.getUseItem().getItem() instanceof HammerItem;
+            if (!raised && !pulsing) {
+                return;
+            }
+            spot = HammerItem.impact(client.level, player, partialTick);
+            radius = HammerItem.ZONE_RADIUS;
+            if (pulsing) {
+                float progress = (float) since / PULSE_MILLIS;
+                radius *= pressed(progress);
+                fill = Mth.lerp(progress, CAST_FILL, FILL);
+            } else if (player.getTicksUsingItem() < HammerItem.MIN_RAISE_TICKS) {
+                fill *= UNREADY;
+                line *= UNREADY;
+            }
+        } else if (stack.getItem() instanceof SwordSpellItem spell) {
             // seen from where the player is drawn, not from where he was at the last tick: it would jump each tick
             SwordSpellItem.Aim aim = spell.aim(client.level, player, stack, partialTick);
             if (aim == null) {
@@ -107,9 +132,10 @@ public final class SpellTelegraph {
         double disc = radius;
         int discColor = color;
         float discFill = fill;
+        float discLine = line;
         context.submitNodeCollector().submitCustomGeometry(poseStack, RenderTypes.debugQuads(), (pose, buffer) -> {
             ring(pose, buffer, 0, disc - EDGE, discColor, discFill);
-            ring(pose, buffer, disc - EDGE, disc, discColor, LINE);
+            ring(pose, buffer, disc - EDGE, disc, discColor, discLine);
         });
         poseStack.popPose();
     }
