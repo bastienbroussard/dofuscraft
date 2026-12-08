@@ -12,6 +12,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.List;
 import java.util.function.BiConsumer;
 
 /**
@@ -33,7 +34,8 @@ public class BiteBehavior extends Behavior {
     private double reach = 1;
     // half of the angle in front of it that it bites, in degrees
     private float halfAngle = 60;
-    private Spell spell = Spell.GOBBALL_BITE;
+    // its lines of damage, the first giving its cost and its critical chance
+    private List<Spell> spells = List.of(Spell.GOBBALL_BITE);
     private double knockback = 0.4;
     private BiConsumer<DofusMobEntity, Boolean> onBiteCallback;
     private HitCallback onHitCallback;
@@ -63,14 +65,22 @@ public class BiteBehavior extends Behavior {
 
     /** What the bite does, with the characteristics of the mob, and how far it pushes back. */
     public BiteBehavior spell(Spell spell, double knockback) {
-        this.spell = spell;
+        return this.spells(List.of(spell), knockback);
+    }
+
+    /**
+     * A bite of several lines of damage, each of its element, in a single hit (see SpellDamage#cast): the first gives
+     * its cost and its critical chance, the others cost nothing.
+     */
+    public BiteBehavior spells(List<Spell> spells, double knockback) {
+        this.spells = List.copyOf(spells);
         this.knockback = knockback;
         return this;
     }
 
     /** Whether the mob has the action points to bite. */
     public boolean canStart(DofusMobEntity entity) {
-        return ActionPoints.canAfford(entity, this.spell.actionPoints());
+        return ActionPoints.canAfford(entity, this.spells.getFirst().actionPoints());
     }
 
     /** Called when the mouth snaps shut, with whether it bit its target. */
@@ -95,7 +105,7 @@ public class BiteBehavior extends Behavior {
     public void start(DofusMobEntity entity) {
         super.start(entity);
         this.ticks = 0;
-        ActionPoints.spend(entity, this.spell.actionPoints());
+        ActionPoints.spend(entity, this.spells.getFirst().actionPoints());
         if (this.advanceSpeed <= 0) {
             entity.getNavigation().stop();
         }
@@ -143,7 +153,7 @@ public class BiteBehavior extends Behavior {
     }
 
     private void bite(DofusMobEntity entity, LivingEntity target) {
-        SpellDamage.Hit hit = SpellDamage.cast(entity, target, this.spell, entity.damageSources().mobAttack(entity));
+        SpellDamage.Hit hit = SpellDamage.cast(entity, target, this.spells, entity.damageSources().mobAttack(entity));
         // pushed back where the bite comes from, replacing the small knockback of the damage
         Vec3 away = new Vec3(target.getX() - entity.getX(), 0, target.getZ() - entity.getZ());
         away = away.lengthSqr() > 1e-4 ? away.normalize() : Vec3.directionFromRotation(0, entity.getYRot());

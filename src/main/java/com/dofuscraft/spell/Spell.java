@@ -68,6 +68,26 @@ public record Spell(Element element, List<Rank> ranks, @Nullable Removal removal
 
     // the spells of the mobs, a single rank each
 
+    // the piwis of Dofus 3 (Pious, monsters 489 to 493 and 236, level 11 to 15): Picore, spell 626, a peck at contact,
+    // of an element of its own in each color, not always the one it resists. Their Crachat de Coque (spell 4195) is
+    // left out.
+    /** Picore of the red piwi. */
+    public static final Spell RED_PIWI_PECK = mob(Element.FIRE, 2, 16, 20, 22, 30, 20);
+    /** Picore of the blue piwi: of Earth, though it resists Water. */
+    public static final Spell BLUE_PIWI_PECK = mob(Element.EARTH, 2, 16, 20, 22, 30, 20);
+    /** Picore of the purple piwi: of Water only, though it resists Fire and Water. */
+    public static final Spell PURPLE_PIWI_PECK = mob(Element.WATER, 2, 16, 20, 22, 30, 20);
+    /** Picore of the pink piwi: of Earth and of Air (PINK_PIWI_PECK_AIR), half each, in one hit. */
+    public static final Spell PINK_PIWI_PECK = mob(Element.EARTH, 2, 8, 10, 11, 15, 20);
+    /** Its line of Air, costing nothing more (see SpellDamage#cast with several lines). */
+    public static final Spell PINK_PIWI_PECK_AIR = mob(Element.AIR, 0, 8, 10, 11, 15, 20);
+    /** Picore of the yellow piwi. */
+    public static final Spell YELLOW_PIWI_PECK = mob(Element.AIR, 2, 16, 20, 22, 30, 20);
+    /** Picore of the green piwi: of Water and of Fire (GREEN_PIWI_PECK_FIRE), half each, in one hit, though it resists Earth. */
+    public static final Spell GREEN_PIWI_PECK = mob(Element.WATER, 2, 8, 10, 11, 15, 20);
+    /** Its line of Fire, costing nothing more. */
+    public static final Spell GREEN_PIWI_PECK_FIRE = mob(Element.FIRE, 0, 8, 10, 11, 15, 20);
+
     /** Morsure du Bouftou, Dofus 3 spell 202 (the gobball of Astrub). */
     public static final Spell GOBBALL_BITE = mob(Element.FIRE, 3, 21, 30, 31, 45, 10);
 

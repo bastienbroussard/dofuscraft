@@ -4,11 +4,13 @@ import com.dofuscraft.Characteristic;
 import com.dofuscraft.DofusCraft;
 import com.dofuscraft.entity.ai.EntityState;
 import com.dofuscraft.entity.ai.MemoryCell;
-import com.dofuscraft.entity.ai.brain.behavior.AttackWithTelegraphBehavior;
+import com.dofuscraft.entity.ai.brain.behavior.BiteBehavior;
 import com.dofuscraft.entity.ai.brain.behavior.FleeTargetBehavior;
 import com.dofuscraft.entity.ai.brain.behavior.WaitBehavior;
 import com.dofuscraft.entity.ai.brain.behavior.WalkToTargetBehavior;
+import com.dofuscraft.registry.DofusEntityRegistry;
 import com.dofuscraft.registry.DofusSoundEventRegistry;
+import com.dofuscraft.spell.Spell;
 import com.geckolib.animatable.GeoEntity;
 import com.geckolib.animatable.instance.AnimatableInstanceCache;
 import com.geckolib.animatable.manager.AnimatableManager;
@@ -51,6 +53,22 @@ public class PiwiEntity extends DofusMobEntity implements GeoEntity {
     private static final int[] EXPERIENCE = {1342, 1488, 1638, 1792, 1950};
     private static final int[] HEALTH = {49, 56, 64, 72, 81};
 
+    /** Picore of each color, like in Dofus 3: of an element of its own, of two for the pink and the green piwis. */
+    private static final Map<String, List<Spell>> PECKS = Map.of(
+            "red", List.of(Spell.RED_PIWI_PECK),
+            "blue", List.of(Spell.BLUE_PIWI_PECK),
+            "purple", List.of(Spell.PURPLE_PIWI_PECK),
+            "pink", List.of(Spell.PINK_PIWI_PECK, Spell.PINK_PIWI_PECK_AIR),
+            "yellow", List.of(Spell.YELLOW_PIWI_PECK),
+            "green", List.of(Spell.GREEN_PIWI_PECK, Spell.GREEN_PIWI_PECK_FIRE));
+    // the dive of its attack animation (0.75 s of 1.5 s), then it flees before the end of it
+    private static final int PECK_TICK = 15;
+    private static final int PECK_TICKS = 25;
+    private static final double PECK_ADVANCE_SPEED = 0.8;
+    private static final double PECK_REACH = 1;
+    private static final float PECK_HALF_ANGLE = 60;
+    private static final double PECK_KNOCKBACK = 0.25;
+
     /**
      * The piwis of Dofus 3 (monsters 489 to 493 and 236): level 11 to 15, the same in every color but for their
      * resistances, to the element of their color (25 % to 33 %), or to its two elements (13 % to 17 %).
@@ -75,21 +93,26 @@ public class PiwiEntity extends DofusMobEntity implements GeoEntity {
 
     @Override
     protected void initBrain() {
+        // its color from its type: this.color is not set yet, the brain being made by the constructor of DofusMobEntity
+        String color = DofusEntityRegistry.PIWIS.entrySet().stream()
+                .filter(piwi -> piwi.getValue() == this.getType())
+                .map(Map.Entry::getKey)
+                .findFirst().orElseThrow();
+        // Picore: it keeps running to its target while it crouches, and pecks it at the dive of its attack animation
+        BiteBehavior peck = new BiteBehavior(PECK_TICKS, PECK_TICK)
+                .advance(PECK_ADVANCE_SPEED)
+                .reach(PECK_REACH, PECK_HALF_ANGLE)
+                .spells(PECKS.get(color), PECK_KNOCKBACK)
+                .onBite((entity, pecked) -> entity.level().playSound(null, entity.blockPosition(),
+                        DofusSoundEventRegistry.PIWI_ATTACK, SoundSource.HOSTILE));
+        peck.onStop(entity -> entity.getEntityData().set(STATE, EntityState.FLEEING));
         this.brain.setBehaviors(
                 Pair.of(EntityState.APPROACHING, new WalkToTargetBehavior()
                         .closeEnoughDistance(2)
-                        // back to doing nothing once its fight is over
-                        .onStop(entity -> entity.getEntityData().set(STATE, entity.getValidAttackTarget() != null
-                                ? EntityState.ATTACKING : EntityState.IDLING))),
-                Pair.of(EntityState.ATTACKING, new AttackWithTelegraphBehavior()
-                        .onStart(entity -> {
-                            entity.setDelayedEvent(15, () -> {
-                                entity.level().playSound(null, entity.blockPosition(), DofusSoundEventRegistry.PIWI_ATTACK, SoundSource.HOSTILE);
-                            });
-                            entity.setDelayedEvent(25, () -> {
-                                entity.getEntityData().set(STATE, EntityState.FLEEING);
-                            });
-                        })),
+                        // back to doing nothing once its fight is over; waiting for its action points if it lacks them
+                        .onStop(entity -> entity.getEntityData().set(STATE, entity.getValidAttackTarget() == null
+                                ? EntityState.IDLING : peck.canStart(entity) ? EntityState.ATTACKING : EntityState.WAITING))),
+                Pair.of(EntityState.ATTACKING, peck),
                 Pair.of(EntityState.FLEEING, new FleeTargetBehavior()
                         .onStop(entity -> entity.getEntityData().set(STATE, EntityState.WAITING))),
                 Pair.of(EntityState.WAITING, new WaitBehavior(15)

@@ -23,7 +23,6 @@ import com.dofuscraft.entity.SlobberEntity;
 import com.dofuscraft.entity.SlobberPuddleEntity;
 import com.dofuscraft.entity.SnapperProjectileEntity;
 import com.dofuscraft.entity.SpongeMobEntity;
-import com.dofuscraft.entity.TelegraphEntity;
 import com.dofuscraft.entity.WaveletEntity;
 import com.dofuscraft.entity.WhiteSnapperEntity;
 import com.dofuscraft.entity.WildSunflowerEntity;
@@ -47,9 +46,6 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 public class DofusEntityRegistry {
-    // misc
-    public static final EntityType<TelegraphEntity> TELEGRAPH = register("telegraph", 1, 1, TelegraphEntity::new, MobCategory.MISC);
-
     // mobs
     // a piwi per color, like in Dofus: dofuscraft:red_piwi...
     public static final Map<String, EntityType<PiwiEntity>> PIWIS = new LinkedHashMap<>();

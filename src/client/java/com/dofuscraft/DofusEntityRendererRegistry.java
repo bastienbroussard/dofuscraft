@@ -9,7 +9,6 @@ import com.dofuscraft.render.entity.SlobberEntityRenderer;
 import com.dofuscraft.render.entity.SlobberPuddleEntityRenderer;
 import com.dofuscraft.render.entity.SpellArrowEntityRenderer;
 import com.dofuscraft.render.entity.SpellFxRenderer;
-import com.dofuscraft.render.entity.TelegraphEntityRenderer;
 import com.dofuscraft.render.entity.model.mob.DofusMobModel;
 import com.dofuscraft.render.entity.model.mob.GobballEntityModel;
 import com.dofuscraft.render.entity.model.mob.PiwiEntityModel;
@@ -30,9 +29,6 @@ public class DofusEntityRendererRegistry {
     private static final float ROYAL_GOBBALL_SCALE = 1.25f;
 
     public static void registerAll() {
-        // misc
-        EntityRendererRegistry.register(TELEGRAPH, TelegraphEntityRenderer::new);
-
         // spells
         EntityRendererRegistry.register(HAND, (context) -> new GeoEntityRenderer<>(context, new HandEntityModel()));
         EntityRendererRegistry.register(CONCENTRATION_FISTS, ConcentrationFistsRenderer::new);

@@ -11,6 +11,8 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.List;
+
 /**
  * The damage of the spells, like in Dofus: the value rolled for the spell, increased by the characteristic of its
  * element and the power of the caster in percent, plus its fixed damage of the element (and its critical damage on a
@@ -37,6 +39,27 @@ public final class SpellDamage {
     public static Hit cast(@Nullable LivingEntity caster, LivingEntity target, Element element, Spell.Rank rank, DamageSource source,
                            RandomSource random) {
         boolean critical = random.nextInt(100) < criticalChance(caster, rank);
+        return hurt(target, source, critical, line(caster, target, element, rank, critical, random));
+    }
+
+    /**
+     * Hits a target with a spell of several lines of damage, each of its element (like Picore of the pink piwi, of Earth
+     * and of Air), with their first rank: one critical roll for all, by the first line, and their damage added up into
+     * a single hit (a second hit in the same tick would be lost to the invulnerability of the target after the first).
+     */
+    public static Hit cast(@Nullable LivingEntity caster, LivingEntity target, List<Spell> lines, DamageSource source) {
+        RandomSource random = target.getRandom();
+        boolean critical = random.nextInt(100) < criticalChance(caster, lines.getFirst().ranks().getFirst());
+        int damage = 0;
+        for (Spell spell : lines) {
+            damage += line(caster, target, spell.element(), spell.ranks().getFirst(), critical, random);
+        }
+        return hurt(target, source, critical, damage);
+    }
+
+    /** The damage of a line of a spell to its target, rolled, after its resistances. */
+    private static int line(@Nullable LivingEntity caster, LivingEntity target, Element element, Spell.Rank rank, boolean critical,
+                            RandomSource random) {
         int base = critical
                 ? random.nextIntBetweenInclusive(rank.minCriticalDamage(), rank.maxCriticalDamage())
                 : random.nextIntBetweenInclusive(rank.minDamage(), rank.maxDamage());
@@ -44,7 +67,10 @@ public final class SpellDamage {
                 + (critical ? Characteristic.CRITICAL_RESISTANCE.getValue(target) : 0);
         float resistance = Math.min(100, element.getResistance().getValue(target));
         float afterFixed = Math.max(0, rawDamage(caster, element, base, critical) - fixedResistance);
-        int damage = Mth.floor(afterFixed * (1 - resistance / 100) * damageTaken(target));
+        return Mth.floor(afterFixed * (1 - resistance / 100) * damageTaken(target));
+    }
+
+    private static Hit hurt(LivingEntity target, DamageSource source, boolean critical, int damage) {
         if (critical) {
             DamageNumberPayload.markCriticalHit(target);
         }
