@@ -60,6 +60,8 @@ public abstract class SnapperEntity extends DofusMobEntity implements GeoEntity 
     private static final RawAnimation WALK_ANIM = RawAnimation.begin().thenLoop("animation.model.walk");
     private static final RawAnimation RUN_ANIM = RawAnimation.begin().thenLoop("animation.model.run");
     private static final RawAnimation SWIM_ANIM = RawAnimation.begin().thenLoop("animation.model.swim");
+    // the entrance of the boss as it appears (ENTERING, see DofusMobEntity#spawnState)
+    private static final RawAnimation SPAWN_ANIM = RawAnimation.begin().thenPlay("animation.model.spawn");
     // its attack and its spell around it, over the movement
     protected static final RawAnimation ATTACK_ANIM = RawAnimation.begin().thenPlay("animation.model.attack");
     protected static final RawAnimation CAST_ANIM = RawAnimation.begin().thenPlay("animation.model.cast");
@@ -380,6 +382,9 @@ public abstract class SnapperEntity extends DofusMobEntity implements GeoEntity 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         var movementController = new AnimationController<>("movement", ANIMATION_TRANSITION_TICKS, animationState -> {
+            if (this.entityData.get(STATE) == EntityState.ENTERING) {
+                return animationState.setAndContinue(SPAWN_ANIM);
+            }
             if (this.isInWater()) {
                 return animationState.setAndContinue(SWIM_ANIM);
             }

@@ -110,6 +110,13 @@ public class SnapperProjectileEntity extends ThrowableItemProjectile {
             }
         } else if (this.tickCount > MAX_AGE) {
             this.discard();
+        } else if (!this.isRemoved()) {
+            // the hit test of the projectiles misses a player it starts a tick inside of (its margin grows as it flies,
+            // sand coming down at the feet of its target ends up in it): hit it then
+            for (Player player : this.level().getEntitiesOfClass(Player.class, this.getBoundingBox(), this::canHitEntity)) {
+                this.onHit(new EntityHitResult(player));
+                return;
+            }
         }
     }
 

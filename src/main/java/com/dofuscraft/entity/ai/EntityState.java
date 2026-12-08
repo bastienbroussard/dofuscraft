@@ -31,5 +31,9 @@ public enum EntityState {
     // soaking up water, swelling, before wringing itself out all around it
     SOAKING,
     // wrung out, dry and shrunk: it stands there, weaker, for a while
-    DRIED
+    DRIED,
+    // its entrance as it appears (a boss), see DofusMobEntity#spawnState
+    ENTERING,
+    // spinning on itself, hitting all around it
+    SPINNING
 }

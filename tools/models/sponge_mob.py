@@ -9,7 +9,8 @@ Writes:
 - src/client/resources/assets/dofuscraft/geckolib/animations/sponge_mob.animation.json: idle, walk, run, swim,
   attack (Dégraissage: the spade raised, then slammed down in front of it), cast (Rinçage: the spade held up and
   shaken, the bucket swung, water thrown around), heal (Régénération Spontanée: it squeezes itself and springs up),
-  soak, wring and recover (its Essorage: it swells with water, wrings itself out and stays shrunk, then puffs up)
+  soak, wring and recover (its Essorage: it swells with water, wrings itself out and stays shrunk, then puffs up), spawn
+  (its entrance: it springs out of the ground, shakes the water off itself and shows off its bucket and spade)
 - <models folder>/sponge_mob.bbmodel and .png, to edit it in Blockbench (not overwritten without --force)
 - previews in --preview <folder>
 
@@ -385,6 +386,36 @@ def recover(length=0.6):
     }}
 
 
+def spring_out(pop=0.35, length=2.4):
+    """Its entrance: squashed flat under the ground, it springs out of it at `pop`, lands squashed, shakes the water
+    off itself like a wet dog, then shows off its bucket and its spade, puffed up, and comes back to rest."""
+    land, shake, show = pop + 0.2, pop + 0.6, pop + 1.35
+    return {"length": length, "loop": "once", "bones": {
+        "sponge_mob": {"position": [(0, [0, -14, 0], None), (pop - 0.1, [0, -14, 0], None), (pop, [0, 6, 0], O),
+                                    (land, [0, 0, 0], I)],
+                       "scale": [(0, [1.2, 0.5, 1.2], None), (pop - 0.1, [1.25, 0.45, 1.25], S), (pop, [0.85, 1.25, 0.85], O),
+                                 (land, [1.2, 0.8, 1.2], I), (land + 0.15, [0.95, 1.06, 0.95], S), (land + 0.3, [1, 1, 1], S)]},
+        "body": {"rotation": [(0, [0, 0, 0], None), (shake, [0, 0, 0], None)]
+                 + fam.shiver([0, 0, 0], [shake + 0.08 * (k + 1) for k in range(7)], 25, axis=1)
+                 + [(shake + 0.7, [0, 0, 0], S)],
+                 "scale": [(0, [1, 1, 1], None), (show - 0.1, [1, 1, 1], None), (show + 0.15, [1.08, 1.1, 1.08], O),
+                           (length - 0.2, [1.06, 1.08, 1.06], None), (length, [1, 1, 1], S)]},
+        "arm_right": {"rotation": [(0, [0, 0, -20], None), (land, [0, 0, -20], None), (shake, [0, 0, 40], S)]
+                      + fam.shiver([0, 0, 40], [shake + 0.08 * (k + 1) for k in range(7)], 15)
+                      + [(show, [0, 0, 130], O), (length - 0.25, [0, 0, 125], None), (length, [0, 0, 0], S)]},
+        "arm_left": {"rotation": [(0, [0, 0, 20], None), (land, [0, 0, 20], None), (shake, [0, 0, -40], S)]
+                     + fam.shiver([0, 0, -40], [shake + 0.08 * (k + 1) for k in range(7)], 15)
+                     + [(show, [0, 0, -130], O), (length - 0.25, [0, 0, -125], None), (length, [0, 0, 0], S)]},
+        # hanging down from the raised hand
+        "bucket": {"rotation": [(0, [0, 0, 0], None), (shake, [0, 0, -30], S), (show, [0, 0, -125], O),
+                                (length - 0.25, [0, 0, -120], None), (length, [0, 0, 0], S)]},
+        "spade": {"rotation": [(0, [0, 0, 0], None), (show, [-30, 0, 0], O), (length - 0.25, [-30, 0, 0], None),
+                               (length, [0, 0, 0], S)]},
+        "leg_left": {"rotation": [(0, [0, 0, 0], None), (pop, [25, 0, -10], O), (land, [0, 0, 0], I)]},
+        "leg_right": {"rotation": [(0, [0, 0, 0], None), (pop, [25, 0, 10], O), (land, [0, 0, 0], I)]},
+    }}
+
+
 # the times of the spells in their animations: the entity casts them 2 ticks later, see SpongeMobEntity
 DEGREASE_RELEASE = 0.5
 RINSE_RELEASE = 0.8
@@ -400,10 +431,12 @@ def animations():
     anims["animation.model.soak"] = soak()
     anims["animation.model.wring"] = wring(WRING_RELEASE)
     anims["animation.model.recover"] = recover()
+    anims["animation.model.spawn"] = spring_out()
     poses = [("animation.model.attack", DEGREASE_RELEASE - 0.1), ("animation.model.attack", DEGREASE_RELEASE),
              ("animation.model.cast", RINSE_RELEASE), ("animation.model.heal", REGENERATE_RELEASE - 0.15),
              ("animation.model.soak", 2.9), ("animation.model.wring", WRING_RELEASE), ("animation.model.wring", 0.8),
-             ("animation.model.recover", 0.35)]
+             ("animation.model.recover", 0.35), ("animation.model.spawn", 0.1), ("animation.model.spawn", 0.35),
+             ("animation.model.spawn", 1.1), ("animation.model.spawn", 1.9)]
     return anims, poses
 
 

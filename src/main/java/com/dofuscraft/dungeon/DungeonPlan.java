@@ -1,10 +1,14 @@
 package com.dofuscraft.dungeon;
 
+import com.dofuscraft.registry.DofusBlockRegistry;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 import java.util.ArrayList;
@@ -14,15 +18,20 @@ import java.util.Set;
 
 /**
  * The plan of a dungeon, in data/dofuscraft/dungeon/&lt;name&gt;.json, made with its templates by its generator (the
- * Château Ensablé: tools/structures/sandy_castle.py). All in the coordinates of the generator, the anchor being where
- * the player who placed the dungeon stood.
+ * Château Ensablé: tools/structures/sandy_castle.py, the Grange du Tournesol Affamé:
+ * tools/structures/grange_tournesol_affame.py). All in the coordinates of the generator, the anchor being where the
+ * player who placed the dungeon stood.
  *
  * @param name    the translation key of its name
  * @param bounds  the whole dungeon, its way in too
  * @param respawn where the players who died in it come back (feet): at its way in, looking at the first room
  * @param rooms   its rooms, in the order they are done
+ * @param seal    what its doors are made of ("seal", sand by default)
+ * @param ground  what its mobs come out of, and its doors rise from: its bits fly ("ground", sand by default)
+ * @param dust    the color of the dust turning where its mobs will come out ("dust", that of sand by default)
  */
-public record DungeonPlan(String name, BlockPos anchor, BoundingBox bounds, BlockPos respawn, List<Room> rooms) {
+public record DungeonPlan(String name, BlockPos anchor, BoundingBox bounds, BlockPos respawn, List<Room> rooms,
+                          Block seal, Block ground, int dust) {
     /**
      * A room.
      *
@@ -82,7 +91,15 @@ public record DungeonPlan(String name, BlockPos anchor, BoundingBox bounds, Bloc
                 new BoundingBox(bounds.get(0).getAsInt(), bounds.get(1).getAsInt(), bounds.get(2).getAsInt(),
                         bounds.get(3).getAsInt(), bounds.get(4).getAsInt(), bounds.get(5).getAsInt()),
                 json.has("respawn") ? pos(json.getAsJsonArray("respawn")) : rooms.getFirst().entry(),
-                List.copyOf(rooms));
+                List.copyOf(rooms),
+                json.has("seal") ? block(json.get("seal").getAsString()) : DofusBlockRegistry.SAND_SEAL,
+                json.has("ground") ? block(json.get("ground").getAsString()) : Blocks.SAND,
+                json.has("dust") ? json.get("dust").getAsInt() : 0xD9C08A);
+    }
+
+    private static Block block(String id) {
+        return BuiltInRegistries.BLOCK.getOptional(Identifier.parse(id))
+                .orElseThrow(() -> new IllegalArgumentException("No block " + id));
     }
 
     private static List<BlockPos> cells(JsonArray array) {

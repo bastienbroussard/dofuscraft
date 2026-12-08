@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "stage=0": {
+      "model": "dofuscraft:block/bramble_sprout"
+    },
+    "stage=1": {
+      "model": "dofuscraft:block/brambles"
+    },
+    "stage=2": {
+      "model": "dofuscraft:block/withered_brambles"
+    }
+  }
+}

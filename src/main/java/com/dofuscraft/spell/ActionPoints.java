@@ -103,6 +103,8 @@ public final class ActionPoints {
         }
         if (!entity.level().isClientSide()) {
             entity.setAttached(STATE, new State(fill(entity, 0) - (float) cost / max, entity.level().getGameTime()));
+            // Poison Sauvage of the wild sunflower burns for each point spent
+            Poisons.onActionPointsSpent(entity, cost);
         }
         return true;
     }

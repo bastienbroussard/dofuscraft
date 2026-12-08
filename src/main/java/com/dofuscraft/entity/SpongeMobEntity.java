@@ -4,6 +4,7 @@ import com.dofuscraft.entity.ai.Behavior;
 import com.dofuscraft.entity.ai.EntityState;
 import com.dofuscraft.entity.ai.brain.behavior.CastAtTargetBehavior;
 import com.dofuscraft.entity.ai.brain.behavior.ChaseBehavior;
+import com.dofuscraft.entity.ai.brain.behavior.WaitBehavior;
 import com.dofuscraft.fight.Fights;
 import com.dofuscraft.particle.ShockwaveParticleEffect;
 import com.dofuscraft.registry.DofusEffectRegistry;
@@ -48,6 +49,8 @@ import java.util.List;
  * few seconds, then wrings itself out, soapy foam flooding all around it. The players in the water are spared; the
  * others are hit hard and soaped, slower until they rinse it off in the water. Wrung out, it then stands there dry and
  * shrunk for a while, taking more damage: the time to hit it.
+ * <p>
+ * It springs out of the ground as it appears, shaking the water off itself (animation.model.spawn).
  */
 public class SpongeMobEntity extends SnapperEntity {
     private static final List<MobGrade> GRADES = List.of(
@@ -107,6 +110,10 @@ public class SpongeMobEntity extends SnapperEntity {
     // the soap stays on the players hit for 2 turns, if they don't rinse it off in the water first
     private static final int SOAPED_TICKS = 2 * Spell.TURN_TICKS;
     private static final float DRY_DAMAGE_FACTOR = 1.5f;
+
+    // its entrance (animation.model.spawn, 2.4 s): it springs out of the ground at 0.35 s, shakes the water off itself
+    // at 0.9 s, and shows off its bucket and its spade at 1.7 s
+    private static final int ENTER_TICKS = 50;
 
     // a new fight when it has not chosen what to do for that long
     private static final int NEW_FIGHT_TICKS = 2 * Spell.TURN_TICKS;
@@ -169,6 +176,9 @@ public class SpongeMobEntity extends SnapperEntity {
 
         this.brain.setBehaviors(
                 lookForTarget(),
+                Pair.of(EntityState.ENTERING, new WaitBehavior(ENTER_TICKS)
+                        .onStart(entity -> ((SpongeMobEntity) entity).enter())
+                        .onStop(SnapperEntity::backToTarget)),
                 Pair.of(EntityState.APPROACHING, new ChaseBehavior()
                         .speed(CHASE_SPEED)
                         .reach(DEGREASE_START_DISTANCE)
@@ -180,6 +190,34 @@ public class SpongeMobEntity extends SnapperEntity {
                 Pair.of(EntityState.SOAKING, new SoakBehavior()),
                 Pair.of(EntityState.DRIED, new DriedBehavior())
         );
+    }
+
+    @Override
+    protected EntityState spawnState() {
+        return EntityState.ENTERING;
+    }
+
+    /**
+     * Its entrance (animation.model.spawn): it springs out of the ground in a splash, shakes the water off itself, and
+     * cries out, showing off its bucket and its spade.
+     */
+    private void enter() {
+        if (!(this.level() instanceof ServerLevel world)) {
+            return;
+        }
+        world.playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.BUBBLE_COLUMN_UPWARDS_INSIDE, SoundSource.HOSTILE, 1f, 1f);
+        world.sendParticles(ParticleTypes.BUBBLE_POP, this.getX(), this.getY() + 0.2, this.getZ(), 20, 0.5, 0.1, 0.5, 0.05);
+        this.setDelayedEvent(9, () -> {
+            playSound(this, DofusSoundEventRegistry.SPONGE_MOB_HEAL, 1f, 1f);
+            world.playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.PLAYER_SPLASH, SoundSource.HOSTILE, 1f, 1.2f);
+            world.sendParticles(ParticleTypes.SPLASH, this.getX(), this.getY() + 0.3, this.getZ(), 40, 0.6, 0.2, 0.6, 0.2);
+        });
+        this.setDelayedEvent(20, () -> {
+            playSound(this, DofusSoundEventRegistry.SPONGE_MOB_CAST, 0.8f, 1.2f);
+            world.sendParticles(ParticleTypes.SPLASH, this.getX(), this.getY() + 1.2, this.getZ(), 60, 1.2, 0.5, 1.2, 0.3);
+            world.sendParticles(ParticleTypes.FALLING_WATER, this.getX(), this.getY() + 1.6, this.getZ(), 20, 0.8, 0.4, 0.8, 0);
+        });
+        this.setDelayedEvent(36, () -> playSound(this, DofusSoundEventRegistry.SPONGE_MOB_ATTACK_VOICE, 1.5f, 0.9f));
     }
 
     /**

@@ -520,5 +520,235 @@
     "sounds": [
       "dofuscraft:snapper/sponge_mob/death"
     ]
+  },
+  "field_plant_hurt": {
+    "sounds": [
+      "dofuscraft:royal_gobball/hit/flesh_1",
+      "dofuscraft:royal_gobball/hit/flesh_2",
+      "dofuscraft:royal_gobball/hit/flesh_3"
+    ]
+  },
+  "field_plant_death": {
+    "sounds": [
+      "dofuscraft:field_plant/death_1",
+      "dofuscraft:field_plant/death_2",
+      "dofuscraft:field_plant/death_3",
+      "dofuscraft:field_plant/death_4"
+    ]
+  },
+  "wild_sunflower_attack": {
+    "sounds": [
+      "dofuscraft:field_plant/wild_sunflower/attack"
+    ]
+  },
+  "wild_sunflower_cast": {
+    "sounds": [
+      "dofuscraft:field_plant/wild_sunflower/cast"
+    ]
+  },
+  "wild_sunflower_attack_voice": {
+    "sounds": [
+      "dofuscraft:field_plant/wild_sunflower/voice/attack_1",
+      "dofuscraft:field_plant/wild_sunflower/voice/attack_2",
+      "dofuscraft:field_plant/wild_sunflower/voice/attack_3"
+    ]
+  },
+  "wild_sunflower_cast_voice": {
+    "sounds": [
+      "dofuscraft:field_plant/wild_sunflower/voice/cast_1",
+      "dofuscraft:field_plant/wild_sunflower/voice/cast_2",
+      "dofuscraft:field_plant/wild_sunflower/voice/cast_3"
+    ]
+  },
+  "wild_sunflower_hurt_voice": {
+    "sounds": [
+      "dofuscraft:field_plant/wild_sunflower/voice/hurt_1",
+      "dofuscraft:field_plant/wild_sunflower/voice/hurt_2",
+      "dofuscraft:field_plant/wild_sunflower/voice/hurt_3"
+    ]
+  },
+  "wild_sunflower_death_voice": {
+    "sounds": [
+      "dofuscraft:field_plant/wild_sunflower/voice/death_1",
+      "dofuscraft:field_plant/wild_sunflower/voice/death_2",
+      "dofuscraft:field_plant/wild_sunflower/voice/death_3"
+    ]
+  },
+  "wild_sunflower_pivoting_root": {
+    "sounds": [
+      "dofuscraft:field_plant/wild_sunflower/pivoting_root"
+    ]
+  },
+  "demonic_rose_attack": {
+    "sounds": [
+      "dofuscraft:field_plant/demonic_rose/attack"
+    ]
+  },
+  "demonic_rose_cast": {
+    "sounds": [
+      "dofuscraft:field_plant/demonic_rose/cast"
+    ]
+  },
+  "demonic_rose_attack_voice": {
+    "sounds": [
+      "dofuscraft:field_plant/demonic_rose/voice/attack_1",
+      "dofuscraft:field_plant/demonic_rose/voice/attack_2",
+      "dofuscraft:field_plant/demonic_rose/voice/attack_3"
+    ]
+  },
+  "demonic_rose_cast_voice": {
+    "sounds": [
+      "dofuscraft:field_plant/demonic_rose/voice/cast_1",
+      "dofuscraft:field_plant/demonic_rose/voice/cast_2",
+      "dofuscraft:field_plant/demonic_rose/voice/cast_3"
+    ]
+  },
+  "demonic_rose_hurt_voice": {
+    "sounds": [
+      "dofuscraft:field_plant/demonic_rose/voice/hurt_1",
+      "dofuscraft:field_plant/demonic_rose/voice/hurt_2",
+      "dofuscraft:field_plant/demonic_rose/voice/hurt_3"
+    ]
+  },
+  "demonic_rose_death_voice": {
+    "sounds": [
+      "dofuscraft:field_plant/demonic_rose/voice/death_1",
+      "dofuscraft:field_plant/demonic_rose/voice/death_2",
+      "dofuscraft:field_plant/demonic_rose/voice/death_3"
+    ]
+  },
+  "evil_dandelion_attack": {
+    "sounds": [
+      "dofuscraft:field_plant/evil_dandelion/attack"
+    ]
+  },
+  "evil_dandelion_cast": {
+    "sounds": [
+      "dofuscraft:field_plant/evil_dandelion/cast"
+    ]
+  },
+  "evil_dandelion_attack_voice": {
+    "sounds": [
+      "dofuscraft:field_plant/evil_dandelion/voice/attack_1",
+      "dofuscraft:field_plant/evil_dandelion/voice/attack_2",
+      "dofuscraft:field_plant/evil_dandelion/voice/attack_3"
+    ]
+  },
+  "evil_dandelion_cast_voice": {
+    "sounds": [
+      "dofuscraft:field_plant/evil_dandelion/voice/cast_1",
+      "dofuscraft:field_plant/evil_dandelion/voice/cast_2",
+      "dofuscraft:field_plant/evil_dandelion/voice/cast_3"
+    ]
+  },
+  "evil_dandelion_hurt_voice": {
+    "sounds": [
+      "dofuscraft:field_plant/evil_dandelion/voice/hurt_1",
+      "dofuscraft:field_plant/evil_dandelion/voice/hurt_2",
+      "dofuscraft:field_plant/evil_dandelion/voice/hurt_3"
+    ]
+  },
+  "evil_dandelion_death_voice": {
+    "sounds": [
+      "dofuscraft:field_plant/evil_dandelion/voice/death_1",
+      "dofuscraft:field_plant/evil_dandelion/voice/death_2",
+      "dofuscraft:field_plant/evil_dandelion/voice/death_3"
+    ]
+  },
+  "evil_dandelion_savage_grass": {
+    "sounds": [
+      "dofuscraft:field_plant/evil_dandelion/savage_grass"
+    ]
+  },
+  "scarecro_attack": {
+    "sounds": [
+      "dofuscraft:field_plant/scarecro/attack"
+    ]
+  },
+  "scarecro_cast": {
+    "sounds": [
+      "dofuscraft:field_plant/scarecro/cast"
+    ]
+  },
+  "scarecro_step": {
+    "sounds": [
+      "dofuscraft:field_plant/scarecro/step_1",
+      "dofuscraft:field_plant/scarecro/step_2",
+      "dofuscraft:field_plant/scarecro/step_3"
+    ]
+  },
+  "scarecro_death": {
+    "sounds": [
+      "dofuscraft:field_plant/scarecro/death"
+    ]
+  },
+  "country_guardian_attack": {
+    "sounds": [
+      "dofuscraft:field_plant/country_guardian/attack"
+    ]
+  },
+  "country_guardian_cast": {
+    "sounds": [
+      "dofuscraft:field_plant/country_guardian/cast"
+    ]
+  },
+  "country_guardian_step": {
+    "sounds": [
+      "dofuscraft:field_plant/country_guardian/step_1",
+      "dofuscraft:field_plant/country_guardian/step_2",
+      "dofuscraft:field_plant/country_guardian/step_3",
+      "dofuscraft:field_plant/country_guardian/step_4",
+      "dofuscraft:field_plant/country_guardian/step_5",
+      "dofuscraft:field_plant/country_guardian/step_6"
+    ]
+  },
+  "country_guardian_run": {
+    "sounds": [
+      "dofuscraft:field_plant/country_guardian/run_1",
+      "dofuscraft:field_plant/country_guardian/run_2",
+      "dofuscraft:field_plant/country_guardian/run_3"
+    ]
+  },
+  "country_guardian_death": {
+    "sounds": [
+      "dofuscraft:field_plant/country_guardian/death"
+    ]
+  },
+  "famished_sunflower_piggery": {
+    "sounds": [
+      "dofuscraft:field_plant/famished_sunflower/piggery"
+    ]
+  },
+  "famished_sunflower_piggery_voice": {
+    "sounds": [
+      "dofuscraft:field_plant/famished_sunflower/voice/piggery_1",
+      "dofuscraft:field_plant/famished_sunflower/voice/piggery_2",
+      "dofuscraft:field_plant/famished_sunflower/voice/piggery_3"
+    ]
+  },
+  "famished_sunflower_run": {
+    "sounds": [
+      "dofuscraft:field_plant/famished_sunflower/run_1",
+      "dofuscraft:field_plant/famished_sunflower/run_2"
+    ]
+  },
+  "famished_sunflower_hurt_voice": {
+    "sounds": [
+      "dofuscraft:field_plant/famished_sunflower/voice/hurt_1",
+      "dofuscraft:field_plant/famished_sunflower/voice/hurt_2",
+      "dofuscraft:field_plant/famished_sunflower/voice/hurt_3"
+    ]
+  },
+  "famished_sunflower_death": {
+    "sounds": [
+      "dofuscraft:field_plant/famished_sunflower/death"
+    ]
+  },
+  "famished_sunflower_death_voice": {
+    "sounds": [
+      "dofuscraft:field_plant/famished_sunflower/voice/death_1",
+      "dofuscraft:field_plant/famished_sunflower/voice/death_2",
+      "dofuscraft:field_plant/famished_sunflower/voice/death_3"
+    ]
   }
 }

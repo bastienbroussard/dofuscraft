@@ -9,6 +9,9 @@ the resistance to spells) at half its size.
 - Savonné, the soap of Mob l'Éponge: soap bubbles drawn by hand (DRAWN).
 - Érosion (Pression of the Iop): the heart of Dofus 3 half eroded (erosion.png). Dommages subis (Bond of the Iop): its
   icon of the damage (damage.png) with a red arrow up, more damage taken.
+- The plants of the fields: Fuyez ! Pauvres fous ! of the scarecro (-Power) and Goinfrage of the famished sunflower
+  (+damage, its icon of the damage with a green arrow up); their poisons drawn by hand: a drop of pollen (Poison
+  Sauvage of the wild sunflower) and a dripping petal (Pétale Empoisonné of the demonic rose).
 
 Writes textures/mob_effect/<effect>.png, 18 x 18 like the vanilla ones.
 
@@ -37,6 +40,8 @@ ICONS = {
     "movement_points_boost": ("movement_points", GAIN),
     "erosion": ("erosion", None),
     "damage_taken": ("damage", MORE_TAKEN),
+    "power_loss": ("power", LOSS),
+    "damage_boost": ("damage", GAIN),
 }
 # the arrow in the bottom right corner: o its outline, x its color
 DOWN_ARROW = [
@@ -76,6 +81,52 @@ DRAWN = {
         "..................",
         "..................",
     ], {"o": (70, 110, 150, 255), "w": (226, 242, 255, 255), "b": (160, 205, 240, 255), "h": (255, 255, 255, 255)}),
+    # Poison Sauvage (the wild sunflower): a drop of poisonous pollen, o its outline, x d its color and shade, h its
+    # shine, p the pollen around it
+    "wild_poison": ([
+        "..................",
+        "........oo....p...",
+        ".......oxxo.......",
+        "......oxhxxo..p...",
+        "......oxhxxo......",
+        ".....oxhxxxxo.....",
+        ".....oxxxxxxo.....",
+        "....oxxxxxxxxo....",
+        "..p.oxxxxxxxdo....",
+        "...oxxxxxxxxxdo...",
+        "...oxxxxxxxxxdo...",
+        "...oxxxxxxxxddo...",
+        "...oxxxxxxxxddo.p.",
+        "....oxxxxxxddo....",
+        "....oodxxxddoo....",
+        "......oodddoo.....",
+        "........ooo.......",
+        "..................",
+    ], {"o": (54, 70, 14, 255), "x": (166, 206, 44, 255), "d": (110, 150, 24, 255), "h": (234, 252, 160, 255),
+        "p": (246, 214, 60, 255)}),
+    # Pétale Empoisonné (the demonic rose): a red petal, o its outline, h r d its light, color and shade, a drop of
+    # poison g dripping from it
+    "poisoned_petal": ([
+        "..................",
+        "..............oo..",
+        "............oohho.",
+        "..........oohhrro.",
+        "........oohhrrrro.",
+        "......oohhrrrrrdo.",
+        ".....ohhrrrrrrdo..",
+        "....ohrrrrrrrddo..",
+        "...ohrrrrrrrddo...",
+        "...orrrrrrrddo....",
+        "..orrrrrrrddo.....",
+        "..orrrrrdddo......",
+        "..ordddddoo.......",
+        "..oddddoo.........",
+        "...ooooo..........",
+        "....ogo...........",
+        "....ogo...........",
+        ".....o............",
+    ], {"o": (60, 10, 12, 255), "h": (240, 112, 92, 255), "r": (204, 46, 40, 255), "d": (138, 24, 26, 255),
+        "g": (126, 204, 44, 255)}),
 }
 # below this opacity a pixel of the halved icon is left out, above it is opaque: no half transparent edge
 OPAQUE = 110

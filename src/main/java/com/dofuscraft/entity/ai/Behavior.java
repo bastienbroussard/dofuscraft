@@ -28,8 +28,9 @@ public abstract class Behavior {
         }
     }
 
+    /** Runs this as it starts, after what was given before (e.g. by the helper that made it). */
     public Behavior onStart(Consumer<DofusMobEntity> callback) {
-        this.onStartCallback = callback;
+        this.onStartCallback = this.onStartCallback == null ? callback : this.onStartCallback.andThen(callback);
         return this;
     }
 

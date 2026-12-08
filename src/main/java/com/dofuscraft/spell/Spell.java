@@ -168,6 +168,54 @@ public record Spell(Element element, List<Rank> ranks, @Nullable Removal removal
      */
     public static final Spell SPONGE_MOB_WRING_OUT = mob(Element.WATER, 0, 30, 40, 45, 60, 10);
 
+    // the plants of the fields of Dofus 3 (monsters 48, 78, 79, 4820 and 4821, level 16 to 20): two spells each
+    /** Racine Pivotante, spell 10216 (the wild sunflower): a root bursting out of the ground under its target. */
+    public static final Spell WILD_SUNFLOWER_PIVOTING_ROOT = mob(Element.EARTH, 3, 13, 18, 19, 27, 10);
+    /**
+     * Poison Sauvage, spell 5322: for 3 turns (4 on a critical hit), its target takes 1 Fire damage for each action
+     * point it spends, with the characteristics of the sunflower (see DofusEffectRegistry#WILD_POISON).
+     */
+    public static final Spell WILD_SUNFLOWER_WILD_POISON = mob(Element.FIRE, 3, 1, 1, 1, 1, 10);
+    /** Rose Épineuse, spell 10215 (the demonic rose): its thorny claws, -1 action point and -1 movement point for a turn. */
+    public static final Spell DEMONIC_ROSE_SPINY_ROSE = new Spell(Element.WATER, List.of(new Rank(1, 1, 4, 11, 14, 16, 21, 10)),
+            new Removal(Characteristic.ACTION_POINTS, 1, TURN_TICKS));
+    /** The movement point Rose Épineuse takes off too. */
+    public static final Removal DEMONIC_ROSE_SPINY_ROSE_MP = new Removal(Characteristic.MOVEMENT_POINTS, 1, TURN_TICKS);
+    /**
+     * Pétale Empoisonné, spell 10214: a poisoned petal, 10 Earth damage (15) at the start of the next 3 turns of its
+     * target: three times, a couple of seconds apart (see DofusEffectRegistry#POISONED_PETAL).
+     */
+    public static final Spell DEMONIC_ROSE_POISONED_PETAL = mob(Element.EARTH, 4, 10, 10, 15, 15, 10);
+    /** Herbe Sauvage, spell 4257 (the evil dandelion): its seeds, -2 movement points (-3) for a turn. */
+    public static final Spell EVIL_DANDELION_SAVAGE_GRASS = new Spell(Element.FIRE, List.of(new Rank(1, 1, 3, 21, 30, 31, 45, 10)),
+            new Removal(Characteristic.MOVEMENT_POINTS, 2, TURN_TICKS));
+    /** Zizou, spell 8705: a headbutt. */
+    public static final Spell EVIL_DANDELION_ZIZOU = mob(Element.EARTH, 4, 11, 20, 16, 30, 10);
+    /** Protection des Champs, spell 8563 (the scarecro): pulls its target 3 cells towards it. */
+    public static final Spell SCARECRO_FIELD_PROTECTION = mob(Element.AIR, 3, 13, 16, 19, 24, 10);
+    /** Fuyez ! Pauvres fous !, spell 8564: all around it, -40 Power (-60) for a turn. */
+    public static final Spell SCARECRO_FLEE = mob(Element.WATER, 3, 15, 20, 22, 30, 10);
+    /** Désherbant, spell 8565 (the country guardian): weed killer splashing around its target, stealing life. */
+    public static final Spell COUNTRY_GUARDIAN_WEED_KILLER = mob(Element.FIRE, 3, 11, 14, 16, 21, 10);
+    /** Engrais, spell 8566: its allies around it healed, +50 Power (+75) for a turn. */
+    public static final Spell COUNTRY_GUARDIAN_FERTILISER = mob(Element.FIRE, 3, 9, 12, 13, 18, 10);
+
+    // the Tournesol Affamé (monster 799, level 20), their boss
+    /** Goinfrage, spell 792: a bite stealing life, the sunflower doing 10 more damage for 2 turns (15). */
+    public static final Spell FAMISHED_SUNFLOWER_PIGGERY = mob(Element.WATER, 4, 17, 30, 25, 45, 10);
+    // its brambles, not in Dofus (see BrambleBlock): sprouting first, they burst out of the ground a moment later, then
+    // stay a few seconds, their thorns pricking the players walking into them
+    /** Roncier: brambles bursting out of the ground all around its target. */
+    public static final Spell FAMISHED_SUNFLOWER_BRAMBLE_PATCH = mob(Element.EARTH, 3, 14, 19, 21, 28, 10);
+    /** Haie d'Épines: a line of brambles bursting out of the ground from it to its target and beyond. */
+    public static final Spell FAMISHED_SUNFLOWER_THORN_HEDGE = mob(Element.EARTH, 3, 16, 22, 24, 32, 10);
+    /** Étoile de Ronces: charged a while, 8 lines of brambles bursting out all around it. */
+    public static final Spell FAMISHED_SUNFLOWER_BRAMBLE_STAR = mob(Element.EARTH, 5, 24, 32, 34, 44, 10);
+    /** Tournoiement: it spins, brambles and petals all around it, throwing back the players at its feet. */
+    public static final Spell FAMISHED_SUNFLOWER_WHIRL = mob(Element.AIR, 3, 18, 24, 26, 34, 10);
+    /** Épines: the thorns of its brambles, on a player walking into them. Costs nothing. */
+    public static final Spell FAMISHED_SUNFLOWER_THORNS = mob(Element.EARTH, 0, 7, 10, 10, 14, 10);
+
     private static Spell mob(Element element, int actionPoints, int minDamage, int maxDamage, int minCriticalDamage,
                              int maxCriticalDamage, int criticalChance) {
         return new Spell(element, List.of(new Rank(1, 1, actionPoints, minDamage, maxDamage, minCriticalDamage, maxCriticalDamage,

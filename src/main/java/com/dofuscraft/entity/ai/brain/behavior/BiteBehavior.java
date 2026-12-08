@@ -36,6 +36,7 @@ public class BiteBehavior extends Behavior {
     private Spell spell = Spell.GOBBALL_BITE;
     private double knockback = 0.4;
     private BiConsumer<DofusMobEntity, Boolean> onBiteCallback;
+    private HitCallback onHitCallback;
 
     private int ticks;
 
@@ -76,6 +77,18 @@ public class BiteBehavior extends Behavior {
     public BiteBehavior onBite(BiConsumer<DofusMobEntity, Boolean> callback) {
         this.onBiteCallback = callback;
         return this;
+    }
+
+    /** Called when it bites its target, after the damage and the push: what else the bite does to it. */
+    public BiteBehavior onHit(HitCallback callback) {
+        this.onHitCallback = callback;
+        return this;
+    }
+
+    /** What else a bite does to its target, knowing the hit (critical or not, its damage). */
+    @FunctionalInterface
+    public interface HitCallback {
+        void accept(DofusMobEntity entity, LivingEntity target, SpellDamage.Hit hit);
     }
 
     @Override
@@ -130,7 +143,7 @@ public class BiteBehavior extends Behavior {
     }
 
     private void bite(DofusMobEntity entity, LivingEntity target) {
-        SpellDamage.cast(entity, target, this.spell, entity.damageSources().mobAttack(entity));
+        SpellDamage.Hit hit = SpellDamage.cast(entity, target, this.spell, entity.damageSources().mobAttack(entity));
         // pushed back where the bite comes from, replacing the small knockback of the damage
         Vec3 away = new Vec3(target.getX() - entity.getX(), 0, target.getZ() - entity.getZ());
         away = away.lengthSqr() > 1e-4 ? away.normalize() : Vec3.directionFromRotation(0, entity.getYRot());
@@ -138,6 +151,9 @@ public class BiteBehavior extends Behavior {
         if (strength > 0) {
             target.setDeltaMovement(away.x * strength, Math.max(target.getDeltaMovement().y, 0.2 * strength), away.z * strength);
             target.needsSync = true;
+        }
+        if (this.onHitCallback != null) {
+            this.onHitCallback.accept(entity, target, hit);
         }
     }
 }

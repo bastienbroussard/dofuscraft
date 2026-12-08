@@ -163,6 +163,18 @@ public class DofusItemRegistry {
     public static final Item SLIMY_SCALE = register("slimy_scale", Item::new);
     // dropped by Mob l'Éponge, their boss
     public static final Item SPONGE_MOB_SKIN = register("sponge_mob_skin", Item::new);
+    // the drops of the plants of the fields, items of Dofus 3 too (textures: tools/textures/field_plant_drops.py)
+    public static final Item WILD_SUNFLOWER_PETAL = register("wild_sunflower_petal", Item::new);
+    public static final Item WILD_SUNFLOWER_LEAF = register("wild_sunflower_leaf", Item::new);
+    public static final Item DEMONIC_ROSE_PETAL = register("demonic_rose_petal", Item::new);
+    public static final Item DEMONIC_ROSE_SALIVA = register("demonic_rose_saliva", Item::new);
+    public static final Item EVIL_DANDELION_FLOWER = register("evil_dandelion_flower", Item::new);
+    public static final Item FERTILISER = register("fertiliser", Item::new);
+    public static final Item SCARECRO_TONGUE = register("scarecro_tongue", Item::new);
+    public static final Item ANCESTRAL_COTTON = register("ancestral_cotton", Item::new);
+    public static final Item SUNFLOWER_SEED = register("sunflower_seed", Item::new);
+    public static final Item WILD_GRASS = register("wild_grass", Item::new);
+    public static final Item MAGIC_FAMISHED_SUNFLOWER_PETAL = register("magic_famished_sunflower_petal", Item::new);
 
     // the gobball set of Dofus 3 (Panoplie du Bouftou, level 20), with the effects of Dofus (the pods of the belt
     // do nothing yet). Its hammer and shield have no item yet: the bonuses go up to its 6 other items (Dofus: 8, the last two
@@ -211,6 +223,17 @@ public class DofusItemRegistry {
             entries.accept(GLACIAL_FLUID);
             entries.accept(SLIMY_SCALE);
             entries.accept(SPONGE_MOB_SKIN);
+            entries.accept(WILD_SUNFLOWER_PETAL);
+            entries.accept(WILD_SUNFLOWER_LEAF);
+            entries.accept(DEMONIC_ROSE_PETAL);
+            entries.accept(DEMONIC_ROSE_SALIVA);
+            entries.accept(EVIL_DANDELION_FLOWER);
+            entries.accept(FERTILISER);
+            entries.accept(SCARECRO_TONGUE);
+            entries.accept(ANCESTRAL_COTTON);
+            entries.accept(SUNFLOWER_SEED);
+            entries.accept(WILD_GRASS);
+            entries.accept(MAGIC_FAMISHED_SUNFLOWER_PETAL);
         });
         CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.COMBAT).register(entries -> {
             for (DofusEquipmentItem item : GOBBALL_SET.getItems()) {

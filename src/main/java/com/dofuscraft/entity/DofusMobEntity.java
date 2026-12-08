@@ -58,6 +58,7 @@ public abstract class DofusMobEntity extends PathfinderMob {
     // the level of its grade, for the clients: 0 without one
     public static final EntityDataAccessor<Integer> LEVEL;
     private static final String GRADE = "grade";
+    private static final String ENTERED = "entered";
     // nothing pushes it back while it charges, see updateSteadiness
     private static final AttributeModifier CHARGING_STEADINESS = new AttributeModifier(
             Identifier.fromNamespaceAndPath(DofusCraft.MOD_ID, "charging"), 1, AttributeModifier.Operation.ADD_VALUE);
@@ -66,6 +67,8 @@ public abstract class DofusMobEntity extends PathfinderMob {
     private final List<EntityEvent> events = new ArrayList<>();
     // from 1, 0 before it gets one
     private int grade;
+    // it made its entrance (spawnState) already: saved, it doesn't make it again when loaded
+    private boolean entered;
     @Nullable
     private Fight fight;
     // the movement points its speed was worked out for, see updateSpeed
@@ -126,11 +129,13 @@ public abstract class DofusMobEntity extends PathfinderMob {
         if (this.grade > 0) {
             output.putInt(GRADE, this.grade);
         }
+        output.putBoolean(ENTERED, true);
     }
 
     @Override
     protected void readAdditionalSaveData(ValueInput input) {
         super.readAdditionalSaveData(input);
+        this.entered = input.getBooleanOr(ENTERED, false);
         int grade = input.getIntOr(GRADE, 0);
         List<MobGrade> grades = this.getGrades();
         if (grade > 0 && !grades.isEmpty()) {
@@ -159,6 +164,7 @@ public abstract class DofusMobEntity extends PathfinderMob {
                 this.setGrade(1 + this.random.nextInt(this.getGrades().size()));
             }
             this.updateSpeed();
+            this.enterOnce();
             this.brain.tick();
             // after the brain, which may have just started or ended a charge
             this.updateSteadiness();
@@ -182,6 +188,29 @@ public abstract class DofusMobEntity extends PathfinderMob {
             }
 
             this.events.removeAll(triggeredEvents);
+        }
+    }
+
+    /**
+     * Its entrance as it appears (summoned, or out of the ground of its dungeon room): the state it starts in, e.g. the
+     * roar of the royal gobball, its behavior then going on to its target (see enterOnce). IDLING, the default, for none.
+     */
+    protected EntityState spawnState() {
+        return EntityState.IDLING;
+    }
+
+    /**
+     * Its entrance, on its first tick in the world, whichever way it got there: summoned (with data or not), or out of
+     * the ground of its dungeon room, already turned on a player (its target waits for the end of its entrance).
+     */
+    private void enterOnce() {
+        if (this.entered) {
+            return;
+        }
+        this.entered = true;
+        EntityState entrance = this.spawnState();
+        if (entrance != EntityState.IDLING && this.brain.hasBehavior(entrance)) {
+            this.entityData.set(STATE, entrance);
         }
     }
 

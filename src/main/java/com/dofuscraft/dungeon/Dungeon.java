@@ -46,17 +46,19 @@ import java.util.UUID;
  * <ul>
  * <li>waiting for players, its entrance is open, its exit closed;</li>
  * <li>a player able to fight (see {@link Fights#canFight}) coming in wakes it: {@link #COUNTDOWN_TICKS} later, the
- * others having had time to come in, its entrance closes and its mobs come out of the sand, always the same ones, as
- * many as the players in it (see {@link DungeonPlan.Room#mobCount}). Meanwhile the sand stirs where they will come
- * out, more and more as it closes;</li>
+ * others having had time to come in, its entrance closes and its mobs come out of the ground (sand, loose earth: see
+ * {@link DungeonPlan#ground}), always the same ones, as many as the players in it (see
+ * {@link DungeonPlan.Room#mobCount}). Meanwhile the ground stirs where they will come out, more and more as it
+ * closes;</li>
  * <li>all its mobs dead, its exit opens, its entrance stays closed (no way back);</li>
  * <li>once all its players went out by its exit, its exit closes and its entrance opens: the next group can come.</li>
  * </ul>
  * A room in a fight with no player left in it (dead, gone) for {@link #ROOM_RESET_TICKS} gets back to its start: its
  * mobs go away, its entrance opens.
  * <p>
- * The doors are blocks of {@link DofusBlockRegistry#SAND_SEAL} filling the doorways, rising from the sand to close
- * them, crumbling from the top to open them. The plan of the dungeon (its rooms, their doors and their mobs) is in its
+ * The doors are blocks of the seal of the dungeon ({@link DofusBlockRegistry#SAND_SEAL},
+ * {@link DofusBlockRegistry#BRAMBLE_SEAL}: see {@link DungeonPlan#seal}) filling the doorways, rising from the ground
+ * to close them, crumbling from the top to open them. The plan of the dungeon (its rooms, their doors and their mobs) is in its
  * {@link DungeonPlan}, turned and moved as its templates were. Saved with the world, see {@link Dungeons}.
  */
 public final class Dungeon {
@@ -75,12 +77,10 @@ public final class Dungeon {
     private static final int LOAD_TICKS = 200;
     // the countdown of a room is told to the players between rooms up to this far from its entrance
     private static final double CALL_DISTANCE = 32;
-    // where the mobs of a waking room will come out: a ring of sand dust turning around the spot, this wide
+    // where the mobs of a waking room will come out: a ring of dust turning around the spot, this wide
     private static final double SPAWN_RING_RADIUS = 0.8;
     private static final int SPAWN_RING_POINTS = 10;
     private static final int SPAWN_RING_TICKS = 5;
-    private static final DustParticleOptions SPAWN_RING = new DustParticleOptions(0xD9C08A, 1.0F);
-    private static final BlockParticleOption SAND = new BlockParticleOption(ParticleTypes.BLOCK, Blocks.SAND.defaultBlockState());
 
     public enum State implements StringRepresentable {
         /** Waiting for players: its entrance open, its exit closed. */
@@ -371,7 +371,7 @@ public final class Dungeon {
 
     /**
      * The room closes soon: every second, the players in it and those coming to it (in the room before, done, or
-     * between rooms close to its entrance) are told when, with a beat of drum at its entrance; sand stirs in its
+     * between rooms close to its entrance) are told when, with a beat of drum at its entrance; the ground stirs in its
      * doorway all along.
      */
     private void countDown(ServerLevel level, DungeonPlan plan, int index, List<List<ServerPlayer>> present,
@@ -380,10 +380,11 @@ public final class Dungeon {
         room.coming = plan.rooms().get(index).mobCount(this.fighters(level, plan, index, present.get(index)).size());
         List<BlockPos> entrance = plan.rooms().get(index).entrance();
         int bottom = entrance.stream().mapToInt(BlockPos::getY).min().orElse(0);
+        BlockParticleOption ground = ground(plan);
         for (BlockPos cell : entrance) {
             if (cell.getY() == bottom) {
                 BlockPos pos = this.toWorld(plan, cell);
-                level.sendParticles(SAND, pos.getX() + 0.5, pos.getY() + 0.1, pos.getZ() + 0.5, 3, 0.3, 0.05, 0.3, 0.05);
+                level.sendParticles(ground, pos.getX() + 0.5, pos.getY() + 0.1, pos.getZ() + 0.5, 3, 0.3, 0.05, 0.3, 0.05);
             }
         }
         if (room.countdown % 20 != 0 || entrance.isEmpty()) {
@@ -408,8 +409,9 @@ public final class Dungeon {
     }
 
     /**
-     * While the room wakes, the sand stirs where its mobs will come out (as many as for the players there now): a ring
-     * of sand dust turning around each spot, sand jumping in it, higher and higher as the room is about to close.
+     * While the room wakes, the ground stirs where its mobs will come out (as many as for the players there now): a
+     * ring of dust turning around each spot, bits of ground jumping in it, higher and higher as the room is about to
+     * close.
      */
     private void stirSpawns(ServerLevel level, DungeonPlan plan, int index) {
         Room room = this.rooms.get(index);
@@ -417,14 +419,16 @@ public final class Dungeon {
         // from 0 as it wakes to 1 as it closes
         float closing = 1.0F - (float) room.countdown / COUNTDOWN_TICKS;
         boolean ring = this.ticks % SPAWN_RING_TICKS == 0;
+        BlockParticleOption ground = ground(plan);
+        DustParticleOptions dust = new DustParticleOptions(plan.dust(), 1.0F);
         for (DungeonPlan.Mob mob : mobs.subList(0, Math.min(room.coming, mobs.size()))) {
             Vec3 feet = Vec3.atBottomCenterOf(this.toWorld(plan, mob.pos()));
-            level.sendParticles(SAND, feet.x, feet.y + 0.05, feet.z, 1 + Math.round(closing * 3),
+            level.sendParticles(ground, feet.x, feet.y + 0.05, feet.z, 1 + Math.round(closing * 3),
                     0.3, 0.02, 0.3, 0.04 + closing * 0.12);
             if (ring) {
                 for (int k = 0; k < SPAWN_RING_POINTS; k++) {
                     double angle = 2 * Math.PI * k / SPAWN_RING_POINTS + this.ticks * 0.04;
-                    level.sendParticles(SPAWN_RING, feet.x + Math.cos(angle) * SPAWN_RING_RADIUS, feet.y + 0.1,
+                    level.sendParticles(dust, feet.x + Math.cos(angle) * SPAWN_RING_RADIUS, feet.y + 0.1,
                             feet.z + Math.sin(angle) * SPAWN_RING_RADIUS, 1, 0, 0, 0, 0);
                 }
             }
@@ -444,7 +448,7 @@ public final class Dungeon {
     }
 
     /**
-     * The countdown of the room is over: its mobs come out of the sand, as many as there are players (see
+     * The countdown of the room is over: its mobs come out of the ground, as many as there are players (see
      * {@link DungeonPlan.Room#mobCount}), counting those in its entrance (they go in as it closes), and its entrance
      * closes.
      */
@@ -483,9 +487,10 @@ public final class Dungeon {
             if (entity instanceof DofusMobEntity dofusMob) {
                 spawned.add(dofusMob);
             }
-            // out of the sand
-            level.sendParticles(SAND, feet.x, feet.y + 0.3, feet.z, 40, 0.4, 0.3, 0.4, 0.15);
-            level.playSound(null, pos, SoundEvents.SAND_BREAK, SoundSource.HOSTILE, 1.2F, 0.6F);
+            // out of the ground
+            level.sendParticles(ground(plan), feet.x, feet.y + 0.3, feet.z, 40, 0.4, 0.3, 0.4, 0.15);
+            level.playSound(null, pos, plan.ground().defaultBlockState().getSoundType().getBreakSound(), SoundSource.HOSTILE,
+                    1.2F, 0.6F);
         }
         for (DofusMobEntity mob : spawned) {
             players.forEach(player -> Fights.engage(mob, player));
@@ -614,32 +619,37 @@ public final class Dungeon {
                 }
             }
         }
-        BlockState seal = DofusBlockRegistry.SAND_SEAL.defaultBlockState();
+        BlockState seal = plan.seal().defaultBlockState();
         BlockPos entry = this.entry(plan, door / 2);
         for (BlockPos pos : cells) {
             BlockState state = level.getBlockState(pos);
             if (open) {
-                if (state.is(DofusBlockRegistry.SAND_SEAL)) {
+                if (state.is(plan.seal())) {
                     if (effects) {
                         level.levelEvent(null, LevelEvent.PARTICLES_AND_SOUND_DESTROY_BLOCK, pos, Block.getId(state));
                     }
                     level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
                 }
-            } else if (!state.is(DofusBlockRegistry.SAND_SEAL) && (state.isAir() || state.canBeReplaced())) {
+            } else if (!state.is(plan.seal()) && (state.isAir() || state.canBeReplaced())) {
                 // the players in an entrance closing go into its room
                 for (ServerPlayer player : level.getEntitiesOfClass(ServerPlayer.class, new AABB(pos))) {
                     player.teleportTo(entry.getX() + 0.5, entry.getY(), entry.getZ() + 0.5);
                 }
                 level.setBlock(pos, seal, Block.UPDATE_ALL);
                 if (effects) {
-                    level.sendParticles(SAND, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 10, 0.35, 0.35, 0.35, 0.05);
+                    level.sendParticles(ground(plan), pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 10, 0.35, 0.35, 0.35, 0.05);
                 }
             }
         }
         if (effects && !cells.isEmpty() && !open) {
-            level.playSound(null, cells.get(cells.size() / 2), SoundEvents.SAND_PLACE, SoundSource.BLOCKS, 1.0F, 0.6F);
+            level.playSound(null, cells.get(cells.size() / 2), seal.getSoundType().getPlaceSound(), SoundSource.BLOCKS, 1.0F, 0.6F);
         }
         return true;
+    }
+
+    /** Bits of the ground of the dungeon flying. */
+    private static BlockParticleOption ground(DungeonPlan plan) {
+        return new BlockParticleOption(ParticleTypes.BLOCK, plan.ground().defaultBlockState());
     }
 
     /** All its doors open at once, its mobs gone: before it is forgotten. */

@@ -4,6 +4,10 @@ import com.dofuscraft.DofusCraft;
 import com.dofuscraft.entity.BlackGobballEntity;
 import com.dofuscraft.entity.BlueSnapperEntity;
 import com.dofuscraft.entity.BrownSnapperEntity;
+import com.dofuscraft.entity.CountryGuardianEntity;
+import com.dofuscraft.entity.DemonicRoseEntity;
+import com.dofuscraft.entity.EvilDandelionEntity;
+import com.dofuscraft.entity.FamishedSunflowerEntity;
 import com.dofuscraft.entity.GobballEntity;
 import com.dofuscraft.entity.GobballRockEntity;
 import com.dofuscraft.entity.GobballWarChiefEntity;
@@ -12,7 +16,9 @@ import com.dofuscraft.entity.GreenSnapperEntity;
 import com.dofuscraft.entity.GroundShockwaveEntity;
 import com.dofuscraft.entity.KloonSnapperEntity;
 import com.dofuscraft.entity.PiwiEntity;
+import com.dofuscraft.entity.PlantProjectileEntity;
 import com.dofuscraft.entity.RoyalGobballEntity;
+import com.dofuscraft.entity.ScarecroEntity;
 import com.dofuscraft.entity.SlobberEntity;
 import com.dofuscraft.entity.SlobberPuddleEntity;
 import com.dofuscraft.entity.SnapperProjectileEntity;
@@ -20,9 +26,11 @@ import com.dofuscraft.entity.SpongeMobEntity;
 import com.dofuscraft.entity.TelegraphEntity;
 import com.dofuscraft.entity.WaveletEntity;
 import com.dofuscraft.entity.WhiteSnapperEntity;
+import com.dofuscraft.entity.WildSunflowerEntity;
 import com.dofuscraft.entity.spell.ConcentrationFistsEntity;
 import com.dofuscraft.entity.spell.HandEntity;
 import com.dofuscraft.entity.spell.LashingArrowEntity;
+import com.dofuscraft.entity.spell.PlantSpellFxEntity;
 import com.dofuscraft.entity.spell.PressureRocksEntity;
 import com.dofuscraft.entity.spell.RetreatArrowEntity;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
@@ -106,10 +114,21 @@ public class DofusEntityRegistry {
     public static final EntityType<KloonSnapperEntity> KLOON_SNAPPER = register("kloon_snapper", 0.9f, 0.95f, KloonSnapperEntity::new, MobCategory.MONSTER);
     // their boss, a sponge standing up: its body, not its bucket and its spade
     public static final EntityType<SpongeMobEntity> SPONGE_MOB = register("sponge_mob", 0.95f, 1.5f, SpongeMobEntity::new, MobCategory.MONSTER);
+    // the plants of the fields, about as wide as their body, their petals and leaves out; their boss is a big sunflower
+    public static final EntityType<WildSunflowerEntity> WILD_SUNFLOWER = register("wild_sunflower", 0.8f, 1.2f, WildSunflowerEntity::new, MobCategory.MONSTER);
+    public static final EntityType<DemonicRoseEntity> DEMONIC_ROSE = register("demonic_rose", 0.7f, 1.25f, DemonicRoseEntity::new, MobCategory.MONSTER);
+    public static final EntityType<EvilDandelionEntity> EVIL_DANDELION = register("evil_dandelion", 0.9f, 1.1f, EvilDandelionEntity::new, MobCategory.MONSTER);
+    public static final EntityType<ScarecroEntity> SCARECRO = register("scarecro", 0.6f, 1.45f, ScarecroEntity::new, MobCategory.MONSTER);
+    public static final EntityType<CountryGuardianEntity> COUNTRY_GUARDIAN = register("country_guardian", 0.65f, 1.15f, CountryGuardianEntity::new, MobCategory.MONSTER);
+    public static final EntityType<FamishedSunflowerEntity> FAMISHED_SUNFLOWER = register("famished_sunflower", 1.3f, 2.4f, FamishedSunflowerEntity::new, MobCategory.MONSTER);
     // the burning sand of the brown snapper and the joke of the kloon one, flown by the clients from the packet spawning
     // them with no update (see ProjectileArc#launch)
     public static final EntityType<SnapperProjectileEntity> BURNING_SAND = snapperProjectile("burning_sand");
     public static final EntityType<SnapperProjectileEntity> JOKE = snapperProjectile("joke");
+    // what the plants of the fields throw, flown the same way (see PlantProjectileEntity)
+    public static final EntityType<PlantProjectileEntity> WILD_POLLEN = plantProjectile("wild_pollen");
+    public static final EntityType<PlantProjectileEntity> POISONED_PETAL = plantProjectile("poisoned_petal");
+    public static final EntityType<PlantProjectileEntity> WEED_KILLER = plantProjectile("weed_killer");
     // the wave of the blue snapper, staying where it was cast (the clients draw it): lives a couple of seconds, never saved
     public static final EntityType<WaveletEntity> WAVELET = Registry.register(BuiltInRegistries.ENTITY_TYPE,
             Identifier.fromNamespaceAndPath(DofusCraft.MOD_ID, "wavelet"),
@@ -128,6 +147,11 @@ public class DofusEntityRegistry {
     public static final EntityType<ConcentrationFistsEntity> CONCENTRATION_FISTS = spellFx("concentration_fists",
             ConcentrationFistsEntity::new);
     public static final EntityType<PressureRocksEntity> PRESSURE_ROCKS = spellFx("pressure_rocks", PressureRocksEntity::new);
+    // the effects of the spells of the plants of the fields on the ground (see PlantSpellFxEntity)
+    public static final EntityType<PlantSpellFxEntity> SAVAGE_GRASS = spellFx("savage_grass",
+            (type, level) -> new PlantSpellFxEntity(type, level, PlantSpellFxEntity.SAVAGE_GRASS_LIFETIME_TICKS));
+    public static final EntityType<PlantSpellFxEntity> PIVOTING_ROOT = spellFx("pivoting_root",
+            (type, level) -> new PlantSpellFxEntity(type, level, PlantSpellFxEntity.PIVOTING_ROOT_LIFETIME_TICKS));
     // the arrow of the Flèche de Recul, tracked like the vanilla arrows: the client moves it between updates
     public static final EntityType<RetreatArrowEntity> RETREAT_ARROW = Registry.register(BuiltInRegistries.ENTITY_TYPE,
             Identifier.fromNamespaceAndPath(DofusCraft.MOD_ID, "retreat_arrow"),
@@ -164,6 +188,12 @@ public class DofusEntityRegistry {
         FabricDefaultAttributeRegistry.register(GREEN_SNAPPER, GreenSnapperEntity.createAttributes());
         FabricDefaultAttributeRegistry.register(KLOON_SNAPPER, KloonSnapperEntity.createAttributes());
         FabricDefaultAttributeRegistry.register(SPONGE_MOB, SpongeMobEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(WILD_SUNFLOWER, WildSunflowerEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(DEMONIC_ROSE, DemonicRoseEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(EVIL_DANDELION, EvilDandelionEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(SCARECRO, ScarecroEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(COUNTRY_GUARDIAN, CountryGuardianEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(FAMISHED_SUNFLOWER, FamishedSunflowerEntity.createAttributes());
     }
 
     private static <E extends Entity> EntityType<E> register(
@@ -185,6 +215,17 @@ public class DofusEntityRegistry {
                         .updateInterval(1)
                         .noSave()
                         .fireImmune()
+                        .build(key(name)));
+    }
+
+    private static EntityType<PlantProjectileEntity> plantProjectile(String name) {
+        return Registry.register(BuiltInRegistries.ENTITY_TYPE,
+                Identifier.fromNamespaceAndPath(DofusCraft.MOD_ID, name),
+                EntityType.Builder.<PlantProjectileEntity>of(PlantProjectileEntity::new, MobCategory.MISC)
+                        .sized(0.25f, 0.25f)
+                        .clientTrackingRange(4)
+                        .noUpdateInterval()
+                        .noSave()
                         .build(key(name)));
     }
 

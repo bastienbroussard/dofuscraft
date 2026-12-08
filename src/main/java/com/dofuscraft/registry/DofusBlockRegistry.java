@@ -1,11 +1,13 @@
 package com.dofuscraft.registry;
 
 import com.dofuscraft.DofusCraft;
+import com.dofuscraft.block.BrambleBlock;
 import com.dofuscraft.block.GobballStatueBlock;
 import com.dofuscraft.workshop.WorkshopBlock;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
+import net.fabricmc.fabric.api.registry.LandPathTypeRegistry;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -31,6 +33,7 @@ import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
+import net.minecraft.world.level.pathfinder.PathType;
 
 import java.util.function.Function;
 
@@ -55,6 +58,17 @@ public class DofusBlockRegistry {
     public static final Block SAND_SEAL = register("sand_seal",
             Block::new, BlockBehaviour.Properties.ofFullCopy(Blocks.RED_SANDSTONE).strength(-1.0F, 3600000.0F)
                     .noLootTable().sound(SoundType.SAND).pushReaction(PushReaction.IMMOVEABLE)
+                    .isValidSpawn((state, level, pos, type) -> false));
+    // those of the Grange du Tournesol Affamé, a tangle of brambles (texture: tools/textures/block_textures.py)
+    public static final Block BRAMBLE_SEAL = register("bramble_seal",
+            Block::new, BlockBehaviour.Properties.ofFullCopy(Blocks.MOSS_BLOCK).mapColor(MapColor.PLANT).strength(-1.0F, 3600000.0F)
+                    .noLootTable().sound(SoundType.SWEET_BERRY_BUSH).pushReaction(PushReaction.IMMOVEABLE)
+                    .isValidSpawn((state, level, pos, type) -> false));
+
+    // the brambles sown by the spells of the Tournesol Affamé: they come and go by themselves, nothing breaks them
+    public static final BrambleBlock BRAMBLES = (BrambleBlock) register("brambles",
+            BrambleBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).noCollision().noOcclusion()
+                    .strength(-1.0F, 3600000.0F).noLootTable().sound(SoundType.SWEET_BERRY_BUSH).pushReaction(PushReaction.POPPED)
                     .isValidSpawn((state, level, pos, type) -> false));
 
     // the workshops of the craft jobs of Dofus, where they make their materials (see WorkshopRecipe): the sewing machine
@@ -89,6 +103,9 @@ public class DofusBlockRegistry {
         });
         CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.NATURAL_BLOCKS).register(entries ->
                 entries.insertAfter(Items.BUSH, NETTLE));
+
+        // the mobs find their way around the brambles, as around a berry bush
+        LandPathTypeRegistry.register(BRAMBLES, PathType.DAMAGING, PathType.DAMAGING_IN_NEIGHBOR);
 
         BiomeModifications.addFeature(BiomeSelectors.tag(HAS_NETTLES), GenerationStep.Decoration.VEGETAL_DECORATION, NETTLE_PATCH);
     }

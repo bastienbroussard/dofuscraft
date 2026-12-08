@@ -62,9 +62,22 @@ public class DofusEntityRendererRegistry {
                 new DofusMobModel<>("green_snapper")).withRenderLayer(AutoGlowingGeoLayer::new));
         EntityRendererRegistry.register(KLOON_SNAPPER, (context) -> new DofusMobRenderer<>(context, new DofusMobModel<>("kloon_snapper")));
         EntityRendererRegistry.register(SPONGE_MOB, (context) -> new DofusMobRenderer<>(context, new DofusMobModel<>("sponge_mob")));
+        EntityRendererRegistry.register(WILD_SUNFLOWER, (context) -> new DofusMobRenderer<>(context, new DofusMobModel<>("wild_sunflower")));
+        EntityRendererRegistry.register(DEMONIC_ROSE, (context) -> new DofusMobRenderer<>(context, new DofusMobModel<>("demonic_rose")));
+        EntityRendererRegistry.register(EVIL_DANDELION, (context) -> new DofusMobRenderer<>(context, new DofusMobModel<>("evil_dandelion")));
+        EntityRendererRegistry.register(SCARECRO, (context) -> new DofusMobRenderer<>(context, new DofusMobModel<>("scarecro")));
+        EntityRendererRegistry.register(COUNTRY_GUARDIAN, (context) -> new DofusMobRenderer<>(context, new DofusMobModel<>("country_guardian")));
+        EntityRendererRegistry.register(FAMISHED_SUNFLOWER, (context) -> new DofusMobRenderer<>(context, new DofusMobModel<>("famished_sunflower")));
         // the sand and the cream they throw, drawn as the items they are (see SnapperProjectileEntity#getDefaultItem)
         EntityRendererRegistry.register(BURNING_SAND, ThrownItemRenderer::new);
         EntityRendererRegistry.register(JOKE, ThrownItemRenderer::new);
+        // what the plants throw, drawn as items too (see PlantProjectileEntity#getDefaultItem)
+        EntityRendererRegistry.register(WILD_POLLEN, ThrownItemRenderer::new);
+        EntityRendererRegistry.register(POISONED_PETAL, ThrownItemRenderer::new);
+        EntityRendererRegistry.register(WEED_KILLER, ThrownItemRenderer::new);
+        // the grass and the root they make grow under their targets (see PlantSpellFxEntity)
+        EntityRendererRegistry.register(SAVAGE_GRASS, (context) -> new SpellFxRenderer<>(context, "savage_grass", 1.5f, false));
+        EntityRendererRegistry.register(PIVOTING_ROOT, (context) -> new SpellFxRenderer<>(context, "pivoting_root", 2.5f, false));
         // its water is all particles, see WaveletEntity
         EntityRendererRegistry.register(WAVELET, NoopRenderer::new);
     }

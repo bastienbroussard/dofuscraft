@@ -119,8 +119,7 @@ public class RoyalGobballEntity extends DofusMobEntity implements GeoEntity {
     private static final double WAVE_KNOCKBACK_UP = 0.4;
     private static final ShockwaveParticleEffect STOMP_SHOCKWAVE = new ShockwaveParticleEffect((float) STOMP_RADIUS, 1f, 10, 1f, 2, 3);
 
-    // not used for now: the royal gobball will roar when players come into the arena
-    // animation.model.roar lasts 3s, its "roar" sound keyframe is at 0.5417s
+    // its entrance as it appears (see spawnState): animation.model.roar lasts 3s, its "roar" sound keyframe is at 0.5417s
     private static final int ROAR_TICKS = 60;
     private static final int ROAR_SOUND_TICK = 11;
 
@@ -231,6 +230,12 @@ public class RoyalGobballEntity extends DofusMobEntity implements GeoEntity {
                         }))
                         .onStop(entity -> setState(entity, EntityState.IDLING)))
         );
+    }
+
+    /** It roars as it appears, before going at the players. */
+    @Override
+    protected EntityState spawnState() {
+        return EntityState.ROARING;
     }
 
     private static void setState(DofusMobEntity entity, EntityState state) {

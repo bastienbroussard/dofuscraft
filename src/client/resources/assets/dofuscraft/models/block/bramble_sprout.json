@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cross",
+  "textures": {
+    "cross": "dofuscraft:block/bramble_sprout"
+  }
+}

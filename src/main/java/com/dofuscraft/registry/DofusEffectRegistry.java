@@ -2,6 +2,7 @@ package com.dofuscraft.registry;
 
 import com.dofuscraft.Characteristic;
 import com.dofuscraft.DofusCraft;
+import com.dofuscraft.spell.Poisons;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.particles.ParticleTypes;
@@ -82,6 +83,25 @@ public final class DofusEffectRegistry {
     public static final Holder<MobEffect> EROSION = register("erosion", new PercentEffect(0x9C6B3C, false));
     /** Dommages subis, of Bond of the Iop: the spells do this many percent more damage to it (see SpellDamage). */
     public static final Holder<MobEffect> DAMAGE_TAKEN = register("damage_taken", new PercentEffect(0xE0703A, true));
+
+    // the plants of the fields
+    /** Fuyez ! Pauvres fous ! of the scarecro: -40 Power, -60 on a critical hit (2 or 3 levels). */
+    public static final Holder<MobEffect> POWER_LOSS = characteristic("power_loss", MobEffectCategory.HARMFUL, 0xC89A2A, -20,
+            Characteristic.POWER);
+    /** Goinfrage of the famished sunflower: +10 damage in every element, +15 on a critical hit (2 or 3 levels). */
+    public static final Holder<MobEffect> DAMAGE_BOOST = characteristic("damage_boost", MobEffectCategory.BENEFICIAL, 0xE05A2A, 5,
+            Characteristic.NEUTRAL_DAMAGE, Characteristic.EARTH_DAMAGE, Characteristic.FIRE_DAMAGE, Characteristic.WATER_DAMAGE,
+            Characteristic.AIR_DAMAGE);
+    /**
+     * Poison Sauvage of the wild sunflower: Fire damage for each action point spent while it lasts (see
+     * Poisons#onActionPointsSpent), its amplifier + 1 being the damage of 100 points.
+     */
+    public static final Holder<MobEffect> WILD_POISON = register("wild_poison", new WildPoisonEffect());
+    /**
+     * Pétale Empoisonné of the demonic rose: Earth damage now and then while it lasts, its amplifier + 1 each time (see
+     * Poisons#POISONED_PETAL_INTERVAL).
+     */
+    public static final Holder<MobEffect> POISONED_PETAL = register("poisoned_petal", new PoisonedPetalEffect());
 
     /**
      * Casting a spell until it strikes (Pression, Concentration of the Iop): the player walks CASTING_SPEED times as fast
@@ -235,6 +255,31 @@ public final class DofusEffectRegistry {
         private PercentEffect(int color, boolean signed) {
             super(MobEffectCategory.HARMFUL, color);
             this.signed = signed;
+        }
+    }
+
+    /** Poison Sauvage: does nothing by itself, the action points spent take it into account (see Poisons). */
+    private static final class WildPoisonEffect extends MobEffect {
+        private WildPoisonEffect() {
+            super(MobEffectCategory.HARMFUL, 0x9CB82E);
+        }
+    }
+
+    /** Pétale Empoisonné: its damage now and then, see Poisons. */
+    private static final class PoisonedPetalEffect extends MobEffect {
+        private PoisonedPetalEffect() {
+            super(MobEffectCategory.HARMFUL, 0xCC2E28);
+        }
+
+        @Override
+        public boolean shouldApplyEffectTickThisTick(int duration, int amplifier) {
+            return Poisons.isPetalHit(duration);
+        }
+
+        @Override
+        public boolean applyEffectTick(ServerLevel level, LivingEntity entity, int amplifier) {
+            Poisons.petalHit(level, entity, amplifier + 1);
+            return true;
         }
     }
 
