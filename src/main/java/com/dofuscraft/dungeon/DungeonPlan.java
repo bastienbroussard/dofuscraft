@@ -19,7 +19,7 @@ import java.util.Set;
 /**
  * The plan of a dungeon, in data/dofuscraft/dungeon/&lt;name&gt;.json, made with its templates by its generator (the
  * Château Ensablé: tools/structures/sandy_castle.py, the Grange du Tournesol Affamé:
- * tools/structures/grange_tournesol_affame.py). All in the coordinates of the generator, the anchor being where the
+ * tools/structures/grange_tournesol_affame.py, the Cour du Bouftou Royal: tools/structures/cour_du_bouftou_royal.py). All in the coordinates of the generator, the anchor being where the
  * player who placed the dungeon stood.
  *
  * @param name    the translation key of its name

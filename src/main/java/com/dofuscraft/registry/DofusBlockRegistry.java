@@ -64,6 +64,11 @@ public class DofusBlockRegistry {
             Block::new, BlockBehaviour.Properties.ofFullCopy(Blocks.MOSS_BLOCK).mapColor(MapColor.PLANT).strength(-1.0F, 3600000.0F)
                     .noLootTable().sound(SoundType.SWEET_BERRY_BUSH).pushReaction(PushReaction.IMMOVEABLE)
                     .isValidSpawn((state, level, pos, type) -> false));
+    // those of the Cour du Bouftou Royal, a thick fleece (texture: tools/textures/block_textures.py)
+    public static final Block WOOL_SEAL = register("wool_seal",
+            Block::new, BlockBehaviour.Properties.ofFullCopy(Blocks.WOOL.pick(DyeColor.WHITE)).strength(-1.0F, 3600000.0F)
+                    .noLootTable().sound(SoundType.WOOL).pushReaction(PushReaction.IMMOVEABLE)
+                    .isValidSpawn((state, level, pos, type) -> false));
 
     // the brambles sown by the spells of the Tournesol Affamé: they come and go by themselves, nothing breaks them
     public static final BrambleBlock BRAMBLES = (BrambleBlock) register("brambles",

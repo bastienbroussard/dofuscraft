@@ -3,6 +3,7 @@ Draws the block textures of the mod that are not made by hand:
 - blue_slate_tiles: Dofus-like blue slate roof tiles
 - gobball_statue_face: the face of the gobball statue
 - bramble_seal: a tangle of thorny brambles, the doors of the Grange du Tournesol Affamé
+- wool_seal: a thick fleece of curls of wool, the doors of the Cour du Bouftou Royal
 - bramble_sprout, brambles, withered_brambles: the brambles of the Tournesol Affamé coming out of the ground, grown,
   then withering (cross models, see BrambleBlock)
 
@@ -107,6 +108,38 @@ def bramble(seed=5):
     return image
 
 
+def fleece(seed=9):
+    """
+    A thick fleece, tiling seamlessly: curls of wool in staggered rows of 4 by 4 pixels, jittered, each lit from the
+    top left, rounded into the shadows between them, a darker hook in each for its curl.
+    """
+    rng = random.Random(seed)
+    wool, light, gap = hex_color("#E6DDC6"), hex_color("#F6F0E1"), hex_color("#B9AE92")
+    curls = [(4 * i + 2 * (j % 2) + 1.5 + rng.uniform(-1, 1), 4 * j + 1.5 + rng.uniform(-0.8, 0.8), rng.uniform(0, 2 * math.pi))
+             for i in range(4) for j in range(4)]
+    image = Image.new("RGB", (16, 16))
+    for x in range(16):
+        for y in range(16):
+            near = []
+            for cx, cy, turn in curls:
+                # the nearest copy of the curl, the texture repeating every 16 pixels
+                dx = (x - cx + 8) % 16 - 8
+                dy = (y - cy + 8) % 16 - 8
+                near.append((math.hypot(dx, dy), dx, dy, turn))
+            near.sort()
+            d, dx, dy, turn = near[0]
+            edge = near[1][0] - d  # small between two curls
+            lit = -(dx + dy) / (max(d, 0.5) * math.sqrt(2))  # 1 toward the top left
+            color = light if d < 0.9 and lit > -0.3 else wool
+            factor = 1 + 0.08 * lit * min(1, d / 1.5) - 0.09 * max(0, d - 1.6)
+            if edge < 0.55 and lit < 0.3:
+                color, factor = gap, 1 + 0.15 * edge
+            elif 0.9 <= d < 1.7 and math.cos(math.atan2(dy, dx) - turn) > 0.6:
+                factor *= 0.88  # the hook of the curl
+            image.putpixel((x, y), shade(color, factor * rng.uniform(0.97, 1.03)))
+    return image
+
+
 def canes(seed, shapes, palette, crumbs=False):
     """
     Bramble canes rising from the bottom of a cross texture, transparent around them. Each one is a curve from its foot
@@ -154,6 +187,7 @@ if __name__ == "__main__":
     slate_tiles(hex_color("#5E8DA6")).save(OUTPUT / "blue_slate_tiles.png")
     gobball_face(hex_color("#E6DCC3"), hex_color("#3A322C"), 3).save(OUTPUT / "gobball_statue_face.png")
     bramble().save(OUTPUT / "bramble_seal.png")
+    fleece().save(OUTPUT / "wool_seal.png")
     green = (hex_color("#5B6A2A"), hex_color("#7F8E3B"), hex_color("#39431D"), hex_color("#D8C99A"), hex_color("#3F6A22"))
     canes(8, [(3, (2, 13), (4, 10)), (7, (8, 12), (6, 9)), (10, (11, 13), (12, 11)), (13, (14, 13), (12, 12))], green,
           crumbs=True).save(OUTPUT / "bramble_sprout.png")
