@@ -10,15 +10,18 @@ The castle is built in front of you, its gatehouse just ahead, its sea wall on y
 but nothing checks for it).
 
 A sandcastle as big as a keep, climbed from the beach up to the boss (the renders of the Dofus rooms are in
-dofus-tools/cartes/chateau_ensable). Its rooms go around the keep, each one a terrace 8 blocks above the last:
+dofus-tools/cartes/chateau_ensable). Its rooms go around the keep, each one a terrace STEP blocks above the last:
 - the gatehouse on the west, where the group gathers (the sas), its big red spade stuck in the sand;
-- 1. the courtyard (ground level, north-west), 2. the passage between two giant towers (+8, north-east),
-  3. the gorge along the ramparts (+16, south-east), 4. the pool of the pineapple (+24, south-west): the pineapple
+- 1. the courtyard (ground level, north-west), 2. the passage between two giant towers (+6, north-east),
+  3. the gorge along the ramparts (+12, south-east), 4. the pool of the pineapple (+18, south-west): the pineapple
   stands on an island, its spiral stairs go up to
-- 5. the balcony on top of the keep (+32), the boss room: a round terrace over the sea, four little sandcastles in
+- 5. the balcony on top of the keep (+24), the boss room: a round terrace over the sea, four little sandcastles in
   their moats, where the players get into the water when Mob l'Éponge wrings itself out (its Essorage);
-- the way out: from the balcony, a well 32 blocks deep down into a pool, then a tunnel to a door onto the beach.
-A wall with a doorway closes each room: the dungeon seals it while the fight of the room goes on (see GATE_ROOMS).
+- the way out: from the balcony, a well down into a pool, then a passage under room 4 out of a window of the west
+  face, the one of the gatehouse: one dives from it into the sea at its foot.
+From a room to the next one, the stairs are a passage through a block of wall, not part of the rooms, a door at each
+end: the dungeon seals them while the fights go on (see STAIRS_FACING). Invisible walls (barriers) over all the walls
+keep the players in the rooms, and Bond doesn't land on them (see build_guards).
 
 Local coordinates: x east (where the player who places it looks), z toward the sea (south), y up, y = 0 the sand
 under the feet of that player, the middle of the keep at x = z = 0. The castle is cut in four templates (a structure block saves up to 48
@@ -38,39 +41,50 @@ NAME = "chateau_ensable"
 FUNCTIONS = STRUCTURES.parent / "function"
 
 BASE = -3  # bottom of the foundations: 4 blocks under the feet of the player, still in a superflat world
-CEILING = 43  # top of the highest flag: the templates stay 48 high
+CEILING = 37  # top of the highest flag: the templates stay 48 high
 CORE = 15  # the keep: |x| and |z| up to 15
 RING = 30  # the rooms around it, up to 30
 OUTER = 32  # the outer walls, 2 thick
-TOP = 32  # floor of the balcony, on top of the keep
+STEP = 6  # each room this much higher than the one before
+TOP = 4 * STEP  # floor of the balcony, on top of the keep
 ARENA = 13.2  # the balcony's floor up to this distance from the middle, its parapet up to PARAPET
 PARAPET = 14.4
 ANCHOR = (-49, 1, -4)  # the feet of the player who places it: in front of the gatehouse, looking at its gate (east)
 RESPAWN = (-36, 1, -4)  # the players who die in the castle come back there (feet), in the middle of the sas
-FLOORS = {1: 0, 2: 8, 3: 16, 4: 24}  # floor of each room
-BANDS = (8, 16, 24)  # a band of cut sandstone at the height of each terrace
+FLOORS = {1: 0, 2: STEP, 3: 2 * STEP, 4: 3 * STEP}  # floor of each room
+BANDS = (STEP, 2 * STEP, 3 * STEP)  # a band of cut sandstone at the height of each terrace
+# the invisible walls (barriers) this high over the walls: higher than one jumps from what stands in the rooms
+GUARD = 7
 
 MASS = "tmp:mass"  # the sandstone, chosen once everything is built: smooth or plain outside, plain inside
 SAND = "sand"
 LEAVES = ("dofuscraft:ash_leaves", {"persistent": "true", "distance": "1", "waterlogged": "false"})
 LOG = "dofuscraft:chestnut_log"
 FENCE = "dofuscraft:ash_fence"
-DOOR = "dofuscraft:ash_door"
 POST = {"up": "true", "north": "none", "south": "none", "east": "none", "west": "none", "waterlogged": "false"}
 NO_SIDES = {"north": "false", "south": "false", "east": "false", "west": "false", "waterlogged": "false"}
 
 # the pineapple of room 4: its middle, its widest radius, the height of its widest part and its half height
 PINE = (-17, 17)
-PINE_RADIUS, PINE_MIDDLE, PINE_HALF = 5.2, 29, 9
+PINE_RADIUS, PINE_MIDDLE, PINE_HALF = 5.2, FLOORS[4] + 5, 9
 PINE_DOOR, PINE_EXIT = -103, -45  # angles (degrees, atan2(z, x)) of its door to room 4 and of its door to the balcony
-SPIRAL_START = -118  # the stairs start there and go round clockwise (seen from above) for 270 degrees
+# its stairs, by the angle from its door the long way round (the exit at 302): the way in on the floor, then slabs
+# up to the landing under the exit, a wall at its end over the way in
+PINE_STAIRS, PINE_LANDING, PINE_LANDING_END, PINE_RAIL = 40, 250, 340, 22
+
+# The stairs from a room up to the next one, on three sides of the keep (by the room under them: the way up), are a
+# passage through a block of wall as high as the walls of the room above, its cells t = 0 to STAIRS_LENGTH - 1 along
+# their side: the exit of the room under them (t = 0), a landing, STEP steps, a landing, the entrance of the room above
+# them; three cells wide (PASSAGE: how far from the middle), three high.
+STAIRS_FACING = {1: "east", 2: "south", 3: "west"}
+STAIRS_LENGTH = STEP + 4
+PASSAGE = range(22, 25)
 
 # The dungeon (written in data/dofuscraft/dungeon/chateau_ensable.json, run by com.dofuscraft.dungeon): each room has
 # a door in (its entrance) and a door out (its exit), so that a group can do a room while another one does the room
-# before. Room 1 is entered by the doorway from the sas, the gates between the terraces, two blocks thick, are the exit
-# of the room before on its side and the entrance of the next one on the other side. Room 4 is left by the door of the
-# pineapple, the way up inside it leads to the balcony by its door at the top. Room 5 is left by the lid of the well.
-GATE_ROOMS = {FLOORS[2]: 1, FLOORS[3]: 2, FLOORS[4]: 3}  # the room before each gate, by the floor of the next one
+# before. Room 1 is entered by the doorway from the sas, rooms 1 to 3 are left by the door at the bottom of the stairs
+# up from them, rooms 2 to 4 entered by the one at their top. Room 4 is left by the door of the pineapple, the way up
+# inside it leads to the balcony by its door at the top. Room 5 is left by the lid of the well.
 # the mobs of each room, of the grade of the room (its number): the first BASE_MOBS from 1 to 4 players, then one each,
 # up to 8 (1v4, 2v4, 3v4, 4v4, 5v5...). As in Dofus: the first four are the group of a player alone (dofuspourlesnoobs.com/
 # chateau-ensable.html, screenshots of the rooms and of the boss), the eight the whole group (dofus.jeuxonline.info/
@@ -90,12 +104,15 @@ ROOM_MOBS = {
         "green_snapper", "blue_snapper", "kloon_snapper", "green_snapper"],
 }
 # where the players caught in the doorway of a room are put as it closes: just past it (feet)
-ENTRIES = {1: (-30, 1, -4), 2: (6, 9, -23), 3: (23, 17, 6), 4: (-6, 25, 23), 5: (-12, TOP + 1, 12)}
+ENTRIES = {1: (-30, 1, -4), 2: (6, FLOORS[2] + 1, -23), 3: (23, FLOORS[3] + 1, 6), 4: (-6, FLOORS[4] + 1, 23),
+           5: (-12, TOP + 1, 12)}
 WELL = range(12, 15)  # x and z of the well, from the balcony down to the pool
+# the way out: its floor, under room 4, and the window of the west face it comes out of (z), one of the others there
+EXIT_FLOOR = 8
+EXIT_WINDOW = 16
+# the sea at the foot of the west face, where one dives from that window (x, z), open on the south
+SEA = (range(-43, -32), range(11, 38))
 PLANTS = ("short_dry_grass", "tall_dry_grass", "dead_bush")
-
-STAR = ["..O..", "OOYOO", ".OOO.", ".O.O.", "O...O"]
-SMALL_STAR = [".O.", "OYO", "O.O"]
 
 
 def disk(cx, cz, r):
@@ -135,33 +152,28 @@ def noise(x, y, z, cell=4.0):
 
 def room_cell(x, z):
     """
-    What a cell of the ring around the keep is: (kind, floor, extra). The kind is the room (1 to 4), "stairs" (extra:
-    the way they go up), "gate" (the wall closing the room, extra: the axis along it and the cells of its doorway) or
-    "parapet" (the edge of room 4 above room 1). The floor is the height of the block one walks on.
+    What a cell of the ring around the keep is: (kind, floor, extra). The kind is the room (1 to 4), "stairs" (the
+    block of wall the stairs up from a room go through, extra: that room, the cell t along them and how far from the
+    middle it is) or "parapet" (the edge of room 4 above room 1). The floor is the height of the block one walks on in
+    the room, that of the room above for the stairs.
     """
     if z <= -CORE - 1:  # north side, with its corners
         if x <= -5:
             return 1, FLOORS[1], None
-        if x <= 3:
-            return "stairs", x + 5, "east"
-        if x <= 5:
-            return "gate", FLOORS[2], ("z", range(-24, -21))
+        if x <= STAIRS_LENGTH - 5:
+            return "stairs", FLOORS[2], (1, x + 4, -z)
         return 2, FLOORS[2], None
     if z >= CORE + 1:  # south side, with its corners
         if x >= 5:
             return 3, FLOORS[3], None
-        if x >= -3:
-            return "stairs", FLOORS[3] + 5 - x, "west"
-        if x >= -5:
-            return "gate", FLOORS[4], ("z", range(22, 25))
+        if x >= 5 - STAIRS_LENGTH:
+            return "stairs", FLOORS[4], (3, 4 - x, z)
         return 4, FLOORS[4], None
     if x >= CORE + 1:  # east side
         if z <= -5:
             return 2, FLOORS[2], None
-        if z <= 3:
-            return "stairs", z + 13, "south"
-        if z <= 5:
-            return "gate", FLOORS[3], ("x", range(22, 25))
+        if z <= STAIRS_LENGTH - 5:
+            return "stairs", FLOORS[3], (2, z + 4, x)
         return 3, FLOORS[3], None
     # west side
     if z <= 0:
@@ -169,6 +181,11 @@ def room_cell(x, z):
     if z <= 2:
         return "parapet", FLOORS[4], None
     return 4, FLOORS[4], None
+
+
+def stairs_floor(room, t):
+    """The block one walks on at the cell t of the stairs up from the room."""
+    return FLOORS[room] + min(STEP, max(0, t - 1))
 
 
 def pine_radius(y):
@@ -182,6 +199,7 @@ class Castle:
         self.s = Structure(SEED)
         self.floor = {}  # (x, z) -> height of the block one walks on there: the air above it is cleared
         self.doors = {}  # ("entrance" or "exit", room) -> the cells of the doorway that the dungeon seals
+        self.walls = {}  # (x, z) -> the top of the wall there (the block one would walk on): guarded
 
     def door(self, kind, room, x, y, z):
         self.doors.setdefault((kind, room), []).append((x, y, z))
@@ -205,6 +223,11 @@ class Castle:
     def walk(self, x, z, y):
         """The floor of the column is at y: the air above it is cleared."""
         self.floor[(x, z)] = y
+
+    def wall(self, x, z, y):
+        """The column is a wall, its top at y: invisible walls go over it (see build_guards)."""
+        self.walk(x, z, y)
+        self.walls[(x, z)] = y
 
     # --- the keep and the rooms around it ------------------------------------------------------------------------
 
@@ -252,45 +275,54 @@ class Castle:
             # the landings behind the balustrade: to the pineapple (south-west), to the well (south-east)
             self.set(x, TOP, z, SAND)
             self.walk(x, z, TOP)
+        if edge:
+            self.wall(x, z, self.floor[(x, z)])
 
     def room_column(self, x, z):
         kind, floor, extra = room_cell(x, z)
         if kind == "stairs":
-            self.mass(x, BASE, z, floor - 1)
-            self.set(x, floor, z, "sandstone_stairs", facing=extra, half="bottom", shape="straight", waterlogged="false")
-            self.walk(x, z, floor)
-        elif kind == "gate":
-            axis, doorway = extra
-            along = z if axis == "z" else x
-            self.mass(x, BASE, z, floor - 1)
-            self.set(x, floor, z, SAND)
-            if along in doorway:
-                self.air(x, floor + 1, z, floor + 4)
-                for y in range(floor + 1, floor + 5):
-                    # the half on the side of the stairs is the exit of the room before, the other half the entrance
-                    # of the next one
-                    across = ((x - 1, z), (x + 1, z)) if axis == "z" else ((x, z - 1), (x, z + 1))
-                    before = GATE_ROOMS[floor]
-                    if any(room_cell(u, v)[0] == "stairs" for u, v in across):
-                        self.door("exit", before, x, y, z)
-                    else:
-                        self.door("entrance", before + 1, x, y, z)
-                self.set(x, floor + 5, z, "chiseled_sandstone" if along == doorway[1] else "cut_sandstone")
-                self.mass(x, floor + 6, z)
-            else:
-                self.mass(x, floor + 1, z, floor + 6)
-            if along % 2 == 0:
-                self.mass(x, floor + 7, z)
-            self.walk(x, z, floor + 7)
+            self.stairs_column(x, z, floor, *extra)
         elif kind == "parapet":
             self.mass(x, BASE, z, floor + 3)
             if x % 2 == 0:
                 self.mass(x, floor + 4, z)
-            self.walk(x, z, floor + 4)
+            self.wall(x, z, floor + 4 if x % 2 == 0 else floor + 3)
         else:
             self.mass(x, BASE, z, floor - 1)
             self.set(x, floor, z, SAND)
             self.walk(x, z, floor)
+
+    def stairs_column(self, x, z, high, room, t, across):
+        """
+        A cell of the block of wall the stairs up from the room go through, as high as the walls of the room above
+        (its floor high): their passage in it, a door at each end under a lintel, lit by its ceiling; crenels over its
+        doors.
+        """
+        top = high + STEP
+        self.mass(x, BASE, z, top)
+        end = t in (0, STAIRS_LENGTH - 1)
+        if across in PASSAGE:
+            walk = stairs_floor(room, t)
+            self.air(x, walk + 1, z, walk + 3)
+            if 2 <= t <= STAIRS_LENGTH - 3:
+                self.set(x, walk, z, "sandstone_stairs", facing=STAIRS_FACING[room], half="bottom", shape="straight",
+                         waterlogged="false")
+            else:
+                self.set(x, walk, z, "smooth_sandstone")
+            if end:
+                for y in range(walk + 1, walk + 4):
+                    if t == 0:
+                        self.door("exit", room, x, y, z)
+                    else:
+                        self.door("entrance", room + 1, x, y, z)
+                self.set(x, walk + 4, z, "chiseled_sandstone" if across == PASSAGE[1] else "cut_sandstone")
+            elif t in (1, 4, STAIRS_LENGTH - 2) and across == PASSAGE[1]:
+                self.set(x, walk + 4, z, "sea_lantern")
+        if end and across % 2 == 0:
+            self.mass(x, top + 1, z)
+            self.wall(x, z, top + 1)
+        else:
+            self.wall(x, z, top)
 
     def outer_wall_column(self, x, z):
         clamp = lambda v: max(-RING, min(RING, v))
@@ -306,13 +338,13 @@ class Castle:
             self.set(x, floor + 3, z, "cut_sandstone")
             if x % 2 == 0:
                 self.mass(x, floor + 4, z)
-            self.walk(x, z, floor + 4)
+            self.wall(x, z, floor + 4)
         else:
             along = x if abs(z) > RING else z
             self.mass(x, floor + 1, z, floor + 5)
             if along % 2 == 0:
                 self.mass(x, floor + 6, z)
-            self.walk(x, z, floor + 6)
+            self.wall(x, z, floor + 6)
 
     # --- towers ---------------------------------------------------------------------------------------------------
 
@@ -374,7 +406,7 @@ class Castle:
                         self.mass(x, 1, z, 6)
                     if along % 2 == 0:
                         self.mass(x, 7, z)
-                    self.walk(x, z, 7)
+                    self.wall(x, z, 7)
                 else:
                     self.walk(x, z, 0)
         # its doorway into the courtyard, through the outer wall
@@ -386,7 +418,6 @@ class Castle:
                     self.door("entrance", 1, x, y, z)
         for cz, banner in ((-11, "red"), (3, "yellow")):
             self.tower(-41, cz, 3, BASE, 10, banner)
-        self.star(-OUTER - 7, 3, -7, "x", SMALL_STAR)
         self.set(-35, 1, -1, "lantern", hanging="false", waterlogged="false")
 
         # the beach in front of it
@@ -399,8 +430,6 @@ class Castle:
         self.spade(-44, -16)
         self.palm(-44, 0, 9, 8, (0, 1))
         self.palm(-44, 0, -19, 7, (0, -1))
-        self.shell(-46, 0, 6, "z", 2, ("pink_terracotta", "pink_concrete"))
-        self.shell(-43, 0, 12, "x", 1, ("red_terracotta", "orange_terracotta"))
         self.bamboo(-45, 0, -6, 3)
         self.bamboo(-46, 0, 1, 2)
         for x, z in ((-46, -8), (-46, 0), (-43, -7), (-43, -1)):
@@ -439,31 +468,52 @@ class Castle:
                         self.mass(cx + dx, TOP + 3, cz + dz)
             self.mass(cx, TOP + 3, cz, TOP + 4)
             self.flag(cx, TOP + 4, cz, banner)
-        self.star(0, TOP + 2, -14, "z", SMALL_STAR)
 
-        # the way out: a well down to a pool at the foot of the keep, a tunnel to a door onto the beach
-        for x in range(12, 15):
-            for z in range(12, 15):
-                self.set(x, -2, z, SAND)
-                self.set(x, -1, z, "water", level="0")
-                self.set(x, 0, z, "water", level="0")
-                self.air(x, 1, z, TOP)
+    # --- the way out ----------------------------------------------------------------------------------------------
+
+    def build_exit(self):
+        """
+        From the balcony, a well down into a pool, then a passage under room 4 to a window of the west face (one of
+        the windows there, its secret way), over the sea at its foot: one dives into it, by the gatehouse. Nobody
+        climbs up to that window, and the lid of the well is sealed until the boss is dead.
+        """
+        for x in WELL:
+            for z in WELL:
+                self.mass(x, EXIT_FLOOR - 4, z)
+                self.set(x, EXIT_FLOOR - 3, z, SAND)
+                for y in range(EXIT_FLOOR - 2, EXIT_FLOOR + 1):
+                    self.set(x, y, z, "water", level="0")
+                self.air(x, EXIT_FLOOR + 1, z, TOP)
                 self.floor.pop((x, z), None)
                 self.door("exit", 5, x, TOP, z)  # its lid, until the boss is dead
-        for y in (8, 16, 24):
-            self.set(11, y, 13, "sea_lantern")
-        for z in range(15, OUTER + 1):
-            for x in (12, 13):
-                self.set(x, 0, z, "smooth_sandstone")
-                if z < OUTER:
-                    self.air(x, 1, z, 3)
-                    self.mass(x, 4, z)
-            if z % 4 == 2:
-                self.set(12, 4, z, "sea_lantern")
-        for x, hinge in ((12, "right"), (13, "left")):
-            self.set(x, 1, OUTER, DOOR, facing="south", half="lower", hinge=hinge, open="false", powered="false")
-            self.set(x, 2, OUTER, DOOR, facing="south", half="upper", hinge=hinge, open="false", powered="false")
-            self.mass(x, 3, OUTER)
+        for y in range(EXIT_FLOOR + 4, TOP - 1, 5):
+            self.set(WELL[0] - 1, y, WELL[1], "sea_lantern")
+        # the passage, its floor level with the water of the pool: west, then south to the window
+        cells = [(x, z) for x in range(-RING, WELL[0]) for z in (WELL[0], WELL[1])]
+        cells += [(x, z) for x in (-RING, -RING + 1) for z in range(WELL[2], EXIT_WINDOW + 1)]
+        for x, z in cells:
+            self.set(x, EXIT_FLOOR, z, "smooth_sandstone")
+            self.air(x, EXIT_FLOOR + 1, z, EXIT_FLOOR + 3)
+            self.mass(x, EXIT_FLOOR + 4, z)
+        for x in range(-RING + 2, WELL[0], 6):
+            self.set(x, EXIT_FLOOR + 4, WELL[0], "sea_lantern")
+        for x in (-RING - 1, -OUTER):
+            self.air(x, EXIT_FLOOR + 1, EXIT_WINDOW, EXIT_FLOOR + 2)
+
+        # the sea under it: 3 deep, held by the beach and the castle, open on the south
+        xs, zs = SEA
+        sea = {(x, z) for x in xs for z in zs if self.s.get(x, 0, z) in (None, SAND)}
+        for x, z in sea:
+            self.mass(x, BASE, z)
+            for y in range(BASE + 1, 1):
+                self.set(x, y, z, "water", level="0")
+            self.walk(x, z, 0)
+        for x, z in sea:
+            for u, v in ((x + 1, z), (x - 1, z), (x, z + 1), (x, z - 1)):
+                if (u, v) not in sea and v <= zs[-1] and self.s.get(u, 0, v) is None:
+                    self.mass(u, BASE, v, -1)
+                    self.set(u, 0, v, SAND)
+                    self.walk(u, v, 0)
 
     def moat(self, cx, cz, floor, inner, outer, allowed, bridge=None):
         """A ring of water two blocks deep around cx, cz, its surface level with the floor, where allowed."""
@@ -504,7 +554,10 @@ class Castle:
                         door = y <= floor + 2 and abs(angle_between(phi, PINE_DOOR)) <= 14
                         exit_ = TOP + 1 <= y <= TOP + 2 and abs(angle_between(phi, PINE_EXIT)) <= 16
                         window = y in (floor + 5, floor + 6) and min(abs(angle_between(phi, a)) for a in (90, 180)) <= 6
-                        if door or exit_ or window:
+                        if window:
+                            # no way in but its door: an invisible pane (Bond doesn't land through it)
+                            self.set(x, y, z, "barrier")
+                        elif door or exit_:
                             self.air(x, y, z)
                             if door:
                                 self.door("exit", 4, x, y, z)
@@ -520,26 +573,31 @@ class Castle:
                     else:
                         self.air(x, y, z)
 
-        # the spiral stairs: half a block higher every few degrees, from the door up to the landing under the exit
-        for x in range(px - 4, px + 5):
-            for z in range(pz - 4, pz + 5):
+        # the stairs, by the angle from the door the long way round: the way in on the floor, then slabs half a block
+        # higher every few degrees up to the landing under the exit, a wall at its end over the way in; full under
+        # them from the middle to the skin, so that one can't fall anywhere
+        for x in range(px - reach, px + reach + 1):
+            for z in range(pz - reach, pz + reach + 1):
                 d = math.hypot(x - px, z - pz)
-                if not 1.5 < d <= pine_radius(floor + 1) - 1.2:
+                if d <= 1.5:
                     continue
-                phi = math.degrees(math.atan2(z - pz, x - px))
-                along = (SPIRAL_START - phi) % 360
-                if along < 270:
-                    feet = floor + 1 + round(along / 270 * 16) / 2
-                    whole = int(feet)
-                    for y in range(floor + 1, whole):
+                along = (PINE_DOOR - math.degrees(math.atan2(z - pz, x - px))) % 360
+                if PINE_STAIRS <= along < PINE_LANDING:
+                    climbed = (along - PINE_STAIRS) / (PINE_LANDING - PINE_STAIRS) * (TOP - floor)
+                    feet = floor + 1 + round(climbed * 2) / 2
+                elif PINE_LANDING <= along < PINE_LANDING_END:
+                    feet = TOP + 1
+                else:
+                    continue
+                whole = int(feet)
+                rail = along >= PINE_LANDING_END - PINE_RAIL
+                for y in range(floor + 1, TOP + 3):
+                    if d > pine_radius(y) - 1.2:
+                        continue  # its skin
+                    if y < whole or (rail and y <= TOP + 2):
                         self.set(x, y, z, "smooth_sandstone")
-                    if feet > whole:
-                        self.set(x, whole, z, "smooth_sandstone_slab", type="bottom", waterlogged="false")
-                elif along < 352:
-                    # the landing under the exit, above the way in
-                    self.set(x, TOP, z, "smooth_sandstone")
-                    if along >= 345:
-                        self.set(x, TOP + 1, z, "sandstone_wall", **POST)  # its edge, over the first steps
+                    elif y == whole and feet > whole:
+                        self.set(x, y, z, "smooth_sandstone_slab", type="bottom", waterlogged="false")
         # its crown: leaves rising outward, each block against the one before it so that none floats
         top = PINE_MIDDLE + PINE_HALF
         for y in range(top, top + 3):
@@ -624,30 +682,6 @@ class Castle:
             for i, dy in ((1, 1), (2, 0)):
                 self.set(x + dx * i, top + dy, z + dz * i, name, **properties)
 
-    def shell(self, cx, floor, cz, plane, r, colors):
-        """A scallop shell standing up, its ribs of two colors (plane: the axis it spreads along)."""
-        for u in range(-r - 1, r + 2):
-            for v in range(0, r + 2):
-                if u * u + v * v > (r + 0.5) ** 2:
-                    continue
-                rib = int(math.atan2(v, u) / math.pi * (2 * r + 3))
-                x, z = (cx + u, cz) if plane == "x" else (cx, cz + u)
-                self.set(x, floor + 1 + v, z, colors[rib % 2])
-
-    def star(self, x, y, z, plane, pattern=STAR):
-        """A starfish on a wall: plane is the axis the wall faces (the star spreads along the other one)."""
-        half = len(pattern) // 2
-        for row, line in enumerate(pattern):
-            for col, mark in enumerate(line):
-                if mark == ".":
-                    continue
-                u, h = col - half, half - row
-                block = "yellow_concrete" if mark == "Y" else "orange_concrete"
-                if plane == "x":
-                    self.set(x, y + h, z + u, block)
-                else:
-                    self.set(x + u, y + h, z, block)
-
     def bamboo(self, cx, floor, cz, count):
         for k in range(count):
             x = cx + round(math.cos(k * 2.4) * 1.2)
@@ -665,41 +699,26 @@ class Castle:
         self.little_castle(-10, f1, -23, "yellow")
         self.palm(-27, f1, -19, 8, (1, 0))
         self.rock(-18, f1, -2, 1)
-        self.shell(-30, f1, -13, "z", 2, ("pink_terracotta", "pink_concrete"))
-        self.star(-CORE, f1 + 5, -6, "x")
-        self.star(-9, f1 + 5, -CORE, "z")
         # 2. the passage between the giant towers
         self.little_castle(23, f2, -23, "blue")
         self.turret(21, f2, -10)
         self.palm(26, f2, -9, 7, (0, -1))
         self.rock(8, f2, -27, 1)
-        self.star(9, f2 + 5, -CORE, "z")
         # 3. the gorge along the ramparts
         self.rampart(20, 10, 24, 10, f3)
         self.rampart(11, 21, 11, 25, f3)
         self.little_castle(24, f3, 24, "yellow")
         self.palm(27, f3, 13, 8, (0, -1))
         self.rock(18, f3, 27, 1)
-        self.shell(8, f3, 28, "x", 2, ("cyan_terracotta", "light_blue_terracotta"))
-        self.star(CORE, f3 + 5, 9, "x")
-        self.star(8, f3 + 5, CORE, "z")
         # 4. the pool of the pineapple
         self.little_castle(-10, f4, 25, "red")
         self.turret(-23, f4, 27)
         self.palm(-27, f4, 6, 7, (0, 1))
-        self.shell(-29, f4, 20, "z", 2, ("red_terracotta", "orange_terracotta"))
-        self.star(-CORE, f4 + 4, 7, "x", SMALL_STAR)
-        # outside: on the masses of the terraces, seen from the beach
-        self.star(-20, 13, OUTER, "z")
-        self.star(20, 8, OUTER, "z")
-        self.star(-OUTER, 15, 18, "x")
-        self.star(OUTER, 5, -20, "x", SMALL_STAR)
-        self.star(-20, 3, -OUTER, "z", SMALL_STAR)
-        # windows on the outer faces of the terraces
+        # windows on the outer faces of the terraces (that of the way out among them)
         for t in range(-26, 27, 6):
             for x, z in ((t, OUTER), (OUTER, t), (-OUTER, t), (t, -OUTER)):
                 _, floor, _ = room_cell(max(-RING, min(RING, x)), max(-RING, min(RING, z)))
-                for y in range(4, floor - 2, 8):
+                for y in range(EXIT_FLOOR + 1 - STEP, floor - 2, STEP):
                     if self.s.get(x, y, z) == MASS and self.s.get(x, y + 1, z) == MASS:
                         self.air(x, y, z, y + 1)
 
@@ -714,6 +733,18 @@ class Castle:
                 self.set(x, floor + 1, z, "tall_dry_grass")
             elif roll < 0.042:
                 self.set(x, floor + 1, z, "dead_bush")
+
+    def build_guards(self):
+        """
+        Invisible walls (barriers) GUARD high over the walls, not in the pineapple: nobody climbs on them from what
+        stands in the rooms, nor leaps there or over them with Bond (it doesn't land on barriers, nor sees through
+        them, see IopSpells#landing).
+        """
+        px, pz = PINE
+        for (x, z), top in self.walls.items():
+            if math.hypot(x - px, z - pz) > PINE_RADIUS + 0.5:
+                for y in range(top + 1, top + GUARD + 1):
+                    self.s.set_if_empty(x, y, z, "barrier")
 
     # --- finishing ------------------------------------------------------------------------------------------------
 
@@ -860,8 +891,8 @@ def chunks_to_load(placed, turn):
 
 def room_of(x, z):
     """
-    The room a column belongs to (1 to 5), the stairs to the room under them, None for the walls, the well and the
-    inside of the pineapple (between rooms 4 and 5).
+    The room a column belongs to (1 to 5), None for the walls, the stairs, the well and the inside of the pineapple
+    (between rooms).
     """
     px, pz = PINE
     if math.hypot(x - px, z - pz) <= PINE_RADIUS - 1.2:
@@ -871,9 +902,7 @@ def room_of(x, z):
         return None if x in WELL and z in WELL else 5
     if ring > RING:
         return None
-    kind, _, extra = room_cell(x, z)
-    if kind == "stairs":
-        return {"east": 1, "south": 2, "west": 3}[extra]
+    kind, _, _ = room_cell(x, z)
     return kind if kind in FLOORS else None
 
 
@@ -983,8 +1012,10 @@ def main():
     castle.build_towers()
     castle.build_gatehouse()
     castle.build_balcony()
+    castle.build_exit()
     castle.build_pineapple()
     castle.build_decorations()
+    castle.build_guards()
     castle.build_plants()
     castle.clear_air()
     castle.choose_sandstone()

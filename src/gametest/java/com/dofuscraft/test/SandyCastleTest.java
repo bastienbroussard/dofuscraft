@@ -13,7 +13,6 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import org.slf4j.Logger;
@@ -27,9 +26,10 @@ import java.util.function.Predicate;
 /**
  * The Château Ensablé of tools/structures/sandy_castle.py, placed by its function (data/dofuscraft/function) by a
  * player standing in front of where its gate goes, looking east: its four templates load, its rooms are where they
- * should be (the water of the moats, the doors of the pineapple, the well and the door onto the beach), nothing falls
- * nor flows once it is placed, and the function turns it when the player looks to another side, even where the chunks
- * it needs were not loaded. Screenshots castle_* from the sea, from the land, of the gate and of each room.
+ * should be (the doors at both ends of the stairs, the water of the moats, the doors of the pineapple, the well and
+ * the window of the way out over the sea), nothing falls nor flows once it is placed, and the function turns it when
+ * the player looks to another side, even where the chunks it needs were not loaded. Screenshots castle_* from the sea,
+ * from the land, of the gate, of each room, of stairs and of the way out.
  */
 public class SandyCastleTest implements FabricClientGameTest {
     private static final Logger LOGGER = LoggerFactory.getLogger("dofuscraft-test");
@@ -37,7 +37,7 @@ public class SandyCastleTest implements FabricClientGameTest {
     // the castle's own coordinates (those of sandy_castle.py): x where the player who places it looks, z toward the sea
     // on their right, y = 0 the sand under their feet; they stand at ANCHOR_X, 1, ANCHOR_Z (ANCHOR of sandy_castle.py)
     private static final int ANCHOR_X = -49, ANCHOR_Z = -4;
-    // the castle seen from far: from x -47 to 37, z -37 to 37, y -4 to 43
+    // the castle seen from far: from x -47 to 37, z -37 to 37, y -4 to 37
     private static final int REACH = 50;
 
     // where the castle's x = z = 0 and y = 0 are in the world (placed by a player looking east: not turned)
@@ -135,21 +135,24 @@ public class SandyCastleTest implements FabricClientGameTest {
     /** Each room has what makes it, where sandy_castle.py puts it. */
     private void landmarks(TestServerContext server, List<String> failures) {
         this.expect(server, failures, "the gate of the gatehouse", -40, 1, -4, BlockState::isAir);
-        // the dungeon is in place: the entrances of its rooms open, their exits sealed (each gate is the exit of the
-        // room before on one side, the entrance of the next one on the other)
+        // the dungeon is in place: the entrances of its rooms open, their exits sealed (the stairs between two rooms
+        // are a passage, the exit of the room under them at its bottom, the entrance of the next one at its top)
         this.expect(server, failures, "the gate of the courtyard", -31, 1, -4, BlockState::isAir);
-        this.expect(server, failures, "the doorway of the passage (room 2)", 4, 9, -23, SandyCastleTest::sealed);
-        this.expect(server, failures, "the entrance of the passage (room 2)", 5, 9, -23, BlockState::isAir);
-        this.expect(server, failures, "the doorway of the gorge (room 3)", 23, 17, 4, SandyCastleTest::sealed);
-        this.expect(server, failures, "the doorway of the pineapple's room (4)", -4, 25, 23, SandyCastleTest::sealed);
-        this.expect(server, failures, "the moat around the pineapple", -24, 24, 17, state -> state.is(Blocks.WATER));
-        this.expect(server, failures, "the door of the pineapple", -18, 25, 13, SandyCastleTest::sealed);
-        this.expect(server, failures, "the door of the pineapple onto the balcony", -14, 33, 14, BlockState::isAir);
-        this.expect(server, failures, "the lid of the well", 13, 32, 13, SandyCastleTest::sealed);
-        this.expect(server, failures, "the floor of the balcony", 0, 32, 0, state -> state.is(Blocks.SAND));
-        this.expect(server, failures, "a moat of the balcony", 0, 32, 11, state -> state.is(Blocks.WATER));
-        this.expect(server, failures, "the pool at the bottom of the well", 13, 0, 13, state -> state.is(Blocks.WATER));
-        this.expect(server, failures, "the door onto the beach", 12, 1, 32, state -> state.getBlock() instanceof DoorBlock);
+        this.expect(server, failures, "the bottom of the stairs to the passage (room 2)", -4, 1, -23, SandyCastleTest::sealed);
+        this.expect(server, failures, "the top of the stairs to the passage (room 2)", 5, 7, -23, BlockState::isAir);
+        this.expect(server, failures, "a step of the stairs to the passage", 0, 3, -23, state -> state.is(Blocks.SANDSTONE_STAIRS));
+        this.expect(server, failures, "the bottom of the stairs to the gorge (room 3)", 23, 7, -4, SandyCastleTest::sealed);
+        this.expect(server, failures, "the bottom of the stairs to the pineapple's room (4)", 4, 13, 23, SandyCastleTest::sealed);
+        this.expect(server, failures, "the moat around the pineapple", -24, 18, 17, state -> state.is(Blocks.WATER));
+        this.expect(server, failures, "the door of the pineapple", -18, 19, 13, SandyCastleTest::sealed);
+        this.expect(server, failures, "the door of the pineapple onto the balcony", -14, 25, 14, BlockState::isAir);
+        this.expect(server, failures, "the lid of the well", 13, 24, 13, SandyCastleTest::sealed);
+        this.expect(server, failures, "the floor of the balcony", 0, 24, 0, state -> state.is(Blocks.SAND));
+        this.expect(server, failures, "a moat of the balcony", 0, 24, 11, state -> state.is(Blocks.WATER));
+        this.expect(server, failures, "the pool at the bottom of the well", 13, 8, 13, state -> state.is(Blocks.WATER));
+        this.expect(server, failures, "the window of the way out", -32, 9, 16, BlockState::isAir);
+        this.expect(server, failures, "the sea under it", -34, 0, 16, state -> state.is(Blocks.WATER));
+        this.expect(server, failures, "an invisible wall over the walls", -31, 8, -20, state -> state.is(Blocks.BARRIER));
     }
 
     private static boolean sealed(BlockState state) {
@@ -167,7 +170,7 @@ public class SandyCastleTest implements FabricClientGameTest {
     private int count(MinecraftServer minecraft, Predicate<BlockState> predicate) {
         ServerLevel level = minecraft.overworld();
         int count = 0;
-        for (BlockPos pos : BlockPos.betweenClosed(this.at(-47, -4, -37), this.at(37, 43, 32))) {
+        for (BlockPos pos : BlockPos.betweenClosed(this.at(-47, -4, -37), this.at(37, 37, 32))) {
             if (predicate.test(level.getBlockState(pos))) {
                 count++;
             }
@@ -180,25 +183,26 @@ public class SandyCastleTest implements FabricClientGameTest {
         context.getInput().pressKey(options -> options.keyToggleGui);
         this.shoot(context, singleplayer, server, "castle_gate", -68, 7, -4, -38, 5, -4);
         this.shoot(context, singleplayer, server, "castle_courtyard", -23, 6, -1, -23, 3, -30);
-        this.shoot(context, singleplayer, server, "castle_passage", 7, 14, -23, 30, 11, -23);
-        this.shoot(context, singleplayer, server, "castle_gorge", 23, 22, 7, 22, 18, 30);
+        this.shoot(context, singleplayer, server, "castle_stairs", -6.5, 2.6, -22.5, 5.5, 7, -22.5);
+        this.shoot(context, singleplayer, server, "castle_passage", 7, 12, -23, 30, 9, -23);
+        this.shoot(context, singleplayer, server, "castle_gorge", 23, 16, 7, 22, 12, 30);
         // (the pineapple's blocks are centred on -16.5, 17.5)
-        this.shoot(context, singleplayer, server, "castle_pineapple", -5, 40, 30, -16.5, 31, 17.5);
-        this.shoot(context, singleplayer, server, "castle_pineapple_stairs", -14.4, 33, 15.7, -15.3, 28, 19.8);
-        this.shoot(context, singleplayer, server, "castle_balcony", 0, 44, -19, 0, 33, 6);
-        this.shoot(context, singleplayer, server, "castle_exit", 12.5, 3, 44, 12.5, 2, 32);
+        this.shoot(context, singleplayer, server, "castle_pineapple", -5, 32, 30, -16.5, 23, 17.5);
+        this.shoot(context, singleplayer, server, "castle_pineapple_stairs", -14.4, 26.6, 15.7, -17, 20, 19.5);
+        this.shoot(context, singleplayer, server, "castle_balcony", 0, 36, -19, 0, 25, 6);
+        this.shoot(context, singleplayer, server, "castle_exit", -52, 6, 16.5, -32, 9, 16.5);
         // from far: the test client sees 5 chunks away, in the fog from 60 blocks; 8 chunks away, it never says all of
         // them are rendered in time, so a few seconds are given to them
         int distance = context.computeOnClient(client -> client.options.renderDistance().get());
         context.runOnClient(client -> client.options.renderDistance().set(8));
-        this.aim(server, 30, 45, 85, -5, 22, 0);
+        this.aim(server, 30, 37, 85, -5, 16, 0);
         context.waitTicks(300);
         context.takeScreenshot("castle_sea");
-        this.aim(server, 66, 44, -74, 0, 12, 0);
+        this.aim(server, 66, 36, -74, 0, 8, 0);
         context.waitTicks(200);
         context.takeScreenshot("castle_land");
         // as a player standing on the balcony sees the sea, over the rooms under it
-        this.aim(server, -6, 33, 2, 8, 20, 90);
+        this.aim(server, -6, 25, 2, 8, 12, 90);
         context.waitTicks(200);
         context.takeScreenshot("castle_balcony_sea");
         context.runOnClient(client -> client.options.renderDistance().set(distance));
@@ -234,12 +238,12 @@ public class SandyCastleTest implements FabricClientGameTest {
         context.waitTicks(50);
         this.placedWhole(server, failures, "turned");
         // turned around: the castle's x, z from where the player stands become -x, -z
-        BlockPos moat = new BlockPos(px - (0 - ANCHOR_X), this.cy + 32, pz - (11 - ANCHOR_Z));
-        BlockPos door = new BlockPos(px - (12 - ANCHOR_X), this.cy + 1, pz - (32 - ANCHOR_Z));
+        BlockPos moat = new BlockPos(px - (0 - ANCHOR_X), this.cy + 24, pz - (11 - ANCHOR_Z));
+        BlockPos window = new BlockPos(px - (-32 - ANCHOR_X), this.cy + 9, pz - (16 - ANCHOR_Z));
         BlockState moatState = server.computeOnServer(minecraft -> minecraft.overworld().getBlockState(moat));
-        BlockState doorState = server.computeOnServer(minecraft -> minecraft.overworld().getBlockState(door));
+        BlockState windowState = server.computeOnServer(minecraft -> minecraft.overworld().getBlockState(window));
         check(failures, moatState.is(Blocks.WATER), "turned, a moat of the balcony: " + moatState);
-        check(failures, doorState.getBlock() instanceof DoorBlock, "turned, the door onto the beach: " + doorState);
+        check(failures, windowState.isAir(), "turned, the window of the way out: " + windowState);
     }
 
     /** A block of the castle placed looking east (not turned). */
