@@ -19,22 +19,22 @@ import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
+import org.jetbrains.annotations.Nullable;
+import org.joml.Matrix3x2fStack;
 
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The points taken off by a spell for a while (DofusEffectRegistry), at the top right of the screen, under the icons
- * of the other effects (see Hud#extractEffects, which leaves these ones out, see HudMixin): one frame each, stacked
- * down, a bit transparent, holding the icon of the effect with how many points are lost in red at its corner, and at
- * its right the seconds left. Unlike the icons of Minecraft, it doesn't blink as it ends. The bars of the points hatch
- * the same ones (PointsHud).
+ * The states of Dofus on the player (all the effects of DofusEffectRegistry: the points taken off by a spell, the
+ * characteristics taken off or given by the snappers, Savonné...), at the top right of the screen, under the icons of
+ * the effects of Minecraft (see Hud#extractEffects, which leaves these ones out, see HudMixin): one frame each,
+ * stacked down, a bit transparent, holding the icon of the state with what it takes off (in red) or gives (in green) at
+ * its corner, and at its right the seconds left. Unlike the icons of Minecraft, it doesn't blink as it ends. This is how
+ * every state is shown. The bars of the points hatch the points taken off (PointsHud).
  */
-public final class PointsLossHud {
-    private static final Identifier ELEMENT = Identifier.fromNamespaceAndPath(DofusCraft.MOD_ID, "points_loss");
-    // drawn here, in this order: the action points first, like their bar
-    private static final List<Holder<MobEffect>> EFFECTS = List.of(DofusEffectRegistry.ACTION_POINTS_LOSS,
-            DofusEffectRegistry.MOVEMENT_POINTS_LOSS);
+public final class StatesHud {
+    private static final Identifier ELEMENT = Identifier.fromNamespaceAndPath(DofusCraft.MOD_ID, "states");
 
     // the frame of the icons of Minecraft, 24 pixels square, made longer: its left and right halves, with as much as
     // needed of its middle in between, the same from its 4th column to its 21st
@@ -62,13 +62,14 @@ public final class PointsLossHud {
     // the frames stacked under them
     private static final int SPACING = 25;
 
-    // all a bit transparent; the points lost red like the sectors locked on the bars
+    // all a bit transparent; what is taken off red like the sectors locked on the bars, what is given green
     private static final float ALPHA = 0.8f;
     private static final int TINT = ARGB.white(ALPHA);
-    private static final int LOST = ARGB.color(ALPHA, 0xFF5A4A);
+    private static final int TAKEN = ARGB.color(ALPHA, 0xFF5A4A);
+    private static final int GIVEN = ARGB.color(ALPHA, 0x7CE85A);
     private static final int SECONDS = ARGB.white(ALPHA);
 
-    private PointsLossHud() {
+    private StatesHud() {
     }
 
     public static void register() {
@@ -77,12 +78,7 @@ public final class PointsLossHud {
 
     /** Whether the effect is drawn here: Minecraft leaves it out of its icons. */
     public static boolean draws(MobEffectInstance effect) {
-        for (Holder<MobEffect> drawn : EFFECTS) {
-            if (effect.is(drawn)) {
-                return true;
-            }
-        }
-        return false;
+        return DofusEffectRegistry.isState(effect);
     }
 
     private static void draw(GuiGraphicsExtractor graphics) {
@@ -94,7 +90,7 @@ public final class PointsLossHud {
             return;
         }
         List<MobEffectInstance> shown = new ArrayList<>();
-        for (Holder<MobEffect> effect : EFFECTS) {
+        for (Holder<MobEffect> effect : DofusEffectRegistry.states()) {
             MobEffectInstance instance = player.getEffect(effect);
             if (instance != null && instance.showIcon()) {
                 shown.add(instance);
@@ -117,13 +113,9 @@ public final class PointsLossHud {
             frame(graphics, x, y, width);
             graphics.blitSprite(RenderPipelines.GUI_TEXTURED, Hud.getMobEffectSprite(effect.getEffect()), x + ICON_OFFSET,
                     y + ICON_OFFSET, ICON, ICON, TINT);
-            int lost = lost(player, effect);
-            if (lost > 0) {
-                // in the bottom right corner of the icon, inside the border, like the count of a stack of items: the
-                // digits are 7 pixels high, their shadow one more
-                String points = "-" + lost;
-                graphics.text(font, points, x + FRAME - BORDER - font.width(points), y + FRAME - BORDER - (font.lineHeight - 1),
-                        LOST, true);
+            String amount = amount(player, effect);
+            if (amount != null) {
+                amount(graphics, font, amount, effect.getEffect().value().isBeneficial() ? GIVEN : TAKEN, x, y);
             }
             // centered, its shadow taking the place of the space after the last letter
             String seconds = seconds(effect);
@@ -131,6 +123,23 @@ public final class PointsLossHud {
                     y + (FRAME - (font.lineHeight - 1)) / 2, SECONDS, true);
             y += SPACING;
         }
+    }
+
+    /**
+     * What the state takes off or gives, in the bottom right corner of its icon, inside the border, like the count of a
+     * stack of items (the digits are 7 pixels high, their shadow one more); smaller if it is too wide for the icon, like
+     * +10%.
+     */
+    private static void amount(GuiGraphicsExtractor graphics, Font font, String amount, int color, int x, int y) {
+        int room = FRAME - 2 * BORDER;
+        int width = font.width(amount);
+        float scale = width > room ? (float) room / width : 1f;
+        Matrix3x2fStack pose = graphics.pose();
+        pose.pushMatrix();
+        pose.translate(x + FRAME - BORDER, y + FRAME - BORDER);
+        pose.scale(scale, scale);
+        graphics.text(font, amount, -width, -(font.lineHeight - 1), color, true);
+        pose.popMatrix();
     }
 
     /** Under the rows of the icons Minecraft draws, if it draws some. */
@@ -161,8 +170,16 @@ public final class PointsLossHud {
         return effect.isInfiniteDuration() ? INFINITE : Mth.ceil(effect.getDuration() / 20f) + "s";
     }
 
-    /** The points the effect takes off the player: as many as it says, at most as many as the player has. */
-    private static int lost(LocalPlayer player, MobEffectInstance effect) {
-        return effect.is(DofusEffectRegistry.ACTION_POINTS_LOSS) ? ActionPoints.locked(player) : MovementPoints.locked(player);
+    /**
+     * What the state takes off or gives, as written on it: for the points taken off, as many as it says but at most as
+     * many as the player has; null if it says no number.
+     */
+    @Nullable
+    private static String amount(LocalPlayer player, MobEffectInstance effect) {
+        if (effect.is(DofusEffectRegistry.ACTION_POINTS_LOSS) || effect.is(DofusEffectRegistry.MOVEMENT_POINTS_LOSS)) {
+            int lost = effect.is(DofusEffectRegistry.ACTION_POINTS_LOSS) ? ActionPoints.locked(player) : MovementPoints.locked(player);
+            return lost > 0 ? "-" + lost : null;
+        }
+        return DofusEffectRegistry.amount(effect);
     }
 }

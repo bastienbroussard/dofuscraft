@@ -26,8 +26,14 @@ public final class SpellTooltip {
 
     /** Under its name, smaller (see SmallTooltip). */
     public static Optional<TooltipComponent> of(Spell spell, Spell.Rank rank) {
+        return of(spell, rank, List.of());
+    }
+
+    /** The same, with what else the spell does at the end (e.g. its erosion, its cooldown). */
+    public static Optional<TooltipComponent> of(Spell spell, Spell.Rank rank, List<Component> details) {
         List<Component> lines = new ArrayList<>();
         append(spell, rank, lines::add);
+        lines.addAll(details);
         return Optional.of(new SmallTooltip(lines));
     }
 
@@ -43,6 +49,10 @@ public final class SpellTooltip {
                     .withStyle(removal.points().getColor()));
         }
 
+        // no damage (Bond): none written
+        if (rank.maxDamage() <= 0) {
+            return;
+        }
         Player player = viewer.get();
         Element element = spell.element();
         Component elementName = Component.translatable(element.getTranslationKey());

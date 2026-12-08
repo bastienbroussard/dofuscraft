@@ -1,16 +1,25 @@
 package com.dofuscraft.mixin.client;
 
+import com.dofuscraft.SwordSpellItem;
 import com.dofuscraft.fight.MovementPoints;
+import com.dofuscraft.registry.DofusEffectRegistry;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.phys.Vec2;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
  * Sprinting spends the movement points in a fight (see MovementPoints): no sprint started without a whole point, which
- * the bar shows while the sprint key is held, and the sprint stops with no point left, running or swimming.
+ * the bar shows while the sprint key is held, and the sprint stops with no point left, running or swimming. Casting a
+ * spell slows the player down until it strikes (DofusEffectRegistry#CASTING), like drawing a bow: his moves, not his
+ * speed, so that the view doesn't narrow. The sword of the Iop doesn't dip in first person as he casts a spell with it,
+ * like items as they are used: he casts it with a gesture instead (see SpellGestures).
  */
 @Mixin(LocalPlayer.class)
 public abstract class LocalPlayerMixin {
@@ -36,6 +45,19 @@ public abstract class LocalPlayerMixin {
             return false;
         }
         return canStart;
+    }
+
+    @ModifyReturnValue(method = "modifyInput", at = @At("RETURN"))
+    private Vec2 dofuscraft$slowWhileCasting(Vec2 input) {
+        LocalPlayer player = (LocalPlayer) (Object) this;
+        return DofusEffectRegistry.isCasting(player) && !player.isPassenger() ? input.scale(DofusEffectRegistry.CASTING_SPEED) : input;
+    }
+
+    @Inject(method = "itemUsed", at = @At("HEAD"), cancellable = true)
+    private void dofuscraft$noDipCasting(InteractionHand hand, CallbackInfo callback) {
+        if (((LocalPlayer) (Object) this).getItemInHand(hand).getItem() instanceof SwordSpellItem) {
+            callback.cancel();
+        }
     }
 
     @ModifyReturnValue(method = "shouldStopRunSprinting", at = @At("RETURN"))

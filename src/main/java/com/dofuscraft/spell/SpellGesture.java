@@ -1,0 +1,14 @@
+package com.dofuscraft.spell;
+
+/**
+ * How a player moves as he casts a spell, played on the clients: by his own as he casts it, by those of the players
+ * around as the server tells them (SpellGesturePayload). See IopSpells#gesturedByClient.
+ */
+public enum SpellGesture {
+    /** Pression: the Iop takes his sword in both hands and plants it in the ground in front of him. */
+    PLANT_SWORD,
+    /** Concentration: the Iop raises his sword in the air, and strikes forward with it as the fists close on his target. */
+    RAISE_SWORD,
+    /** Bond: the Iop leaps, his sword raised in the air, and strikes forward with it as he lands. */
+    LEAP
+}

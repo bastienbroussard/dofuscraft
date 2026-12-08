@@ -1,12 +1,14 @@
 package com.dofuscraft;
 
 import com.dofuscraft.entity.GreenSnapperEntity;
+import com.dofuscraft.render.entity.ConcentrationFistsRenderer;
 import com.dofuscraft.render.entity.DofusMobRenderer;
 import com.dofuscraft.render.entity.GobballRockEntityRenderer;
 import com.dofuscraft.render.entity.GroundShockwaveEntityRenderer;
 import com.dofuscraft.render.entity.SlobberEntityRenderer;
 import com.dofuscraft.render.entity.SlobberPuddleEntityRenderer;
 import com.dofuscraft.render.entity.SpellArrowEntityRenderer;
+import com.dofuscraft.render.entity.SpellFxRenderer;
 import com.dofuscraft.render.entity.TelegraphEntityRenderer;
 import com.dofuscraft.render.entity.model.mob.DofusMobModel;
 import com.dofuscraft.render.entity.model.mob.GobballEntityModel;
@@ -33,6 +35,9 @@ public class DofusEntityRendererRegistry {
 
         // spells
         EntityRendererRegistry.register(HAND, (context) -> new GeoEntityRenderer<>(context, new HandEntityModel()));
+        EntityRendererRegistry.register(CONCENTRATION_FISTS, ConcentrationFistsRenderer::new);
+        // the light out of the rocks of Pression rises up to 2.5 blocks
+        EntityRendererRegistry.register(PRESSURE_ROCKS, (context) -> new SpellFxRenderer<>(context, "pressure_rocks", 2.5f, true));
         EntityRendererRegistry.register(RETREAT_ARROW, (context) -> new SpellArrowEntityRenderer<>(context, SpellArrowEntityRenderer.RETREAT_ARROW));
         EntityRendererRegistry.register(LASHING_ARROW, (context) -> new SpellArrowEntityRenderer<>(context, SpellArrowEntityRenderer.LASHING_ARROW));
 

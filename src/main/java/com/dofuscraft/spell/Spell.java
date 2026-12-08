@@ -49,6 +49,23 @@ public record Spell(Element element, List<Rank> ranks, @Nullable Removal removal
             new Rank(3, 159, 2, 15, 18, 19, 23, 5)),
             new Removal(Characteristic.MOVEMENT_POINTS, 2, TURN_TICKS));
 
+    // the Earth Iop of the first levels, struck with his sword (see IopSpells)
+    /** Pression, Dofus 3 spell 13106: Earth damage, and Érosion for 2 turns. */
+    public static final Spell PRESSURE = new Spell(Element.EARTH, List.of(
+            new Rank(1, 1, 3, 16, 18, 19, 21, 10),
+            new Rank(2, 66, 3, 20, 23, 24, 28, 10),
+            new Rank(3, 132, 3, 26, 30, 31, 36, 10)));
+    /** Concentration, Dofus 3 spell 13123: Earth damage at contact (more on the summons in Dofus: not here). */
+    public static final Spell CONCENTRATION = new Spell(Element.EARTH, List.of(
+            new Rank(1, 15, 2, 13, 15, 16, 19, 5),
+            new Rank(2, 82, 2, 16, 19, 20, 24, 5),
+            new Rank(3, 149, 2, 20, 24, 25, 30, 5)));
+    /** Bond, Dofus 3 spell 13107: the Iop leaps, the enemies where he lands take more damage. No damage. */
+    public static final Spell JUMP = new Spell(Element.NEUTRAL, List.of(
+            new Rank(1, 10, 4, 0, 0, 0, 0, 0),
+            new Rank(2, 77, 4, 0, 0, 0, 0, 0),
+            new Rank(3, 144, 4, 0, 0, 0, 0, 0)));
+
     // the spells of the mobs, a single rank each
 
     /** Morsure du Bouftou, Dofus 3 spell 202 (the gobball of Astrub). */

@@ -90,6 +90,14 @@ public class DofusSoundEventRegistry {
     public static SoundEvent LASHING_ARROW_DRAW;
     public static SoundEvent LASHING_ARROW_SHOOT;
     public static SoundEvent LASHING_ARROW_IMPACT;
+    // the Iop, cut from Dofus 3 to start at the strike of his sword: his animation (AnimAttaque802, 801, 811, the
+    // last one cut in two, its landing played as he lands) and the impact of the spell (FX 8008, 8029)
+    public static SoundEvent PRESSURE_CAST;
+    public static SoundEvent PRESSURE_IMPACT;
+    public static SoundEvent CONCENTRATION_CAST;
+    public static SoundEvent CONCENTRATION_IMPACT;
+    public static SoundEvent JUMP;
+    public static SoundEvent JUMP_LANDING;
 
     public static void registerAll() {
         PIWI_ATTACK = register("piwi_attack");
@@ -171,6 +179,12 @@ public class DofusSoundEventRegistry {
         LASHING_ARROW_DRAW = register("lashing_arrow_draw");
         LASHING_ARROW_SHOOT = register("lashing_arrow_shoot");
         LASHING_ARROW_IMPACT = register("lashing_arrow_impact");
+        PRESSURE_CAST = register("pressure_cast");
+        PRESSURE_IMPACT = register("pressure_impact");
+        CONCENTRATION_CAST = register("concentration_cast");
+        CONCENTRATION_IMPACT = register("concentration_impact");
+        JUMP = register("jump");
+        JUMP_LANDING = register("jump_landing");
     }
 
     private static SoundEvent register(String name) {

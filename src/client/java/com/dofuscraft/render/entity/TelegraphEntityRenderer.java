@@ -10,7 +10,7 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 
-/** Draws nothing for now: the telegraph of the player is drawn by DofusCraftClient. */
+/** Draws nothing for now: the telegraph of the player is drawn by SpellTelegraph. */
 @Environment(EnvType.CLIENT)
 public class TelegraphEntityRenderer extends EntityRenderer<TelegraphEntity, EntityRenderState> {
     public TelegraphEntityRenderer(EntityRendererProvider.Context context) {

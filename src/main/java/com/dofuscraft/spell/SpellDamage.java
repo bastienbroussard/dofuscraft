@@ -2,10 +2,12 @@ package com.dofuscraft.spell;
 
 import com.dofuscraft.Characteristic;
 import com.dofuscraft.network.DamageNumberPayload;
+import com.dofuscraft.registry.DofusEffectRegistry;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 import org.jetbrains.annotations.Nullable;
 
@@ -13,7 +15,8 @@ import org.jetbrains.annotations.Nullable;
  * The damage of the spells, like in Dofus: the value rolled for the spell, increased by the characteristic of its
  * element and the power of the caster in percent, plus its fixed damage of the element (and its critical damage on a
  * critical hit); then the target takes its resistances to the element off it, its fixed resistance first (and its
- * critical resistance on a critical hit), then its resistance in percent (all take more off when negative). Never below 0, rounded down once, at the end.
+ * critical resistance on a critical hit), then its resistance in percent (all take more off when negative), and more if
+ * it takes more damage (Dommages subis). Never below 0, rounded down once, at the end.
  */
 public final class SpellDamage {
     private SpellDamage() {
@@ -41,7 +44,7 @@ public final class SpellDamage {
                 + (critical ? Characteristic.CRITICAL_RESISTANCE.getValue(target) : 0);
         float resistance = Math.min(100, element.getResistance().getValue(target));
         float afterFixed = Math.max(0, rawDamage(caster, element, base, critical) - fixedResistance);
-        int damage = Mth.floor(afterFixed * (1 - resistance / 100));
+        int damage = Mth.floor(afterFixed * (1 - resistance / 100) * damageTaken(target));
         if (critical) {
             DamageNumberPayload.markCriticalHit(target);
         }
@@ -49,6 +52,12 @@ public final class SpellDamage {
             target.hurtServer(level, source, damage);
         }
         return new Hit(critical, damage);
+    }
+
+    /** Dommages subis (Bond of the Iop): the damage multiplied by its percent more, all of it. */
+    private static float damageTaken(LivingEntity target) {
+        MobEffectInstance effect = target.getEffect(DofusEffectRegistry.DAMAGE_TAKEN);
+        return effect != null ? 1 + DofusEffectRegistry.percentOf(effect) / 100f : 1;
     }
 
     /** In percent: the one of the spell plus the Critical characteristic of the caster. */

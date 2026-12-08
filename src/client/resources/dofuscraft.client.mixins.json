@@ -13,12 +13,13 @@
     "ArmorStandEntityRendererMixin",
     "LivingEntityRendererMixin",
     "HeldItemRendererMixin",
-    "AbstractClientPlayerEntityMixin",
     "GameRendererMixin",
     "ItemModelManagerMixin",
     "ItemRenderStateMixin",
     "ItemLayerRenderStateMixin",
     "LocalPlayerMixin",
+    "PlayerModelMixin",
+    "ItemInHandLayerMixin",
     "HudMixin"
   ],
   "injectors": {

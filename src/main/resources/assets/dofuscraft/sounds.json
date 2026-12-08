@@ -104,6 +104,36 @@
       "dofuscraft:spell/cra/lashing_arrow_impact"
     ]
   },
+  "pressure_cast": {
+    "sounds": [
+      "dofuscraft:spell/iop/pressure_cast"
+    ]
+  },
+  "pressure_impact": {
+    "sounds": [
+      "dofuscraft:spell/iop/pressure_impact"
+    ]
+  },
+  "concentration_cast": {
+    "sounds": [
+      "dofuscraft:spell/iop/concentration_cast"
+    ]
+  },
+  "concentration_impact": {
+    "sounds": [
+      "dofuscraft:spell/iop/concentration_impact"
+    ]
+  },
+  "jump": {
+    "sounds": [
+      "dofuscraft:spell/iop/jump"
+    ]
+  },
+  "jump_landing": {
+    "sounds": [
+      "dofuscraft:spell/iop/jump_landing"
+    ]
+  },
   "gobball_ambient": {
     "sounds": [
       "dofuscraft:gobball/bleat"

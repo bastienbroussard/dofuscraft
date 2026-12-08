@@ -1,7 +1,6 @@
 package com.dofuscraft;
 
 import com.dofuscraft.SmallTooltip;
-import com.dofuscraft.entity.TelegraphEntity;
 import com.dofuscraft.particle.ShockwaveParticle;
 import com.dofuscraft.particle.ShockwaveParticleEffect;
 import com.dofuscraft.particle.SnowstormParticleEffect;
@@ -10,21 +9,22 @@ import com.dofuscraft.particle.snowstorm.SnowstormEmitter;
 import com.dofuscraft.particle.snowstorm.SnowstormParticleRenderer;
 import com.dofuscraft.render.effect.DamageNumbers;
 import com.dofuscraft.render.effect.ScreenShake;
+import com.dofuscraft.render.effect.SpellTelegraph;
 import com.dofuscraft.render.effect.Shockwaves;
 import com.dofuscraft.render.entity.MobLabels;
 import com.dofuscraft.render.hud.FightHud;
 import com.dofuscraft.render.hud.HealthHud;
 import com.dofuscraft.render.hud.PointsHud;
-import com.dofuscraft.render.hud.PointsLossHud;
+import com.dofuscraft.render.hud.StatesHud;
 import com.dofuscraft.render.item.BowSpellItemRendering;
 import com.dofuscraft.mixin.client.ContainerScreenAccessor;
+import com.dofuscraft.render.player.SpellGestures;
 import com.dofuscraft.render.screen.CharacteristicsPanel;
 import com.dofuscraft.render.screen.ClientSmallTooltip;
 import com.dofuscraft.render.screen.WorkshopScreen;
 import com.dofuscraft.registry.DofusMenuRegistry;
 import com.dofuscraft.workshop.WorkshopMenu;
 import com.dofuscraft.spell.SpellTooltip;
-import com.mojang.blaze3d.vertex.PoseStack;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -34,7 +34,6 @@ import net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.ClientTooltipComponentCallback;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
-import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents;
@@ -42,14 +41,9 @@ import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
-import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackType;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.inventory.MenuType;
-import net.minecraft.world.phys.HitResult;
-import net.minecraft.world.phys.Vec3;
 
 @Environment(EnvType.CLIENT)
 public class DofusCraftClient implements ClientModInitializer {
@@ -86,8 +80,10 @@ public class DofusCraftClient implements ClientModInitializer {
 			}
 		});
 
-		ClientTickEvents.END_CLIENT_TICK.register(DofusCraftClient::updateSpellTelegraph);
-		LevelRenderEvents.COLLECT_SUBMITS.register(DofusCraftClient::renderSpellTelegraph);
+		// where the spell in the hand would be cast, on the ground
+		SpellTelegraph.register();
+		// the Iop planting his sword in the ground for Pression
+		SpellGestures.register();
 
 		// the tooltips of the Dofus items, smaller under their name, the damage of the spells with the characteristics of the
 		// player reading them
@@ -114,7 +110,7 @@ public class DofusCraftClient implements ClientModInitializer {
 		FightHud.register();
 		ClientTickEvents.END_CLIENT_TICK.register(FightHud::tick);
 		// the points taken off by a spell: how many and for how long, on the icons of their effects
-		PointsLossHud.register();
+		StatesHud.register();
 
 		// the name and health of the mobs looked at or hurt
 		ClientTickEvents.END_CLIENT_TICK.register(MobLabels::tick);
@@ -133,58 +129,5 @@ public class DofusCraftClient implements ClientModInitializer {
 					MobLabels.draw(graphics);
 					DamageNumbers.draw(graphics);
 				});
-	}
-
-	// a spell in the main hand: where it would land, the block looked at
-	private static void updateSpellTelegraph(Minecraft client) {
-		LocalPlayer player = client.player;
-		if (player == null) {
-			return;
-		}
-		var accessor = (SpellTelegraphAccessor) player;
-		if (!(player.getItemInHand(InteractionHand.MAIN_HAND).getItem() instanceof SpellItem)) {
-			accessor.dofuscraft$setSpellTelegraph(null);
-			return;
-		}
-		if (client.getCameraEntity() == null || client.level == null) {
-			return;
-		}
-		HitResult hit = client.getCameraEntity().pick(1000, 1, false);
-		if (hit.getType() == HitResult.Type.BLOCK) {
-			var telegraphEntity = accessor.dofuscraft$getSpellTelegraph();
-			if (telegraphEntity == null) {
-				telegraphEntity = new TelegraphEntity(player.level(), player);
-				accessor.dofuscraft$setSpellTelegraph(telegraphEntity);
-				player.level().addFreshEntity(telegraphEntity);
-			}
-			telegraphEntity.absSnapTo(hit.getLocation().x, (int) hit.getLocation().y, hit.getLocation().z);
-		}
-	}
-
-	// where the spell in hand would land: a disc on the ground
-	private static void renderSpellTelegraph(LevelRenderContext context) {
-		var player = Minecraft.getInstance().player;
-		if (player == null) {
-			return;
-		}
-
-		var telegraphEntity = ((SpellTelegraphAccessor)player).dofuscraft$getSpellTelegraph();
-		if (telegraphEntity == null) {
-			return;
-		}
-
-		// the world is drawn around the camera, the view rotation is applied apart
-		Vec3 transformedPosition = telegraphEntity.position().subtract(context.levelState().cameraRenderState.pos);
-		PoseStack matrixStack = context.poseStack();
-		matrixStack.pushPose();
-		matrixStack.translate(transformedPosition.x, transformedPosition.y, transformedPosition.z);
-		context.submitNodeCollector().submitCustomGeometry(matrixStack, RenderTypes.debugTriangleFan(), (pose, buffer) -> {
-			buffer.addVertex(pose, 0, 0.02f, 0).setColor(0f, 1f, 0f, 1f);
-			for (double i = Math.PI; i >= -Math.PI; i -= Math.PI / 20) {
-				var target = new Vec3(Math.cos(i), 0.02f, Math.sin(i)).scale(0.5).toVector3f();
-				buffer.addVertex(pose, target.x, target.y, target.z).setColor(0f, 1f, 0f, 0.5f);
-			}
-		});
-		matrixStack.popPose();
 	}
 }

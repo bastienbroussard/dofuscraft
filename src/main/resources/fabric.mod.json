@@ -29,11 +29,6 @@
 			"environment": "client"
 		}
 	],
-	"custom": {
-		"loom:injected_interfaces": {
-			"net/minecraft/class_742": ["com/dofuscraft/SpellTelegraphAccessor"]
-		}
-	},
 	"depends": {
 		"fabricloader": ">=0.17",
 		"minecraft": "~26.3",

@@ -6,6 +6,7 @@ import com.dofuscraft.fight.MovementPoints;
 import com.dofuscraft.network.BuyCharacteristicPayload;
 import com.dofuscraft.network.DamageNumberPayload;
 import com.dofuscraft.network.ResetCharacteristicsPayload;
+import com.dofuscraft.network.SpellGesturePayload;
 import com.dofuscraft.particle.ShockwaveParticleEffect;
 import com.dofuscraft.particle.SnowstormParticleEffect;
 import com.dofuscraft.registry.DofusAttributeRegistry;
@@ -17,6 +18,8 @@ import com.dofuscraft.registry.DofusMenuRegistry;
 import com.dofuscraft.registry.DofusSoundEventRegistry;
 import com.dofuscraft.registry.DofusWoodRegistry;
 import com.dofuscraft.spell.ActionPoints;
+import com.dofuscraft.spell.Erosion;
+import com.dofuscraft.spell.IopSpells;
 import com.dofuscraft.wood.VanillaWood;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
@@ -57,6 +60,7 @@ public class DofusCraft implements ModInitializer {
 
 		// network
 		PayloadTypeRegistry.clientboundPlay().register(DamageNumberPayload.TYPE, DamageNumberPayload.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(SpellGesturePayload.TYPE, SpellGesturePayload.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(BuyCharacteristicPayload.TYPE, BuyCharacteristicPayload.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(BuyCharacteristicPayload.TYPE, BuyCharacteristicPayload::receive);
 		PayloadTypeRegistry.serverboundPlay().register(ResetCharacteristicsPayload.TYPE, ResetCharacteristicsPayload.CODEC);
@@ -64,6 +68,8 @@ public class DofusCraft implements ModInitializer {
 
 		// spells cost action points, the experience of Minecraft is no longer spent
 		ActionPoints.register();
+		Erosion.register();
+		IopSpells.register();
 		VanillaExperience.register();
 		// no mobs of Minecraft, those of Dofus take their place
 		VanillaMobs.register();

@@ -3,10 +3,12 @@ The icons of the effects of DofusEffectRegistry, shown in the inventory and at t
 the characteristic (textures/gui/characteristic/<name>.png, 32 x 32, the ones of Dofus 3; resistance.png is its icon of
 the resistance to spells) at half its size.
 - Action and movement points taken off: at the top right of the screen, the HUD writes on it how many points are lost,
-  in red like the locked sectors of the bars, and at its right the seconds left (PointsLossHud).
+  in red like the locked sectors of the bars, and at its right the seconds left (StatesHud).
 - The characteristics taken off or given by the spells of the snappers: a small arrow in its corner, red and down for
   a loss, green and up for a gain.
 - Savonné, the soap of Mob l'Éponge: soap bubbles drawn by hand (DRAWN).
+- Érosion (Pression of the Iop): the heart of Dofus 3 half eroded (erosion.png). Dommages subis (Bond of the Iop): its
+  icon of the damage (damage.png) with a red arrow up, more damage taken.
 
 Writes textures/mob_effect/<effect>.png, 18 x 18 like the vanilla ones.
 
@@ -20,7 +22,7 @@ from PIL import Image
 REPO = Path(__file__).resolve().parents[2]
 TEXTURES = REPO / "src/client/resources/assets/dofuscraft/textures"
 SIZE = 18
-LOSS, GAIN = "loss", "gain"
+LOSS, GAIN, MORE_TAKEN = "loss", "gain", "more_taken"
 # effect: (characteristic, its arrow or None)
 ICONS = {
     "action_points_loss": ("action_points", None),
@@ -33,6 +35,8 @@ ICONS = {
     "resistance_boost": ("resistance", GAIN),
     "power_boost": ("power", GAIN),
     "movement_points_boost": ("movement_points", GAIN),
+    "erosion": ("erosion", None),
+    "damage_taken": ("damage", MORE_TAKEN),
 }
 # the arrow in the bottom right corner: o its outline, x its color
 DOWN_ARROW = [
@@ -47,6 +51,7 @@ DOWN_ARROW = [
 ARROWS = {
     LOSS: (DOWN_ARROW, {"o": (58, 10, 6, 255), "x": (226, 59, 46, 255)}),
     GAIN: (DOWN_ARROW[::-1], {"o": (14, 58, 6, 255), "x": (94, 211, 60, 255)}),
+    MORE_TAKEN: (DOWN_ARROW[::-1], {"o": (58, 10, 6, 255), "x": (226, 59, 46, 255)}),
 }
 # the icons drawn by hand, 18 x 18: effect: (grid, colors)
 DRAWN = {

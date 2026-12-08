@@ -3,6 +3,7 @@ package com.dofuscraft.registry;
 import com.dofuscraft.*;
 import com.dofuscraft.entity.spell.LashingArrowEntity;
 import com.dofuscraft.entity.spell.RetreatArrowEntity;
+import com.dofuscraft.spell.IopSpells;
 import com.dofuscraft.spell.Spell;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.minecraft.core.Registry;
@@ -126,6 +127,13 @@ public class DofusItemRegistry {
     public static final Item SPELLITEM_LASHING_ARROW = register("lashing_arrow", settings -> new BowSpellItem(settings, LashingArrowEntity::shoot,
             () -> DofusSoundEventRegistry.LASHING_ARROW_DRAW, () -> DofusSoundEventRegistry.LASHING_ARROW_SHOOT, Spell.LASHING_ARROW,
             new BowSpellItem.Effects("lashing_arrow_drawing", "lashing_arrow_shot_burst", "lashing_arrow_shot_sparks")));
+    // Iop: struck with his sword where he looks, their cost and damage from Dofus 3 (see IopSpells)
+    public static final Item SPELLITEM_PRESSURE = register("pressure", settings -> new SwordSpellItem(settings, Spell.PRESSURE,
+            IopSpells::pressureAim, IopSpells::pressure, IopSpells::pressureDetails, rank -> 0));
+    public static final Item SPELLITEM_CONCENTRATION = register("concentration", settings -> new SwordSpellItem(settings,
+            Spell.CONCENTRATION, IopSpells::concentrationAim, IopSpells::concentration, rank -> List.of(), rank -> 0));
+    public static final Item SPELLITEM_JUMP = register("jump", settings -> new SwordSpellItem(settings, Spell.JUMP,
+            IopSpells::jumpAim, IopSpells::jump, IopSpells::jumpDetails, IopSpells::jumpCooldown));
 
     // resources (made with tools/items/dofus_items.py, their textures with tools/textures/gobball_drops.py)
     // the drops of the gobball family, items of Dofus 3 (see their mobs' loot tables)

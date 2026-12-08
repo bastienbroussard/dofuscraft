@@ -20,8 +20,10 @@ import com.dofuscraft.entity.SpongeMobEntity;
 import com.dofuscraft.entity.TelegraphEntity;
 import com.dofuscraft.entity.WaveletEntity;
 import com.dofuscraft.entity.WhiteSnapperEntity;
+import com.dofuscraft.entity.spell.ConcentrationFistsEntity;
 import com.dofuscraft.entity.spell.HandEntity;
 import com.dofuscraft.entity.spell.LashingArrowEntity;
+import com.dofuscraft.entity.spell.PressureRocksEntity;
 import com.dofuscraft.entity.spell.RetreatArrowEntity;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.core.Registry;
@@ -120,6 +122,12 @@ public class DofusEntityRegistry {
 
     // spells
     public static final EntityType<HandEntity> HAND = register("hand", 1f, 1f, HandEntity::new, MobCategory.MISC);
+    // the fists of rock of Concentration of the Iop, and the rocks and the light of his Pression bursting out of the
+    // ground, on the creature he aims at (following it until they strike) or on the ground: live a second or so, never
+    // saved
+    public static final EntityType<ConcentrationFistsEntity> CONCENTRATION_FISTS = spellFx("concentration_fists",
+            ConcentrationFistsEntity::new);
+    public static final EntityType<PressureRocksEntity> PRESSURE_ROCKS = spellFx("pressure_rocks", PressureRocksEntity::new);
     // the arrow of the Flèche de Recul, tracked like the vanilla arrows: the client moves it between updates
     public static final EntityType<RetreatArrowEntity> RETREAT_ARROW = Registry.register(BuiltInRegistries.ENTITY_TYPE,
             Identifier.fromNamespaceAndPath(DofusCraft.MOD_ID, "retreat_arrow"),
@@ -164,6 +172,19 @@ public class DofusEntityRegistry {
                 Identifier.fromNamespaceAndPath(DofusCraft.MOD_ID, name),
                 EntityType.Builder.of(entityType, spawnGroup)
                         .sized(width, height)
+                        .build(key(name)));
+    }
+
+    // the effect of a spell (see SpellFxEntity), its place sent every tick: some follow a creature for a while
+    private static <E extends Entity> EntityType<E> spellFx(String name, EntityType.EntityFactory<E> factory) {
+        return Registry.register(BuiltInRegistries.ENTITY_TYPE,
+                Identifier.fromNamespaceAndPath(DofusCraft.MOD_ID, name),
+                EntityType.Builder.of(factory, MobCategory.MISC)
+                        .sized(1f, 1f)
+                        .clientTrackingRange(8)
+                        .updateInterval(1)
+                        .noSave()
+                        .fireImmune()
                         .build(key(name)));
     }
 

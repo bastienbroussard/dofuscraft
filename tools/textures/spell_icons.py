@@ -1,6 +1,7 @@
 """
 Pixel art icons of the spell items, after the official Dofus 3 icons (Content/Picto/Spells/spell_assets_2x.bundle),
-in the style of textures/item/spell/hand.png: the frame and the disc of that icon, the symbol of the spell on it.
+in the style of textures/item/spell/hand.png: the frame and the disc of that icon, the symbol of the spell on it. And
+the sword of the Iop, held while casting his spells.
 
 Run with: python tools/textures/spell_icons.py (needs Pillow). Change the grids or the colors and run it again.
 """
@@ -82,9 +83,137 @@ GREEN = {
     "S": "#62a811", "T": "#59990f", "A": "#2a5404", "F": "#4e8510", "M": "#a0d36a", "B": "#2a5404", "Z": "#4e8510",
 }
 
+# Pression: the sword of the Iop, point up, the pressure around it (S blade, T its shaded side, G guard, H grip,
+# W the waves)
+PRESSURE = [
+    "................",
+    "................",
+    "................",
+    ".......ST.......",
+    ".......ST.......",
+    ".....W.ST.W.....",
+    "....W..ST..W....",
+    "....W..ST..W....",
+    "....W..ST..W....",
+    ".....W.ST.W.....",
+    ".....GGGGGG.....",
+    ".......HH.......",
+    ".......HH.......",
+    "................",
+    "................",
+    "................",
+]
+
+# Concentration: two fists knuckles to knuckles (S fist, T its shaded side, K the gaps between the fingers)
+CONCENTRATION = [
+    "................",
+    "................",
+    "................",
+    "................",
+    "....SS....SS....",
+    "...SSST..TSSS...",
+    "...SSKK..KKSS...",
+    "...SSST..TSSS...",
+    "...SSKK..KKSS...",
+    "...SSST..TSSS...",
+    "....TT....TT....",
+    "....SS....SS....",
+    "................",
+    "................",
+    "................",
+    "................",
+]
+
+# Bond: a figure leaping up to the right (S), the lines of its leap behind it (M)
+JUMP = [
+    "................",
+    "................",
+    "................",
+    "...........SS...",
+    "...........SS...",
+    "..........S..S..",
+    "..MMMM..SSSSS...",
+    "........SS......",
+    "..MMM..SS.......",
+    "......SSS.......",
+    ".....S...S......",
+    "...SS.....S.....",
+    "..........SS....",
+    "................",
+    "................",
+    "................",
+]
+
+# the same turned to the brown of the Earth spells, the frame of the Dofus icons of Pression and Concentration
+EARTH = {
+    "a": "#6b3f1c", "b": "#7b4a22", "c": "#895428", "d": "#40230b", "f": "#41240c",
+    "e": "#e9c494", "g": "#f0d5ad", "i": "#f7e9cc", "h": "#deb173",
+    "S": "#895428", "T": "#6b3f1c", "K": "#40230b", "W": "#a06c3a", "G": "#40230b", "H": "#6b3f1c",
+}
+# and to the gold of the spells of no element, like the icon of Bond
+GOLD = {
+    "a": "#8f6a0c", "b": "#a07812", "c": "#b08716", "d": "#5c4205", "f": "#5d4306",
+    "e": "#fae29a", "g": "#fcebbb", "i": "#fdf6da", "h": "#f3d372",
+    "S": "#7a5a08", "M": "#d0a43a",
+}
+
+# the sword of the Iop held while casting his spells (iop_sword.png), after its sprite in Dofus 3, drawn like the
+# swords of Minecraft but half as long again, on a canvas twice as wide drawn twice as big (its pixels as big as theirs,
+# where the hand holds them in the middle of it): L l M D O its leaf shaped blade from its lit edge to its shaded one,
+# G g its guard curled up, h H its grip, P p its pommel
+IOP_SWORD = [
+    "................................",
+    "................................",
+    "................................",
+    "................................",
+    "................................",
+    "...........................M....",
+    ".........................LM.....",
+    "......................LLlMD.....",
+    ".....................LllMD......",
+    "....................LllMDO......",
+    "...................LllMMDO......",
+    "..................LllMMDO.......",
+    ".................LLlMMDO........",
+    "................LLlMMDO.........",
+    ".............GG.LlMDDO..........",
+    "............Gg.LlMDDO...........",
+    ".............GglMDDO............",
+    "..............GgDO..............",
+    ".............hHGg.G.............",
+    "............hHH.GgG.............",
+    "...........hHH...G..............",
+    "..........hHH...................",
+    "........PhHH....................",
+    "........PPH.....................",
+    ".........pp.....................",
+    "................................",
+    "................................",
+    "................................",
+    "................................",
+    "................................",
+    "................................",
+    "................................",
+]
+IOP_SWORD_COLORS = {
+    "L": "#efeedb", "l": "#d6d3b3", "M": "#c2bd96", "D": "#a19b76", "O": "#7b7558",
+    "g": "#9a9893", "G": "#3b3a38", "h": "#7a6450", "H": "#5e4b3a", "P": "#8d8b85", "p": "#5f5d58",
+}
+
 
 def rgb(value):
     return tuple(int(value[i:i + 2], 16) for i in (1, 3, 5)) + (255,)
+
+
+def sprite(grid, palette):
+    size = len(grid)
+    assert all(len(row) == size for row in grid)
+    image = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    for y in range(size):
+        for x in range(size):
+            if grid[y][x] != ".":
+                image.putpixel((x, y), rgb(palette[grid[y][x]]))
+    return image
 
 
 def icon(symbol, palette):
@@ -101,6 +230,9 @@ def icon(symbol, palette):
 if __name__ == "__main__":
     OUTPUT.mkdir(parents=True, exist_ok=True)
     # retreat_arrow.png was retouched by hand after being drawn from RETREAT_ARROW: not written again
-    for name, symbol in {"lashing_arrow": LASHING_ARROW}.items():
-        icon(symbol, GREEN).save(OUTPUT / f"{name}.png")
+    for name, symbol, palette in (("lashing_arrow", LASHING_ARROW, GREEN), ("pressure", PRESSURE, EARTH),
+                                  ("concentration", CONCENTRATION, EARTH), ("jump", JUMP, GOLD)):
+        icon(symbol, palette).save(OUTPUT / f"{name}.png")
         print("wrote", OUTPUT / f"{name}.png")
+    sprite(IOP_SWORD, IOP_SWORD_COLORS).save(OUTPUT / "iop_sword.png")
+    print("wrote", OUTPUT / "iop_sword.png")
