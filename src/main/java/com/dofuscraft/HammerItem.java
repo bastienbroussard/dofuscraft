@@ -104,7 +104,10 @@ public class HammerItem extends DofusEquipmentItem {
                 || !ActionPoints.spend(player, this.cost())) {
             return false;
         }
-        player.getCooldowns().addCooldown(stack, Spell.TURN_TICKS);
+        // none in creative, like its action points
+        if (!ActionPoints.isFree(player)) {
+            player.getCooldowns().addCooldown(stack, Spell.TURN_TICKS);
+        }
         if (level instanceof ServerLevel serverLevel) {
             this.slam(serverLevel, player);
         } else {

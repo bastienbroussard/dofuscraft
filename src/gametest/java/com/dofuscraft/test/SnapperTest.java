@@ -6,6 +6,7 @@ import com.dofuscraft.entity.SpongeMobEntity;
 import com.dofuscraft.entity.WaveletEntity;
 import com.dofuscraft.entity.ai.EntityState;
 import com.dofuscraft.entity.ai.brain.behavior.BurrowBehavior;
+import com.dofuscraft.fight.Fights;
 import com.dofuscraft.registry.DofusEffectRegistry;
 import com.dofuscraft.registry.DofusEntityRegistry;
 import com.dofuscraft.registry.DofusItemRegistry;
@@ -196,6 +197,7 @@ public class SnapperTest implements FabricClientGameTest {
         this.reset(context, server, false, 0);
         this.command(server, "tp @p %.2f %d %.2f -90 15", this.ox + 4.5, this.oy, this.oz + 4.5);
         this.command(server, "summon dofuscraft:green_snapper %.2f %d %.2f {Tags:[\"swimmer\"]}", this.ox + 9.5, this.oy - 2, this.oz + 4.5);
+        this.fight(server, "swimmer");
         context.waitTicks(3);
         int resisted = resisted(server);
         boolean inWater = server.computeOnServer(minecraft -> {
@@ -262,6 +264,7 @@ public class SnapperTest implements FabricClientGameTest {
         int before = resisted(server);
         this.command(server, "summon dofuscraft:blue_snapper %.2f %d %.2f {Tags:[\"blue\"],Rotation:[180f,0f]}", this.ox + 0.5, this.oy,
                 this.oz + 6.0);
+        this.fight(server, "blue");
         boolean sent = false;
         for (int tick = 0; tick < 100 && !sent; tick += 2) {
             context.waitTicks(2);
@@ -280,6 +283,7 @@ public class SnapperTest implements FabricClientGameTest {
         this.reset(context, server, false, 0);
         this.command(server, "summon dofuscraft:brown_snapper %.2f %d %.2f {Tags:[\"brown\"],Rotation:[180f,0f]}", this.ox + 0.5, this.oy,
                 this.oz + 4.0);
+        this.fight(server, "brown");
         boolean salted = false;
         for (int tick = 0; tick < 80 && !salted; tick += 2) {
             context.waitTicks(2);
@@ -306,6 +310,7 @@ public class SnapperTest implements FabricClientGameTest {
         this.reset(context, server, false, 0);
         this.command(server, "summon dofuscraft:white_snapper %.2f %d %.2f {Tags:[\"white\"],Rotation:[180f,0f]}", this.ox + 0.5, this.oy,
                 this.oz + 6.0);
+        this.fight(server, "white");
         boolean hidden = false, untouched = false, shot = false;
         for (int tick = 0; tick < 80 && !hidden; tick++) {
             context.waitTick();
@@ -359,6 +364,7 @@ public class SnapperTest implements FabricClientGameTest {
         int before = resisted(server);
         this.command(server, "summon dofuscraft:sponge_mob %.2f %d %.2f {Tags:[\"sponge\"],Rotation:[180f,0f]}", this.ox + 0.5, this.oy,
                 this.oz + 3.0);
+        this.fight(server, "sponge");
         context.waitTicks(2);
         // hurt, not enough for its Régénération
         float health = server.computeOnServer(minecraft -> {
@@ -387,6 +393,7 @@ public class SnapperTest implements FabricClientGameTest {
         server.runCommand("effect give @p speed 30 0");
         this.command(server, "summon dofuscraft:sponge_mob %.2f %d %.2f {Tags:[\"sponge\"],Rotation:[180f,0f]}", this.ox + 0.5, this.oy,
                 this.oz + 3.5);
+        this.fight(server, "sponge");
         server.runCommand("effect give @e[tag=sponge] slowness infinite 255 true");
         context.waitTicks(2);
         float health = server.computeOnServer(minecraft -> {
@@ -429,6 +436,7 @@ public class SnapperTest implements FabricClientGameTest {
         // far enough not to be struck, in reach of its Essorage
         this.command(server, "summon dofuscraft:sponge_mob %.2f %d %.2f {Tags:[\"sponge\"],Rotation:[%df,0f]}",
                 inWater ? this.ox + 4.5 : this.ox + 0.5, this.oy, inWater ? this.oz + 4.5 : this.oz + 5.5, inWater ? -90 : 180);
+        this.fight(server, "sponge");
         server.runCommand("effect give @e[tag=sponge] slowness infinite 255 true");
         boolean soaking = false;
         for (int tick = 0; tick < 300 && !soaking; tick += 2) {
@@ -505,6 +513,16 @@ public class SnapperTest implements FabricClientGameTest {
     /** The damage the player resisted so far, in tenths. */
     private static int resisted(TestServerContext server) {
         return server.computeOnServer(minecraft -> player(minecraft).getStats().getValue(Stats.CUSTOM.get(Stats.DAMAGE_RESISTED)));
+    }
+
+    /** The mob with this tag gets into a fight with the player: peaceful, it doesn't attack him by itself. */
+    private void fight(TestServerContext server, String tag) {
+        server.runOnServer(minecraft -> {
+            DofusMobEntity mob = mob(minecraft, tag);
+            if (mob != null) {
+                Fights.engage(mob, player(minecraft));
+            }
+        });
     }
 
     private void command(TestServerContext server, String format, Object... args) {

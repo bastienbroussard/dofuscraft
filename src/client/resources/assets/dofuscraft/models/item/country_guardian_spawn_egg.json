@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "dofuscraft:item/spawn_egg/country_guardian_spawn_egg"
+  }
+}

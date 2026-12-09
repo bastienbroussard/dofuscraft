@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "dofuscraft:item/spawn_egg/gobball_war_chief_spawn_egg"
+  }
+}

@@ -44,8 +44,8 @@ import java.util.function.BiFunction;
 
 /**
  * The plants of the fields of Dofus 3 (Plantes des champs, monsters 48, 78, 79, 4820, 4821 and their boss 799): the
- * mobs of the Champs d'Astrub and of the Grange du Tournesol Affamé, level 16 to 20. Aggressive, they attack the players
- * coming within 3 cells (about 6 blocks). Each one has two spells, its attack (animation.model.attack) and another one
+ * mobs of the Champs d'Astrub and of the Grange du Tournesol Affamé, level 16 to 20. Peaceful, they fight the players
+ * who attack them (or a mob of their zone), and those of their room in the dungeon. Each one has two spells, its attack (animation.model.attack) and another one
  * (animation.model.cast), made by tools/models/field_plants.py; each class makes its own brain with the behaviors here.
  */
 public abstract class FieldPlantEntity extends DofusMobEntity implements GeoEntity {
@@ -62,8 +62,6 @@ public abstract class FieldPlantEntity extends DofusMobEntity implements GeoEnti
     protected static final String CAST_TRIGGER = "cast";
     private static final int ANIMATION_TRANSITION_TICKS = 3;
 
-    // aggressive within 3 cells, a cell being about 2 blocks
-    protected static final int AGGRESSION_RADIUS = 6;
     /** A cell of Dofus, in blocks, for the ranges and the zones of their spells. */
     protected static final double CELL = 2;
     protected static final double WANDER_SPEED = 0.4;
@@ -95,11 +93,11 @@ public abstract class FieldPlantEntity extends DofusMobEntity implements GeoEnti
     // --- its brain ------------------------------------------------------------------------------------------------
 
     /**
-     * Looks for a target around it, strolling meanwhile: aggressive, it attacks the first player coming close, and goes
-     * at it (APPROACHING, which each one does its way, until {@link #act} finds something to do to it).
+     * Strolls around until it is in a fight (peaceful), then goes at the player it fights (APPROACHING, which each one
+     * does its way, until {@link #act} finds something to do to it).
      */
     protected static Pair<EntityState, Behavior> lookForTarget() {
-        return Pair.of(EntityState.IDLING, new FindTargetBehavior(AGGRESSION_RADIUS)
+        return Pair.of(EntityState.IDLING, new FindTargetBehavior()
                 .wander(WANDER_SPEED, MIN_WANDER_DELAY, MAX_WANDER_DELAY)
                 .onStop(entity -> setState(entity, EntityState.APPROACHING)));
     }

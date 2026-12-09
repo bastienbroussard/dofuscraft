@@ -26,7 +26,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.BossEvent;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -166,8 +165,8 @@ public class RoyalGobballEntity extends DofusMobEntity implements GeoEntity {
     }
 
     @Override
-    public BossEvent.BossBarColor getBossBarColor() {
-        return BossEvent.BossBarColor.WHITE;
+    public boolean isBoss() {
+        return true;
     }
 
     @Override

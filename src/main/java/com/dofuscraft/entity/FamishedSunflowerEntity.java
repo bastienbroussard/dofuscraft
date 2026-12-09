@@ -22,7 +22,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.BossEvent;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.EntityType;
@@ -142,8 +141,8 @@ public class FamishedSunflowerEntity extends FieldPlantEntity {
     }
 
     @Override
-    public BossEvent.BossBarColor getBossBarColor() {
-        return BossEvent.BossBarColor.YELLOW;
+    public boolean isBoss() {
+        return true;
     }
 
     @Override

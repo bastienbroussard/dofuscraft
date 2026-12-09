@@ -16,6 +16,7 @@ import com.dofuscraft.registry.DofusEntityRegistry;
 import com.dofuscraft.registry.DofusItemRegistry;
 import com.dofuscraft.registry.DofusMenuRegistry;
 import com.dofuscraft.registry.DofusSoundEventRegistry;
+import com.dofuscraft.registry.DofusSpawnEggs;
 import com.dofuscraft.registry.DofusWoodRegistry;
 import com.dofuscraft.spell.ActionPoints;
 import com.dofuscraft.spell.Erosion;
@@ -52,6 +53,8 @@ public class DofusCraft implements ModInitializer {
 		// the workshops of the jobs: their menus and their recipes
 		DofusMenuRegistry.registerAll();
 		DofusEntityRegistry.registerAttributes();
+		// a spawn egg for each mob, in the creative tab of the spawn eggs
+		DofusSpawnEggs.registerAll();
 		// the characteristics of the players, from their equipment and their level
 		EquipmentCharacteristics.register();
 		PlayerLevel.register();

@@ -7,12 +7,12 @@ package com.dofuscraft.spell;
 public enum SpellGesture {
     /** Pression: the Iop takes his sword in both hands and plants it in the ground in front of him. */
     PLANT_SWORD,
-    /** Concentration: the Iop raises his sword in the air, and strikes forward with it as the fists close on his target. */
+    /** Concentration: the Iop points his sword forward, and raises it up and back as the fists close on his target. */
     RAISE_SWORD,
-    /** Bond: the Iop leaps, his sword raised in the air, and strikes forward with it as he lands. */
+    /** Bond: the Iop leaps, his sword pointed forward, and raises it up and back as he lands. */
     LEAP,
     /**
-     * A hammer (HammerItem): raised in the air as long as the player holds the use key, slammed on the ground in front
+     * A hammer (HammerItem): raised up and behind the head as long as the player holds the use key, slammed on the ground in front
      * of him as he lets it go. Told to the players around as he slams it: they see him raise it as he uses it.
      */
     RAISE_HAMMER

@@ -40,7 +40,7 @@ import java.util.WeakHashMap;
  * casts them (IopSpells#gesturedByClient), by the others as the server tells (SpellGesturePayload). The players making
  * one have it in their render state (PLAYING), for their model to be posed (PlayerModelMixin) and their sword drawn
  * (ItemInHandLayerMixin); the player of this client sees it in first person too (HeldItemRendererMixin). The Iop plants
- * his sword (SwordPlanting), or raises it (SwordRaising). A player raises his hammer as long as he uses it, any player
+ * his sword (SwordPlanting), or readies it then raises it (SwordRaising). A player raises his hammer as long as he uses it, any player
  * seen using one (see HammerItem), and slams it as it strikes: as he lets it go on this client, as the server tells for
  * the others; lowered back if he let go too soon.
  */

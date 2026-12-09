@@ -19,25 +19,50 @@ import static com.dofuscraft.render.player.SpellGestures.mainArm;
 import static com.dofuscraft.render.player.SpellGestures.side;
 
 /**
- * The Iop raising his sword in the air as he casts a spell, like in Dofus, and striking forward with it as it hits: for
- * Concentration as the fists close on his target (ConcentrationFistsEntity#HIT_TICKS), charging the rocks then knocking
- * them together, for Bond as he lands; then he holds it as usual (a gesture, see SpellGestures). He raises it slower
- * and slower, nearing the top as he waits. In third person, his arm raised, the sword continuing it, its point to the
- * sky, then brought down forward; in first person, his sword lifted up in his hand, then swung like a vanilla swing.
- * A hammer is raised the same way, as long as the use key is held (see HammerItem), heavier: then slammed on the ground
- * in front of the player, its head down; lowered back if let go too soon. Each its own way (Style).
+ * A weapon readied as a spell is cast, then struck with as it hits; then held as usual (a gesture, see SpellGestures).
+ * The Iop points his sword forward as he casts Concentration or Bond, then raises it sharply up and back as it hits,
+ * unleashing its power: for Concentration as the fists close on his target (ConcentrationFistsEntity#HIT_TICKS),
+ * for Bond as he lands. A hammer is raised up and behind the head as long as the use key is held (see HammerItem), the
+ * same way in the hand all along, then slammed on the ground in front of the player, its head down; lowered back if let
+ * go too soon. Readied slower and slower, nearing the pose as the player waits. In third person, the arm and the weapon
+ * in its hand posed; in first person, the weapon moved about the hand, and for the hammer swung like a vanilla swing.
+ * Each its own way (Style).
  */
 @Environment(EnvType.CLIENT)
 public final class SwordRaising {
     /**
-     * How a weapon is raised and struck with. Raised this far after this long, in seconds: 1 - e^(-time / charge), two
-     * thirds of the way after charge; then struck that fast, in ticks, held there, brought back as usual. Struck: the arm
-     * forward and down this far, in radians, a bit inward, the weapon tilted forward from along it (higher), in degrees,
-     * its edge down. Drawn this big, its middle this far from where it is held, along it (see SpellGestures#submitSword).
-     * In first person, swung down this far into a vanilla swing.
+     * The pose of the arm in third person, in radians: forward (negative), inward, outward (raised, the arm away from
+     * the head); and of the weapon in its hand, in degrees: tilted forward from along the arm, rolled about itself (0:
+     * its flat facing forward as the arm hangs, 90: to the sides, as it is held).
      */
-    public record Style(float charge, int strikeTicks, int struckTicks, int backTicks, float armForward, float armIn, float struckTilt,
-                        float size, float grip, float swung) {
+    public record Arm(float pitch, float in, float out, float tilt, float roll) {
+        private Pose pose(float side) {
+            return new Pose(this.pitch, side * this.in, side * this.out, this.tilt, this.roll);
+        }
+    }
+
+    /**
+     * The weapon in first person, from where it is held as usual: moved outward, up and back toward the eyes, in blocks;
+     * turned upright and its top tilted back toward the eyes, in degrees, about the hand holding it.
+     */
+    public record Hand(float out, float up, float back, float upright, float tilt) {
+        static final Hand USUAL = new Hand(0, 0, 0, 0, 0);
+
+        private Hand lerp(float delta, Hand to) {
+            return new Hand(Mth.lerp(delta, this.out, to.out), Mth.lerp(delta, this.up, to.up), Mth.lerp(delta, this.back, to.back),
+                    Mth.lerp(delta, this.upright, to.upright), Mth.lerp(delta, this.tilt, to.tilt));
+        }
+    }
+
+    /**
+     * How a weapon is readied and struck with. Readied this far after this long, in seconds: 1 - e^(-time / charge), two
+     * thirds of the way after charge; then struck that fast, in ticks, held there, brought back as usual. Readied and
+     * struck: the poses of the arm in third person, and of the weapon in first person, where it is also swung down this
+     * far into a vanilla swing as it strikes (0: not swung). Drawn this big, its middle this far from where it is held,
+     * along it (see SpellGestures#submitSword).
+     */
+    public record Style(float charge, int strikeTicks, int struckTicks, int backTicks, Arm readiedArm, Arm struckArm, Hand readiedHand,
+                        Hand struckHand, float swung, float size, float grip) {
         /** From the strike to the weapon held as usual, in ticks. */
         public int lengthTicks() {
             return this.strikeTicks + this.struckTicks + this.backTicks;
@@ -57,29 +82,30 @@ public final class SwordRaising {
         }
     }
 
-    /** The sword of the Iop: raised quickly, struck forward, pointing a bit higher. */
-    public static final Style SWORD = new Style(0.35f, 2, 2, 5, -1.0f, 0.1f, 15, 2, 0.42f, 0.25f);
     /**
-     * A hammer: heavier, raised slower, slammed on the ground in front of the player, its head down, left there a moment
-     * (a texture of an item, half as big as the swords: its grip in its bottom left corner too).
+     * The sword of the Iop: brought quickly in front of him, a bit inward, its point forward and up, its flat forward;
+     * raised sharply as it hits, up and back, a bit outward, held there a moment.
      */
-    public static final Style HAMMER = new Style(0.45f, 3, 4, 6, -1.1f, 0.05f, -45, 1, 0.48f, 0.3f);
+    public static final Style SWORD = new Style(0.35f, 2, 6, 6,
+            new Arm(-1.25f, 0.3f, 0, 65, 0), new Arm(-2.9f, 0, 0.2f, 45, 0),
+            new Hand(-0.2f, 0.05f, 0.1f, 25, -20), new Hand(-0.1f, 0.5f, 0, 25, 35), 0, 2, 0.42f);
+    /**
+     * A hammer: heavier, raised slower, up and behind the head (the arm past the top), continuing the arm, then slammed
+     * on the ground in front of the player, its head down, left there a moment; held the same way in the hand all along,
+     * seen from the side (a texture of an item, half as big as the swords: its grip in its bottom left corner too).
+     */
+    public static final Style HAMMER = new Style(0.45f, 3, 4, 6,
+            new Arm(-3.5f, 0, 0.15f, 10, 90), new Arm(-0.6f, 0.05f, 0, 10, 90),
+            new Hand(0, 0.6f, 0.15f, 25, 40), Hand.USUAL, 0.35f, 1, 0.48f);
     // let go before it struck: lowered back that fast, in ticks
     public static final int LOWER_TICKS = 5;
     private static final float LOWER = LOWER_TICKS / 20f;
 
-    // third person, raised: the arm up, a bit forward and outward, in radians
-    private static final float ARM_UP = -2.85f;
-    private static final float ARM_OUT = 0.15f;
     // the sword as it is held by a hand, from the arm: its point forward, in degrees from along it, its flat to the sides
     private static final float HELD_TILT = 100;
     private static final float HELD_ROLL = 90;
 
-    // first person: the weapon lifted this far, in blocks, and turned upright this much, in degrees, about the hand
-    // holding it, where it is put (see FirstPersonHandsAndItemsRenderer#applyItemArmTransform); swung down as far as a
-    // vanilla swing goes (a quarter into it for the sword), then back up as it does
-    private static final float LIFT = 0.45f;
-    private static final float UPRIGHT = 25;
+    // first person: the hand holding the weapon, where it is put (see FirstPersonHandsAndItemsRenderer#applyItemArmTransform)
     private static final float HAND_X = 0.56f;
     private static final float HAND_Y = -0.52f;
     private static final float HAND_Z = -0.72f;
@@ -98,22 +124,38 @@ public final class SwordRaising {
         }
     }
 
-    /** The way a weapon is raised for a gesture. */
+    /** The way a weapon is readied for a gesture. */
     public static Style style(SpellGesture gesture) {
         return gesture == SpellGesture.RAISE_HAMMER ? HAMMER : SWORD;
     }
 
-    // how far the weapon is raised, from 0 to 1, this long since the gesture started, in seconds
+    // how far the weapon is readied, from 0 to 1, this long since the gesture started, in seconds
     private static float charged(Style style, float time) {
         return 1 - (float) Math.exp(-Math.max(time, 0) / style.charge());
     }
 
-    // how far it is raised this long since the gesture started, and since it was lowered without striking (or -1)
-    private static float raised(Style style, float time, float lowered) {
+    // how far it is readied this long since the gesture started, and since it was lowered without striking (or -1)
+    private static float readied(Style style, float time, float lowered) {
         if (lowered < 0) {
             return charged(style, time);
         }
         return charged(style, time - lowered) * (1 - Ease.IN_OUT.apply(Math.min(lowered / LOWER, 1)));
+    }
+
+    // from the usual pose to the readied one, then the struck one, then back: how far this long since the gesture
+    // started and since the player struck (negative before), or lowered it without striking (negative but then)
+    private interface Lerp<P> {
+        P lerp(P from, float delta, P to);
+    }
+
+    private static <P> P between(Style style, P usual, P readied, P struck, Lerp<P> lerp, float time, float strike, float lowered) {
+        if (strike < 0) {
+            return lerp.lerp(usual, readied(style, time, lowered), readied);
+        }
+        if (strike < style.strike()) {
+            return lerp.lerp(lerp.lerp(usual, charged(style, time - strike), readied), Ease.IN.apply(strike / style.strike()), struck);
+        }
+        return lerp.lerp(struck, Ease.IN_OUT.apply(Math.clamp((strike - style.struck()) / (style.length() - style.struck()), 0, 1)), usual);
     }
 
     /**
@@ -121,15 +163,8 @@ public final class SwordRaising {
      * before), or lowered it without striking (negative but then), in seconds, from the one they have as usual.
      */
     private static Pose pose(Style style, Pose usual, float side, float time, float strike, float lowered) {
-        Pose raised = new Pose(ARM_UP, 0, side * ARM_OUT, 0, 0);
-        if (strike < 0) {
-            return usual.lerp(raised(style, time, lowered), raised);
-        }
-        Pose struck = new Pose(style.armForward(), side * style.armIn(), 0, style.struckTilt(), HELD_ROLL);
-        if (strike < style.strike()) {
-            return usual.lerp(charged(style, time - strike), raised).lerp(Ease.IN.apply(strike / style.strike()), struck);
-        }
-        return struck.lerp(Ease.IN_OUT.apply(Math.clamp((strike - style.struck()) / (style.length() - style.struck()), 0, 1)), usual);
+        return between(style, usual, style.readiedArm().pose(side), style.struckArm().pose(side), (from, delta, to) -> from.lerp(delta, to),
+                time, strike, lowered);
     }
 
     /** Poses the main arm of the player, this long since the gesture started and since he struck, or lowered it. */
@@ -166,17 +201,18 @@ public final class SwordRaising {
     }
 
     /**
-     * Lifts the weapon in the main hand of the player of this client, in first person, before it is drawn as usual: this
-     * long since the gesture started and since he struck, or lowered it. Pushes a pose, the hand where it is: to be swung
-     * (swing), then put back (fromHand), and popped once the weapon is drawn.
+     * Moves the weapon in the main hand of the player of this client, in first person, before it is drawn as usual:
+     * this long since the gesture started and since he struck, or lowered it. Pushes a pose, the hand where it is: to be
+     * swung (swing), then put back (fromHand), and popped once the weapon is drawn.
      */
     public static void lift(PoseStack poseStack, HumanoidArm arm, Style style, float time, float strike, float lowered) {
-        float raised = strike < 0 ? raised(style, time, lowered)
-                : strike < style.strike() ? charged(style, time - strike) * (1 - Ease.IN.apply(strike / style.strike())) : 0;
+        Hand hand = between(style, Hand.USUAL, style.readiedHand(), style.struckHand(), (from, delta, to) -> from.lerp(delta, to),
+                time, strike, lowered);
         float side = arm == HumanoidArm.RIGHT ? 1 : -1;
         poseStack.pushPose();
-        poseStack.translate(side * HAND_X, HAND_Y + LIFT * raised, HAND_Z);
-        poseStack.rotateDegrees(Axis.ZP, side * UPRIGHT * raised);
+        poseStack.translate(side * (HAND_X + hand.out()), HAND_Y + hand.up(), HAND_Z + hand.back());
+        poseStack.rotateDegrees(Axis.ZP, side * hand.upright());
+        poseStack.rotateDegrees(Axis.XP, hand.tilt());
     }
 
     /**
@@ -184,7 +220,7 @@ public final class SwordRaising {
      * 0 if it isn't swung.
      */
     public static float swing(Style style, float strike) {
-        if (strike < 0) {
+        if (strike < 0 || style.swung() <= 0) {
             return 0;
         }
         if (strike < style.struck()) {
@@ -193,7 +229,7 @@ public final class SwordRaising {
         return Math.min(style.swung() + (1 - style.swung()) * (strike - style.struck()) / (style.length() - style.struck()), 1);
     }
 
-    /** Puts the hand back where it was, once the sword is lifted and swung about it. */
+    /** Puts the hand back where it was, once the weapon is moved and swung about it. */
     public static void fromHand(PoseStack poseStack, HumanoidArm arm) {
         float side = arm == HumanoidArm.RIGHT ? 1 : -1;
         poseStack.translate(-side * HAND_X, -HAND_Y, -HAND_Z);

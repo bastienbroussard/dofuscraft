@@ -20,7 +20,8 @@
     "LocalPlayerMixin",
     "PlayerModelMixin",
     "ItemInHandLayerMixin",
-    "HudMixin"
+    "HudMixin",
+    "MouseHandlerMixin"
   ],
   "injectors": {
     "defaultRequire": 1

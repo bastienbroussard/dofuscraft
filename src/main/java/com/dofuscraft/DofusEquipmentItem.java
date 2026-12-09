@@ -112,8 +112,13 @@ public class DofusEquipmentItem extends Item {
     }
 
     private static Component effectLine(Characteristic characteristic, String value) {
+        // like in Dofus, the AP, MP and range by their short name: "+1 PA"
+        String key = switch (characteristic) {
+            case ACTION_POINTS, MOVEMENT_POINTS, RANGE -> "dofuscraft.characteristics.short." + characteristic.getName();
+            default -> characteristic.getTranslationKey();
+        };
         return Component.literal(value + (characteristic.isPercent() ? "% " : " "))
-                .append(Component.translatable(characteristic.getTranslationKey()).withStyle(characteristic.getColor()));
+                .append(Component.translatable(key).withStyle(characteristic.getColor()));
     }
 
     private static String signed(int value) {

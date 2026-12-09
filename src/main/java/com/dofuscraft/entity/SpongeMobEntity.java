@@ -24,7 +24,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.BossEvent;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -141,8 +140,8 @@ public class SpongeMobEntity extends SnapperEntity {
     }
 
     @Override
-    public BossEvent.BossBarColor getBossBarColor() {
-        return BossEvent.BossBarColor.YELLOW;
+    public boolean isBoss() {
+        return true;
     }
 
     @Override

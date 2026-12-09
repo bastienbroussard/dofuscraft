@@ -4,6 +4,7 @@ import com.dofuscraft.DofusEquipment;
 import com.dofuscraft.DofusEquipmentItem;
 import com.dofuscraft.DofusEquipmentType;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
@@ -20,6 +21,9 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+import java.util.ArrayList;
+import java.util.List;
 
 @Mixin(ArmorStand.class)
 public abstract class ArmorStandEntityMixin {
@@ -65,20 +69,46 @@ public abstract class ArmorStandEntityMixin {
         }
     }
 
+    // what is taken off where it is clicked, the first one it wears: by its height; in the middle, on its left side the
+    // shield (on its forearm) first, on its right one the weapon (in its hand), then the items of the middle, then the
+    // other one
     @Unique
-    private DofusEquipmentType[] dofusCraft$getArmorItemFromHitPos(Vec3 hitPos) {
+    private List<DofusEquipmentType> dofusCraft$getArmorItemFromHitPos(Vec3 hitPos) {
         if (hitPos.y < 0.6) {
-            return new DofusEquipmentType[] { DofusEquipmentType.BOOTS };
+            return List.of(DofusEquipmentType.BOOTS);
         }
-        else if (hitPos.y < 1.2) {
-            return new DofusEquipmentType[] { DofusEquipmentType.RING, DofusEquipmentType.BELT, DofusEquipmentType.CLOAK };
+        if (hitPos.y >= 1.6) {
+            return List.of(DofusEquipmentType.HAT);
         }
-        else if (hitPos.y < 1.6) {
-            return new DofusEquipmentType[] { DofusEquipmentType.AMULET };
+        float yaw = this.dofusCraft$self().getYRot() * Mth.DEG_TO_RAD;
+        double left = hitPos.x * Mth.cos(yaw) + hitPos.z * Mth.sin(yaw);
+        List<DofusEquipmentType> types = new ArrayList<>();
+        if (left > 0.15) {
+            types.add(DofusEquipmentType.SHIELD);
+        } else if (left < -0.15) {
+            types.add(DofusEquipmentType.WEAPON);
         }
-        else {
-            return new DofusEquipmentType[] { DofusEquipmentType.HAT };
+        if (hitPos.y < 1.2) {
+            types.addAll(List.of(DofusEquipmentType.RING, DofusEquipmentType.BELT, DofusEquipmentType.CLOAK));
+        } else {
+            types.add(DofusEquipmentType.AMULET);
         }
+        for (DofusEquipmentType hand : List.of(DofusEquipmentType.WEAPON, DofusEquipmentType.SHIELD)) {
+            if (!types.contains(hand)) {
+                types.add(hand);
+            }
+        }
+        return types;
+    }
+
+    // its arms shown while it wears something on them: a ring, a weapon or a shield
+    @Unique
+    private void dofusCraft$updateArms() {
+        boolean worn = false;
+        for (DofusEquipmentType type : List.of(DofusEquipmentType.RING, DofusEquipmentType.WEAPON, DofusEquipmentType.SHIELD)) {
+            worn |= !DofusEquipment.get(this.dofusCraft$self(), type.getId()).isEmpty();
+        }
+        this.setShowArms(worn);
     }
 
     @Unique
@@ -87,10 +117,8 @@ public abstract class ArmorStandEntityMixin {
         var item = (DofusEquipmentItem) handStack.getItem();
         DofusEquipment.set(this.dofusCraft$self(), equipmentType.getId(), handStack);
 
-        // show arms if item is a ring
-        if (equipmentType == DofusEquipmentType.RING) {
-            this.setShowArms(true);
-        }
+        // show its arms for a ring, a weapon or a shield
+        this.dofusCraft$updateArms();
 
         // remove item from player hand
         player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
@@ -110,10 +138,8 @@ public abstract class ArmorStandEntityMixin {
         var armorStandStack = DofusEquipment.get(this.dofusCraft$self(), equipmentType.getId());
         DofusEquipment.set(this.dofusCraft$self(), equipmentType.getId(), handStack);
 
-        // hide arms if item is a ring
-        if (equipmentType == DofusEquipmentType.RING) {
-            this.setShowArms(false);
-        }
+        // hide its arms once nothing is on them
+        this.dofusCraft$updateArms();
 
         // add item to player hand
         player.setItemInHand(InteractionHand.MAIN_HAND, armorStandStack);

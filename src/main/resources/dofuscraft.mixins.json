@@ -9,6 +9,7 @@
 		"FoodDataMixin",
 		"GameRuleMixin",
 		"InventoryMixin",
+		"LivingEntityMixin",
 		"MobMixin",
 		"PlayerEntityMixin",
 		"PlayerEquipmentMixin",

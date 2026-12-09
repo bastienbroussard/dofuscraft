@@ -32,8 +32,9 @@ public abstract class HeldItemRendererMixin {
     private boolean dofuscraft$lifted;
 
     // a spell in the main hand: the bare arm is drawn instead of its item (where it would be cast: see SpellTelegraph);
-    // the sword planted for Pression held in both hands (see SwordPlanting), nothing else in the other one; raised for
-    // Concentration and Bond, then swung like a vanilla swing as they hit (see SwordRaising); a hammer the same way
+    // the sword planted for Pression held in both hands (see SwordPlanting), nothing else in the other one; pointed
+    // forward for Concentration and Bond, then raised up and back as they hit (see SwordRaising); a hammer raised, then
+    // swung like a vanilla swing as it is slammed
     @Inject(at = @At("HEAD"), method = "submitArmWithItem", cancellable = true)
     private void dofuscraft$spellInHand(PlayerRenderState playerState, FirstPersonHandsAndItemsRenderState state, float partialTicks,
                                         float xRot, InteractionHand hand, float attack, ItemStack itemStack, float inverseArmHeight,

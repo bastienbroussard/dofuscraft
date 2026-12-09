@@ -12,9 +12,9 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Looks for a target a few times per second. In a fight: the closest player of its fight, wherever it is. Otherwise,
- * for an aggressive mob: the closest player within its radius (its own, the fights having one zone for all), which
- * gets it into a fight with that player (see Fights); a peaceful mob waits for a player to get it into one, by hitting
- * it or a mob around it. Once found, it becomes the attack target and the behavior stops. Can also stroll around
+ * a peaceful mob (all of them for now: the default for a new one) waits for a player to get it into one, by hitting it
+ * or a mob around it, or for its dungeon room to (see Dungeon); an aggressive mob spots the closest player within its
+ * radius (its own, the fights having one zone for all), which gets it into a fight with that player (see Fights). Once found, it becomes the attack target and the behavior stops. Can also stroll around
  * meanwhile, see {@link #wander}.
  */
 public class FindTargetBehavior extends Behavior {

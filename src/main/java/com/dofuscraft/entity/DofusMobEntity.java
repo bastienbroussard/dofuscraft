@@ -215,12 +215,11 @@ public abstract class DofusMobEntity extends PathfinderMob {
     }
 
     /**
-     * A boss: the color of its big health bar at the top of the screens of the players of its fight, as the bosses of
-     * Minecraft have (then no label over it, see MobLabels). Null for the other mobs.
+     * A boss: it has a big red health bar at the top of the screens of the players of its fight, as the bosses of
+     * Minecraft have (then no label over it, see MobLabels). False for the other mobs.
      */
-    @Nullable
-    public BossEvent.BossBarColor getBossBarColor() {
-        return null;
+    public boolean isBoss() {
+        return false;
     }
 
     /**
@@ -228,15 +227,14 @@ public abstract class DofusMobEntity extends PathfinderMob {
      * other rooms of its dungeon, nor anymore once it is dead.
      */
     private void updateBossBar() {
-        BossEvent.BossBarColor color = this.getBossBarColor();
-        if (color == null) {
+        if (!this.isBoss()) {
             return;
         }
         Component name = this.getDofusLevel() > 0
                 ? Component.translatable("dofuscraft.mob.name_level", this.getName(), this.getDofusLevel())
                 : this.getName();
         if (this.bossBar == null) {
-            this.bossBar = new ServerBossEvent(this.getUUID(), name, color, BossEvent.BossBarOverlay.PROGRESS);
+            this.bossBar = new ServerBossEvent(this.getUUID(), name, BossEvent.BossBarColor.RED, BossEvent.BossBarOverlay.PROGRESS);
         } else {
             // sent only when changed
             this.bossBar.setName(name);

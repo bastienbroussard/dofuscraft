@@ -100,8 +100,9 @@ public class SwordSpellItem extends Item {
             castByClient.accept(aim);
         }
         ActionPoints.spend(user, rank.actionPoints());
+        // none in creative, like its action points
         int cooldown = this.cooldown.applyAsInt(rank);
-        if (cooldown > 0) {
+        if (cooldown > 0 && !ActionPoints.isFree(user)) {
             user.getCooldowns().addCooldown(stack, cooldown);
         }
         user.awardStat(Stats.ITEM_USED.get(this));

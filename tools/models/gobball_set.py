@@ -145,7 +145,10 @@ def rope(i, j):
 
 def necklace(ctx):
     """The cord of the amulet painted on a box around the neck, like the piwi amulet: a loop on its top, and on its
-    front the two strands going down to the pendant. Everything else is cut out."""
+    front the two strands going down to the pendant, and over the shoulders the top row of its sides. Everything else
+    is cut out, its bottom too (at the waist)."""
+    if ctx.face == "down":
+        return CLEAR
     if ctx.face == "up":
         edge = ctx.i in (0, ctx.w - 1) or ctx.j in (0, ctx.h - 1)
         return rope(ctx.i, ctx.j) if edge else CLEAR

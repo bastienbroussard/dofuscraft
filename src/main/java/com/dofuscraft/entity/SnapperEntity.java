@@ -50,8 +50,8 @@ import java.util.function.BiConsumer;
 import java.util.function.BiFunction;
 
 /**
- * The snappers of Dofus 3 (Pichons, monsters 920 to 924): little round fish on two legs, aggressive (they attack the
- * players coming within 3 cells, about 6 blocks), amphibious: they walk on land and swim, never drowning. Each one has
+ * The snappers of Dofus 3 (Pichons, monsters 920 to 924): little round fish on two legs, peaceful (they fight the
+ * players who attack them, or a mob of their zone, and those of their room in the dungeon), amphibious: they walk on land and swim, never drowning. Each one has
  * an attack and a spell around it, cast every 3 turns, weakening the players nearby in an element and strengthening its
  * allies (see DofusEffectRegistry); each class makes its own brain with the behaviors here.
  */
@@ -70,8 +70,6 @@ public abstract class SnapperEntity extends DofusMobEntity implements GeoEntity 
     protected static final String CAST_TRIGGER = "cast";
     private static final int ANIMATION_TRANSITION_TICKS = 3;
 
-    // aggressive within 3 cells, a cell being about 2 blocks
-    protected static final int AGGRESSION_RADIUS = 6;
     protected static final double WANDER_SPEED = 0.4;
     protected static final int MIN_WANDER_DELAY = 60;
     protected static final int MAX_WANDER_DELAY = 160;
@@ -191,12 +189,11 @@ public abstract class SnapperEntity extends DofusMobEntity implements GeoEntity 
     // --- its brain ------------------------------------------------------------------------------------------------
 
     /**
-     * Looks for a target around it, strolling meanwhile: aggressive, it attacks the first player coming close, and goes
-     * at it (APPROACHING, which each one does its way: it chases its target or keeps its distance, until
-     * {@link #act} finds something to do to it).
+     * Strolls around until it is in a fight (peaceful), then goes at the player it fights (APPROACHING, which each one
+     * does its way: it chases its target or keeps its distance, until {@link #act} finds something to do to it).
      */
     protected static Pair<EntityState, Behavior> lookForTarget() {
-        return Pair.of(EntityState.IDLING, new FindTargetBehavior(AGGRESSION_RADIUS)
+        return Pair.of(EntityState.IDLING, new FindTargetBehavior()
                 .wander(WANDER_SPEED, MIN_WANDER_DELAY, MAX_WANDER_DELAY)
                 .onStop(entity -> setState(entity, EntityState.APPROACHING)));
     }

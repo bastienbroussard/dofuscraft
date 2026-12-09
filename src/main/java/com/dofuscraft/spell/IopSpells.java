@@ -54,9 +54,10 @@ import java.util.function.BiConsumer;
  * <li>Pression: the Iop takes his sword in both hands and plants it in the ground in front of him (his gesture, see
  * gesturedByClient), and the earth bursts under the creature or on the ground looked at, up to 6 blocks away
  * (PressureRocksEntity), and erodes it;</li>
- * <li>Concentration: the Iop raises his sword in the air, and two fists of rock rise on both sides of it, at contact,
- * and close on it as he strikes forward (ConcentrationFistsEntity);</li>
- * <li>Bond: the Iop leaps where he looks, his sword raised, striking as he lands, up to 8 blocks away (10 at rank 3),
+ * <li>Concentration: the Iop points his sword forward, and two fists of rock rise on both sides of it, at contact, and
+ * close on it as he raises his sword up and back (ConcentrationFistsEntity);</li>
+ * <li>Bond: the Iop leaps where he looks, his sword pointed forward, raising it up and back as he lands, up to 8
+ * blocks away (10 at rank 3),
  * without fall damage, and the enemies around where he lands take more damage for a turn.</li>
  * </ul>
  */
@@ -235,7 +236,7 @@ public final class IopSpells {
     }
 
     /**
-     * The Iop raises his sword in the air, and two fists of rock rise on both sides of the creature aimed at, or above the
+     * The Iop points his sword forward, and two fists of rock rise on both sides of the creature aimed at, or above the
      * ground, and close on it a moment later, following it (concentrationHit), the Iop slowed down meanwhile: its sounds
      * start now, like in Dofus, the hit in them as the fists close.
      */
