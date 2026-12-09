@@ -52,6 +52,11 @@ public abstract class HeldItemRendererMixin {
             callback.cancel();
             return;
         }
+        if (gesture != null && hand == InteractionHand.MAIN_HAND && SpellGestures.handEmptied(gesture)) {
+            // the bomb of the Rogue thrown: nothing in his hand a moment
+            callback.cancel();
+            return;
+        }
         if (gesture != null && hand == InteractionHand.MAIN_HAND) {
             SwordRaising.Style style = SwordRaising.style(gesture.gesture());
             SwordRaising.lift(poseStack, avatar.mainArm, style, gesture.time(), gesture.strike(), gesture.lowered());

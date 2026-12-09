@@ -4,6 +4,7 @@ import com.dofuscraft.*;
 import com.dofuscraft.entity.spell.LashingArrowEntity;
 import com.dofuscraft.entity.spell.RetreatArrowEntity;
 import com.dofuscraft.spell.IopSpells;
+import com.dofuscraft.spell.RogueSpells;
 import com.dofuscraft.spell.Spell;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.minecraft.core.Registry;
@@ -128,12 +129,23 @@ public class DofusItemRegistry {
             () -> DofusSoundEventRegistry.LASHING_ARROW_DRAW, () -> DofusSoundEventRegistry.LASHING_ARROW_SHOOT, Spell.LASHING_ARROW,
             new BowSpellItem.Effects("lashing_arrow_drawing", "lashing_arrow_shot_burst", "lashing_arrow_shot_sparks")));
     // Iop: struck with his sword where he looks, their cost and damage from Dofus 3 (see IopSpells)
-    public static final Item SPELLITEM_PRESSURE = register("pressure", settings -> new SwordSpellItem(settings, Spell.PRESSURE,
+    public static final Item SPELLITEM_PRESSURE = register("pressure", settings -> new AimedSpellItem(settings, Spell.PRESSURE,
             IopSpells::pressureAim, IopSpells::pressure, IopSpells::pressureDetails, rank -> 0));
-    public static final Item SPELLITEM_CONCENTRATION = register("concentration", settings -> new SwordSpellItem(settings,
+    public static final Item SPELLITEM_CONCENTRATION = register("concentration", settings -> new AimedSpellItem(settings,
             Spell.CONCENTRATION, IopSpells::concentrationAim, IopSpells::concentration, rank -> List.of(), rank -> 0));
-    public static final Item SPELLITEM_JUMP = register("jump", settings -> new SwordSpellItem(settings, Spell.JUMP,
+    public static final Item SPELLITEM_JUMP = register("jump", settings -> new AimedSpellItem(settings, Spell.JUMP,
             IopSpells::jumpAim, IopSpells::jump, IopSpells::jumpDetails, IopSpells::jumpCooldown));
+    // Rogue: cast where he looks with what he holds, a bomb, his detonator, his blunderbuss; their cost and damage from
+    // Dofus 3 (see RogueSpells)
+    public static final Item SPELLITEM_EXPLOBOMB = register("explobomb", settings -> new AimedSpellItem(settings, Spell.EXPLOBOMB,
+            RogueSpells::explobombAim, RogueSpells::explobomb, RogueSpells::explobombDetails, rank -> 0)
+            .cost(RogueSpells::explobombCost).refusal(RogueSpells::explobombRefusal));
+    public static final Item SPELLITEM_DETONATOR = register("detonator", settings -> new AimedSpellItem(settings, Spell.DETONATOR,
+            RogueSpells::detonatorAim, RogueSpells::detonator, RogueSpells::detonatorDetails, RogueSpells::detonatorCooldown).refund(1));
+    public static final Item SPELLITEM_PULSAR = register("pulsar", settings -> new AimedSpellItem(settings, Spell.PULSAR,
+            RogueSpells::pulsarAim, RogueSpells::pulsar, RogueSpells::pulsarDetails, rank -> 0));
+    public static final Item SPELLITEM_KICK = register("kick", settings -> new AimedSpellItem(settings, Spell.KICK,
+            RogueSpells::kickAim, RogueSpells::kick, RogueSpells::kickDetails, RogueSpells::kickCooldown));
 
     // resources (made with tools/items/dofus_items.py, their textures with tools/textures/gobball_drops.py)
     // the drops of the gobball family, items of Dofus 3 (see their mobs' loot tables)

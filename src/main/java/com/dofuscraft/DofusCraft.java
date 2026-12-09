@@ -21,6 +21,7 @@ import com.dofuscraft.registry.DofusWoodRegistry;
 import com.dofuscraft.spell.ActionPoints;
 import com.dofuscraft.spell.Erosion;
 import com.dofuscraft.spell.IopSpells;
+import com.dofuscraft.spell.RogueSpells;
 import com.dofuscraft.wood.VanillaWood;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
@@ -75,6 +76,7 @@ public class DofusCraft implements ModInitializer {
 		ActionPoints.register();
 		Erosion.register();
 		IopSpells.register();
+		RogueSpells.register();
 		VanillaExperience.register();
 		// no mobs of Minecraft, those of Dofus take their place
 		VanillaMobs.register();

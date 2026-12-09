@@ -136,6 +136,21 @@ public class DofusSoundEventRegistry {
     public static SoundEvent CONCENTRATION_IMPACT;
     public static SoundEvent JUMP;
     public static SoundEvent JUMP_LANDING;
+    // the Rogue, from Dofus 3: his animations (AnimAttaque1300, 1305, 1311, 1302), the explosion of his bombs (FX 8301
+    // and 8302 mixed), the impacts of Pulsar and Botte (FX 8324, 8290), his wall of fire (FX 4756), his bombs hurt and
+    // killed (bone 1562)
+    public static SoundEvent EXPLOBOMB_CAST;
+    public static SoundEvent EXPLOBOMB_EXPLOSION;
+    public static SoundEvent DETONATOR_CAST;
+    public static SoundEvent PULSAR_CAST;
+    public static SoundEvent PULSAR_IMPACT;
+    public static SoundEvent KICK_CAST;
+    public static SoundEvent KICK_IMPACT;
+    public static SoundEvent FIRE_WALL;
+    public static SoundEvent BOMB_HIT_1;
+    public static SoundEvent BOMB_HIT_2;
+    public static SoundEvent BOMB_HIT_3;
+    public static SoundEvent BOMB_DEATH;
 
     public static void registerAll() {
         PIWI_ATTACK = register("piwi_attack");
@@ -260,6 +275,18 @@ public class DofusSoundEventRegistry {
         CONCENTRATION_IMPACT = register("concentration_impact");
         JUMP = register("jump");
         JUMP_LANDING = register("jump_landing");
+        EXPLOBOMB_CAST = register("explobomb_cast");
+        EXPLOBOMB_EXPLOSION = register("explobomb_explosion");
+        DETONATOR_CAST = register("detonator_cast");
+        PULSAR_CAST = register("pulsar_cast");
+        PULSAR_IMPACT = register("pulsar_impact");
+        KICK_CAST = register("kick_cast");
+        KICK_IMPACT = register("kick_impact");
+        FIRE_WALL = register("fire_wall");
+        BOMB_HIT_1 = register("bomb_hit_1");
+        BOMB_HIT_2 = register("bomb_hit_2");
+        BOMB_HIT_3 = register("bomb_hit_3");
+        BOMB_DEATH = register("bomb_death");
     }
 
     private static SoundEvent register(String name) {

@@ -65,6 +65,20 @@ public final class SpellDamage {
         return hurt(target, source, critical, Mth.floor(damage * share));
     }
 
+    /**
+     * Hits a target with a rank of a spell cast in a zone: critical or not for all its targets (see rollCritical), its
+     * damage multiplied by this (more than 1 for the Combo of the bombs of the Rogue).
+     */
+    public static Hit cast(@Nullable LivingEntity caster, LivingEntity target, Element element, Spell.Rank rank, boolean critical,
+                           float multiplier, DamageSource source) {
+        return hurt(target, source, critical, Mth.floor(line(caster, target, element, rank, critical, target.getRandom()) * multiplier));
+    }
+
+    /** Whether a cast of a rank of a spell is a critical hit, with the Critical characteristic of the caster. */
+    public static boolean rollCritical(@Nullable LivingEntity caster, Spell.Rank rank, RandomSource random) {
+        return random.nextInt(100) < criticalChance(caster, rank);
+    }
+
     /** Whether a cast of a spell (by its first rank) is a critical hit, with the Critical characteristic of the caster. */
     public static boolean rollCritical(@Nullable LivingEntity caster, Spell spell, RandomSource random) {
         return random.nextInt(100) < criticalChance(caster, spell.ranks().getFirst());

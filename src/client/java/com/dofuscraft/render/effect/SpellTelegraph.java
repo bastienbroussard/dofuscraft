@@ -2,7 +2,7 @@ package com.dofuscraft.render.effect;
 
 import com.dofuscraft.HammerItem;
 import com.dofuscraft.SpellItem;
-import com.dofuscraft.SwordSpellItem;
+import com.dofuscraft.AimedSpellItem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.fabricmc.api.EnvType;
@@ -23,7 +23,7 @@ import net.minecraft.world.phys.Vec3;
  * Where the spell in the main hand of the player would be cast, drawn on the ground while he holds it, like the cells
  * lit up under the cursor in Dofus: a disc under the creature it would hit, as wide as it, in red, or on the ground, in
  * green. Nothing out of its range. As a spell struck with the sword is cast, the disc is pressed down and springs
- * back, lit up. The spells struck with the sword aim the way they are cast (SwordSpellItem#aim), the others
+ * back, lit up. The spells struck with the sword aim the way they are cast (AimedSpellItem#aim), the others
  * (SpellItem) at the block looked at. A hammer raised: the zone it would strike, in front of the player (HammerItem),
  * faint until it is raised enough to strike, pressed down as it is slammed.
  */
@@ -59,7 +59,7 @@ public final class SpellTelegraph {
 
     public static void register() {
         LevelRenderEvents.COLLECT_SUBMITS.register(SpellTelegraph::draw);
-        SwordSpellItem.castByClient = aim -> castAt = Util.getMillis();
+        AimedSpellItem.castByClient = aim -> castAt = Util.getMillis();
         HammerItem.slammedByClient = HammerItem.slammedByClient.andThen(player -> slammedAt = Util.getMillis());
     }
 
@@ -93,9 +93,9 @@ public final class SpellTelegraph {
                 fill *= UNREADY;
                 line *= UNREADY;
             }
-        } else if (stack.getItem() instanceof SwordSpellItem spell) {
+        } else if (stack.getItem() instanceof AimedSpellItem spell) {
             // seen from where the player is drawn, not from where he was at the last tick: it would jump each tick
-            SwordSpellItem.Aim aim = spell.aim(client.level, player, stack, partialTick);
+            AimedSpellItem.Aim aim = spell.aim(client.level, player, stack, partialTick);
             if (aim == null) {
                 return;
             }

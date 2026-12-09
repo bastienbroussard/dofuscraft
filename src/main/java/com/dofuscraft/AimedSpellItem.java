@@ -22,12 +22,14 @@ import java.util.function.Consumer;
 import java.util.function.ToIntFunction;
 
 /**
- * An Iop spell struck with his sword: used (right click), it is cast at once where the player looks, for action
- * points, on a creature or on the ground, if it is in its range: only then are they spent and its cooldown starts. The
- * player doesn't swing his sword as for an item: he casts it with a gesture of his own (see IopSpells). Where it would be cast is shown on the ground while it is in the hand (SpellTelegraph). In
- * the hand it looks like the sword of the Iop, in the inventory like the icon of the spell. See IopSpells.
+ * A spell cast where the player looks: used (right click), it is cast at once, for action points, on a creature or on
+ * the ground, if it is in its range: only then are they spent and its cooldown starts. The player doesn't swing the item
+ * in his hand: he casts it with a gesture of his own (see IopSpells, RogueSpells). Where it would be cast is shown on
+ * the ground while it is in the hand (SpellTelegraph). In the hand it looks like what the class casts it with (the
+ * sword of the Iop, the bomb, the detonator or the blunderbuss of the Rogue), in the inventory like the icon of the
+ * spell.
  */
-public class SwordSpellItem extends Item {
+public class AimedSpellItem extends Item {
     /**
      * Where a rank of the spell would be cast, the player looking where he does: null if nowhere (out of its range).
      * Found by both sides as it is cast (partialTick 1: from where he is), and by the client for its telegraph, from
@@ -55,6 +57,19 @@ public class SwordSpellItem extends Item {
         List<Component> of(Spell.Rank rank);
     }
 
+    /** The action points a rank of the spell costs the player now: its own by default. */
+    @FunctionalInterface
+    public interface Cost {
+        int of(Player player, Spell.Rank rank);
+    }
+
+    /** Why the spell can't be cast there, shown to the player; null if it can. On both sides. */
+    @FunctionalInterface
+    public interface Refusal {
+        @Nullable
+        Component of(Player player, Spell.Rank rank, Aim aim);
+    }
+
     /** Called on the client as its player casts one of these spells, with where: to show it (SpellTelegraph). */
     public static Consumer<Aim> castByClient = aim -> { };
 
@@ -64,8 +79,12 @@ public class SwordSpellItem extends Item {
     private final Details details;
     // in ticks, 0 for none
     private final ToIntFunction<Spell.Rank> cooldown;
+    private Cost cost = (player, rank) -> rank.actionPoints();
+    private Refusal refusal = (player, rank, aim) -> null;
+    // given back as it is cast (Détonateur): needed, not spent
+    private int refund;
 
-    public SwordSpellItem(Item.Properties settings, Spell spell, Aiming aiming, Cast cast, Details details,
+    public AimedSpellItem(Item.Properties settings, Spell spell, Aiming aiming, Cast cast, Details details,
                           ToIntFunction<Spell.Rank> cooldown) {
         super(settings.stacksTo(1));
         this.spell = spell;
@@ -75,17 +94,46 @@ public class SwordSpellItem extends Item {
         this.cooldown = cooldown;
     }
 
+    /** What it costs the player now, if not its own cost (Explobombe, dearer for each bomb of the Rogue). */
+    public AimedSpellItem cost(Cost cost) {
+        this.cost = cost;
+        return this;
+    }
+
+    /** When it can't be cast, and why (Explobombe, the Rogue having all his bombs already). */
+    public AimedSpellItem refusal(Refusal refusal) {
+        this.refusal = refusal;
+        return this;
+    }
+
+    /** That many of its action points given back as it is cast: needed to cast it, not spent. */
+    public AimedSpellItem refund(int points) {
+        this.refund = points;
+        return this;
+    }
+
+    public Spell spell() {
+        return this.spell;
+    }
+
     /** Where the spell would be cast by the player holding it, seen from where he is drawn: null if nowhere. */
     @Nullable
     public Aim aim(Level level, Player player, ItemStack stack, float partialTick) {
         return this.aiming.aim(level, player, this.spell.rank(stack), partialTick);
     }
 
+    /** Why the player can't cast it there, null if he can. */
+    @Nullable
+    public Component refused(Player player, ItemStack stack, Aim aim) {
+        return this.refusal.of(player, this.spell.rank(stack), aim);
+    }
+
     @Override
     public InteractionResult use(Level level, Player user, InteractionHand hand) {
         ItemStack stack = user.getItemInHand(hand);
         Spell.Rank rank = this.spell.rank(stack);
-        if (!ActionPoints.canAfford(user, rank.actionPoints())) {
+        int cost = this.cost.of(user, rank);
+        if (!ActionPoints.canAfford(user, cost)) {
             if (level.isClientSide()) {
                 ActionPoints.refused.accept(user);
             }
@@ -95,11 +143,18 @@ public class SwordSpellItem extends Item {
         if (aim == null) {
             return InteractionResult.FAIL;
         }
+        Component refused = this.refusal.of(user, rank, aim);
+        if (refused != null) {
+            if (level.isClientSide()) {
+                user.sendOverlayMessage(refused);
+            }
+            return InteractionResult.FAIL;
+        }
         this.cast.cast(level, user, rank, aim);
         if (level.isClientSide()) {
             castByClient.accept(aim);
         }
-        ActionPoints.spend(user, rank.actionPoints());
+        ActionPoints.spend(user, Math.max(0, cost - this.refund));
         // none in creative, like its action points
         int cooldown = this.cooldown.applyAsInt(rank);
         if (cooldown > 0 && !ActionPoints.isFree(user)) {

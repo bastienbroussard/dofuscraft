@@ -66,6 +66,41 @@ public record Spell(Element element, List<Rank> ranks, @Nullable Removal removal
             new Rank(2, 77, 4, 0, 0, 0, 0, 0),
             new Rank(3, 144, 4, 0, 0, 0, 0, 0)));
 
+    // the Fire Rogue of the first levels, with his bombs (see RogueSpells)
+    /**
+     * Explobombe, Dofus 3 spell 13444: throws a bomb (monster 3112) where the Rogue looks. Its damage is the one of the
+     * explosion of the bomb (Explosion Roublarde, spells 13455 to 13457: Fire, 2 cells around it, never critical).
+     */
+    public static final Spell EXPLOBOMB = new Spell(Element.FIRE, List.of(
+            new Rank(1, 1, 2, 9, 10, 9, 10, 0),
+            new Rank(2, 66, 2, 13, 14, 13, 14, 0),
+            new Rank(3, 132, 2, 17, 19, 17, 19, 0)));
+    /** Mur de Feu, Dofus 3 spell 13458: the fire between two bombs in a line, when an enemy is pushed into it. */
+    public static final Spell FIRE_WALL = new Spell(Element.FIRE, List.of(
+            new Rank(1, 1, 0, 21, 24, 21, 24, 0),
+            new Rank(2, 66, 0, 24, 27, 24, 27, 0),
+            new Rank(3, 132, 0, 30, 33, 30, 33, 0)));
+    /** The same, weaker, when an enemy walks or stands in it: its damage outside the turn of the Rogue in Dofus. */
+    public static final Spell FIRE_WALL_CROSSED = new Spell(Element.FIRE, List.of(
+            new Rank(1, 1, 0, 11, 12, 11, 12, 0),
+            new Rank(2, 66, 0, 12, 14, 12, 14, 0),
+            new Rank(3, 132, 0, 15, 17, 15, 17, 0)));
+    /** Détonateur, Dofus 3 spell 13432: a bomb of the Rogue gets 1 Combo and explodes; its action point given back. */
+    public static final Spell DETONATOR = new Spell(Element.NEUTRAL, List.of(
+            new Rank(1, 5, 1, 0, 0, 0, 0, 0),
+            new Rank(2, 72, 1, 0, 0, 0, 0, 0),
+            new Rank(3, 139, 1, 0, 0, 0, 0, 0)));
+    /** Pulsar, Dofus 3 spell 13442: Fire damage around the spot shot at, and pushes all there 2 cells away from it. */
+    public static final Spell PULSAR = new Spell(Element.FIRE, List.of(
+            new Rank(1, 10, 3, 17, 19, 20, 22, 15),
+            new Rank(2, 77, 3, 22, 24, 26, 28, 15),
+            new Rank(3, 144, 3, 27, 29, 32, 35, 15)));
+    /** Botte, Dofus 3 spell 13434: a shield on the bombs, and pushes in a cross, the bombs further. No damage. */
+    public static final Spell KICK = new Spell(Element.NEUTRAL, List.of(
+            new Rank(1, 20, 2, 0, 0, 0, 0, 0),
+            new Rank(2, 87, 2, 0, 0, 0, 0, 0),
+            new Rank(3, 154, 2, 0, 0, 0, 0, 0)));
+
     // the spells of the mobs, a single rank each
 
     // the piwis of Dofus 3 (Pious, monsters 489 to 493 and 236, level 11 to 15): Picore, spell 626, a peck at contact,

@@ -1,6 +1,7 @@
 package com.dofuscraft;
 
 import com.dofuscraft.entity.GreenSnapperEntity;
+import com.dofuscraft.render.entity.BombRenderer;
 import com.dofuscraft.render.entity.ConcentrationFistsRenderer;
 import com.dofuscraft.render.entity.DofusMobRenderer;
 import com.dofuscraft.render.entity.GobballRockEntityRenderer;
@@ -36,6 +37,13 @@ public class DofusEntityRendererRegistry {
         EntityRendererRegistry.register(PRESSURE_ROCKS, (context) -> new SpellFxRenderer<>(context, "pressure_rocks", 2.5f, true));
         EntityRendererRegistry.register(RETREAT_ARROW, (context) -> new SpellArrowEntityRenderer<>(context, SpellArrowEntityRenderer.RETREAT_ARROW));
         EntityRendererRegistry.register(LASHING_ARROW, (context) -> new SpellArrowEntityRenderer<>(context, SpellArrowEntityRenderer.LASHING_ARROW));
+        // the Rogue: his bombs, thrown and on the ground, the explosion of a bomb, the ring of its flames 2 blocks wide
+        // (and more as it spreads), the dome of Pulsar, the gust of Botte flying 2.5 blocks out
+        EntityRendererRegistry.register(ROGUE_BOMB, BombRenderer::bomb);
+        EntityRendererRegistry.register(THROWN_BOMB, BombRenderer::thrown);
+        EntityRendererRegistry.register(EXPLOBOMB_EXPLOSION, (context) -> new SpellFxRenderer<>(context, "explobomb_explosion", 2.5f, true));
+        EntityRendererRegistry.register(PULSAR_BURST, (context) -> new SpellFxRenderer<>(context, "pulsar_burst", 1.6f, true));
+        EntityRendererRegistry.register(KICK_GUST, (context) -> new SpellFxRenderer<>(context, "kick_gust", 3f, true));
 
         // mobs, with their name and health above them
         PIWIS.values().forEach(piwi -> EntityRendererRegistry.register(piwi, (context) -> new DofusMobRenderer<>(context, new PiwiEntityModel())));

@@ -1,0 +1,254 @@
+{
+	"format_version": "1.12.0",
+	"minecraft:geometry": [
+		{
+			"description": {
+				"identifier": "geometry.unknown",
+				"texture_width": 64,
+				"texture_height": 128,
+				"visible_bounds_width": 6,
+				"visible_bounds_height": 1.5,
+				"visible_bounds_offset": [
+					0,
+					0.5,
+					0
+				]
+			},
+			"bones": [
+				{
+					"name": "root",
+					"pivot": [
+						0,
+						0,
+						0
+					]
+				},
+				{
+					"name": "crescent_east",
+					"parent": "root",
+					"pivot": [
+						-6,
+						0,
+						0
+					],
+					"cubes": [
+						{
+							"origin": [
+								-6,
+								0,
+								-8
+							],
+							"size": [
+								0,
+								16,
+								16
+							],
+							"uv": [
+								0,
+								0
+							]
+						}
+					]
+				},
+				{
+					"name": "crescent_west",
+					"parent": "root",
+					"pivot": [
+						6,
+						0,
+						0
+					],
+					"cubes": [
+						{
+							"origin": [
+								6,
+								0,
+								-8
+							],
+							"size": [
+								0,
+								16,
+								16
+							],
+							"uv": [
+								32,
+								0
+							]
+						}
+					]
+				},
+				{
+					"name": "crescent_south",
+					"parent": "root",
+					"pivot": [
+						0,
+						0,
+						6
+					],
+					"cubes": [
+						{
+							"origin": [
+								-8,
+								0,
+								6
+							],
+							"size": [
+								16,
+								16,
+								0
+							],
+							"uv": [
+								0,
+								84
+							]
+						}
+					]
+				},
+				{
+					"name": "crescent_north",
+					"parent": "root",
+					"pivot": [
+						0,
+						0,
+						-6
+					],
+					"cubes": [
+						{
+							"origin": [
+								-8,
+								0,
+								-6
+							],
+							"size": [
+								16,
+								16,
+								0
+							],
+							"uv": [
+								32,
+								84
+							]
+						}
+					]
+				},
+				{
+					"name": "swirl_low",
+					"parent": "root",
+					"pivot": [
+						0,
+						1,
+						0
+					],
+					"cubes": [
+						{
+							"origin": [
+								-8,
+								1,
+								-8
+							],
+							"size": [
+								16,
+								0,
+								16
+							],
+							"uv": [
+								0,
+								52
+							]
+						}
+					]
+				},
+				{
+					"name": "swirl_high",
+					"parent": "root",
+					"pivot": [
+						0,
+						5,
+						0
+					],
+					"cubes": [
+						{
+							"origin": [
+								-8,
+								5,
+								-8
+							],
+							"size": [
+								16,
+								0,
+								16
+							],
+							"uv": [
+								0,
+								68
+							]
+						}
+					]
+				},
+				{
+					"name": "spark",
+					"parent": "root",
+					"pivot": [
+						0,
+						4,
+						0
+					],
+					"cubes": [
+						{
+							"origin": [
+								-5,
+								0,
+								0
+							],
+							"size": [
+								10,
+								10,
+								0
+							],
+							"pivot": [
+								0,
+								0,
+								0
+							],
+							"rotation": [
+								0,
+								-45,
+								0
+							],
+							"uv": [
+								0,
+								100
+							]
+						},
+						{
+							"origin": [
+								0,
+								0,
+								-5
+							],
+							"size": [
+								0,
+								10,
+								10
+							],
+							"pivot": [
+								0,
+								0,
+								0
+							],
+							"rotation": [
+								0,
+								-45,
+								0
+							],
+							"uv": [
+								0,
+								32
+							]
+						}
+					]
+				}
+			]
+		}
+	]
+}

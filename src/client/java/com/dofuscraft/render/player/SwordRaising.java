@@ -72,7 +72,8 @@ public final class SwordRaising {
             return this.strikeTicks / 20f;
         }
 
-        float struck() {
+        /** From the strike to the weapon held there, in seconds. */
+        public float struck() {
             return (this.strikeTicks + this.struckTicks) / 20f;
         }
 
@@ -97,6 +98,26 @@ public final class SwordRaising {
     public static final Style HAMMER = new Style(0.45f, 3, 4, 6,
             new Arm(-3.5f, 0, 0.15f, 10, 90), new Arm(-0.6f, 0.05f, 0, 10, 90),
             new Hand(0, 0.6f, 0.15f, 25, 40), Hand.USUAL, 0.35f, 1, 0.48f);
+    /**
+     * The gestures of the Rogue, readied this long before he throws, presses, fires (see SpellGestures#start): at once,
+     * his spells cast as he uses them.
+     */
+    public static final int READY_TICKS = 2;
+    /**
+     * Explobombe: the bomb raised over the shoulder, the arm up and back, then thrown forward and down, the hand empty
+     * a moment (SpellGestures#handEmptied), swung like a vanilla swing in first person.
+     */
+    public static final Style THROW = new Style(0.05f, 3, 3, 6,
+            new Arm(-2.7f, 0, 0.15f, 0, 0), new Arm(-1.1f, 0.25f, 0, 0, 0),
+            new Hand(0.05f, 0.35f, 0.25f, 0, -35), new Hand(-0.05f, -0.1f, -0.2f, 0, 30), 0.45f, 1, 0.5f);
+    /** Détonateur: the detonator raised in front, then its handle pushed down, the arm with it. */
+    public static final Style PRESS = new Style(0.05f, 2, 5, 6,
+            new Arm(-1.9f, 0.2f, 0, 0, 0), new Arm(-0.9f, 0.2f, 0, 0, 0),
+            new Hand(-0.05f, 0.25f, 0.05f, 0, -15), new Hand(-0.05f, -0.15f, 0, 0, 10), 0, 1, 0.5f);
+    /** Pulsar, Botte: the blunderbuss pointed forward, then fired, its kick throwing it up a moment. */
+    public static final Style SHOOT = new Style(0.05f, 1, 3, 8,
+            new Arm(-1.55f, 0.15f, 0, 0, 0), new Arm(-2.15f, 0.1f, 0, 0, 0),
+            new Hand(-0.12f, 0.08f, -0.05f, 0, 0), new Hand(-0.12f, 0.18f, 0.18f, 0, 30), 0, 1, 0.5f);
     // let go before it struck: lowered back that fast, in ticks
     public static final int LOWER_TICKS = 5;
     private static final float LOWER = LOWER_TICKS / 20f;
@@ -126,7 +147,13 @@ public final class SwordRaising {
 
     /** The way a weapon is readied for a gesture. */
     public static Style style(SpellGesture gesture) {
-        return gesture == SpellGesture.RAISE_HAMMER ? HAMMER : SWORD;
+        return switch (gesture) {
+            case RAISE_HAMMER -> HAMMER;
+            case THROW_BOMB -> THROW;
+            case PRESS_DETONATOR -> PRESS;
+            case SHOOT -> SHOOT;
+            default -> SWORD;
+        };
     }
 
     // how far the weapon is readied, from 0 to 1, this long since the gesture started, in seconds

@@ -1,6 +1,6 @@
 package com.dofuscraft.spell;
 
-import com.dofuscraft.SwordSpellItem.Aim;
+import com.dofuscraft.AimedSpellItem.Aim;
 import com.dofuscraft.entity.DofusMobEntity;
 import com.dofuscraft.entity.spell.ConcentrationFistsEntity;
 import com.dofuscraft.entity.spell.PressureRocksEntity;
@@ -46,7 +46,7 @@ import java.util.WeakHashMap;
 import java.util.function.BiConsumer;
 
 /**
- * The spells of the Earth Iop of the first levels, struck with his sword (SwordSpellItem) where he looks, on the
+ * The spells of the Earth Iop of the first levels, struck with his sword (AimedSpellItem) where he looks, on the
  * creature he looks at or on the ground: their cells of Dofus become blocks, a bit more of them since nothing stands in
  * the way of the spells here. Pression and Concentration strike a moment later, following the creature aimed at until
  * then; meanwhile the Iop casts them, slowed down (DofusEffectRegistry#CASTING): he can't run away while they strike.
@@ -67,8 +67,8 @@ public final class IopSpells {
     // aimed at with the ground under them, this close to their box
     private static final double ON_SPOT = 0.3;
     // the ground aimed at this far in front of a wall, under a ceiling
-    private static final double WALL_AWAY = 0.3;
-    private static final double CEILING_BELOW = 0.05;
+    static final double WALL_AWAY = 0.3;
+    static final double CEILING_BELOW = 0.05;
     // the effects of the spells drawn bigger for a creature wider than they are, at most this many times
     private static final float MAX_FX_SIZE = 2.5f;
 
@@ -411,7 +411,7 @@ public final class IopSpells {
      * between two ticks (1 for where he is now).
      */
     @Nullable
-    private static Aim aim(Level level, Player player, double range, double drop, float partialTick) {
+    static Aim aim(Level level, Player player, double range, double drop, float partialTick) {
         LivingEntity creature = lookedAt(level, player, range, partialTick);
         if (creature == null) {
             Vec3 spot = groundLookedAt(level, player, range, drop, WALL_AWAY, CEILING_BELOW, partialTick);
@@ -432,7 +432,7 @@ public final class IopSpells {
      * if there is none.
      */
     @Nullable
-    private static Vec3 groundLookedAt(Level level, Player player, double range, double drop, double away, double below,
+    static Vec3 groundLookedAt(Level level, Player player, double range, double drop, double away, double below,
                                        float partialTick) {
         Vec3 eye = player.getEyePosition(partialTick);
         Vec3 end = eye.add(player.getViewVector(partialTick).scale(range));
@@ -454,7 +454,7 @@ public final class IopSpells {
     }
 
     // the player casts his spell with that gesture: played on the client, shown by the server to the players around
-    private static void gesture(Level level, Player player, SpellGesture gesture) {
+    static void gesture(Level level, Player player, SpellGesture gesture) {
         if (!(level instanceof ServerLevel)) {
             gesturedByClient.accept(player, gesture);
         } else if (player instanceof ServerPlayer serverPlayer) {
@@ -464,7 +464,7 @@ public final class IopSpells {
 
     /** The creature the spells of the player can hit standing on the spot, the closest to it; null if none. */
     @Nullable
-    private static LivingEntity creatureAt(Level level, Player player, Vec3 spot) {
+    static LivingEntity creatureAt(Level level, Player player, Vec3 spot) {
         AABB cell = new AABB(spot.x - ON_SPOT, spot.y - 0.5, spot.z - ON_SPOT, spot.x + ON_SPOT, spot.y + 1, spot.z + ON_SPOT);
         LivingEntity closest = null;
         double best = Double.MAX_VALUE;
@@ -480,7 +480,7 @@ public final class IopSpells {
 
     /** The creature the player looks at, up to this far, not behind a block; null if none. */
     @Nullable
-    private static LivingEntity lookedAt(Level level, Player player, double range, float partialTick) {
+    static LivingEntity lookedAt(Level level, Player player, double range, float partialTick) {
         Vec3 eye = player.getEyePosition(partialTick);
         Vec3 end = eye.add(player.getViewVector(partialTick).scale(range));
         BlockHitResult block = level.clip(new ClipContext(eye, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
@@ -492,19 +492,19 @@ public final class IopSpells {
         return hit != null && hit.getEntity() instanceof LivingEntity target ? target : null;
     }
 
-    private static boolean canHit(Player player, Entity entity) {
+    static boolean canHit(Player player, Entity entity) {
         if (!(entity instanceof LivingEntity living) || entity == player || !living.isAlive() || entity.isSpectator() || !entity.isPickable()) {
             return false;
         }
         return !(entity instanceof Player other) || player.canHarmPlayer(other);
     }
 
-    private static boolean isEnemy(Player player, LivingEntity entity) {
+    static boolean isEnemy(Player player, LivingEntity entity) {
         return entity != player && entity.isAlive() && (entity instanceof DofusMobEntity || entity instanceof Enemy);
     }
 
     /** The block under this place, for the earth thrown up: dirt in the air. */
-    private static BlockState ground(Level level, Vec3 at) {
+    static BlockState ground(Level level, Vec3 at) {
         BlockState state = level.getBlockState(BlockPos.containing(at.x, at.y - 0.1, at.z));
         return state.isAir() ? Blocks.DIRT.defaultBlockState() : state;
     }

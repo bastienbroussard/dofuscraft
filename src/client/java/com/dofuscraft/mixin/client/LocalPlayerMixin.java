@@ -1,7 +1,7 @@
 package com.dofuscraft.mixin.client;
 
 import com.dofuscraft.HammerItem;
-import com.dofuscraft.SwordSpellItem;
+import com.dofuscraft.AimedSpellItem;
 import com.dofuscraft.fight.MovementPoints;
 import com.dofuscraft.registry.DofusEffectRegistry;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
@@ -57,7 +57,7 @@ public abstract class LocalPlayerMixin {
     @Inject(method = "itemUsed", at = @At("HEAD"), cancellable = true)
     private void dofuscraft$noDipCasting(InteractionHand hand, CallbackInfo callback) {
         Object item = ((LocalPlayer) (Object) this).getItemInHand(hand).getItem();
-        if (item instanceof SwordSpellItem || item instanceof HammerItem) {
+        if (item instanceof AimedSpellItem || item instanceof HammerItem) {
             callback.cancel();
         }
     }

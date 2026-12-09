@@ -15,5 +15,11 @@ public enum SpellGesture {
      * A hammer (HammerItem): raised up and behind the head as long as the player holds the use key, slammed on the ground in front
      * of him as he lets it go. Told to the players around as he slams it: they see him raise it as he uses it.
      */
-    RAISE_HAMMER
+    RAISE_HAMMER,
+    /** Explobombe: the Rogue raises the bomb in his hand over his shoulder and throws it, his hand empty a moment. */
+    THROW_BOMB,
+    /** Détonateur: the Rogue raises his detonator and pushes its handle down. */
+    PRESS_DETONATOR,
+    /** Pulsar, Botte: the Rogue points his blunderbuss forward and fires, its kick throwing it up. */
+    SHOOT
 }

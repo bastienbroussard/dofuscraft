@@ -9,6 +9,7 @@ import com.dofuscraft.particle.snowstorm.SnowstormEmitter;
 import com.dofuscraft.particle.snowstorm.SnowstormParticleRenderer;
 import com.dofuscraft.render.effect.DamageNumbers;
 import com.dofuscraft.render.effect.ScreenShake;
+import com.dofuscraft.render.effect.BombWallRenderer;
 import com.dofuscraft.render.effect.SpellTelegraph;
 import com.dofuscraft.render.effect.Shockwaves;
 import com.dofuscraft.render.entity.MobLabels;
@@ -83,6 +84,8 @@ public class DofusCraftClient implements ClientModInitializer {
 
 		// where the spell in the hand would be cast, on the ground
 		SpellTelegraph.register();
+		// the walls of fire between the bombs of the Rogues
+		BombWallRenderer.register();
 		// the Iop planting his sword in the ground for Pression
 		SpellGestures.register();
 

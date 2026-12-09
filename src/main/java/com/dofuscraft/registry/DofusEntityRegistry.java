@@ -30,6 +30,9 @@ import com.dofuscraft.entity.spell.ConcentrationFistsEntity;
 import com.dofuscraft.entity.spell.HandEntity;
 import com.dofuscraft.entity.spell.LashingArrowEntity;
 import com.dofuscraft.entity.spell.PlantSpellFxEntity;
+import com.dofuscraft.entity.spell.RogueSpellFxEntity;
+import com.dofuscraft.entity.BombEntity;
+import com.dofuscraft.entity.ThrownBombEntity;
 import com.dofuscraft.entity.spell.PressureRocksEntity;
 import com.dofuscraft.entity.spell.RetreatArrowEntity;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
@@ -148,6 +151,32 @@ public class DofusEntityRegistry {
             (type, level) -> new PlantSpellFxEntity(type, level, PlantSpellFxEntity.SAVAGE_GRASS_LIFETIME_TICKS));
     public static final EntityType<PlantSpellFxEntity> PIVOTING_ROOT = spellFx("pivoting_root",
             (type, level) -> new PlantSpellFxEntity(type, level, PlantSpellFxEntity.PIVOTING_ROOT_LIFETIME_TICKS));
+    // the effects of the spells of the Rogue on the ground (see RogueSpellFxEntity)
+    public static final EntityType<RogueSpellFxEntity> EXPLOBOMB_EXPLOSION = spellFx("explobomb_explosion",
+            (type, level) -> new RogueSpellFxEntity(type, level, RogueSpellFxEntity.EXPLOSION_LIFETIME_TICKS));
+    public static final EntityType<RogueSpellFxEntity> PULSAR_BURST = spellFx("pulsar_burst",
+            (type, level) -> new RogueSpellFxEntity(type, level, RogueSpellFxEntity.PULSAR_LIFETIME_TICKS));
+    public static final EntityType<RogueSpellFxEntity> KICK_GUST = spellFx("kick_gust",
+            (type, level) -> new RogueSpellFxEntity(type, level, RogueSpellFxEntity.KICK_LIFETIME_TICKS));
+    // a bomb of the Rogue: a creature of his, never saved, its place sent every tick (pushed by his spells)
+    public static final EntityType<BombEntity> ROGUE_BOMB = Registry.register(BuiltInRegistries.ENTITY_TYPE,
+            Identifier.fromNamespaceAndPath(DofusCraft.MOD_ID, "rogue_bomb"),
+            EntityType.Builder.<BombEntity>of(BombEntity::new, MobCategory.MISC)
+                    .sized(0.65f, 0.7f)
+                    .clientTrackingRange(10)
+                    .updateInterval(1)
+                    .noSave()
+                    .fireImmune()
+                    .build(key("rogue_bomb")));
+    // the bomb thrown by the Rogue, flown by the clients from the packet spawning it like the clods of the gobballs
+    public static final EntityType<ThrownBombEntity> THROWN_BOMB = Registry.register(BuiltInRegistries.ENTITY_TYPE,
+            Identifier.fromNamespaceAndPath(DofusCraft.MOD_ID, "thrown_bomb"),
+            EntityType.Builder.<ThrownBombEntity>of(ThrownBombEntity::new, MobCategory.MISC)
+                    .sized(0.4f, 0.4f)
+                    .clientTrackingRange(4)
+                    .noUpdateInterval()
+                    .noSave()
+                    .build(key("thrown_bomb")));
     // the arrow of the Flèche de Recul, tracked like the vanilla arrows: the client moves it between updates
     public static final EntityType<RetreatArrowEntity> RETREAT_ARROW = Registry.register(BuiltInRegistries.ENTITY_TYPE,
             Identifier.fromNamespaceAndPath(DofusCraft.MOD_ID, "retreat_arrow"),
@@ -184,6 +213,7 @@ public class DofusEntityRegistry {
         FabricDefaultAttributeRegistry.register(GREEN_SNAPPER, GreenSnapperEntity.createAttributes());
         FabricDefaultAttributeRegistry.register(KLOON_SNAPPER, KloonSnapperEntity.createAttributes());
         FabricDefaultAttributeRegistry.register(SPONGE_MOB, SpongeMobEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(ROGUE_BOMB, BombEntity.createAttributes());
         FabricDefaultAttributeRegistry.register(WILD_SUNFLOWER, WildSunflowerEntity.createAttributes());
         FabricDefaultAttributeRegistry.register(DEMONIC_ROSE, DemonicRoseEntity.createAttributes());
         FabricDefaultAttributeRegistry.register(EVIL_DANDELION, EvilDandelionEntity.createAttributes());

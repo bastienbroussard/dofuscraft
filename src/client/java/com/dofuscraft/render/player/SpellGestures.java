@@ -2,7 +2,7 @@ package com.dofuscraft.render.player;
 
 import com.dofuscraft.DofusCraft;
 import com.dofuscraft.HammerItem;
-import com.dofuscraft.SwordSpellItem;
+import com.dofuscraft.AimedSpellItem;
 import com.dofuscraft.entity.spell.ConcentrationFistsEntity;
 import com.dofuscraft.network.SpellGesturePayload;
 import com.dofuscraft.spell.IopSpells;
@@ -111,8 +111,12 @@ public final class SpellGestures {
     // the player of this client casts it before he ticks
     private static void start(Player player, SpellGesture gesture) {
         int start = player.tickCount + (player == Minecraft.getInstance().player ? 1 : 0);
-        // Concentration: the sword struck down as the fists close
-        int strike = gesture == SpellGesture.RAISE_SWORD ? start + ConcentrationFistsEntity.HIT_TICKS - SwordRaising.SWORD.strikeTicks() : -1;
+        // Concentration: the sword struck down as the fists close; the Rogue throwing, pressing, firing at once
+        int strike = switch (gesture) {
+            case RAISE_SWORD -> start + ConcentrationFistsEntity.HIT_TICKS - SwordRaising.SWORD.strikeTicks();
+            case THROW_BOMB, PRESS_DETONATOR, SHOOT -> start + SwordRaising.READY_TICKS;
+            default -> -1;
+        };
         STARTED.put(player, new Started(gesture, start, strike));
     }
 
@@ -189,10 +193,21 @@ public final class SpellGestures {
                 ? new Playing(started.gesture, time, strike, lowered) : null;
     }
 
-    // the hammer for its gesture, the sword for those of the Iop
+    /** Whether the gesture is one of the Rogue: his arm posed, what he holds drawn as usual (see submitHeld). */
+    public static boolean isRogue(SpellGesture gesture) {
+        return gesture == SpellGesture.THROW_BOMB || gesture == SpellGesture.PRESS_DETONATOR || gesture == SpellGesture.SHOOT;
+    }
+
+    /** The bomb thrown: gone from the hand until the arm comes back. */
+    public static boolean handEmptied(Playing playing) {
+        return playing.gesture() == SpellGesture.THROW_BOMB && playing.strike() > 0.05f
+                && playing.strike() < SwordRaising.style(playing.gesture()).struck();
+    }
+
+    // the hammer for its gesture, the sword for those of the Iop, what the Rogue casts with for his
     private static boolean holdsWeapon(Player player, SpellGesture gesture) {
         Object item = player.getMainHandItem().getItem();
-        return gesture == SpellGesture.RAISE_HAMMER ? item instanceof HammerItem : item instanceof SwordSpellItem;
+        return gesture == SpellGesture.RAISE_HAMMER ? item instanceof HammerItem : item instanceof AimedSpellItem;
     }
 
     /** Puts in the render state of the player the gesture he is making, if any, and his sword. */
@@ -234,6 +249,10 @@ public final class SpellGestures {
         if (playing.gesture() == SpellGesture.PLANT_SWORD) {
             SwordPlanting.submitHeld(humanoid, state, playing.time(), arm, sword, poseStack, collector, light);
             return true;
+        }
+        if (isRogue(playing.gesture())) {
+            // in his posed hand as usual, but the bomb thrown
+            return arm == state.mainArm && handEmptied(playing);
         }
         return SwordRaising.submitHeld(humanoid, state, SwordRaising.style(playing.gesture()), playing.time(), playing.strike(),
                 playing.lowered(), arm, sword, poseStack, collector, light);

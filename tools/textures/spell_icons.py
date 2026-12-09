@@ -1,7 +1,7 @@
 """
 Pixel art icons of the spell items, after the official Dofus 3 icons (Content/Picto/Spells/spell_assets_2x.bundle),
 in the style of textures/item/spell/hand.png: the frame and the disc of that icon, the symbol of the spell on it. And
-the sword of the Iop, held while casting his spells.
+the sword of the Iop, held while casting his spells, and the bomb, the detonator and the blunderbuss of the Rogue.
 
 Run with: python tools/textures/spell_icons.py (needs Pillow). Change the grids or the colors and run it again.
 """
@@ -157,6 +157,155 @@ GOLD = {
     "S": "#7a5a08", "M": "#d0a43a",
 }
 
+# the Rogue, after the Dofus icons of his spells: on the red frame of the Fire spells, the pink disc of hand.png
+FIRE = {
+    "a": "#912501", "b": "#a32c00", "c": "#af2e00", "d": "#571500", "f": "#581600",
+    "e": "#fc878f", "g": "#fba89f", "i": "#f9d0b4", "h": "#f69e7b",
+    "S": "#8f2200", "T": "#5c1400", "H": "#c8482a", "F": "#5c1400", "Y": "#ffd23a", "Z": "#fff0a0",
+}
+# Explobombe: a bomb, its fuse sparkling (S bomb, T its shaded side, H its shine, F fuse, Y spark)
+EXPLOBOMB = [
+    "................",
+    "................",
+    "................",
+    "..........Y.....",
+    ".........Y.Y....",
+    "..........F.....",
+    ".........F......",
+    "......SSF.......",
+    ".....SSSST......",
+    "....SHSSSST.....",
+    "....HSSSSST.....",
+    "....SSSSSST.....",
+    ".....SSSST......",
+    "......TTT.......",
+    "................",
+    "................",
+]
+# Pulsar: a shell flying right, sparks around it (S shell, T its shaded side, H its shine, Z sparks)
+PULSAR = [
+    "................",
+    "................",
+    "................",
+    "................",
+    "...........Z....",
+    "...SSSSSS...Z...",
+    "...HSSSSSSS.....",
+    "...HSSSSSSSS....",
+    "...SSSSSSST.....",
+    "...TTTTTT...Z...",
+    "...........Z....",
+    "....T..T........",
+    "................",
+    "................",
+    "................",
+    "................",
+]
+# Détonateur, on the gold of the spells of no element: a box, its handle on top, a skull on it (S box, M its top, K the
+# skull)
+DETONATOR = [
+    "................",
+    "................",
+    "................",
+    "....SSSSSSSS....",
+    ".......SS.......",
+    ".......SS.......",
+    "....MMMMMMMM....",
+    "....SSSSSSSS....",
+    "....SSKKKSSS....",
+    "....SSKSKSSS....",
+    "....SSSKSSSS....",
+    "....SSSSSSSS....",
+    "................",
+    "................",
+    "................",
+    "................",
+]
+# Botte: a boot kicking, a star where it hits (S boot, M star)
+KICK = [
+    "................",
+    "................",
+    "................",
+    "............M...",
+    "......SS...MMM..",
+    "......SS....M...",
+    "......SS........",
+    "......SS........",
+    "......SSS.......",
+    "......SSSSSS....",
+    ".....SSSSSSSS...",
+    ".....SSSSSSSS...",
+    "................",
+    "................",
+    "................",
+    "................",
+]
+GOLD_SKULL = dict(GOLD, K="#5c4205")
+
+# what the Rogue holds while casting his spells, after his animations in Dofus 3 (AnimAttaque1300, 1305, 1311, 1302),
+# drawn like items held in the hand: his bomb (rogue_bomb.png: O orange, Y yellow, K its dark spots and bottom, C cap,
+# F fuse, x spark), his detonator (detonator.png: H handle, P its rod, B top, W box, D its shaded side, Y the skull, K
+# its eyes), his blunderbuss (blunderbuss.png, held like a tool, its mouth up: G gold, D its shade, R its red mouth, K
+# inside it, W wooden grip, T trigger)
+ROGUE_BOMB = [
+    "................",
+    "..........Y.....",
+    ".........YxY....",
+    "..........F.....",
+    ".........F......",
+    "........F.......",
+    ".......CC.......",
+    ".....OOOOOO.....",
+    "....OOOOOOOO....",
+    "...OOKKYYKKOO...",
+    "...YYKKYYKKYY...",
+    "...YYYYKKYYYY...",
+    "...KYYYYYYYYK...",
+    "....KKYYYYKK....",
+    ".....KKKKKK.....",
+    "................",
+]
+ROGUE_BOMB_COLORS = {"O": "#ff9a00", "Y": "#ffcc00", "K": "#2e2e31", "C": "#4a4a4e", "F": "#9a6630", "x": "#fffbe0"}
+DETONATOR_HELD = [
+    "................",
+    "................",
+    "................",
+    "...HHHHHHHH.....",
+    ".......P........",
+    ".......P........",
+    "..BBBBBBBBBB....",
+    "..WWWWWWWWWD....",
+    "..WWWYYYWWWD....",
+    "..WWYKYKYWWD....",
+    "..WWWYYYWWWD....",
+    "..WWWYWYWWWD....",
+    "..WWWWWWWWWD....",
+    "...DDDDDDDDD....",
+    "................",
+    "................",
+]
+DETONATOR_HELD_COLORS = {"H": "#5a5a5e", "P": "#8a6a40", "B": "#8a6a48", "W": "#6e5238", "D": "#4a3624",
+                         "Y": "#ffb000", "K": "#3a2a10"}
+BLUNDERBUSS = [
+    "................",
+    ".............RR.",
+    "............RKKR",
+    "...........GRKR.",
+    "..........GGDR..",
+    ".........GGD....",
+    "........GGD.....",
+    ".......GGD......",
+    "......GGD.......",
+    ".....GGD........",
+    "....GGGD........",
+    "...WWGD.T.......",
+    "..WWW..TT.......",
+    ".WWW............",
+    ".WW.............",
+    "................",
+]
+BLUNDERBUSS_COLORS = {"G": "#e0a020", "D": "#a87010", "R": "#c02818", "K": "#401008", "W": "#6a4020", "T": "#3a3a3c"}
+
 # the sword of the Iop held while casting his spells (iop_sword.png), after its sprite in Dofus 3, drawn like the
 # swords of Minecraft but half as long again, on a canvas twice as wide drawn twice as big (its pixels as big as theirs,
 # where the hand holds them in the middle of it): L l M D O its leaf shaped blade from its lit edge to its shaded one,
@@ -231,8 +380,13 @@ if __name__ == "__main__":
     OUTPUT.mkdir(parents=True, exist_ok=True)
     # retreat_arrow.png was retouched by hand after being drawn from RETREAT_ARROW: not written again
     for name, symbol, palette in (("lashing_arrow", LASHING_ARROW, GREEN), ("pressure", PRESSURE, EARTH),
-                                  ("concentration", CONCENTRATION, EARTH), ("jump", JUMP, GOLD)):
+                                  ("concentration", CONCENTRATION, EARTH), ("jump", JUMP, GOLD),
+                                  ("explobomb", EXPLOBOMB, FIRE), ("pulsar", PULSAR, FIRE), ("detonator", DETONATOR, GOLD_SKULL),
+                                  ("kick", KICK, GOLD)):
         icon(symbol, palette).save(OUTPUT / f"{name}.png")
         print("wrote", OUTPUT / f"{name}.png")
-    sprite(IOP_SWORD, IOP_SWORD_COLORS).save(OUTPUT / "iop_sword.png")
-    print("wrote", OUTPUT / "iop_sword.png")
+    for name, grid, palette in (("iop_sword", IOP_SWORD, IOP_SWORD_COLORS), ("rogue_bomb", ROGUE_BOMB, ROGUE_BOMB_COLORS),
+                                ("detonator_held", DETONATOR_HELD, DETONATOR_HELD_COLORS),
+                                ("blunderbuss", BLUNDERBUSS, BLUNDERBUSS_COLORS)):
+        sprite(grid, palette).save(OUTPUT / f"{name}.png")
+        print("wrote", OUTPUT / f"{name}.png")

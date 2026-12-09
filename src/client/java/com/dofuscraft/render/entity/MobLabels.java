@@ -1,5 +1,6 @@
 package com.dofuscraft.render.entity;
 
+import com.dofuscraft.entity.BombEntity;
 import com.dofuscraft.entity.DofusMobEntity;
 import com.dofuscraft.render.hud.WorldProjection;
 import net.minecraft.client.Minecraft;
@@ -27,7 +28,7 @@ import java.util.Map;
 import java.util.WeakHashMap;
 
 /**
- * The name and health of the Dofus mobs above them, on the HUD: a bar with the number of health points on it. Shown
+ * The name and health of the Dofus mobs above them (and of the bombs of the Rogue, with their Combo), on the HUD: a bar with the number of health points on it. Shown
  * for the mob looked at (like Cobblemon does for its Pokémon), for a moment after, and for the ones just hurt, to
  * follow a fight. Not for the bosses: their health is in a bar at the top of the screen, see
  * DofusMobEntity#isBoss.
@@ -66,7 +67,7 @@ public final class MobLabels {
     private static final int HALF = 0xFFE8C62A;
     private static final int LOW = 0xFFD63A2A;
 
-    private static final Map<DofusMobEntity, State> STATES = new WeakHashMap<>();
+    private static final Map<LivingEntity, State> STATES = new WeakHashMap<>();
 
     private MobLabels() {
     }
@@ -80,10 +81,10 @@ public final class MobLabels {
             return;
         }
         Entity camera = client.getCameraEntity();
-        DofusMobEntity lookedAt = findLookedAt(camera);
+        LivingEntity lookedAt = findLookedAt(camera);
         for (Entity entity : client.level.entitiesForRendering()) {
             // a boss has its bar at the top of the screen instead
-            if (!(entity instanceof DofusMobEntity mob) || mob.isBoss()) {
+            if (!(entity instanceof LivingEntity mob) || !isLabeled(mob)) {
                 continue;
             }
             int show = mob == lookedAt ? LINGER_TICKS : isHurtInSight(mob, camera) ? HURT_TICKS : 0;
@@ -101,7 +102,7 @@ public final class MobLabels {
     }
 
     /** The Dofus mob under the crosshair, the way Minecraft picks the entity looked at, but from farther. */
-    private static @Nullable DofusMobEntity findLookedAt(Entity camera) {
+    private static @Nullable LivingEntity findLookedAt(Entity camera) {
         Vec3 from = camera.getEyePosition();
         Vec3 look = camera.getViewVector(1);
         double distance = LOOK_DISTANCE;
@@ -112,11 +113,40 @@ public final class MobLabels {
         Vec3 to = from.add(look.scale(distance));
         AABB area = camera.getBoundingBox().expandTowards(look.scale(distance)).inflate(1);
         EntityHitResult hit = ProjectileUtil.getEntityHitResult(camera, from, to, area,
-                entity -> entity instanceof DofusMobEntity mob && !mob.isBoss() && !entity.isInvisible(), distance * distance);
-        return hit != null ? (DofusMobEntity) hit.getEntity() : null;
+                entity -> entity instanceof LivingEntity mob && isLabeled(mob) && !entity.isInvisible(), distance * distance);
+        return hit != null ? (LivingEntity) hit.getEntity() : null;
     }
 
-    private static boolean isHurtInSight(DofusMobEntity mob, Entity camera) {
+    // the Dofus mobs but the bosses (their bar at the top of the screen instead), the bombs of the Rogue
+    private static boolean isLabeled(LivingEntity entity) {
+        return entity instanceof DofusMobEntity mob && !mob.isBoss() || entity instanceof BombEntity;
+    }
+
+    // a mob with its level, like in Dofus; a bomb with its Combo
+    private static Component labelOf(LivingEntity entity) {
+        if (entity instanceof DofusMobEntity mob && mob.getDofusLevel() > 0) {
+            return Component.translatable("dofuscraft.mob.name_level", mob.getName(), mob.getDofusLevel());
+        }
+        if (entity instanceof BombEntity bomb) {
+            return Component.translatable("dofuscraft.bomb.name_combo", bomb.getName(), roman(bomb.getCombo()));
+        }
+        return entity.getName();
+    }
+
+    private static String roman(int number) {
+        String[] numerals = {"X", "IX", "V", "IV", "I"};
+        int[] values = {10, 9, 5, 4, 1};
+        StringBuilder text = new StringBuilder();
+        for (int i = 0; i < values.length; i++) {
+            while (number >= values[i]) {
+                text.append(numerals[i]);
+                number -= values[i];
+            }
+        }
+        return text.toString();
+    }
+
+    private static boolean isHurtInSight(LivingEntity mob, Entity camera) {
         return mob.hurtTime > 0 && mob.distanceToSqr(camera) < HURT_DISTANCE * HURT_DISTANCE
                 && (!(camera instanceof LivingEntity viewer) || viewer.hasLineOfSight(mob));
     }
@@ -127,7 +157,7 @@ public final class MobLabels {
             return;
         }
         float partialTick = WorldProjection.partialTick();
-        record Label(DofusMobEntity mob, State state, float alpha, WorldProjection.Projected at) {
+        record Label(LivingEntity mob, State state, float alpha, WorldProjection.Projected at) {
         }
         List<Label> labels = new ArrayList<>();
         STATES.forEach((mob, state) -> {
@@ -150,7 +180,7 @@ public final class MobLabels {
         }
     }
 
-    private static void draw(GuiGraphicsExtractor graphics, DofusMobEntity mob, State state, float alpha, WorldProjection.Projected at,
+    private static void draw(GuiGraphicsExtractor graphics, LivingEntity mob, State state, float alpha, WorldProjection.Projected at,
                              float partialTick) {
         Font font = Minecraft.getInstance().font;
         float scale = PIXEL * Mth.clamp(at.distance() / SCALE_DISTANCE, MIN_SCALE, MAX_SCALE) * at.pixelsPerBlock();
@@ -159,9 +189,7 @@ public final class MobLabels {
         pose.translate(at.x(), at.y());
         pose.scale(scale, scale);
 
-        // with its level, like in Dofus
-        Component label = mob.getDofusLevel() > 0
-                ? Component.translatable("dofuscraft.mob.name_level", mob.getName(), mob.getDofusLevel()) : mob.getName();
+        Component label = labelOf(mob);
         FormattedCharSequence name = label.getVisualOrderText();
         int nameWidth = font.width(name);
         pose.pushMatrix();
@@ -225,7 +253,7 @@ public final class MobLabels {
             this.trail = this.previousTrail = this.lastHealth = health;
         }
 
-        private void tick(DofusMobEntity mob, int show) {
+        private void tick(LivingEntity mob, int show) {
             this.visibleTicks = Math.max(this.visibleTicks - 1, show);
             this.previousFade = this.fade;
             this.fade = Mth.approach(this.fade, this.visibleTicks > 0 ? 1 : 0, 1f / FADE_TICKS);
