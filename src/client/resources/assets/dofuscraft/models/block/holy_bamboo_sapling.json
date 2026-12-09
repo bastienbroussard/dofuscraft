@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/tinted_cross",
+  "textures": {
+    "cross": "dofuscraft:block/holy_bamboo_stage0"
+  }
+}

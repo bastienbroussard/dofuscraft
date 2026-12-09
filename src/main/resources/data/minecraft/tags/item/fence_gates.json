@@ -2,6 +2,23 @@
   "replace": false,
   "values": [
     "dofuscraft:ash_fence_gate",
-    "dofuscraft:chestnut_fence_gate"
+    "dofuscraft:chestnut_fence_gate",
+    "dofuscraft:walnut_fence_gate",
+    "dofuscraft:oak_fence_gate",
+    "dofuscraft:bombu_fence_gate",
+    "dofuscraft:maple_fence_gate",
+    "dofuscraft:oliviolet_fence_gate",
+    "dofuscraft:pine_fence_gate",
+    "dofuscraft:yew_fence_gate",
+    "dofuscraft:cherry_fence_gate",
+    "dofuscraft:hazel_fence_gate",
+    "dofuscraft:ebony_fence_gate",
+    "dofuscraft:kaliptus_fence_gate",
+    "dofuscraft:hornbeam_fence_gate",
+    "dofuscraft:elm_fence_gate",
+    "dofuscraft:aspen_fence_gate",
+    "dofuscraft:mahaquany_fence_gate",
+    "dofuscraft:dark_bamboo_fence_gate",
+    "dofuscraft:holy_bamboo_fence_gate"
   ]
 }

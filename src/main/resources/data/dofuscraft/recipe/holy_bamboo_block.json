@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "dofuscraft:holy_bamboo",
+    "dofuscraft:holy_bamboo",
+    "dofuscraft:holy_bamboo",
+    "dofuscraft:holy_bamboo",
+    "dofuscraft:holy_bamboo",
+    "dofuscraft:holy_bamboo",
+    "dofuscraft:holy_bamboo",
+    "dofuscraft:holy_bamboo",
+    "dofuscraft:holy_bamboo"
+  ],
+  "result": {
+    "id": "dofuscraft:holy_bamboo_block"
+  }
+}

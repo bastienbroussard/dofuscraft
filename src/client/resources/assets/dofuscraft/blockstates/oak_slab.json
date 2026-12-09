@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "dofuscraft:block/oak_slab"
+    },
+    "type=double": {
+      "model": "dofuscraft:block/oak_planks"
+    },
+    "type=top": {
+      "model": "dofuscraft:block/oak_slab_top"
+    }
+  }
+}

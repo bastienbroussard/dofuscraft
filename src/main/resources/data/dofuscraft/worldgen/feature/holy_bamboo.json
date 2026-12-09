@@ -1,0 +1,59 @@
+{
+  "type": "minecraft:block_column",
+  "allowed_placement": {
+    "type": "minecraft:matching_block_tag",
+    "tag": "minecraft:air"
+  },
+  "direction": "up",
+  "layers": [
+    {
+      "height": {
+        "type": "minecraft:uniform",
+        "min_inclusive": 2,
+        "max_inclusive": 13
+      },
+      "provider": {
+        "id": "dofuscraft:holy_bamboo",
+        "properties": {
+          "age": "1",
+          "leaves": "none",
+          "stage": "0"
+        }
+      }
+    },
+    {
+      "height": 1,
+      "provider": {
+        "id": "dofuscraft:holy_bamboo",
+        "properties": {
+          "age": "1",
+          "leaves": "small",
+          "stage": "0"
+        }
+      }
+    },
+    {
+      "height": 1,
+      "provider": {
+        "id": "dofuscraft:holy_bamboo",
+        "properties": {
+          "age": "1",
+          "leaves": "large",
+          "stage": "0"
+        }
+      }
+    },
+    {
+      "height": 1,
+      "provider": {
+        "id": "dofuscraft:holy_bamboo",
+        "properties": {
+          "age": "1",
+          "leaves": "large",
+          "stage": "1"
+        }
+      }
+    }
+  ],
+  "prioritize_tip": true
+}

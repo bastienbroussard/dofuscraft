@@ -58,8 +58,9 @@ GUARD = 7
 
 MASS = "tmp:mass"  # the sandstone, chosen once everything is built: smooth or plain outside, plain inside
 SAND = "sand"
-LEAVES = ("dofuscraft:ash_leaves", {"persistent": "true", "distance": "1", "waterlogged": "false"})
-LOG = "dofuscraft:chestnut_log"
+# the palms: the kaliptus, its trunk in segments and its big leaves
+LEAVES = ("dofuscraft:kaliptus_leaves", {"persistent": "true", "distance": "1", "waterlogged": "false"})
+LOG = "dofuscraft:kaliptus_log"
 FENCE = "dofuscraft:ash_fence"
 POST = {"up": "true", "north": "none", "south": "none", "east": "none", "west": "none", "waterlogged": "false"}
 NO_SIDES = {"north": "false", "south": "false", "east": "false", "west": "false", "waterlogged": "false"}

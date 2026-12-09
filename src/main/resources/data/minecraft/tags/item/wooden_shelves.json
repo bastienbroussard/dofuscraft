@@ -2,6 +2,23 @@
   "replace": false,
   "values": [
     "dofuscraft:ash_shelf",
-    "dofuscraft:chestnut_shelf"
+    "dofuscraft:chestnut_shelf",
+    "dofuscraft:walnut_shelf",
+    "dofuscraft:oak_shelf",
+    "dofuscraft:bombu_shelf",
+    "dofuscraft:maple_shelf",
+    "dofuscraft:oliviolet_shelf",
+    "dofuscraft:pine_shelf",
+    "dofuscraft:yew_shelf",
+    "dofuscraft:cherry_shelf",
+    "dofuscraft:hazel_shelf",
+    "dofuscraft:ebony_shelf",
+    "dofuscraft:kaliptus_shelf",
+    "dofuscraft:hornbeam_shelf",
+    "dofuscraft:elm_shelf",
+    "dofuscraft:aspen_shelf",
+    "dofuscraft:mahaquany_shelf",
+    "dofuscraft:dark_bamboo_shelf",
+    "dofuscraft:holy_bamboo_shelf"
   ]
 }

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/door_bottom_right_open",
+  "textures": {
+    "bottom": "dofuscraft:block/hornbeam_door_bottom",
+    "top": "dofuscraft:block/hornbeam_door_top"
+  }
+}

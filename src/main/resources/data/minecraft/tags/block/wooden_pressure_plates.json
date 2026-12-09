@@ -2,6 +2,23 @@
   "replace": false,
   "values": [
     "dofuscraft:ash_pressure_plate",
-    "dofuscraft:chestnut_pressure_plate"
+    "dofuscraft:chestnut_pressure_plate",
+    "dofuscraft:walnut_pressure_plate",
+    "dofuscraft:oak_pressure_plate",
+    "dofuscraft:bombu_pressure_plate",
+    "dofuscraft:maple_pressure_plate",
+    "dofuscraft:oliviolet_pressure_plate",
+    "dofuscraft:pine_pressure_plate",
+    "dofuscraft:yew_pressure_plate",
+    "dofuscraft:cherry_pressure_plate",
+    "dofuscraft:hazel_pressure_plate",
+    "dofuscraft:ebony_pressure_plate",
+    "dofuscraft:kaliptus_pressure_plate",
+    "dofuscraft:hornbeam_pressure_plate",
+    "dofuscraft:elm_pressure_plate",
+    "dofuscraft:aspen_pressure_plate",
+    "dofuscraft:mahaquany_pressure_plate",
+    "dofuscraft:dark_bamboo_pressure_plate",
+    "dofuscraft:holy_bamboo_pressure_plate"
   ]
 }

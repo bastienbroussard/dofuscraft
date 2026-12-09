@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "dofuscraft:block/hazel_wall_sign",
+      "y": 270
+    },
+    "facing=north": {
+      "model": "dofuscraft:block/hazel_wall_sign",
+      "y": 180
+    },
+    "facing=south": {
+      "model": "dofuscraft:block/hazel_wall_sign"
+    },
+    "facing=west": {
+      "model": "dofuscraft:block/hazel_wall_sign",
+      "y": 90
+    }
+  }
+}

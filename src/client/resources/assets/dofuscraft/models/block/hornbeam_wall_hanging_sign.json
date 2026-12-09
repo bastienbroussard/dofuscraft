@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/template_wall_hanging_sign",
+  "textures": {
+    "all": "dofuscraft:block/hornbeam_hanging_sign",
+    "particle": "dofuscraft:block/stripped_hornbeam_log"
+  }
+}

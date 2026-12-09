@@ -1,6 +1,8 @@
 {
   "replace": false,
   "values": [
-    "dofuscraft:blue_slate_tile_stairs"
+    "dofuscraft:blue_slate_tile_stairs",
+    "dofuscraft:dark_bamboo_mosaic_stairs",
+    "dofuscraft:holy_bamboo_mosaic_stairs"
   ]
 }

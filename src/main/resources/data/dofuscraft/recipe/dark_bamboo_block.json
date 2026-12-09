@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "dofuscraft:dark_bamboo",
+    "dofuscraft:dark_bamboo",
+    "dofuscraft:dark_bamboo",
+    "dofuscraft:dark_bamboo",
+    "dofuscraft:dark_bamboo",
+    "dofuscraft:dark_bamboo",
+    "dofuscraft:dark_bamboo",
+    "dofuscraft:dark_bamboo",
+    "dofuscraft:dark_bamboo"
+  ],
+  "result": {
+    "id": "dofuscraft:dark_bamboo_block"
+  }
+}

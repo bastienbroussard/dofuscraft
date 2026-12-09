@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "dofuscraft:block/holy_bamboo_block_top",
+    "side": "dofuscraft:block/holy_bamboo_block"
+  }
+}

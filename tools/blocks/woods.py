@@ -1,8 +1,9 @@
 """
-The woods of Dofus that take the place of those of Minecraft: ash (Bois de Frêne, Bûcheron level 1 in Dofus) and
-chestnut (Bois de Châtaignier, level 20). Each is a whole family like the oak's: log, wood, stripped log and wood,
+The woods of Dofus that take the place of those of Minecraft: the 17 trees of the Bûcheron of Dofus, from the ash
+(Bois de Frêne, level 1) to the aspen and the mahaquany (Tremble and Aquajou, level 200); the list and the look of their
+trees are in dofus-tools/ressources/bois. Each is a whole family like the oak's: log, wood, stripped log and wood,
 planks, stairs, slab, fence, fence gate, door, trapdoor, pressure plate, button, sign, hanging sign, shelf, leaves,
-sapling (and potted), boat and chest boat.
+sapling (and potted), boat and chest boat. The bamboos are made by tools/blocks/bamboos.py.
 
 Everything is made from the oak family of Minecraft 26.3, read in its jars: "oak" becomes "<wood>" in the dofuscraft
 namespace. Writes:
@@ -14,8 +15,9 @@ namespace. Writes:
 - data/minecraft: the woods added to every tag of Minecraft the oak family is in, the stripping of their logs added to
   the axe (block_transformer/axe.json);
 - worldgen: the trees of the woods (data/dofuscraft/worldgen/feature), and in data/minecraft/worldgen/feature every
-  tree of Minecraft replaced by one of them in its place (TREES), the fallen trees made of their logs, the huge fungi
-  of the Nether no longer growing.
+  tree of Minecraft replaced by one of them in its place (species, RESKINNED, CUSTOM), the fallen trees made of their
+  logs, the huge fungi of the Nether no longer growing; the giant elms of the swamps fewer than its trees were
+  (data/minecraft/worldgen/placed_feature/trees_swamp.json).
 
 The blocks and items are registered in DofusWoodRegistry; the textures are drawn by tools/textures/woods.py.
 
@@ -40,6 +42,21 @@ ASSET_INDEX = GRADLE / "assets/indexes/26.3-34.json"
 WOODS = {
     "ash": {"fr": "frêne", "en": "Ash", "leaves": 0x6F9C3A},
     "chestnut": {"fr": "châtaignier", "en": "Chestnut", "leaves": 0x45702E},
+    "walnut": {"fr": "noyer", "en": "Walnut", "leaves": 0x5E9E34},
+    "oak": {"fr": "chêne", "en": "Oak", "leaves": 0x8FA040},
+    "bombu": {"fr": "bombu", "en": "Bombu", "leaves": 0x5C9A32},
+    "maple": {"fr": "érable", "en": "Maple", "leaves": 0xFFFFFF},
+    "oliviolet": {"fr": "oliviolet", "en": "Oliviolet", "leaves": 0xFFFFFF},
+    "pine": {"fr": "pin", "en": "Pine", "leaves": 0x3E6A5E},
+    "yew": {"fr": "if", "en": "Yew", "leaves": 0x4E8C2C},
+    "cherry": {"fr": "merisier", "en": "Cherry", "leaves": 0xFFFFFF},
+    "hazel": {"fr": "noisetier", "en": "Hazel", "leaves": 0xFFFFFF},
+    "ebony": {"fr": "ébène", "en": "Ebony", "leaves": 0x9CC444},
+    "kaliptus": {"fr": "kaliptus", "en": "Kaliptus", "leaves": 0xFFFFFF},
+    "hornbeam": {"fr": "charme", "en": "Hornbeam", "leaves": 0xA4B83C},
+    "elm": {"fr": "orme", "en": "Elm", "leaves": 0x5FA036},
+    "aspen": {"fr": "tremble", "en": "Aspen", "leaves": 0xB85AAA},
+    "mahaquany": {"fr": "aquajou", "en": "Mahaquany", "leaves": 0xFFFFFF},
 }
 
 # the oak family: blocks and items of Minecraft named after the oak
@@ -56,25 +73,50 @@ WALL_BLOCKS = ["oak_wall_sign", "oak_wall_hanging_sign"]
 OAK_ID = re.compile(r"minecraft:((?:block/|blocks/|item/)?)(stripped_|potted_)?oak_([a-z0-9_]+)")
 FAMILY_NAME = re.compile(r"(stripped_|potted_)?oak_[a-z0-9_]+")
 
-# every tree of Minecraft becomes one of the trees of the woods, in the same places, keeping its decorators that do
-# not need Minecraft's woods or mobs (leaf litter, podzol, vines, moss, shelf mushrooms); RESKINNED keep their shape
+# every tree of Minecraft becomes a tree of the woods in the same places: one of TREES (by species), keeping the
+# decorators of the tree that need neither Minecraft's woods nor its mobs (leaf litter, podzol, vines, moss, shelf
+# mushrooms); or, RESKINNED, its own shape and decorators in the blocks of a wood
 DECORATORS_KEPT = {"minecraft:place_on_ground", "minecraft:alter_ground", "minecraft:shelf_mushroom",
                    "minecraft:leave_vine", "minecraft:trunk_vine", "minecraft:pale_moss"}
-RESKINNED = {"jungle_bush": "ash"}
+RESKINNED = {
+    "spruce": "pine", "mega_spruce": "pine", "mega_pine": "pine",  # taigas
+    "dark_oak": "oak", "dark_oak_leaf_litter": "oak",  # dark forest: big oaks (Chêne) of 2x2
+    "pale_oak": "ebony", "pale_oak_bonemeal": "ebony", "pale_oak_creaking": "ebony",  # pale garden
+    "acacia": "oliviolet",  # savanna
+    "mega_jungle_tree": "kaliptus", "jungle_bush": "hazel",  # jungle: giant kaliptus, hazel bushes
+    "cherry": "cherry", "cherry_bees_005": "cherry",  # cherry grove
+    "mangrove": "mahaquany", "tall_mangrove": "mahaquany",  # mangrove swamp: the sea coral
+}
+# the trees of Minecraft that become a tree of a wood drawn in Java: the figure of the hornbeam over the lush caves
+CUSTOM = {"azalea_tree": {"type": f"{MOD}:hornbeam"}}
 
 
 def species(tree):
-    if tree.startswith(("dark_oak", "pale_oak", "mega_")) or tree in ("spruce", "pine"):
-        return "chestnut"
-    if tree.startswith("fancy_oak") or "poplar" in tree or tree in (
-            "jungle_tree", "jungle_tree_no_vine", "mangrove", "tall_mangrove"):
+    """The tree of the woods (in TREES) a tree of Minecraft becomes, when it is not RESKINNED."""
+    if tree == "oak":
+        return "walnut"  # savannas, windswept hills, the banks of the rivers
+    if tree.startswith("fancy_oak"):
         return "fancy_ash"
-    return "ash"
+    if tree.startswith("oak"):
+        return "ash"  # plains, forests, flower forests
+    if tree.startswith("super_birch"):
+        return "aspen"  # old growth birch forest, meadow
+    if tree.startswith("birch"):
+        return "chestnut"  # forests, birch forests
+    if tree == "pine":
+        return "yew"  # taigas
+    if tree.startswith("jungle_tree"):
+        return "bombu"
+    if tree == "swamp_oak":
+        return "giant_elm"  # see SWAMP_TREES
+    if "poplar" in tree:
+        return "maple"  # dappled forest
+    raise ValueError(f"no wood for the tree {tree}")
 
 
 # logs of the fallen trees, by the wood of the tree
-FALLEN = {"fallen_oak_tree": "ash", "fallen_birch_tree": "ash", "fallen_super_birch_tree": "ash",
-          "fallen_jungle_tree": "ash", "fallen_poplar_tree": "ash", "fallen_spruce_tree": "chestnut"}
+FALLEN = {"fallen_oak_tree": "ash", "fallen_birch_tree": "chestnut", "fallen_super_birch_tree": "aspen",
+          "fallen_jungle_tree": "bombu", "fallen_poplar_tree": "maple", "fallen_spruce_tree": "pine"}
 # the huge fungi of the Nether, made of stems: nothing grows instead, neither in its forests nor from a fungus
 FUNGI = ["crimson_fungus", "crimson_fungus_planted", "warped_fungus", "warped_fungus_planted"]
 
@@ -101,27 +143,100 @@ def tree(trunk_wood, trunk_placer, foliage_placer, minimum_size, decorators=()):
     }
 
 
-# the trees of the woods, of the usual sizes of Minecraft: an ash is tall and straight with a round crown, sometimes
-# branching; a chestnut is short with a wide crown. No tree of 2x2 (grown from 4 saplings): the elm (Orme), the biggest
-# tree of Dofus, will be the only one
+def reskin(feature, wood):
+    """A tree of Minecraft in the logs and leaves of a wood, without the decorators that need Minecraft's woods or
+    mobs (the propagules of the mangrove, the cocoa of the jungle, the creaking heart, the beehives)."""
+    text = re.sub(r'"minecraft:[a-z_]+_log"', f'"{MOD}:{wood}_log"', json.dumps(feature))
+    text = re.sub(r'"minecraft:[a-z_]+_leaves"', f'"{MOD}:{wood}_leaves"', text)
+    new = json.loads(text)
+    new["decorators"] = [decorator for decorator in new.get("decorators", []) if decorator["type"] in DECORATORS_KEPT]
+    if wood == "mahaquany":
+        # the coral of the sea: no vines hang from it, its roots (the mangrove's) are of its own wood, in mud
+        new["decorators"] = [decorator for decorator in new["decorators"] if decorator["type"] != "minecraft:leave_vine"]
+        roots = new["root_placer"]
+        roots["root_provider"] = {"id": f"{MOD}:mahaquany_wood", "properties": {"axis": "y"}}
+        roots["mangrove_root_placement"]["muddy_roots_provider"] = {"id": "minecraft:mud"}
+    return new
+
+
+def straight(base, a, b=0):
+    return {"type": "minecraft:straight_trunk_placer", "base_height": base, "height_rand_a": a, "height_rand_b": b}
+
+
+def fancy(base, a):
+    return {"type": "minecraft:fancy_trunk_placer", "base_height": base, "height_rand_a": a, "height_rand_b": 0}
+
+
+def bending(base, a, bend_min, bend_max, leaves_from):
+    return {"type": "minecraft:bending_trunk_placer", "base_height": base, "height_rand_a": a, "height_rand_b": 0,
+            "bend_length": {"type": "minecraft:uniform", "min_inclusive": bend_min, "max_inclusive": bend_max},
+            "min_height_for_leaves": leaves_from}
+
+
+def blob(radius, height, offset=0):
+    return {"type": "minecraft:blob_foliage_placer", "height": height, "offset": offset, "radius": radius}
+
+
+TWO_LAYERS = {"type": "minecraft:two_layers_feature_size"}
+FANCY_SIZE = {"type": "minecraft:two_layers_feature_size", "limit": 0, "min_clipped_height": 4, "upper_size": 0}
+FANCY_FOLIAGE = {"type": "minecraft:fancy_foliage_placer", "height": 4, "offset": 4, "radius": 2}
+
+# the trees of the woods, grown from their saplings (and in the world, by species): their shapes after those of the
+# trees of Dofus 3 (dofus-tools/ressources/bois/planche_arbres.png), of the usual sizes of Minecraft
 TREES = {
-    "ash": lambda decorators=(): tree(
-        "ash",
-        {"type": "minecraft:straight_trunk_placer", "base_height": 5, "height_rand_a": 3, "height_rand_b": 0},
-        {"type": "minecraft:blob_foliage_placer", "height": 4, "offset": 0, "radius": 2},
-        {"type": "minecraft:two_layers_feature_size"}, decorators),
-    "fancy_ash": lambda decorators=(): tree(
-        "ash",
-        {"type": "minecraft:fancy_trunk_placer", "base_height": 5, "height_rand_a": 3, "height_rand_b": 0},
-        {"type": "minecraft:fancy_foliage_placer", "height": 4, "offset": 4, "radius": 2},
-        {"type": "minecraft:two_layers_feature_size", "limit": 0, "min_clipped_height": 4, "upper_size": 0},
-        decorators),
+    # Frêne: tall and straight with a round crown, sometimes branching
+    "ash": lambda decorators=(): tree("ash", straight(5, 3), blob(2, 4), TWO_LAYERS, decorators),
+    "fancy_ash": lambda decorators=(): tree("ash", fancy(5, 3), FANCY_FOLIAGE, FANCY_SIZE, decorators),
+    # Châtaignier: short with a wide crown
     "chestnut": lambda decorators=(): tree(
-        "chestnut",
-        {"type": "minecraft:straight_trunk_placer", "base_height": 4, "height_rand_a": 2, "height_rand_b": 0},
-        {"type": "minecraft:blob_foliage_placer", "height": 3, "offset": 0, "radius": 3},
+        "chestnut", straight(4, 2), blob(3, 3),
         {"type": "minecraft:two_layers_feature_size", "limit": 1, "lower_size": 0, "upper_size": 2}, decorators),
+    # Noyer: slender, taller than the ash, a small crown
+    "walnut": lambda decorators=(): tree("walnut", straight(6, 2), blob(2, 3), TWO_LAYERS, decorators),
+    # Chêne: big branches
+    "oak": lambda decorators=(): tree("oak", fancy(6, 3), FANCY_FOLIAGE, FANCY_SIZE, decorators),
+    # Bombu: a thin bending trunk hung with vines
+    "bombu": lambda decorators=(): tree(
+        "bombu", bending(6, 2, 1, 2, 4), blob(2, 3), TWO_LAYERS,
+        list(decorators) or [{"type": "minecraft:leave_vine", "probability": 0.3}]),
+    # Érable: a broad round crown
+    "maple": lambda decorators=(): tree("maple", straight(5, 2), blob(3, 4), TWO_LAYERS, decorators),
+    # If: a dense dark bush, broad at the foot
+    "yew": lambda decorators=(): tree(
+        "yew", straight(3, 1, 1),
+        {"type": "minecraft:spruce_foliage_placer",
+         "offset": {"type": "minecraft:uniform", "min_inclusive": 0, "max_inclusive": 1},
+         "radius": {"type": "minecraft:uniform", "min_inclusive": 2, "max_inclusive": 3},
+         "trunk_height": {"type": "minecraft:uniform", "min_inclusive": 0, "max_inclusive": 1}},
+        {"type": "minecraft:two_layers_feature_size", "limit": 2, "lower_size": 0, "upper_size": 2}, decorators),
+    # Noisetier: a low round bush-tree
+    "hazel": lambda decorators=(): tree("hazel", straight(3, 1), blob(2, 3), TWO_LAYERS, decorators),
+    # Ébène: a twisted trunk, few leaves
+    "ebony": lambda decorators=(): tree(
+        "ebony", bending(6, 2, 2, 3, 4),
+        {"type": "minecraft:random_spread_foliage_placer", "foliage_height": 2, "leaf_placement_attempts": 18,
+         "offset": 0, "radius": 2}, TWO_LAYERS, decorators),
+    # Kaliptus: a tall bare trunk, a crown at its top
+    "kaliptus": lambda decorators=(): tree("kaliptus", straight(9, 3), blob(2, 3), TWO_LAYERS, decorators),
+    # Orme: the biggest, only a giant, from 4 saplings: a 2x2 trunk branching into round clumps
+    "giant_elm": lambda decorators=(): tree(
+        "elm", {"type": "minecraft:mega_jungle_trunk_placer", "base_height": 12, "height_rand_a": 2,
+                "height_rand_b": 8}, blob(3, 3),
+        {"type": "minecraft:two_layers_feature_size", "limit": 1, "lower_size": 1, "upper_size": 2}, decorators),
+    # Tremble: tall and narrow like a birch
+    "aspen": lambda decorators=(): tree("aspen", straight(6, 2, 4), blob(2, 3), TWO_LAYERS, decorators),
 }
+# the trees of the woods that keep the shape of a tree of Minecraft: the tree, its wood
+RESKINNED_TREES = {
+    "pine": ("spruce", "pine"),
+    "oliviolet": ("acacia", "oliviolet"),
+    "cherry": ("cherry", "cherry"),
+    "mahaquany": ("mangrove", "mahaquany"),
+}
+# the hornbeam: a figure bent over (HornbeamFeature)
+CUSTOM_TREES = {"hornbeam": {"type": f"{MOD}:hornbeam"}}
+# the swamps: a giant elm in one chunk out of two, where 2 or 3 swamp oaks grew in each
+SWAMP_TREES = {"type": "minecraft:weighted_list", "distribution": [{"data": 0, "weight": 1}, {"data": 1, "weight": 1}]}
 
 
 class Jar:
@@ -219,8 +334,14 @@ def data(common, wood, recipes):
                    to_wood(common.text(f"{d}tags/{registry}/oak_logs.json"), wood))
 
 
+def ours(entry):
+    """An id of the woods (dofuscraft:ash_log, #dofuscraft:ash_logs), not of the bamboos (tools/blocks/bamboos.py)."""
+    return re.match(rf"#?{MOD}:(stripped_|potted_)?({'|'.join(WOODS)})_", entry) is not None
+
+
 def tags(common):
-    """Every tag of Minecraft with the oak family in it gets the woods too (added, not replaced)."""
+    """Every tag of Minecraft with the oak family in it gets the woods too (added, not replaced), the entries of the
+    bamboos there kept."""
     prefix = "data/minecraft/tags/"
     for path in common.glob(prefix):
         tag = common.json(path)
@@ -231,38 +352,59 @@ def tags(common):
                 for wood in WOODS:
                     added.append(to_wood(entry, wood))
         if added and not path.endswith(("/oak_logs.json",)):
-            write_json(DATA / "minecraft" / path[len("data/minecraft/"):], {"replace": False, "values": added})
+            target = DATA / "minecraft" / path[len("data/minecraft/"):]
+            kept = []
+            if target.exists():
+                kept = [value for value in json.loads(target.read_text("utf-8"))["values"]
+                        if not ours(value if isinstance(value, str) else value["id"])]
+            write_json(target, {"replace": False, "values": added + kept})
 
 
 def axe(common):
-    """The axe strips the logs and wood of the woods, like those of the oak."""
+    """The axe strips the logs and wood of the woods, like those of the oak; the rules of the bamboos kept."""
     transformer = common.json("data/minecraft/block_transformer/axe.json")
     rules = transformer[0]["block_state_provider"]["rules"]
     oak_rules = [rule for rule in rules if OAK_ID.search(json.dumps(rule["if_true"]))]
     assert len(oak_rules) == 2, oak_rules
     for wood in WOODS:
         rules.extend(json.loads(to_wood(json.dumps(rule), wood)) for rule in oak_rules)
-    write_json(DATA / "minecraft/block_transformer/axe.json", transformer)
+    target = DATA / "minecraft/block_transformer/axe.json"
+    if target.exists():
+        for rule in json.loads(target.read_text("utf-8"))[0]["block_state_provider"]["rules"]:
+            ids = re.findall(rf'"({MOD}:[a-z0-9_]+)"', json.dumps(rule))
+            if ids and not any(ours(i) for i in ids):
+                rules.append(rule)
+    write_json(target, transformer)
 
 
 def worldgen(common):
     features = "data/minecraft/worldgen/feature/"
     for name, make in TREES.items():
         write_json(DATA / MOD / "worldgen/feature" / f"{name}.json", make())
+    for name, (vanilla, wood) in RESKINNED_TREES.items():
+        write_json(DATA / MOD / "worldgen/feature" / f"{name}.json", reskin(common.json(f"{features}{vanilla}.json"), wood))
+    for name, feature in CUSTOM_TREES.items():
+        write_json(DATA / MOD / "worldgen/feature" / f"{name}.json", feature)
+    swamp = common.json("data/minecraft/worldgen/placed_feature/trees_swamp.json")
+    count = next(placement for placement in swamp["placement"] if placement["type"] == "minecraft:count")
+    count["count"] = SWAMP_TREES
+    write_json(DATA / "minecraft/worldgen/placed_feature/trees_swamp.json", swamp)
     replaced = {}
     for path in common.glob(features):
         name = Path(path).stem
         feature = common.json(path)
-        if feature.get("type") == "minecraft:tree":
+        if name in CUSTOM:
+            write_json(DATA / "minecraft/worldgen/feature" / f"{name}.json", CUSTOM[name])
+            replaced[name] = CUSTOM[name]["type"]
+        elif feature.get("type") == "minecraft:tree":
             if name in RESKINNED:
-                text = re.sub(r'"minecraft:[a-z_]+_log"', f'"{MOD}:{RESKINNED[name]}_log"', json.dumps(feature))
-                text = re.sub(r'"minecraft:[a-z_]+_leaves"', f'"{MOD}:{RESKINNED[name]}_leaves"', text)
-                new = json.loads(text)
+                new = reskin(feature, RESKINNED[name])
+                replaced[name] = RESKINNED[name] + " (its shape)"
             else:
                 kept = [decorator for decorator in feature.get("decorators", [])
                         if decorator["type"] in DECORATORS_KEPT]
                 new = TREES[species(name)](kept)
-            replaced[name] = species(name) if name not in RESKINNED else "reskinned"
+                replaced[name] = species(name)
             write_json(DATA / "minecraft/worldgen/feature" / f"{name}.json", new)
         elif name in FALLEN:
             text = re.sub(r'"minecraft:[a-z_]+_log"', f'"{MOD}:{FALLEN[name]}_log"', json.dumps(feature))
@@ -271,9 +413,16 @@ def worldgen(common):
         elif name in FUNGI:
             write_json(DATA / "minecraft/worldgen/feature" / f"{name}.json", {"type": "minecraft:no_op"})
             replaced[name] = "nothing"
-    missing = set(FALLEN) | set(FUNGI) | set(RESKINNED)
+    missing = set(FALLEN) | set(FUNGI) | set(RESKINNED) | set(CUSTOM)
     assert missing <= set(replaced), missing - set(replaced)
     return replaced
+
+
+def french(name, wood):
+    """A French name of the oak family for a wood: "Planches de chêne" -> "Planches d'érable", "Porte en érable"."""
+    elided = wood[0] in "aeéèêiouyh"
+    name = name.replace("de chêne", ("d'" if elided else "de ") + wood)
+    return name.replace("chêne", wood)
 
 
 def lang(client):
@@ -289,7 +438,7 @@ def lang(client):
                 if key in en:
                     ours = f"{kind}.{MOD}.{wood_name(name, wood)}"
                     names["en"][ours] = en[key].replace("Oak", info["en"])
-                    names["fr"][ours] = fr[key].replace("chêne", info["fr"])
+                    names["fr"][ours] = french(fr[key], info["fr"])
     return names
 
 

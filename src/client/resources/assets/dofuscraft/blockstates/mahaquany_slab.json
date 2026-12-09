@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "dofuscraft:block/mahaquany_slab"
+    },
+    "type=double": {
+      "model": "dofuscraft:block/mahaquany_planks"
+    },
+    "type=top": {
+      "model": "dofuscraft:block/mahaquany_slab_top"
+    }
+  }
+}

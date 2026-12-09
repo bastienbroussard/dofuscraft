@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "dofuscraft:block/yew_log",
+    "side": "dofuscraft:block/yew_log"
+  }
+}

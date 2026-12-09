@@ -1,0 +1,41 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "dofuscraft:block/holy_bamboo_fence_post"
+      }
+    },
+    {
+      "apply": {
+        "model": "dofuscraft:block/holy_bamboo_fence_side_north"
+      },
+      "when": {
+        "north": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "dofuscraft:block/holy_bamboo_fence_side_east"
+      },
+      "when": {
+        "east": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "dofuscraft:block/holy_bamboo_fence_side_south"
+      },
+      "when": {
+        "south": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "dofuscraft:block/holy_bamboo_fence_side_west"
+      },
+      "when": {
+        "west": "true"
+      }
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    "#dofuscraft:kaliptus_logs"
+  ],
+  "result": {
+    "count": 4,
+    "id": "dofuscraft:kaliptus_planks"
+  }
+}

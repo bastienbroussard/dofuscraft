@@ -2,6 +2,21 @@
   "replace": false,
   "values": [
     "#dofuscraft:ash_logs",
-    "#dofuscraft:chestnut_logs"
+    "#dofuscraft:chestnut_logs",
+    "#dofuscraft:walnut_logs",
+    "#dofuscraft:oak_logs",
+    "#dofuscraft:bombu_logs",
+    "#dofuscraft:maple_logs",
+    "#dofuscraft:oliviolet_logs",
+    "#dofuscraft:pine_logs",
+    "#dofuscraft:yew_logs",
+    "#dofuscraft:cherry_logs",
+    "#dofuscraft:hazel_logs",
+    "#dofuscraft:ebony_logs",
+    "#dofuscraft:kaliptus_logs",
+    "#dofuscraft:hornbeam_logs",
+    "#dofuscraft:elm_logs",
+    "#dofuscraft:aspen_logs",
+    "#dofuscraft:mahaquany_logs"
   ]
 }

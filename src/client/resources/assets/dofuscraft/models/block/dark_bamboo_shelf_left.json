@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/template_shelf_left",
+  "textures": {
+    "all": "dofuscraft:block/dark_bamboo_shelf",
+    "particle": "dofuscraft:block/stripped_dark_bamboo_block"
+  }
+}

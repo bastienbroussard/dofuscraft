@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/button",
+  "textures": {
+    "texture": "dofuscraft:block/holy_bamboo_planks"
+  }
+}

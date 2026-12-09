@@ -29,7 +29,7 @@
   },
   "stump_decorators": [],
   "trunk_provider": {
-    "id": "dofuscraft:ash_log",
+    "id": "dofuscraft:aspen_log",
     "properties": {
       "axis": "y"
     }

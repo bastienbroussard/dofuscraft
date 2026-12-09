@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/custom_fence_post",
+  "textures": {
+    "particle": "dofuscraft:block/holy_bamboo_fence_particle",
+    "texture": "dofuscraft:block/holy_bamboo_fence"
+  }
+}

@@ -33,7 +33,7 @@
     }
   ],
   "trunk_provider": {
-    "id": "dofuscraft:ash_log",
+    "id": "dofuscraft:bombu_log",
     "properties": {
       "axis": "y"
     }

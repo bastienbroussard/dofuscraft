@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/inner_stairs",
+  "textures": {
+    "bottom": "dofuscraft:block/hornbeam_planks",
+    "side": "dofuscraft:block/hornbeam_planks",
+    "top": "dofuscraft:block/hornbeam_planks"
+  }
+}

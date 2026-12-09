@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "dofuscraft:block/bombu_wood",
+      "x": 90,
+      "y": 90
+    },
+    "axis=y": {
+      "model": "dofuscraft:block/bombu_wood"
+    },
+    "axis=z": {
+      "model": "dofuscraft:block/bombu_wood",
+      "x": 90
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab_top",
+  "textures": {
+    "bottom": "dofuscraft:block/mahaquany_planks",
+    "side": "dofuscraft:block/mahaquany_planks",
+    "top": "dofuscraft:block/mahaquany_planks"
+  }
+}

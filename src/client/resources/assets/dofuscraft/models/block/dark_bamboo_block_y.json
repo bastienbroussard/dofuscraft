@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column_uv_locked_y",
+  "textures": {
+    "end": "dofuscraft:block/dark_bamboo_block_top",
+    "side": "dofuscraft:block/dark_bamboo_block"
+  }
+}

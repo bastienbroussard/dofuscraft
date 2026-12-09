@@ -1,0 +1,64 @@
+{
+  "variants": {
+    "rotation=0": {
+      "model": "dofuscraft:block/kaliptus_sign_rot_0"
+    },
+    "rotation=1": {
+      "model": "dofuscraft:block/kaliptus_sign_rot_1"
+    },
+    "rotation=10": {
+      "model": "dofuscraft:block/kaliptus_sign_rot_2",
+      "y": 180
+    },
+    "rotation=11": {
+      "model": "dofuscraft:block/kaliptus_sign_rot_3",
+      "y": 180
+    },
+    "rotation=12": {
+      "model": "dofuscraft:block/kaliptus_sign_rot_0",
+      "y": 270
+    },
+    "rotation=13": {
+      "model": "dofuscraft:block/kaliptus_sign_rot_1",
+      "y": 270
+    },
+    "rotation=14": {
+      "model": "dofuscraft:block/kaliptus_sign_rot_2",
+      "y": 270
+    },
+    "rotation=15": {
+      "model": "dofuscraft:block/kaliptus_sign_rot_3",
+      "y": 270
+    },
+    "rotation=2": {
+      "model": "dofuscraft:block/kaliptus_sign_rot_2"
+    },
+    "rotation=3": {
+      "model": "dofuscraft:block/kaliptus_sign_rot_3"
+    },
+    "rotation=4": {
+      "model": "dofuscraft:block/kaliptus_sign_rot_0",
+      "y": 90
+    },
+    "rotation=5": {
+      "model": "dofuscraft:block/kaliptus_sign_rot_1",
+      "y": 90
+    },
+    "rotation=6": {
+      "model": "dofuscraft:block/kaliptus_sign_rot_2",
+      "y": 90
+    },
+    "rotation=7": {
+      "model": "dofuscraft:block/kaliptus_sign_rot_3",
+      "y": 90
+    },
+    "rotation=8": {
+      "model": "dofuscraft:block/kaliptus_sign_rot_0",
+      "y": 180
+    },
+    "rotation=9": {
+      "model": "dofuscraft:block/kaliptus_sign_rot_1",
+      "y": 180
+    }
+  }
+}

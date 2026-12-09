@@ -3,6 +3,16 @@
   "values": [
     "dofuscraft:sewing_machine",
     "dofuscraft:shoemaker_workbench",
-    "dofuscraft:jeweller_workbench"
+    "dofuscraft:jeweller_workbench",
+    "dofuscraft:dark_bamboo",
+    "dofuscraft:holy_bamboo",
+    "dofuscraft:dark_bamboo_mosaic",
+    "dofuscraft:holy_bamboo_mosaic",
+    "dofuscraft:dark_bamboo_mosaic_slab",
+    "dofuscraft:holy_bamboo_mosaic_slab",
+    "dofuscraft:dark_bamboo_mosaic_stairs",
+    "dofuscraft:holy_bamboo_mosaic_stairs",
+    "#dofuscraft:dark_bamboo_blocks",
+    "#dofuscraft:holy_bamboo_blocks"
   ]
 }

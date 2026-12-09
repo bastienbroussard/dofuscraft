@@ -2,6 +2,23 @@
   "replace": false,
   "values": [
     "dofuscraft:ash_wall_sign",
-    "dofuscraft:chestnut_wall_sign"
+    "dofuscraft:chestnut_wall_sign",
+    "dofuscraft:walnut_wall_sign",
+    "dofuscraft:oak_wall_sign",
+    "dofuscraft:bombu_wall_sign",
+    "dofuscraft:maple_wall_sign",
+    "dofuscraft:oliviolet_wall_sign",
+    "dofuscraft:pine_wall_sign",
+    "dofuscraft:yew_wall_sign",
+    "dofuscraft:cherry_wall_sign",
+    "dofuscraft:hazel_wall_sign",
+    "dofuscraft:ebony_wall_sign",
+    "dofuscraft:kaliptus_wall_sign",
+    "dofuscraft:hornbeam_wall_sign",
+    "dofuscraft:elm_wall_sign",
+    "dofuscraft:aspen_wall_sign",
+    "dofuscraft:mahaquany_wall_sign",
+    "dofuscraft:dark_bamboo_wall_sign",
+    "dofuscraft:holy_bamboo_wall_sign"
   ]
 }

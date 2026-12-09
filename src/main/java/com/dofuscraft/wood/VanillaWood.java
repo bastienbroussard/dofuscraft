@@ -11,44 +11,56 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Property;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 /**
- * No wood of Minecraft, that of Dofus takes its place (DofusWoodRegistry): oak, birch, jungle, acacia, cherry,
- * mangrove, poplar and warped become ash; spruce, dark oak, pale oak and crimson become chestnut. Bamboo stays (it is
- * the Bambou of Dofus).
+ * No wood of Minecraft, that of Dofus takes its place (DofusWoodRegistry), each wood of Minecraft becoming the wood of
+ * Dofus most like it: oak → ash, birch → chestnut, spruce → pine, dark oak → oak (Chêne), jungle → bombu, acacia →
+ * oliviolet, cherry and crimson → cherry (Merisier), mangrove → mahaquany, pale oak → ebony, poplar → maple, warped →
+ * yew. Bamboo stays (it is the Bambou of Dofus), the dark and holy bamboos of Dofus (DofusBamboo) besides.
  * <ul>
  * <li>Its trees no longer generate: the tree features of Minecraft are those of Dofus (data/minecraft/worldgen/feature,
  * made by tools/blocks/woods.py).</li>
  * <li>Its blocks placed while a chunk generates (the houses of the villages, the mineshafts…) become those of Dofus,
- * with the same state (WorldGenRegionMixin). The chunks generated before keep theirs.</li>
+ * with the same state (WorldGenRegionMixin), as in the templates placed (StructureTemplateMixin). The chunks generated
+ * before keep theirs.</li>
  * <li>Its items dropped by a loot table (a block broken, a chest opened) become those of Dofus.</li>
- * <li>In the creative inventory, the ash takes the place of the oak, the chestnut that of the spruce, the others go.</li>
+ * <li>In the creative inventory, the woods of Dofus take the place of the oak, one after the other in the order of
+ * their level; the other woods of Minecraft go. Each item of the bamboo is followed by those of the bamboos of
+ * Dofus.</li>
  * </ul>
  */
 public final class VanillaWood {
     /** The woods of Minecraft, and the wood of Dofus each becomes. */
     private static final Map<String, DofusWood> BECOMES = new HashMap<>();
-    /** The woods of Minecraft whose place the woods of Dofus take in the creative inventory. */
-    private static final Set<String> SHOWN = Set.of("oak", "spruce");
 
     private static final Map<Block, Block> BLOCKS = new HashMap<>();
     private static final Map<Item, Item> ITEMS = new HashMap<>();
-    private static final Map<Item, Item> SHOWN_ITEMS = new HashMap<>();
+    /**
+     * The items shown in the creative inventory in place of others: each item of the oak, the same item of every wood
+     * of Dofus in their order; each item of the bamboo, itself then the same item of the bamboos of Dofus.
+     */
+    private static final Map<Item, List<Item>> SHOWN_ITEMS = new HashMap<>();
 
     private VanillaWood() {
     }
 
     public static void register() {
-        for (String wood : List.of("oak", "birch", "jungle", "acacia", "cherry", "mangrove", "poplar", "warped")) {
-            BECOMES.put(wood, DofusWoodRegistry.ASH);
-        }
-        for (String wood : List.of("spruce", "dark_oak", "pale_oak", "crimson")) {
-            BECOMES.put(wood, DofusWoodRegistry.CHESTNUT);
-        }
+        BECOMES.put("oak", DofusWoodRegistry.ASH);
+        BECOMES.put("birch", DofusWoodRegistry.CHESTNUT);
+        BECOMES.put("spruce", DofusWoodRegistry.PINE);
+        BECOMES.put("dark_oak", DofusWoodRegistry.OAK);
+        BECOMES.put("jungle", DofusWoodRegistry.BOMBU);
+        BECOMES.put("acacia", DofusWoodRegistry.OLIVIOLET);
+        BECOMES.put("cherry", DofusWoodRegistry.CHERRY);
+        BECOMES.put("crimson", DofusWoodRegistry.CHERRY);
+        BECOMES.put("mangrove", DofusWoodRegistry.MAHAQUANY);
+        BECOMES.put("pale_oak", DofusWoodRegistry.EBONY);
+        BECOMES.put("poplar", DofusWoodRegistry.MAPLE);
+        BECOMES.put("warped", DofusWoodRegistry.YEW);
 
         // each block and item of a wood of Dofus, as named for each wood of Minecraft
         BECOMES.forEach((wood, dofusWood) -> {
@@ -59,22 +71,34 @@ public final class VanillaWood {
             }
             for (Item item : dofusWood.items) {
                 String path = BuiltInRegistries.ITEM.getKey(item).getPath();
-                BuiltInRegistries.ITEM.getOptional(vanillaId(path, dofusWood, wood)).ifPresent(vanilla -> {
-                    ITEMS.put(vanilla, item);
-                    if (SHOWN.contains(wood)) {
-                        SHOWN_ITEMS.put(vanilla, item);
-                    }
-                });
+                BuiltInRegistries.ITEM.getOptional(vanillaId(path, dofusWood, wood))
+                        .ifPresent(vanilla -> ITEMS.put(vanilla, item));
             }
         });
-        // those named otherwise
-        DofusWood ash = DofusWoodRegistry.ASH;
-        for (String leaves : List.of("red_poplar_leaves", "orange_poplar_leaves", "yellow_poplar_leaves",
-                "azalea_leaves", "flowering_azalea_leaves")) {
-            substitute(leaves, ash.leaves);
+        for (DofusWood dofusWood : DofusWoodRegistry.WOODS) {
+            for (Item item : dofusWood.items) {
+                String path = BuiltInRegistries.ITEM.getKey(item).getPath();
+                BuiltInRegistries.ITEM.getOptional(vanillaId(path, dofusWood, "oak"))
+                        .ifPresent(oak -> SHOWN_ITEMS.computeIfAbsent(oak, key -> new ArrayList<>()).add(item));
+            }
         }
-        substitute("mangrove_propagule", ash.sapling);
-        substitute("potted_mangrove_propagule", ash.pottedSapling);
+        for (DofusBamboo bamboo : DofusWoodRegistry.BAMBOOS) {
+            for (Item item : bamboo.items) {
+                String path = BuiltInRegistries.ITEM.getKey(item).getPath().replace(bamboo.name, "bamboo");
+                BuiltInRegistries.ITEM.getOptional(Identifier.withDefaultNamespace(path)).ifPresent(vanilla ->
+                        SHOWN_ITEMS.computeIfAbsent(vanilla, key -> new ArrayList<>(List.of(vanilla))).add(item));
+            }
+        }
+        // those named otherwise
+        for (String leaves : List.of("red_poplar_leaves", "orange_poplar_leaves", "yellow_poplar_leaves")) {
+            substitute(leaves, DofusWoodRegistry.MAPLE.leaves);
+        }
+        // the azalea tree (over the lush caves) is a hornbeam
+        for (String leaves : List.of("azalea_leaves", "flowering_azalea_leaves")) {
+            substitute(leaves, DofusWoodRegistry.HORNBEAM.leaves);
+        }
+        substitute("mangrove_propagule", DofusWoodRegistry.MAHAQUANY.sapling);
+        substitute("potted_mangrove_propagule", DofusWoodRegistry.MAHAQUANY.pottedSapling);
 
         CreativeModeTabEvents.MODIFY_OUTPUT_ALL.register((tab, output) -> {
             replace(output.getDisplayStacks());
@@ -119,12 +143,39 @@ public final class VanillaWood {
         BuiltInRegistries.ITEM.getOptional(id).ifPresent(item -> ITEMS.put(item, dofus.asItem()));
     }
 
+    /**
+     * Each run of items of the oak in a creative tab becomes the same run for every wood of Dofus, one wood after the
+     * other (in the building blocks, all the ash then all the chestnut…; in the natural blocks, which list the logs of
+     * all the woods together, the log of each wood), each run of the bamboo the same for the bamboo then each bamboo of
+     * Dofus; the items of the other woods of Minecraft go.
+     */
     private static void replace(List<ItemStack> stacks) {
-        stacks.replaceAll(stack -> {
-            Item dofus = SHOWN_ITEMS.get(stack.getItem());
-            return dofus == null ? stack : new ItemStack(dofus, stack.getCount());
-        });
-        stacks.removeIf(stack -> ITEMS.containsKey(stack.getItem()));
+        List<ItemStack> shown = new ArrayList<>();
+        int i = 0;
+        while (i < stacks.size()) {
+            if (!SHOWN_ITEMS.containsKey(stacks.get(i).getItem())) {
+                shown.add(stacks.get(i++));
+                continue;
+            }
+            int end = i;
+            while (end < stacks.size() && SHOWN_ITEMS.containsKey(stacks.get(end).getItem())) {
+                end++;
+            }
+            List<ItemStack> run = stacks.subList(i, end);
+            int woods = run.stream().mapToInt(stack -> SHOWN_ITEMS.get(stack.getItem()).size()).max().orElse(0);
+            for (int wood = 0; wood < woods; wood++) {
+                for (ItemStack stack : run) {
+                    List<Item> items = SHOWN_ITEMS.get(stack.getItem());
+                    if (wood < items.size()) {
+                        shown.add(new ItemStack(items.get(wood), stack.getCount()));
+                    }
+                }
+            }
+            i = end;
+        }
+        shown.removeIf(stack -> ITEMS.containsKey(stack.getItem()));
+        stacks.clear();
+        stacks.addAll(shown);
     }
 
     private static <T extends Comparable<T>> BlockState copyValue(BlockState from, BlockState to, Property<T> property) {

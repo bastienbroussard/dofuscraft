@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "dofuscraft:block/kaliptus_log_top",
+    "side": "dofuscraft:block/kaliptus_log"
+  }
+}

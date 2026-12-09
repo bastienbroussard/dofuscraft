@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/door_top_right_open",
+  "textures": {
+    "bottom": "dofuscraft:block/oliviolet_door_bottom",
+    "top": "dofuscraft:block/oliviolet_door_top"
+  }
+}

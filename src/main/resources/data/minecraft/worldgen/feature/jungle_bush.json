@@ -9,7 +9,7 @@
     "radius": 2
   },
   "foliage_provider": {
-    "id": "dofuscraft:ash_leaves",
+    "id": "dofuscraft:hazel_leaves",
     "properties": {
       "distance": "7",
       "persistent": "false",
@@ -29,7 +29,7 @@
     "height_rand_b": 0
   },
   "trunk_provider": {
-    "id": "dofuscraft:ash_log",
+    "id": "dofuscraft:hazel_log",
     "properties": {
       "axis": "y"
     }

@@ -2,6 +2,23 @@
   "replace": false,
   "values": [
     "dofuscraft:ash_stairs",
-    "dofuscraft:chestnut_stairs"
+    "dofuscraft:chestnut_stairs",
+    "dofuscraft:walnut_stairs",
+    "dofuscraft:oak_stairs",
+    "dofuscraft:bombu_stairs",
+    "dofuscraft:maple_stairs",
+    "dofuscraft:oliviolet_stairs",
+    "dofuscraft:pine_stairs",
+    "dofuscraft:yew_stairs",
+    "dofuscraft:cherry_stairs",
+    "dofuscraft:hazel_stairs",
+    "dofuscraft:ebony_stairs",
+    "dofuscraft:kaliptus_stairs",
+    "dofuscraft:hornbeam_stairs",
+    "dofuscraft:elm_stairs",
+    "dofuscraft:aspen_stairs",
+    "dofuscraft:mahaquany_stairs",
+    "dofuscraft:dark_bamboo_stairs",
+    "dofuscraft:holy_bamboo_stairs"
   ]
 }

@@ -11,34 +11,33 @@
     }
   ],
   "foliage_placer": {
-    "type": "minecraft:blob_foliage_placer",
-    "height": 3,
+    "type": "minecraft:jungle_foliage_placer",
+    "height": 2,
     "offset": 0,
-    "radius": 3
+    "radius": 2
   },
   "foliage_provider": {
-    "id": "dofuscraft:chestnut_leaves",
+    "id": "dofuscraft:kaliptus_leaves",
     "properties": {
       "distance": "7",
       "persistent": "false",
       "waterlogged": "false"
     }
   },
-  "ignore_vines": true,
+  "ignore_vines": false,
   "minimum_size": {
     "type": "minecraft:two_layers_feature_size",
-    "limit": 1,
-    "lower_size": 0,
+    "lower_size": 1,
     "upper_size": 2
   },
   "trunk_placer": {
-    "type": "minecraft:straight_trunk_placer",
-    "base_height": 4,
+    "type": "minecraft:mega_jungle_trunk_placer",
+    "base_height": 10,
     "height_rand_a": 2,
-    "height_rand_b": 0
+    "height_rand_b": 19
   },
   "trunk_provider": {
-    "id": "dofuscraft:chestnut_log",
+    "id": "dofuscraft:kaliptus_log",
     "properties": {
       "axis": "y"
     }

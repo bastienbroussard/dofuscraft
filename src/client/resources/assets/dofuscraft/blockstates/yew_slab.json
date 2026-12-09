@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "dofuscraft:block/yew_slab"
+    },
+    "type=double": {
+      "model": "dofuscraft:block/yew_planks"
+    },
+    "type=top": {
+      "model": "dofuscraft:block/yew_slab_top"
+    }
+  }
+}

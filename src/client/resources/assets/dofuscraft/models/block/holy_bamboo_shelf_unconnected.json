@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/template_shelf_unconnected",
+  "textures": {
+    "all": "dofuscraft:block/holy_bamboo_shelf",
+    "particle": "dofuscraft:block/stripped_holy_bamboo_block"
+  }
+}

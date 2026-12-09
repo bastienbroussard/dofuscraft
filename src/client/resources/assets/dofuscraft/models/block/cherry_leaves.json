@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/leaves",
+  "textures": {
+    "all": "dofuscraft:block/cherry_leaves"
+  }
+}

@@ -69,6 +69,8 @@ import java.util.function.Function;
  */
 public final class DofusWood {
     public final String name;
+    /** The color of its leaves in game (RGB), their texture being grey; white for leaves drawn in their colors. */
+    public final int leafColor;
     public final WoodType woodType;
     public final BlockSetType setType;
     public final TreeGrower treeGrower;
@@ -105,18 +107,22 @@ public final class DofusWood {
     /**
      * @param planksColor the color on the map of the planks and of the inside of the logs
      * @param barkColor   the color on the map of the bark
-     * @param trees       the trees grown from one sapling (worldgen features dofuscraft:&lt;name&gt;) and their weights
+     * @param leafColor   the color of the leaves in game (RGB)
+     * @param trees       the trees grown from one sapling (worldgen features dofuscraft:&lt;name&gt;) and their weights;
+     *                    none for a wood that only grows from 4 saplings
      * @param megaTree    the tree grown from 4 saplings, or null
      */
-    public DofusWood(String name, MapColor planksColor, MapColor barkColor, List<Weighted<String>> trees, String megaTree) {
+    public DofusWood(String name, MapColor planksColor, MapColor barkColor, int leafColor, List<Weighted<String>> trees,
+                     String megaTree) {
         this.name = name;
+        this.leafColor = leafColor;
         this.setType = BlockSetTypeBuilder.copyOf(BlockSetType.OAK).register(id(name));
         this.woodType = WoodTypeBuilder.copyOf(WoodType.OAK).register(id(name), this.setType);
         this.treeGrower = new TreeGrower(DofusCraft.MOD_ID + ":" + name,
                 WeightedList.of(trees.stream().map(tree -> new Weighted<>(featureKey(tree.value()), tree.weight())).toList()),
                 megaTree == null ? WeightedList.of() : WeightedList.of(featureKey(megaTree)),
                 WeightedList.of(),
-                featureKey(name));
+                trees.isEmpty() ? null : featureKey(trees.getFirst().value()));
 
         this.log = block(name + "_log", RotatedPillarBlock::new, copy(Blocks.OAK_LOG).mapColor(
                 state -> state.getValue(BlockStateProperties.AXIS) == Axis.Y ? planksColor : barkColor), ContextIntProviders.COOKING_TIME_WOOD_BLOCKS);

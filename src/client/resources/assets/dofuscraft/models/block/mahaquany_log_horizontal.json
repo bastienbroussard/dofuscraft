@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column_horizontal",
+  "textures": {
+    "end": "dofuscraft:block/mahaquany_log_top",
+    "side": "dofuscraft:block/mahaquany_log"
+  }
+}

@@ -2,6 +2,23 @@
   "replace": false,
   "values": [
     "dofuscraft:ash_button",
-    "dofuscraft:chestnut_button"
+    "dofuscraft:chestnut_button",
+    "dofuscraft:walnut_button",
+    "dofuscraft:oak_button",
+    "dofuscraft:bombu_button",
+    "dofuscraft:maple_button",
+    "dofuscraft:oliviolet_button",
+    "dofuscraft:pine_button",
+    "dofuscraft:yew_button",
+    "dofuscraft:cherry_button",
+    "dofuscraft:hazel_button",
+    "dofuscraft:ebony_button",
+    "dofuscraft:kaliptus_button",
+    "dofuscraft:hornbeam_button",
+    "dofuscraft:elm_button",
+    "dofuscraft:aspen_button",
+    "dofuscraft:mahaquany_button",
+    "dofuscraft:dark_bamboo_button",
+    "dofuscraft:holy_bamboo_button"
   ]
 }

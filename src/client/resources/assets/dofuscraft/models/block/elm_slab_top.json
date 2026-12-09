@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab_top",
+  "textures": {
+    "bottom": "dofuscraft:block/elm_planks",
+    "side": "dofuscraft:block/elm_planks",
+    "top": "dofuscraft:block/elm_planks"
+  }
+}

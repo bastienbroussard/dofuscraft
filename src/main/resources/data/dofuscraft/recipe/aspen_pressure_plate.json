@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "group": "wooden_pressure_plate",
+  "key": {
+    "#": "dofuscraft:aspen_planks"
+  },
+  "pattern": [
+    "##"
+  ],
+  "result": {
+    "id": "dofuscraft:aspen_pressure_plate"
+  }
+}

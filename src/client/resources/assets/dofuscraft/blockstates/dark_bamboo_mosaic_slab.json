@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "dofuscraft:block/dark_bamboo_mosaic_slab"
+    },
+    "type=double": {
+      "model": "dofuscraft:block/dark_bamboo_mosaic"
+    },
+    "type=top": {
+      "model": "dofuscraft:block/dark_bamboo_mosaic_slab_top"
+    }
+  }
+}

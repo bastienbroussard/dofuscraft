@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "dofuscraft:block/kaliptus_slab"
+    },
+    "type=double": {
+      "model": "dofuscraft:block/kaliptus_planks"
+    },
+    "type=top": {
+      "model": "dofuscraft:block/kaliptus_slab_top"
+    }
+  }
+}

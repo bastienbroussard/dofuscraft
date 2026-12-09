@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/template_sign_rot_2",
+  "textures": {
+    "all": "dofuscraft:block/kaliptus_sign",
+    "particle": "dofuscraft:block/kaliptus_planks"
+  }
+}

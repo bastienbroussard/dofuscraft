@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/door_top_right_open",
+  "textures": {
+    "bottom": "dofuscraft:block/dark_bamboo_door_bottom",
+    "top": "dofuscraft:block/dark_bamboo_door_top"
+  }
+}

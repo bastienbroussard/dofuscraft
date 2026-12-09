@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "dofuscraft:block/oliviolet_slab"
+    },
+    "type=double": {
+      "model": "dofuscraft:block/oliviolet_planks"
+    },
+    "type=top": {
+      "model": "dofuscraft:block/oliviolet_slab_top"
+    }
+  }
+}

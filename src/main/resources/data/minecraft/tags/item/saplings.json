@@ -2,6 +2,21 @@
   "replace": false,
   "values": [
     "dofuscraft:ash_sapling",
-    "dofuscraft:chestnut_sapling"
+    "dofuscraft:chestnut_sapling",
+    "dofuscraft:walnut_sapling",
+    "dofuscraft:oak_sapling",
+    "dofuscraft:bombu_sapling",
+    "dofuscraft:maple_sapling",
+    "dofuscraft:oliviolet_sapling",
+    "dofuscraft:pine_sapling",
+    "dofuscraft:yew_sapling",
+    "dofuscraft:cherry_sapling",
+    "dofuscraft:hazel_sapling",
+    "dofuscraft:ebony_sapling",
+    "dofuscraft:kaliptus_sapling",
+    "dofuscraft:hornbeam_sapling",
+    "dofuscraft:elm_sapling",
+    "dofuscraft:aspen_sapling",
+    "dofuscraft:mahaquany_sapling"
   ]
 }

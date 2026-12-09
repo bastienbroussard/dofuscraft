@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/template_sign_rot_1",
+  "textures": {
+    "all": "dofuscraft:block/pine_sign",
+    "particle": "dofuscraft:block/pine_planks"
+  }
+}

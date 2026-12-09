@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/stairs",
+  "textures": {
+    "bottom": "dofuscraft:block/hazel_planks",
+    "side": "dofuscraft:block/hazel_planks",
+    "top": "dofuscraft:block/hazel_planks"
+  }
+}

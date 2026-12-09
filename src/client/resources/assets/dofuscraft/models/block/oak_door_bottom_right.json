@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/door_bottom_right",
+  "textures": {
+    "bottom": "dofuscraft:block/oak_door_bottom",
+    "top": "dofuscraft:block/oak_door_top"
+  }
+}

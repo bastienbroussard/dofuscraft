@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wooden_button",
+  "ingredients": [
+    "dofuscraft:pine_planks"
+  ],
+  "result": {
+    "id": "dofuscraft:pine_button"
+  }
+}

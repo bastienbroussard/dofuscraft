@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/template_custom_fence_gate_open",
+  "textures": {
+    "particle": "dofuscraft:block/dark_bamboo_fence_gate_particle",
+    "texture": "dofuscraft:block/dark_bamboo_fence_gate"
+  }
+}

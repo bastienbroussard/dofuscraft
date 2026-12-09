@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "condition": {
+            "type": "minecraft:match_block",
+            "blocks": "dofuscraft:hornbeam_door",
+            "state": {
+              "half": "lower"
+            }
+          },
+          "name": "dofuscraft:hornbeam_door"
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "dofuscraft:blocks/hornbeam_door"
+}

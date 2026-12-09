@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "dofuscraft:block/elm_slab"
+    },
+    "type=double": {
+      "model": "dofuscraft:block/elm_planks"
+    },
+    "type=top": {
+      "model": "dofuscraft:block/elm_slab_top"
+    }
+  }
+}

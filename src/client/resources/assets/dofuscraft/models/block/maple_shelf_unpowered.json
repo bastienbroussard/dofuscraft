@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/template_shelf_unpowered",
+  "textures": {
+    "all": "dofuscraft:block/maple_shelf",
+    "particle": "dofuscraft:block/stripped_maple_log"
+  }
+}

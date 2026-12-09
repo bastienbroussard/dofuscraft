@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "group": "chest_boat",
+  "ingredients": [
+    "minecraft:chest",
+    "dofuscraft:oliviolet_boat"
+  ],
+  "result": {
+    "id": "dofuscraft:oliviolet_chest_boat"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "dofuscraft:block/cherry_slab"
+    },
+    "type=double": {
+      "model": "dofuscraft:block/cherry_planks"
+    },
+    "type=top": {
+      "model": "dofuscraft:block/cherry_slab_top"
+    }
+  }
+}

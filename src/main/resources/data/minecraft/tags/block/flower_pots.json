@@ -2,6 +2,23 @@
   "replace": false,
   "values": [
     "dofuscraft:potted_ash_sapling",
-    "dofuscraft:potted_chestnut_sapling"
+    "dofuscraft:potted_chestnut_sapling",
+    "dofuscraft:potted_walnut_sapling",
+    "dofuscraft:potted_oak_sapling",
+    "dofuscraft:potted_bombu_sapling",
+    "dofuscraft:potted_maple_sapling",
+    "dofuscraft:potted_oliviolet_sapling",
+    "dofuscraft:potted_pine_sapling",
+    "dofuscraft:potted_yew_sapling",
+    "dofuscraft:potted_cherry_sapling",
+    "dofuscraft:potted_hazel_sapling",
+    "dofuscraft:potted_ebony_sapling",
+    "dofuscraft:potted_kaliptus_sapling",
+    "dofuscraft:potted_hornbeam_sapling",
+    "dofuscraft:potted_elm_sapling",
+    "dofuscraft:potted_aspen_sapling",
+    "dofuscraft:potted_mahaquany_sapling",
+    "dofuscraft:potted_dark_bamboo",
+    "dofuscraft:potted_holy_bamboo"
   ]
 }

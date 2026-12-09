@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/outer_stairs",
+  "textures": {
+    "bottom": "dofuscraft:block/holy_bamboo_mosaic",
+    "side": "dofuscraft:block/holy_bamboo_mosaic",
+    "top": "dofuscraft:block/holy_bamboo_mosaic"
+  }
+}

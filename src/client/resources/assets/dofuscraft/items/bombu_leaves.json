@@ -1,0 +1,12 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "dofuscraft:block/bombu_leaves",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -10708430
+      }
+    ]
+  }
+}

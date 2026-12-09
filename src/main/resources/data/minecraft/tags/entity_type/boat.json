@@ -2,6 +2,23 @@
   "replace": false,
   "values": [
     "dofuscraft:ash_boat",
-    "dofuscraft:chestnut_boat"
+    "dofuscraft:chestnut_boat",
+    "dofuscraft:walnut_boat",
+    "dofuscraft:oak_boat",
+    "dofuscraft:bombu_boat",
+    "dofuscraft:maple_boat",
+    "dofuscraft:oliviolet_boat",
+    "dofuscraft:pine_boat",
+    "dofuscraft:yew_boat",
+    "dofuscraft:cherry_boat",
+    "dofuscraft:hazel_boat",
+    "dofuscraft:ebony_boat",
+    "dofuscraft:kaliptus_boat",
+    "dofuscraft:hornbeam_boat",
+    "dofuscraft:elm_boat",
+    "dofuscraft:aspen_boat",
+    "dofuscraft:mahaquany_boat",
+    "dofuscraft:dark_bamboo_raft",
+    "dofuscraft:holy_bamboo_raft"
   ]
 }

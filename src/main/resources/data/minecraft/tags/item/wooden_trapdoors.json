@@ -2,6 +2,23 @@
   "replace": false,
   "values": [
     "dofuscraft:ash_trapdoor",
-    "dofuscraft:chestnut_trapdoor"
+    "dofuscraft:chestnut_trapdoor",
+    "dofuscraft:walnut_trapdoor",
+    "dofuscraft:oak_trapdoor",
+    "dofuscraft:bombu_trapdoor",
+    "dofuscraft:maple_trapdoor",
+    "dofuscraft:oliviolet_trapdoor",
+    "dofuscraft:pine_trapdoor",
+    "dofuscraft:yew_trapdoor",
+    "dofuscraft:cherry_trapdoor",
+    "dofuscraft:hazel_trapdoor",
+    "dofuscraft:ebony_trapdoor",
+    "dofuscraft:kaliptus_trapdoor",
+    "dofuscraft:hornbeam_trapdoor",
+    "dofuscraft:elm_trapdoor",
+    "dofuscraft:aspen_trapdoor",
+    "dofuscraft:mahaquany_trapdoor",
+    "dofuscraft:dark_bamboo_trapdoor",
+    "dofuscraft:holy_bamboo_trapdoor"
   ]
 }

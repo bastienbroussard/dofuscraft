@@ -61,9 +61,9 @@ import java.util.function.Predicate;
 /**
  * The woods of Dofus in place of those of Minecraft (DofusWoodRegistry, VanillaWood), the nettle and the gobball set:
  * <ul>
- * <li>a world generated around the player (default world, fixed seed) has no wood of Minecraft, and trees of ash or
- * chestnut;</li>
- * <li>a house of a village placed from its template is of ash and chestnut;</li>
+ * <li>a world generated around the player (default world, fixed seed) has no wood of Minecraft, and trees of
+ * Dofus;</li>
+ * <li>a house of a village placed from its template is of the woods of Dofus;</li>
  * <li>a sapling of ash grows an ash, of chestnut a chestnut; 4 saplings of chestnut grow no tree of 2x2;</li>
  * <li>a log makes 4 planks, planks a crafting table and sticks; an axe strips a log;</li>
  * <li>an oak log found in the world drops an ash log;</li>
@@ -137,13 +137,14 @@ public class WoodTest implements FabricClientGameTest {
                 this.checkGobballSet(failures);
 
                 // the boats
-                for (DofusWood wood : DofusWoodRegistry.WOODS) {
-                    int z = wood == DofusWoodRegistry.ASH ? -3 : 3;
+                for (int i = 0; i < DofusWoodRegistry.WOODS.size(); i++) {
+                    DofusWood wood = DofusWoodRegistry.WOODS.get(i);
+                    int z = i % 2 == 0 ? -3 - i : 3 + i;
                     for (EntityType<?> type : List.of(wood.boat, wood.chestBoat)) {
                         if (type.spawn(level, origin.offset(4, 0, z), EntitySpawnReason.COMMAND) == null) {
                             failures.add("no " + BuiltInRegistries.ENTITY_TYPE.getKey(type) + " spawned");
                         }
-                        z += wood == DofusWoodRegistry.ASH ? -2 : 2;
+                        z += i % 2 == 0 ? -1 : 1;
                     }
                 }
             });
@@ -209,11 +210,11 @@ public class WoodTest implements FabricClientGameTest {
         }
     }
 
-    /** No wood of Minecraft in the chunks generated around the player, trees of ash or chestnut. */
+    /** No wood of Minecraft in the chunks generated around the player, trees of Dofus. */
     private void scanGenerated(ServerLevel level, ChunkPos center, List<String> failures) {
         List<String> vanilla = new ArrayList<>();
         int[] logs = {0};
-        Predicate<BlockState> isLog = state -> state.is(DofusWoodRegistry.ASH.log) || state.is(DofusWoodRegistry.CHESTNUT.log);
+        Predicate<BlockState> isLog = state -> DofusWoodRegistry.WOODS.stream().anyMatch(wood -> state.is(wood.log));
         for (int x = center.x() - RADIUS; x <= center.x() + RADIUS; x++) {
             for (int z = center.z() - RADIUS; z <= center.z() + RADIUS; z++) {
                 LevelChunk chunk = level.getChunk(x, z);
@@ -241,13 +242,13 @@ public class WoodTest implements FabricClientGameTest {
             }
         }
         int side = 2 * RADIUS + 1;
-        LOGGER.info("[test] {}x{} chunks generated around the player: {} logs of ash or chestnut, wood of Minecraft: {}",
+        LOGGER.info("[test] {}x{} chunks generated around the player: {} logs of Dofus, wood of Minecraft: {}",
                 side, side, logs[0], vanilla);
         if (!vanilla.isEmpty()) {
             failures.add("the world generated has wood of Minecraft: " + vanilla);
         }
         if (logs[0] == 0) {
-            failures.add("the world generated has no tree of ash or chestnut around the player");
+            failures.add("the world generated has no tree of Dofus around the player");
         }
     }
 

@@ -2,6 +2,23 @@
   "replace": false,
   "values": [
     "dofuscraft:ash_door",
-    "dofuscraft:chestnut_door"
+    "dofuscraft:chestnut_door",
+    "dofuscraft:walnut_door",
+    "dofuscraft:oak_door",
+    "dofuscraft:bombu_door",
+    "dofuscraft:maple_door",
+    "dofuscraft:oliviolet_door",
+    "dofuscraft:pine_door",
+    "dofuscraft:yew_door",
+    "dofuscraft:cherry_door",
+    "dofuscraft:hazel_door",
+    "dofuscraft:ebony_door",
+    "dofuscraft:kaliptus_door",
+    "dofuscraft:hornbeam_door",
+    "dofuscraft:elm_door",
+    "dofuscraft:aspen_door",
+    "dofuscraft:mahaquany_door",
+    "dofuscraft:dark_bamboo_door",
+    "dofuscraft:holy_bamboo_door"
   ]
 }

@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "dofuscraft:dark_bamboo_mosaic",
+    "dofuscraft:holy_bamboo_mosaic",
+    "#dofuscraft:dark_bamboo_blocks",
+    "#dofuscraft:holy_bamboo_blocks"
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/template_sign_rot_2",
+  "textures": {
+    "all": "dofuscraft:block/hazel_sign",
+    "particle": "dofuscraft:block/hazel_planks"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab",
+  "textures": {
+    "bottom": "dofuscraft:block/oak_planks",
+    "side": "dofuscraft:block/oak_planks",
+    "top": "dofuscraft:block/oak_planks"
+  }
+}

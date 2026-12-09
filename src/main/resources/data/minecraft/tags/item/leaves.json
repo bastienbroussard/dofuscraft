@@ -2,6 +2,21 @@
   "replace": false,
   "values": [
     "dofuscraft:ash_leaves",
-    "dofuscraft:chestnut_leaves"
+    "dofuscraft:chestnut_leaves",
+    "dofuscraft:walnut_leaves",
+    "dofuscraft:oak_leaves",
+    "dofuscraft:bombu_leaves",
+    "dofuscraft:maple_leaves",
+    "dofuscraft:oliviolet_leaves",
+    "dofuscraft:pine_leaves",
+    "dofuscraft:yew_leaves",
+    "dofuscraft:cherry_leaves",
+    "dofuscraft:hazel_leaves",
+    "dofuscraft:ebony_leaves",
+    "dofuscraft:kaliptus_leaves",
+    "dofuscraft:hornbeam_leaves",
+    "dofuscraft:elm_leaves",
+    "dofuscraft:aspen_leaves",
+    "dofuscraft:mahaquany_leaves"
   ]
 }

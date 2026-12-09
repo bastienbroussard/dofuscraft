@@ -154,9 +154,9 @@ PLANTS = ("short_grass", "fern") + FLOWERS
 SOLID = ("_log", "_planks", "_wood", "cobblestone", "hay_block", "bricks", "plaster", "_wool", "barrel")
 DIRS = {(0, -1): "north", (0, 1): "south", (-1, 0): "west", (1, 0): "east"}
 TREE_TYPES = [
-    (("dofuscraft:ash_log", [("dofuscraft:ash_leaves", 5), ("azalea_leaves", 1)]), 4),
+    (("dofuscraft:ash_log", [("dofuscraft:ash_leaves", 5), ("dofuscraft:yew_leaves", 1)]), 4),
     (("dofuscraft:chestnut_log", [("dofuscraft:chestnut_leaves", 1)]), 2),
-    (("dofuscraft:ash_log", [("dofuscraft:ash_leaves", 3), ("flowering_azalea_leaves", 2)]), 1),
+    (("dofuscraft:ash_log", [("dofuscraft:ash_leaves", 3), ("dofuscraft:cherry_leaves", 2)]), 1),
 ]
 # the meadow around, all of it
 X_MIN, X_MAX = -1 - MEADOW, ROYAL[1] + 1 + MEADOW
@@ -293,7 +293,7 @@ class Court:
 
     def bush(self, x, z, height=1):
         for y in range(1, height + 1):
-            self.s.set_if_empty(x, y, z, self.s.pick([("azalea_leaves", 2), ("flowering_azalea_leaves", 1)]),
+            self.s.set_if_empty(x, y, z, self.s.pick([("dofuscraft:yew_leaves", 2), ("dofuscraft:cherry_leaves", 1)]),
                                 persistent=True, distance=1, waterlogged=False)
 
     def boulder(self, x, z):

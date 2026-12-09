@@ -29,7 +29,7 @@
   },
   "stump_decorators": [],
   "trunk_provider": {
-    "id": "dofuscraft:chestnut_log",
+    "id": "dofuscraft:pine_log",
     "properties": {
       "axis": "y"
     }

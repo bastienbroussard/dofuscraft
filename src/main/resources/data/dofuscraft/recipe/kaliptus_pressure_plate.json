@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "group": "wooden_pressure_plate",
+  "key": {
+    "#": "dofuscraft:kaliptus_planks"
+  },
+  "pattern": [
+    "##"
+  ],
+  "result": {
+    "id": "dofuscraft:kaliptus_pressure_plate"
+  }
+}
