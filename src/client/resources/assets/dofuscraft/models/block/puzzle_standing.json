@@ -1,0 +1,138 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "all": "dofuscraft:block/puzzle_standing",
+    "particle": "dofuscraft:block/puzzle_standing"
+  },
+  "elements": [
+    {
+      "from": [
+        2,
+        0,
+        2.5
+      ],
+      "to": [
+        13,
+        11,
+        2.5
+      ],
+      "rotation": {
+        "origin": [
+          8,
+          0,
+          2.5
+        ],
+        "x": -14,
+        "y": 0,
+        "z": 0
+      },
+      "faces": {
+        "south": {
+          "uv": [
+            0,
+            0,
+            5.5,
+            5.5
+          ],
+          "texture": "#all"
+        },
+        "north": {
+          "uv": [
+            5.5,
+            0,
+            11,
+            5.5
+          ],
+          "texture": "#all"
+        }
+      }
+    }
+  ],
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "translation": [
+        -3.2397,
+        2.8405,
+        -1.5906
+      ],
+      "scale": [
+        0.625,
+        0.625,
+        0.625
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0.1562,
+        0.8323,
+        2.1346
+      ],
+      "scale": [
+        0.3125,
+        0.3125,
+        0.3125
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0.25,
+        1.3317,
+        3.4153
+      ],
+      "scale": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        75,
+        45,
+        0
+      ],
+      "translation": [
+        1.9438,
+        -1.3629,
+        1.3992
+      ],
+      "scale": [
+        0.375,
+        0.375,
+        0.375
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        45,
+        0
+      ],
+      "translation": [
+        2.0734,
+        1.0653,
+        1.7906
+      ],
+      "scale": [
+        0.4,
+        0.4,
+        0.4
+      ]
+    }
+  }
+}

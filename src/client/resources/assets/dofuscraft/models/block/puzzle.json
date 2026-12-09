@@ -1,0 +1,222 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "all": "dofuscraft:block/puzzle",
+    "particle": "dofuscraft:block/puzzle"
+  },
+  "elements": [
+    {
+      "from": [
+        2,
+        0.06,
+        2
+      ],
+      "to": [
+        8,
+        0.06,
+        8
+      ],
+      "rotation": {
+        "origin": [
+          5,
+          0,
+          5
+        ],
+        "x": 0,
+        "y": 10,
+        "z": 0
+      },
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            0,
+            3,
+            3
+          ],
+          "texture": "#all"
+        },
+        "down": {
+          "uv": [
+            3,
+            0,
+            6,
+            3
+          ],
+          "texture": "#all"
+        }
+      }
+    },
+    {
+      "from": [
+        7.5,
+        0.09,
+        4
+      ],
+      "to": [
+        13.5,
+        0.09,
+        10
+      ],
+      "rotation": {
+        "origin": [
+          10.5,
+          0,
+          7
+        ],
+        "x": 0,
+        "y": -25,
+        "z": 0
+      },
+      "faces": {
+        "up": {
+          "uv": [
+            6,
+            0,
+            9,
+            3
+          ],
+          "texture": "#all"
+        },
+        "down": {
+          "uv": [
+            9,
+            0,
+            12,
+            3
+          ],
+          "texture": "#all"
+        }
+      }
+    },
+    {
+      "from": [
+        3.5,
+        0.12,
+        8
+      ],
+      "to": [
+        9.5,
+        0.12,
+        14
+      ],
+      "rotation": {
+        "origin": [
+          6.5,
+          0,
+          11
+        ],
+        "x": 0,
+        "y": 40,
+        "z": 0
+      },
+      "faces": {
+        "up": {
+          "uv": [
+            12,
+            0,
+            15,
+            3
+          ],
+          "texture": "#all"
+        },
+        "down": {
+          "uv": [
+            0,
+            3,
+            3,
+            6
+          ],
+          "texture": "#all"
+        }
+      }
+    }
+  ],
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "translation": [
+        0.1685,
+        4.1997,
+        2.6134
+      ],
+      "scale": [
+        0.625,
+        0.625,
+        0.625
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        -0.0018,
+        2.4719,
+        -0.1174
+      ],
+      "scale": [
+        0.3125,
+        0.3125,
+        0.3125
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        -0.0029,
+        3.955,
+        -0.1878
+      ],
+      "scale": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        75,
+        45,
+        0
+      ],
+      "translation": [
+        -0.1011,
+        0.8625,
+        2.8398
+      ],
+      "scale": [
+        0.375,
+        0.375,
+        0.375
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        45,
+        0
+      ],
+      "translation": [
+        -0.1078,
+        3.164,
+        -0.1046
+      ],
+      "scale": [
+        0.4,
+        0.4,
+        0.4
+      ]
+    }
+  }
+}

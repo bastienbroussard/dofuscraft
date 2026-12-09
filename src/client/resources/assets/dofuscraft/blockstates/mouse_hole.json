@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "dofuscraft:block/mouse_hole"
+    },
+    "facing=east": {
+      "model": "dofuscraft:block/mouse_hole",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "dofuscraft:block/mouse_hole",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "dofuscraft:block/mouse_hole",
+      "y": 270
+    }
+  }
+}

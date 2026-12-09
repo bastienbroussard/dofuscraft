@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "dofuscraft:block/corner_cobweb"
+    },
+    "facing=east": {
+      "model": "dofuscraft:block/corner_cobweb",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "dofuscraft:block/corner_cobweb",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "dofuscraft:block/corner_cobweb",
+      "y": 270
+    }
+  }
+}

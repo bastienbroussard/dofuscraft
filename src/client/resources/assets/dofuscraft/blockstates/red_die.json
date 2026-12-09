@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "dofuscraft:block/red_die"
+    },
+    "facing=east": {
+      "model": "dofuscraft:block/red_die",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "dofuscraft:block/red_die",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "dofuscraft:block/red_die",
+      "y": 270
+    }
+  }
+}

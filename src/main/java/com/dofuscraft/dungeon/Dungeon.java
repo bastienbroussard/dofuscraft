@@ -1,6 +1,7 @@
 package com.dofuscraft.dungeon;
 
 import com.dofuscraft.DofusCraft;
+import com.dofuscraft.Miniature;
 import com.dofuscraft.entity.DofusMobEntity;
 import com.dofuscraft.fight.Fights;
 import com.dofuscraft.registry.DofusBlockRegistry;
@@ -381,10 +382,12 @@ public final class Dungeon {
         List<BlockPos> entrance = plan.rooms().get(index).entrance();
         int bottom = entrance.stream().mapToInt(BlockPos::getY).min().orElse(0);
         BlockParticleOption ground = ground(plan);
+        double size = size(plan);
         for (BlockPos cell : entrance) {
             if (cell.getY() == bottom) {
                 BlockPos pos = this.toWorld(plan, cell);
-                level.sendParticles(ground, pos.getX() + 0.5, pos.getY() + 0.1, pos.getZ() + 0.5, 3, 0.3, 0.05, 0.3, 0.05);
+                level.sendParticles(ground, pos.getX() + 0.5, pos.getY() + 0.1 * size, pos.getZ() + 0.5, 3,
+                        0.3 * size, 0.05 * size, 0.3 * size, 0.05 * size);
             }
         }
         if (room.countdown % 20 != 0 || entrance.isEmpty()) {
@@ -420,16 +423,17 @@ public final class Dungeon {
         float closing = 1.0F - (float) room.countdown / COUNTDOWN_TICKS;
         boolean ring = this.ticks % SPAWN_RING_TICKS == 0;
         BlockParticleOption ground = ground(plan);
-        DustParticleOptions dust = new DustParticleOptions(plan.dust(), 1.0F);
+        double size = size(plan);
+        DustParticleOptions dust = new DustParticleOptions(plan.dust(), plan.miniature() ? 0.4F : 1.0F);
         for (DungeonPlan.Mob mob : mobs.subList(0, Math.min(room.coming, mobs.size()))) {
             Vec3 feet = Vec3.atBottomCenterOf(this.toWorld(plan, mob.pos()));
-            level.sendParticles(ground, feet.x, feet.y + 0.05, feet.z, 1 + Math.round(closing * 3),
-                    0.3, 0.02, 0.3, 0.04 + closing * 0.12);
+            level.sendParticles(ground, feet.x, feet.y + 0.05 * size, feet.z, 1 + Math.round(closing * 3),
+                    0.3 * size, 0.02 * size, 0.3 * size, (0.04 + closing * 0.12) * size);
             if (ring) {
                 for (int k = 0; k < SPAWN_RING_POINTS; k++) {
                     double angle = 2 * Math.PI * k / SPAWN_RING_POINTS + this.ticks * 0.04;
-                    level.sendParticles(dust, feet.x + Math.cos(angle) * SPAWN_RING_RADIUS, feet.y + 0.1,
-                            feet.z + Math.sin(angle) * SPAWN_RING_RADIUS, 1, 0, 0, 0, 0);
+                    level.sendParticles(dust, feet.x + Math.cos(angle) * SPAWN_RING_RADIUS * size, feet.y + 0.1 * size,
+                            feet.z + Math.sin(angle) * SPAWN_RING_RADIUS * size, 1, 0, 0, 0, 0);
                 }
             }
         }
@@ -488,7 +492,9 @@ public final class Dungeon {
                 spawned.add(dofusMob);
             }
             // out of the ground
-            level.sendParticles(ground(plan), feet.x, feet.y + 0.3, feet.z, 40, 0.4, 0.3, 0.4, 0.15);
+            double size = size(plan);
+            level.sendParticles(ground(plan), feet.x, feet.y + 0.3 * size, feet.z, 40, 0.4 * size, 0.3 * size,
+                    0.4 * size, 0.15 * size);
             level.playSound(null, pos, plan.ground().defaultBlockState().getSoundType().getBreakSound(), SoundSource.HOSTILE,
                     1.2F, 0.6F);
         }
@@ -648,6 +654,11 @@ public final class Dungeon {
     }
 
     /** Bits of the ground of the dungeon flying. */
+    /** How big the effects around the mobs are: those of a dungeon of tiny ones are an eighth as big as they are. */
+    private static double size(DungeonPlan plan) {
+        return plan.miniature() ? Miniature.SCALE : 1.0;
+    }
+
     private static BlockParticleOption ground(DungeonPlan plan) {
         return new BlockParticleOption(ParticleTypes.BLOCK, plan.ground().defaultBlockState());
     }

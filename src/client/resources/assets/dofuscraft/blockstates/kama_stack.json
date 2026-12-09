@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "dofuscraft:block/kama_stack"
+    },
+    "facing=east": {
+      "model": "dofuscraft:block/kama_stack",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "dofuscraft:block/kama_stack",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "dofuscraft:block/kama_stack",
+      "y": 270
+    }
+  }
+}

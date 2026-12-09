@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "dofuscraft:block/marbles"
+    },
+    "facing=east": {
+      "model": "dofuscraft:block/marbles",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "dofuscraft:block/marbles",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "dofuscraft:block/marbles",
+      "y": 270
+    }
+  }
+}

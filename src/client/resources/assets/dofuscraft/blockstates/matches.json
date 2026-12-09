@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "dofuscraft:block/matches"
+    },
+    "facing=east": {
+      "model": "dofuscraft:block/matches",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "dofuscraft:block/matches",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "dofuscraft:block/matches",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "dofuscraft:block/kerubim_book"
+    },
+    "facing=east": {
+      "model": "dofuscraft:block/kerubim_book",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "dofuscraft:block/kerubim_book",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "dofuscraft:block/kerubim_book",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "up": "dofuscraft:block/big_die_up",
+    "north": "dofuscraft:block/big_die_north",
+    "east": "dofuscraft:block/big_die_east",
+    "west": "dofuscraft:block/big_die_west",
+    "south": "dofuscraft:block/big_die_south",
+    "down": "dofuscraft:block/big_die_down",
+    "particle": "dofuscraft:block/big_die_north"
+  }
+}

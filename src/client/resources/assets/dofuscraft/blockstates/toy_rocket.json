@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "dofuscraft:block/toy_rocket"
+    },
+    "facing=east": {
+      "model": "dofuscraft:block/toy_rocket",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "dofuscraft:block/toy_rocket",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "dofuscraft:block/toy_rocket",
+      "y": 270
+    }
+  }
+}

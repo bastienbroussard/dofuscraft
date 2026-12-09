@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "dofuscraft:block/pennant"
+    },
+    "facing=east": {
+      "model": "dofuscraft:block/pennant",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "dofuscraft:block/pennant",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "dofuscraft:block/pennant",
+      "y": 270
+    }
+  }
+}

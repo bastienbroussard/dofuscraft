@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "dofuscraft:block/sprig"
+    },
+    "facing=east": {
+      "model": "dofuscraft:block/sprig",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "dofuscraft:block/sprig",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "dofuscraft:block/sprig",
+      "y": 270
+    }
+  }
+}

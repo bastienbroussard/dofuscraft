@@ -1,0 +1,321 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "all": "dofuscraft:block/card_shelter",
+    "particle": "dofuscraft:block/card_shelter"
+  },
+  "elements": [
+    {
+      "from": [
+        1.5,
+        0,
+        5.2
+      ],
+      "to": [
+        5.9,
+        4.4,
+        9.6
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            13,
+            0,
+            15.25,
+            2.25
+          ],
+          "texture": "#all"
+        },
+        "east": {
+          "uv": [
+            0,
+            6,
+            2.25,
+            8.25
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            2.25,
+            6,
+            4.5,
+            8.25
+          ],
+          "texture": "#all"
+        },
+        "west": {
+          "uv": [
+            4.5,
+            6,
+            6.75,
+            8.25
+          ],
+          "texture": "#all"
+        },
+        "up": {
+          "uv": [
+            6.75,
+            6,
+            9,
+            8.25
+          ],
+          "texture": "#all"
+        },
+        "down": {
+          "uv": [
+            9,
+            6,
+            11.25,
+            8.25
+          ],
+          "texture": "#all",
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "from": [
+        10.1,
+        0,
+        6.2
+      ],
+      "to": [
+        14.5,
+        4.4,
+        10.6
+      ],
+      "rotation": {
+        "origin": [
+          12.3,
+          0,
+          8.4
+        ],
+        "x": 0,
+        "y": 12,
+        "z": 0
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            11.25,
+            6,
+            13.5,
+            8.25
+          ],
+          "texture": "#all"
+        },
+        "east": {
+          "uv": [
+            13.5,
+            6,
+            15.75,
+            8.25
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            0,
+            8.25,
+            2.25,
+            10.5
+          ],
+          "texture": "#all"
+        },
+        "west": {
+          "uv": [
+            2.25,
+            8.25,
+            4.5,
+            10.5
+          ],
+          "texture": "#all"
+        },
+        "up": {
+          "uv": [
+            4.5,
+            8.25,
+            6.75,
+            10.5
+          ],
+          "texture": "#all"
+        },
+        "down": {
+          "uv": [
+            6.75,
+            8.25,
+            9,
+            10.5
+          ],
+          "texture": "#all"
+        }
+      }
+    },
+    {
+      "from": [
+        1.5,
+        4.45,
+        2
+      ],
+      "to": [
+        14.5,
+        4.65,
+        14
+      ],
+      "rotation": {
+        "origin": [
+          8,
+          4.45,
+          8
+        ],
+        "x": 0,
+        "y": -4,
+        "z": 0
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            9,
+            8.25,
+            15.5,
+            8.375
+          ],
+          "texture": "#all"
+        },
+        "east": {
+          "uv": [
+            6.5,
+            10.5,
+            12.5,
+            10.625
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            0,
+            10.5,
+            6.5,
+            10.625
+          ],
+          "texture": "#all"
+        },
+        "west": {
+          "uv": [
+            0,
+            10.625,
+            6,
+            10.75
+          ],
+          "texture": "#all"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            6.5,
+            6
+          ],
+          "texture": "#all"
+        },
+        "down": {
+          "uv": [
+            6.5,
+            0,
+            13,
+            6
+          ],
+          "texture": "#all"
+        }
+      }
+    }
+  ],
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "translation": [
+        0.0015,
+        3.0724,
+        1.7722
+      ],
+      "scale": [
+        0.625,
+        0.625,
+        0.625
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        -0.001,
+        1.7734,
+        0
+      ],
+      "scale": [
+        0.3125,
+        0.3125,
+        0.3125
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        -0.0017,
+        2.8375,
+        0
+      ],
+      "scale": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        75,
+        45,
+        0
+      ],
+      "translation": [
+        -0.0009,
+        0.55,
+        2.0558
+      ],
+      "scale": [
+        0.375,
+        0.375,
+        0.375
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        45,
+        0
+      ],
+      "translation": [
+        -0.0009,
+        2.27,
+        0.0009
+      ],
+      "scale": [
+        0.4,
+        0.4,
+        0.4
+      ]
+    }
+  }
+}

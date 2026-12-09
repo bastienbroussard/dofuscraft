@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "dofuscraft:block/magnifier"
+    },
+    "facing=east": {
+      "model": "dofuscraft:block/magnifier",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "dofuscraft:block/magnifier",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "dofuscraft:block/magnifier",
+      "y": 270
+    }
+  }
+}

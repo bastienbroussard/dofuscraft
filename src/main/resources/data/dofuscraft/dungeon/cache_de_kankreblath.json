@@ -1,0 +1,658 @@
+{
+ "_comment": "made by tools/structures/cache_de_kankreblath.py: local coordinates of the dungeon (x forward, z to the right, y up), the anchor is where the player who placed it stood",
+ "name": "dungeon.dofuscraft.cache_de_kankreblath",
+ "anchor": [
+  -4,
+  1,
+  0
+ ],
+ "bounds": [
+  -7,
+  -2,
+  -10,
+  32,
+  21,
+  10
+ ],
+ "respawn": [
+  8,
+  7,
+  -5
+ ],
+ "miniature": true,
+ "seal": "dofuscraft:web_seal",
+ "ground": "dofuscraft:attic_floorboards",
+ "dust": 13483935,
+ "rooms": [
+  {
+   "name": "dungeon.dofuscraft.cache_de_kankreblath.room.1",
+   "y": [
+    6,
+    8
+   ],
+   "columns": [
+    [
+     -7,
+     17,
+     21
+    ],
+    [
+     -6,
+     17,
+     21
+    ],
+    [
+     -5,
+     17,
+     21
+    ],
+    [
+     -4,
+     17,
+     21
+    ],
+    [
+     -3,
+     17,
+     21
+    ],
+    [
+     -2,
+     17,
+     21
+    ]
+   ],
+   "entry": [
+    17,
+    7,
+    -5
+   ],
+   "entrance": [
+    [
+     16,
+     7,
+     -5
+    ]
+   ],
+   "exit": [
+    [
+     22,
+     7,
+     -4
+    ]
+   ],
+   "grade": 1,
+   "base": 4,
+   "mobs": [
+    {
+     "type": "dofuscraft:roarcher",
+     "pos": [
+      21,
+      7,
+      -2
+     ]
+    },
+    {
+     "type": "dofuscraft:pyrasite",
+     "pos": [
+      21,
+      7,
+      -7
+     ]
+    },
+    {
+     "type": "dofuscraft:crooket",
+     "pos": [
+      18,
+      7,
+      -2
+     ]
+    },
+    {
+     "type": "dofuscraft:dustmight",
+     "pos": [
+      20,
+      7,
+      -4
+     ]
+    },
+    {
+     "type": "dofuscraft:roarcher",
+     "pos": [
+      18,
+      7,
+      -7
+     ]
+    },
+    {
+     "type": "dofuscraft:pyrasite",
+     "pos": [
+      21,
+      7,
+      -5
+     ]
+    },
+    {
+     "type": "dofuscraft:crooket",
+     "pos": [
+      20,
+      7,
+      -6
+     ]
+    },
+    {
+     "type": "dofuscraft:dustmight",
+     "pos": [
+      17,
+      7,
+      -3
+     ]
+    }
+   ]
+  },
+  {
+   "name": "dungeon.dofuscraft.cache_de_kankreblath.room.2",
+   "y": [
+    6,
+    8
+   ],
+   "columns": [
+    [
+     -7,
+     24,
+     29
+    ],
+    [
+     -6,
+     24,
+     29
+    ],
+    [
+     -5,
+     24,
+     29
+    ],
+    [
+     -4,
+     24,
+     29
+    ],
+    [
+     -3,
+     24,
+     29
+    ],
+    [
+     -2,
+     24,
+     29
+    ]
+   ],
+   "entry": [
+    24,
+    7,
+    -4
+   ],
+   "entrance": [
+    [
+     23,
+     7,
+     -4
+    ]
+   ],
+   "exit": [
+    [
+     27,
+     7,
+     -1
+    ]
+   ],
+   "grade": 2,
+   "base": 4,
+   "mobs": [
+    {
+     "type": "dofuscraft:sacarid",
+     "pos": [
+      29,
+      7,
+      -6
+     ]
+    },
+    {
+     "type": "dofuscraft:roarcher",
+     "pos": [
+      29,
+      7,
+      -3
+     ]
+    },
+    {
+     "type": "dofuscraft:gluwax",
+     "pos": [
+      26,
+      7,
+      -7
+     ]
+    },
+    {
+     "type": "dofuscraft:crooket",
+     "pos": [
+      26,
+      7,
+      -2
+     ]
+    },
+    {
+     "type": "dofuscraft:sacarid",
+     "pos": [
+      27,
+      7,
+      -5
+     ]
+    },
+    {
+     "type": "dofuscraft:roarcher",
+     "pos": [
+      24,
+      7,
+      -6
+     ]
+    },
+    {
+     "type": "dofuscraft:gluwax",
+     "pos": [
+      28,
+      7,
+      -7
+     ]
+    },
+    {
+     "type": "dofuscraft:dustmight",
+     "pos": [
+      28,
+      7,
+      -2
+     ]
+    }
+   ]
+  },
+  {
+   "name": "dungeon.dofuscraft.cache_de_kankreblath.room.3",
+   "y": [
+    6,
+    8
+   ],
+   "columns": [
+    [
+     2,
+     25,
+     29
+    ],
+    [
+     3,
+     25,
+     29
+    ],
+    [
+     4,
+     25,
+     29
+    ],
+    [
+     5,
+     25,
+     29
+    ],
+    [
+     6,
+     25,
+     29
+    ],
+    [
+     7,
+     25,
+     29
+    ]
+   ],
+   "entry": [
+    27,
+    7,
+    2
+   ],
+   "entrance": [
+    [
+     27,
+     7,
+     1
+    ]
+   ],
+   "exit": [
+    [
+     24,
+     7,
+     5
+    ]
+   ],
+   "grade": 3,
+   "base": 4,
+   "mobs": [
+    {
+     "type": "dofuscraft:gluwax",
+     "pos": [
+      25,
+      7,
+      7
+     ]
+    },
+    {
+     "type": "dofuscraft:pyrasite",
+     "pos": [
+      29,
+      7,
+      6
+     ]
+    },
+    {
+     "type": "dofuscraft:sacarid",
+     "pos": [
+      25,
+      7,
+      4
+     ]
+    },
+    {
+     "type": "dofuscraft:dustmight",
+     "pos": [
+      27,
+      7,
+      5
+     ]
+    },
+    {
+     "type": "dofuscraft:gluwax",
+     "pos": [
+      29,
+      7,
+      3
+     ]
+    },
+    {
+     "type": "dofuscraft:pyrasite",
+     "pos": [
+      27,
+      7,
+      7
+     ]
+    },
+    {
+     "type": "dofuscraft:sacarid",
+     "pos": [
+      25,
+      7,
+      2
+     ]
+    },
+    {
+     "type": "dofuscraft:roarcher",
+     "pos": [
+      26,
+      7,
+      6
+     ]
+    }
+   ]
+  },
+  {
+   "name": "dungeon.dofuscraft.cache_de_kankreblath.room.4",
+   "y": [
+    6,
+    8
+   ],
+   "columns": [
+    [
+     2,
+     19,
+     22
+    ],
+    [
+     3,
+     19,
+     22
+    ],
+    [
+     4,
+     19,
+     22
+    ],
+    [
+     5,
+     19,
+     22
+    ],
+    [
+     6,
+     19,
+     22
+    ],
+    [
+     7,
+     19,
+     22
+    ]
+   ],
+   "entry": [
+    22,
+    7,
+    5
+   ],
+   "entrance": [
+    [
+     23,
+     7,
+     5
+    ]
+   ],
+   "exit": [
+    [
+     18,
+     7,
+     4
+    ]
+   ],
+   "grade": 4,
+   "base": 4,
+   "mobs": [
+    {
+     "type": "dofuscraft:crooket",
+     "pos": [
+      19,
+      7,
+      3
+     ]
+    },
+    {
+     "type": "dofuscraft:sacarid",
+     "pos": [
+      19,
+      7,
+      6
+     ]
+    },
+    {
+     "type": "dofuscraft:roarcher",
+     "pos": [
+      21,
+      7,
+      2
+     ]
+    },
+    {
+     "type": "dofuscraft:gluwax",
+     "pos": [
+      20,
+      7,
+      4
+     ]
+    },
+    {
+     "type": "dofuscraft:crooket",
+     "pos": [
+      19,
+      7,
+      5
+     ]
+    },
+    {
+     "type": "dofuscraft:sacarid",
+     "pos": [
+      20,
+      7,
+      3
+     ]
+    },
+    {
+     "type": "dofuscraft:pyrasite",
+     "pos": [
+      20,
+      7,
+      6
+     ]
+    },
+    {
+     "type": "dofuscraft:dustmight",
+     "pos": [
+      21,
+      7,
+      3
+     ]
+    }
+   ]
+  },
+  {
+   "name": "dungeon.dofuscraft.cache_de_kankreblath.room.5",
+   "y": [
+    6,
+    8
+   ],
+   "columns": [
+    [
+     2,
+     12,
+     16
+    ],
+    [
+     3,
+     12,
+     16
+    ],
+    [
+     4,
+     12,
+     16
+    ],
+    [
+     5,
+     12,
+     16
+    ],
+    [
+     6,
+     12,
+     16
+    ],
+    [
+     7,
+     12,
+     16
+    ]
+   ],
+   "entry": [
+    16,
+    7,
+    4
+   ],
+   "entrance": [
+    [
+     17,
+     7,
+     4
+    ]
+   ],
+   "exit": [
+    [
+     11,
+     7,
+     4
+    ]
+   ],
+   "grade": 5,
+   "base": 4,
+   "mobs": [
+    {
+     "type": "dofuscraft:kickroach",
+     "pos": [
+      14,
+      7,
+      3
+     ]
+    },
+    {
+     "type": "dofuscraft:gluwax",
+     "pos": [
+      13,
+      7,
+      7
+     ]
+    },
+    {
+     "type": "dofuscraft:sacarid",
+     "pos": [
+      12,
+      7,
+      5
+     ]
+    },
+    {
+     "type": "dofuscraft:roarcher",
+     "pos": [
+      15,
+      7,
+      6
+     ]
+    },
+    {
+     "type": "dofuscraft:pyrasite",
+     "pos": [
+      13,
+      7,
+      4
+     ]
+    },
+    {
+     "type": "dofuscraft:crooket",
+     "pos": [
+      15,
+      7,
+      2
+     ]
+    },
+    {
+     "type": "dofuscraft:dustmight",
+     "pos": [
+      13,
+      7,
+      3
+     ]
+    },
+    {
+     "type": "dofuscraft:sacarid",
+     "pos": [
+      13,
+      7,
+      5
+     ]
+    }
+   ]
+  }
+ ]
+}

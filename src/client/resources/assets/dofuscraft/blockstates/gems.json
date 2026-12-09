@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "dofuscraft:block/gems"
+    },
+    "facing=east": {
+      "model": "dofuscraft:block/gems",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "dofuscraft:block/gems",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "dofuscraft:block/gems",
+      "y": 270
+    }
+  }
+}

@@ -2,24 +2,30 @@ package com.dofuscraft.registry;
 
 import com.dofuscraft.DofusCraft;
 import com.dofuscraft.block.BrambleBlock;
+import com.dofuscraft.block.CacheDecor;
+import com.dofuscraft.block.CacheDecorBlock;
 import com.dofuscraft.block.GobballStatueBlock;
 import com.dofuscraft.workshop.WorkshopBlock;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
+import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
 import net.fabricmc.fabric.api.registry.LandPathTypeRegistry;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
@@ -35,6 +41,9 @@ import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.level.pathfinder.PathType;
 
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
 import java.util.function.Function;
 
 public class DofusBlockRegistry {
@@ -69,6 +78,32 @@ public class DofusBlockRegistry {
             Block::new, BlockBehaviour.Properties.ofFullCopy(Blocks.WOOL.pick(DyeColor.WHITE)).strength(-1.0F, 3600000.0F)
                     .noLootTable().sound(SoundType.WOOL).pushReaction(PushReaction.IMMOVEABLE)
                     .isValidSpawn((state, level, pos, type) -> false));
+
+    // those of the Cache de Kankreblath, a thick cobweb (texture: tools/models/cache_decor.py)
+    public static final Block WEB_SEAL = register("web_seal",
+            Block::new, BlockBehaviour.Properties.ofFullCopy(Blocks.WOOL.pick(DyeColor.WHITE)).strength(-1.0F, 3600000.0F)
+                    .noLootTable().noOcclusion().sound(SoundType.COBWEB).pushReaction(PushReaction.IMMOVEABLE)
+                    .isValidSpawn((state, level, pos, type) -> false).isViewBlocking((state, level, pos, box) -> false)
+                    .isSuffocating((state, level, pos) -> false));
+
+    // the attic of Kerubim, where the Cache de Kankreblath is (tools/structures/cache_de_kankreblath.py): its floor and
+    // its walls of boards, giant toys (letter blocks, dice) the tiny ones see as walls, and the small objects lying
+    // around (CacheDecor). Textures and models: tools/models/cache_decor.py
+    public static final Block ATTIC_FLOORBOARDS = register("attic_floorboards",
+            Block::new, BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS).mapColor(MapColor.TERRACOTTA_ORANGE));
+    public static final Block ATTIC_WALL_BOARDS = register("attic_wall_boards",
+            Block::new, BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS).mapColor(MapColor.TERRACOTTA_BROWN));
+    public static final Block TOY_BLOCK_A = toy("toy_block_a", MapColor.SAND);
+    public static final Block TOY_BLOCK_B = toy("toy_block_b", MapColor.COLOR_BLUE);
+    public static final Block TOY_BLOCK_P = toy("toy_block_p", MapColor.TERRACOTTA_RED);
+    public static final Block TOY_BLOCK_K = toy("toy_block_k", MapColor.COLOR_GREEN);
+    public static final Block BIG_DIE = register("big_die",
+            Block::new, BlockBehaviour.Properties.ofFullCopy(Blocks.BONE_BLOCK).mapColor(MapColor.QUARTZ));
+    public static final Block BIG_RED_DIE = register("big_red_die",
+            Block::new, BlockBehaviour.Properties.ofFullCopy(Blocks.BONE_BLOCK).mapColor(MapColor.COLOR_RED));
+    public static final Map<CacheDecor, CacheDecorBlock> CACHE_DECOR = cacheDecor();
+    public static final ResourceKey<CreativeModeTab> ATTIC_TAB = ResourceKey.create(Registries.CREATIVE_MODE_TAB,
+            Identifier.fromNamespaceAndPath(DofusCraft.MOD_ID, "kerubim_attic"));
 
     // the brambles sown by the spells of the Tournesol Affamé: they come and go by themselves, nothing breaks them
     public static final BrambleBlock BRAMBLES = (BrambleBlock) register("brambles",
@@ -106,6 +141,15 @@ public class DofusBlockRegistry {
             entries.accept(SHOEMAKER_WORKBENCH);
             entries.accept(JEWELLER_WORKBENCH);
         });
+        Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, ATTIC_TAB, FabricCreativeModeTab.builder()
+                .title(Component.translatable("itemGroup.dofuscraft.kerubim_attic"))
+                .icon(() -> new ItemStack(TOY_BLOCK_K))
+                .displayItems((parameters, output) -> {
+                    List.of(ATTIC_FLOORBOARDS, ATTIC_WALL_BOARDS, TOY_BLOCK_A, TOY_BLOCK_B, TOY_BLOCK_P, TOY_BLOCK_K,
+                            BIG_DIE, BIG_RED_DIE, WEB_SEAL).forEach(output::accept);
+                    CACHE_DECOR.values().forEach(output::accept);
+                })
+                .build());
         CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.NATURAL_BLOCKS).register(entries ->
                 entries.insertAfter(Items.BUSH, NETTLE));
 
@@ -119,6 +163,28 @@ public class DofusBlockRegistry {
     private static WorkshopBlock workshop(String name, SoundEvent craftSound) {
         return (WorkshopBlock) register(name, settings -> new WorkshopBlock(settings, craftSound),
                 BlockBehaviour.Properties.ofFullCopy(Blocks.CRAFTING_TABLE).noOcclusion());
+    }
+
+    // a giant toy block with a letter, of wood
+    private static Block toy(String name, MapColor color) {
+        return register(name, Block::new, BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS).mapColor(color));
+    }
+
+    // the small objects of the attic: none can be stood in, they break at once and give themselves back
+    private static Map<CacheDecor, CacheDecorBlock> cacheDecor() {
+        Map<CacheDecor, CacheDecorBlock> blocks = new EnumMap<>(CacheDecor.class);
+        for (CacheDecor decor : CacheDecor.values()) {
+            BlockBehaviour.Properties settings = BlockBehaviour.Properties.of().mapColor(MapColor.WOOD)
+                    .strength(decor == CacheDecor.MOUSE_HOLE ? 2.0F : 0.2F).sound(decor.sound).noOcclusion()
+                    .lightLevel(state -> decor.light).pushReaction(PushReaction.POPPED)
+                    .isValidSpawn((state, level, pos, type) -> false).isRedstoneConductor((state, level, pos) -> false)
+                    .isSuffocating((state, level, pos) -> false).isViewBlocking((state, level, pos, box) -> false);
+            if (!decor.collides) {
+                settings = settings.noCollision();
+            }
+            blocks.put(decor, (CacheDecorBlock) register(decor.id, s -> new CacheDecorBlock(s, decor), settings));
+        }
+        return blocks;
     }
 
     // the settings given to a block (and to its item) know its id, which it needs from its constructor on

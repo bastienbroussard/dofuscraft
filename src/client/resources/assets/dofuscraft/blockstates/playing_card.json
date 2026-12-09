@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "dofuscraft:block/playing_card"
+    },
+    "facing=east": {
+      "model": "dofuscraft:block/playing_card",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "dofuscraft:block/playing_card",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "dofuscraft:block/playing_card",
+      "y": 270
+    }
+  }
+}

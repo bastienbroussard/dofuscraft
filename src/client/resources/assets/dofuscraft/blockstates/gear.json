@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "dofuscraft:block/gear"
+    },
+    "facing=east": {
+      "model": "dofuscraft:block/gear",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "dofuscraft:block/gear",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "dofuscraft:block/gear",
+      "y": 270
+    }
+  }
+}

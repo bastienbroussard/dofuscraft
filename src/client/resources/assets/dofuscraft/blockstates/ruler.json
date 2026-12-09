@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "dofuscraft:block/ruler"
+    },
+    "facing=east": {
+      "model": "dofuscraft:block/ruler",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "dofuscraft:block/ruler",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "dofuscraft:block/ruler",
+      "y": 270
+    }
+  }
+}

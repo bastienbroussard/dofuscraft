@@ -1,0 +1,165 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "all": "dofuscraft:block/ruler",
+    "particle": "dofuscraft:block/ruler"
+  },
+  "elements": [
+    {
+      "from": [
+        1,
+        0,
+        5.4
+      ],
+      "to": [
+        15,
+        0.8,
+        8.6
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            6.5,
+            14,
+            7.5
+          ],
+          "texture": "#all"
+        },
+        "east": {
+          "uv": [
+            0,
+            8.5,
+            3.25,
+            9.5
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            0,
+            7.5,
+            14,
+            8.5
+          ],
+          "texture": "#all"
+        },
+        "west": {
+          "uv": [
+            3.25,
+            8.5,
+            6.5,
+            9.5
+          ],
+          "texture": "#all"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            14,
+            3.25
+          ],
+          "texture": "#all"
+        },
+        "down": {
+          "uv": [
+            0,
+            3.25,
+            14,
+            6.5
+          ],
+          "texture": "#all",
+          "cullface": "down"
+        }
+      }
+    }
+  ],
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "translation": [
+        -0.4419,
+        4.3346,
+        1.9923
+      ],
+      "scale": [
+        0.625,
+        0.625,
+        0.625
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        2.375,
+        0.3125
+      ],
+      "scale": [
+        0.3125,
+        0.3125,
+        0.3125
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        3.8,
+        0.5
+      ],
+      "scale": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        75,
+        45,
+        0
+      ],
+      "translation": [
+        0.2652,
+        0.4815,
+        2.8215
+      ],
+      "scale": [
+        0.375,
+        0.375,
+        0.375
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        45,
+        0
+      ],
+      "translation": [
+        0.2828,
+        3.04,
+        0.2828
+      ],
+      "scale": [
+        0.4,
+        0.4,
+        0.4
+      ]
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "dofuscraft:block/spool"
+    },
+    "facing=east": {
+      "model": "dofuscraft:block/spool",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "dofuscraft:block/spool",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "dofuscraft:block/spool",
+      "y": 270
+    }
+  }
+}

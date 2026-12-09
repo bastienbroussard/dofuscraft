@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "dofuscraft:block/bottle_cap"
+    },
+    "facing=east": {
+      "model": "dofuscraft:block/bottle_cap",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "dofuscraft:block/bottle_cap",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "dofuscraft:block/bottle_cap",
+      "y": 270
+    }
+  }
+}
