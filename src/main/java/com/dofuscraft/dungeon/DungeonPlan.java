@@ -29,9 +29,11 @@ import java.util.Set;
  * @param seal    what its doors are made of ("seal", sand by default)
  * @param ground  what its mobs come out of, and its doors rise from: its bits fly ("ground", sand by default)
  * @param dust    the color of the dust turning where its mobs will come out ("dust", that of sand by default)
+ * @param miniature whether it is a dungeon of tiny ones, done with the Baguette Rikiki ("miniature", false by
+ *                default): in the others, the wand doesn't work (see Dungeons#forbidsMiniature)
  */
 public record DungeonPlan(String name, BlockPos anchor, BoundingBox bounds, BlockPos respawn, List<Room> rooms,
-                          Block seal, Block ground, int dust) {
+                          Block seal, Block ground, int dust, boolean miniature) {
     /**
      * A room.
      *
@@ -94,7 +96,8 @@ public record DungeonPlan(String name, BlockPos anchor, BoundingBox bounds, Bloc
                 List.copyOf(rooms),
                 json.has("seal") ? block(json.get("seal").getAsString()) : DofusBlockRegistry.SAND_SEAL,
                 json.has("ground") ? block(json.get("ground").getAsString()) : Blocks.SAND,
-                json.has("dust") ? json.get("dust").getAsInt() : 0xD9C08A);
+                json.has("dust") ? json.get("dust").getAsInt() : 0xD9C08A,
+                json.has("miniature") && json.get("miniature").getAsBoolean());
     }
 
     private static Block block(String id) {

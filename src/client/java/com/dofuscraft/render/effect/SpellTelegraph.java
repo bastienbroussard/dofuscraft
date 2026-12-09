@@ -1,6 +1,7 @@
 package com.dofuscraft.render.effect;
 
 import com.dofuscraft.HammerItem;
+import com.dofuscraft.Miniature;
 import com.dofuscraft.SpellItem;
 import com.dofuscraft.AimedSpellItem;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -25,11 +26,13 @@ import net.minecraft.world.phys.Vec3;
  * green. Nothing out of its range. As a spell struck with the sword is cast, the disc is pressed down and springs
  * back, lit up. The spells struck with the sword aim the way they are cast (AimedSpellItem#aim), the others
  * (SpellItem) at the block looked at. A hammer raised: the zone it would strike, in front of the player (HammerItem),
- * faint until it is raised enough to strike, pressed down as it is slammed.
+ * faint until it is raised enough to strike, pressed down as it is slammed. All as small as the player
+ * (Miniature#scale): a tiny player sees his cells an eighth as wide.
  */
 @Environment(EnvType.CLIENT)
 public final class SpellTelegraph {
-    // the disc on the ground, a cell; past the box of a creature
+    // the disc on the ground, a cell; past the box of a creature (these distances, its edge and its lift times the size
+    // of the player)
     private static final double CELL = 0.5;
     private static final double AROUND = 0.15;
     // its edge this wide
@@ -70,9 +73,10 @@ public final class SpellTelegraph {
             return;
         }
         float partialTick = context.levelState().worldPartialTicks;
+        float scale = Miniature.scale(player);
         ItemStack stack = player.getMainHandItem();
         Vec3 spot;
-        double radius = CELL;
+        double radius = CELL * scale;
         int color = GROUND;
         float fill = FILL;
         float line = LINE;
@@ -84,7 +88,7 @@ public final class SpellTelegraph {
                 return;
             }
             spot = HammerItem.impact(client.level, player, partialTick);
-            radius = HammerItem.ZONE_RADIUS;
+            radius = HammerItem.zoneRadius(player);
             if (pulsing) {
                 float progress = (float) since / PULSE_MILLIS;
                 radius *= pressed(progress);
@@ -103,7 +107,7 @@ public final class SpellTelegraph {
             if (creature != null) {
                 // where it is drawn, between two ticks
                 spot = creature.getPosition(partialTick);
-                radius = creature.getBbWidth() / 2 + AROUND;
+                radius = creature.getBbWidth() / 2 + AROUND * scale;
                 color = CREATURE;
             } else {
                 spot = aim.spot();
@@ -128,14 +132,15 @@ public final class SpellTelegraph {
         Vec3 camera = context.levelState().cameraRenderState.pos;
         PoseStack poseStack = context.poseStack();
         poseStack.pushPose();
-        poseStack.translate(spot.x - camera.x, spot.y - camera.y + LIFT, spot.z - camera.z);
+        poseStack.translate(spot.x - camera.x, spot.y - camera.y + LIFT * scale, spot.z - camera.z);
         double disc = radius;
+        double edge = EDGE * scale;
         int discColor = color;
         float discFill = fill;
         float discLine = line;
         context.submitNodeCollector().submitCustomGeometry(poseStack, RenderTypes.debugQuads(), (pose, buffer) -> {
-            ring(pose, buffer, 0, disc - EDGE, discColor, discFill);
-            ring(pose, buffer, disc - EDGE, disc, discColor, discLine);
+            ring(pose, buffer, 0, disc - edge, discColor, discFill);
+            ring(pose, buffer, disc - edge, disc, discColor, discLine);
         });
         poseStack.popPose();
     }

@@ -18,6 +18,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.BooleanSupplier;
 
 /**
  * A piece of Dofus equipment, worn in its slot (see DofusEquipment): its effects on the characteristics of the player,
@@ -27,6 +28,11 @@ public class DofusEquipmentItem extends Item {
     // the values rolled for its effects when crafted, in the custom data of the stack (its NBT before 1.20.5, moved
     // there as it is by Minecraft). Until then, its tooltip gives what they can be
     public static final String ROLLED_EFFECTS = "effects";
+    /**
+     * Whether the player reading the tooltips holds Ctrl, the key of Dofus 3 to show the theoretical effects: what
+     * the effects can be, from their minimum to their maximum, in place of what they rolled. Told by the client.
+     */
+    public static BooleanSupplier showTheoretical = () -> false;
 
     private final DofusEquipmentType type;
     private final int level;
@@ -73,7 +79,8 @@ public class DofusEquipmentItem extends Item {
 
     /**
      * Like in Dofus, under its name, smaller (see SmallTooltip): its level, its effects (rolled, or what they can be),
-     * and its set with how many of its items the player wears and, from two, the bonus they give.
+     * and its set with how many of its items the player wears and, from two, the bonus they give. Ctrl held, the
+     * theoretical effects in place of the rolled ones, greyed like in Dofus 3 (see showTheoretical).
      */
     @Override
     public Optional<TooltipComponent> getTooltipImage(ItemStack stack) {
@@ -84,15 +91,18 @@ public class DofusEquipmentItem extends Item {
         lines.add(Component.translatable("dofuscraft.item.level", this.level).withStyle(tooHigh ? ChatFormatting.RED : ChatFormatting.GRAY));
         this.appendWeaponTooltip(lines);
         CompoundTag rolled = getRolledEffects(stack);
+        boolean theoretical = rolled != null && showTheoretical.getAsBoolean();
         for (EquipmentEffect effect : this.effects) {
             Characteristic characteristic = effect.getEffect();
-            if (rolled != null && rolled.contains(characteristic.getName())) {
-                lines.add(effectLine(characteristic, signed(rolled.getIntOr(characteristic.getName(), 0))));
+            Component line;
+            if (!theoretical && rolled != null && rolled.contains(characteristic.getName())) {
+                line = effectLine(characteristic, signed(rolled.getIntOr(characteristic.getName(), 0)));
             } else if (effect.getMinValue() == effect.getMaxValue()) {
-                lines.add(effectLine(characteristic, signed(effect.getMinValue())));
+                line = effectLine(characteristic, signed(effect.getMinValue()));
             } else {
-                lines.add(effectLine(characteristic, signed(effect.getMinValue()) + "-" + effect.getMaxValue()));
+                line = effectLine(characteristic, signed(effect.getMinValue()) + "-" + effect.getMaxValue());
             }
+            lines.add(theoretical ? line.copy().withStyle(ChatFormatting.GRAY) : line);
         }
 
         if (this.itemSet != null) {

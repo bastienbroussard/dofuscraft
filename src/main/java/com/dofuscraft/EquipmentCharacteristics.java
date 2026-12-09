@@ -96,6 +96,8 @@ public final class EquipmentCharacteristics {
         if (change != 0 && player.isAlive()) {
             player.setHealth(Mth.clamp(player.getHealth() + change, Math.min(1, player.getHealth()), player.getMaxHealth()));
         }
+        // tiny with the Baguette Rikiki as its weapon
+        Miniature.update(player);
     }
 
     private static void apply(AttributeInstance instance, Identifier modifier, int value) {

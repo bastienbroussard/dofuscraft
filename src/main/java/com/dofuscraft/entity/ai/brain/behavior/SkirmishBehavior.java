@@ -5,6 +5,7 @@ import com.dofuscraft.entity.ai.Behavior;
 import com.dofuscraft.fight.MovementPoints;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
+import com.dofuscraft.entity.ai.navigation.FinePathNavigation;
 import net.minecraft.world.entity.ai.util.DefaultRandomPos;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -83,9 +84,11 @@ public class SkirmishBehavior extends Behavior {
 
         double distance = Math.hypot(target.getX() - entity.getX(), target.getZ() - entity.getZ());
         Move wanted;
-        if (distance > this.maxDistance - (this.move == Move.CLOSE_IN ? MARGIN : 0)) {
+        // the margin at its size, like its distances, given at its size by its class
+        double margin = MARGIN * entity.getScale();
+        if (distance > this.maxDistance - (this.move == Move.CLOSE_IN ? margin : 0)) {
             wanted = Move.CLOSE_IN;
-        } else if (distance < this.minDistance + (this.move == Move.BACK_AWAY ? MARGIN : 0)) {
+        } else if (distance < this.minDistance + (this.move == Move.BACK_AWAY ? margin : 0)) {
             wanted = Move.BACK_AWAY;
         } else {
             wanted = Move.HOLD;
@@ -110,7 +113,9 @@ public class SkirmishBehavior extends Behavior {
             case BACK_AWAY -> {
                 if (--this.repathCooldown <= 0 || entity.getNavigation().isDone()) {
                     this.repathCooldown = REPATH_INTERVAL;
-                    Vec3 away = DefaultRandomPos.getPosAway(entity, BACK_AWAY_DISTANCE, BACK_AWAY_HEIGHT, target.position());
+                    Vec3 away = entity.getNavigation() instanceof FinePathNavigation
+                            ? FinePathNavigation.spotAway(entity, BACK_AWAY_DISTANCE * entity.getScale(), target.position())
+                            : DefaultRandomPos.getPosAway(entity, BACK_AWAY_DISTANCE, BACK_AWAY_HEIGHT, target.position());
                     if (away != null) {
                         entity.getNavigation().moveTo(away.x, away.y, away.z, MovementPoints.gait(this.speed));
                     }

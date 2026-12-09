@@ -271,6 +271,40 @@ public record Spell(Element element, List<Rank> ranks, @Nullable Removal removal
     /** Épines: the thorns of its brambles, on a player walking into them. Costs nothing. */
     public static final Spell FAMISHED_SUNFLOWER_THORNS = mob(Element.EARTH, 0, 7, 10, 10, 14, 10);
 
+    // the Vilinsekts of the Cache de Kankreblath (monsters 3939 to 3944, level 32 to 40), tiny (see Miniature): their
+    // ranges and zones in cells at their size, see VilinsektEntity
+    /** Tir de Cure-dent, spell 5271 (the roarcher): a toothpick shot with its paperclip bow, from 3 to 6 cells. */
+    public static final Spell ROARCHER_TOOTHPICK_SHOT = mob(Element.FIRE, 3, 13, 18, 17, 25, 10);
+    /** Coup de Cure-dent, spell 5272: a toothpick stabbed in melee. */
+    public static final Spell ROARCHER_TOOTHPICK_WHACK = mob(Element.FIRE, 5, 23, 28, 34, 42, 15);
+    /** Souffle Brûlant, spell 5273 (the pyrasite): the flame of its match blown on 2 cells in front of it. */
+    public static final Spell PYRASITE_BURNING_BLOW = mob(Element.FIRE, 4, 27, 38, 40, 57, 10);
+    /** Its burn, at the start of the next 2 turns of the players it hit (see DofusEffectRegistry#BURN). Costs nothing. */
+    public static final Spell PYRASITE_BURN = mob(Element.FIRE, 0, 11, 18, 16, 27, 10);
+    /** Cri de l'Insecte Ardent, spell 5274: its allies around it +2 movement points (+3) and +50 Power (+75) for a turn. */
+    public static final Spell PYRASITE_INSECT_CRY = mob(Element.FIRE, 2, 0, 0, 0, 0, 10);
+    /** Mini Empalement, spell 5275 (the crooket): its pencil thrust through 2 cells in a line. */
+    public static final Spell CROOKET_MINI_IMPALEMENT = mob(Element.EARTH, 4, 35, 40, 52, 60, 20);
+    /** Coup de Boutonclier, spell 5276: its button shield, pushing back 1 cell, -2 action points for a turn. */
+    public static final Spell CROOKET_BUTTONSHIELD_BLOW = new Spell(Element.FIRE, List.of(new Rank(1, 1, 2, 13, 24, 19, 36, 10)),
+            new Removal(Characteristic.ACTION_POINTS, 2, TURN_TICKS));
+    /** Frappe Circulaire, spell 5277 (the sacarid): its fists slammed on the ground, all around it on 2 cells. */
+    public static final Spell SACARID_ROUNDHOUSE = mob(Element.EARTH, 4, 31, 44, 41, 61, 10);
+    /** Invocation de Poupoussière, spell 5278: a dustmight, 1 to 3 cells away. */
+    public static final Spell SACARID_SUMMON_DUSTMIGHT = mob(Element.NEUTRAL, 2, 0, 0, 0, 0, 0);
+    /** Nuage de Poupoussière, spell 5279 (the dustmight): its dust all around it, -1 range for a turn. */
+    public static final Spell DUSTMIGHT_CLOUD = mob(Element.NEUTRAL, 2, 12, 15, 19, 22, 10);
+    /** Attrape Coton-tige, spell 5281 (the gluwax): its cotton bud pulling its target 3 cells, -10 movement points parry (-15). */
+    public static final Spell GLUWAX_COTTON_BUD_CATCH = mob(Element.EARTH, 3, 25, 30, 37, 45, 10);
+    /**
+     * Badigeonnage de Cérumen, spell 5280: a puddle of ear wax on 2 cells around a spot 2 cells away, for 2 turns: the
+     * players in it at the start of each of their turns take 28 to 32 Earth damage (its glyph, spell 5285), lose 2
+     * movement points and 10 dodge for a turn; the wax sticks, slowing them while they walk in it.
+     */
+    public static final Spell GLUWAX_SMEARWAX = mob(Element.EARTH, 3, 28, 32, 28, 32, 0);
+    /** What its puddle takes off each turn: 2 movement points. */
+    public static final Removal GLUWAX_SMEARWAX_MP = new Removal(Characteristic.MOVEMENT_POINTS, 2, TURN_TICKS);
+
     // the weapons of Dofus 3, a single rank each: their critical hits add their critical bonus (criticalHitBonus) to
     // each line, their critical chance is the one of the weapon (criticalHitProbability)
     /**

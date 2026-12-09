@@ -3,6 +3,8 @@ package com.dofuscraft.mixin;
 import com.dofuscraft.DofusEquipment;
 import com.dofuscraft.DofusEquipmentItem;
 import com.dofuscraft.DofusEquipmentType;
+import com.dofuscraft.WeaponHolding;
+import com.dofuscraft.fight.Fights;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
@@ -33,6 +35,11 @@ public abstract class ArmorStandEntityMixin {
     public void interact(Player player, InteractionHand hand, Vec3 hitPos, CallbackInfoReturnable<InteractionResult> callback) {
         if (hand != InteractionHand.MAIN_HAND) {
             callback.setReturnValue(InteractionResult.PASS);
+            return;
+        }
+        // the weapon held is that of the equipment, which can't be changed in a fight (see DofusEquipmentSlot#isLocked)
+        if (WeaponHolding.isHeld(player) && Fights.isInFight(player)) {
+            callback.setReturnValue(InteractionResult.FAIL);
             return;
         }
 

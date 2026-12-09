@@ -123,17 +123,18 @@ public class BowSpellItem extends Item {
     }
 
     /**
-     * Where the head of the arrow of an entity drawing a bow roughly is, seen from the outside. The client knows better
-     * where it draws it, see BowSpellItemRendering.
+     * Where the head of the arrow of an entity drawing a bow roughly is, seen from the outside, as close to its eyes as
+     * it is small (Miniature#scale). The client knows better where it draws it, see BowSpellItemRendering.
      */
     public static Vec3 arrowHead(LivingEntity user) {
+        float scale = Miniature.scale(user);
         Vec3 look = user.getViewVector(1);
         float yaw = user.getVisualRotationYInDegrees() * Mth.DEG_TO_RAD;
         // the hand holding the bow: the main hand when drawing
-        double side = user.getMainArm() == HumanoidArm.RIGHT ? SHOULDER_SIDE : -SHOULDER_SIDE;
+        double side = (user.getMainArm() == HumanoidArm.RIGHT ? SHOULDER_SIDE : -SHOULDER_SIDE) * scale;
         return user.getEyePosition()
-                .add(-Mth.cos(yaw) * side, -SHOULDER_BELOW, -Mth.sin(yaw) * side)
-                .add(look.scale(ARROW_HEAD_AHEAD));
+                .add(-Mth.cos(yaw) * side, -SHOULDER_BELOW * scale, -Mth.sin(yaw) * side)
+                .add(look.scale(ARROW_HEAD_AHEAD * scale));
     }
 
     @Override

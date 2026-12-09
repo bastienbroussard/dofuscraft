@@ -7,14 +7,18 @@ import com.dofuscraft.spell.IopSpells;
 import com.dofuscraft.spell.RogueSpells;
 import com.dofuscraft.spell.Spell;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
+import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 
 import java.util.EnumMap;
 import java.util.LinkedHashMap;
@@ -222,9 +226,29 @@ public class DofusItemRegistry {
             .inSet(GOBBALL_SET);
     public static final DofusEquipmentItem GOBBALL_SHIELD = equipment("gobball_shield", GOBBALL_SET,
             piece(SHIELD, 20, effect(POWER, 6, 10), effect(VITALITY, 16, 20)));
+    /** Baguette Rikiki (item 15990): worn as a weapon, it makes its player tiny (see Miniature). */
+    public static final DofusEquipmentItem RIKIKI_WAND = register("rikiki_wand", RikikiWandItem::new);
+
+    /** The tab of the creative inventory with the spells of the classes. */
+    public static final ResourceKey<CreativeModeTab> CLASS_SPELLS_TAB = ResourceKey.create(Registries.CREATIVE_MODE_TAB,
+            Identifier.fromNamespaceAndPath(DofusCraft.MOD_ID, "class_spells"));
+    /**
+     * The spells of the classes, by class in the order of Dofus (Xélor, Iop, Crâ, Roublard), and in each class in the
+     * order of its spells in Dofus 3.
+     */
+    private static final List<Item> CLASS_SPELLS = List.of(
+            SPELLITEM_HAND,
+            SPELLITEM_PRESSURE, SPELLITEM_JUMP, SPELLITEM_CONCENTRATION,
+            SPELLITEM_RETREAT_ARROW, SPELLITEM_LASHING_ARROW,
+            SPELLITEM_EXPLOBOMB, SPELLITEM_DETONATOR, SPELLITEM_PULSAR, SPELLITEM_KICK);
 
     /** Registers the items, which happens when this class loads: called by the common initializer. */
     public static void registerAll() {
+        Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, CLASS_SPELLS_TAB, FabricCreativeModeTab.builder()
+                .title(Component.translatable("itemGroup.dofuscraft.class_spells"))
+                .icon(() -> new ItemStack(SPELLITEM_PRESSURE))
+                .displayItems((parameters, output) -> CLASS_SPELLS.forEach(output::accept))
+                .build());
         CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.INGREDIENTS).register(entries -> {
             entries.accept(GOBBALL_WOOL);
             entries.accept(GOBBLY_HORN);
@@ -260,6 +284,7 @@ public class DofusItemRegistry {
             for (DofusEquipmentItem item : GOBBALL_SET.getItems()) {
                 entries.accept(item);
             }
+            entries.accept(RIKIKI_WAND);
         });
     }
 

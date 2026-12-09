@@ -1,6 +1,8 @@
 package com.dofuscraft;
 
 import com.dofuscraft.SmallTooltip;
+import com.dofuscraft.DofusEquipmentItem;
+import com.mojang.blaze3d.platform.InputConstants;
 import com.dofuscraft.particle.ShockwaveParticle;
 import com.dofuscraft.particle.ShockwaveParticleEffect;
 import com.dofuscraft.particle.SnowstormParticleEffect;
@@ -93,6 +95,10 @@ public class DofusCraftClient implements ClientModInitializer {
 		// player reading them
 		ClientTooltipComponentCallback.EVENT.register(data -> data instanceof SmallTooltip tooltip ? new ClientSmallTooltip(tooltip) : null);
 		SpellTooltip.viewer = () -> Minecraft.getInstance().player;
+		// like in Dofus 3, Ctrl held for the theoretical effects of the equipment, in the screens too where the keys of
+		// Minecraft are not told: read from the keyboard
+		DofusEquipmentItem.showTheoretical = () -> InputConstants.isKeyDown(InputConstants.KEY_LCONTROL)
+				|| InputConstants.isKeyDown(InputConstants.KEY_RCONTROL);
 		// the "+" of the characteristics panel at the left of the inventory, and no item dropped by a click on it
 		ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
 			if (screen instanceof InventoryScreen) {

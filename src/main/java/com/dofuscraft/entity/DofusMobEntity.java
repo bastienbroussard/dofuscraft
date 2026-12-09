@@ -73,6 +73,7 @@ public abstract class DofusMobEntity extends PathfinderMob {
     private Fight fight;
     // the movement points its speed was worked out for, see updateSpeed
     private double speedPoints = -1;
+    private float speedScale = -1;
     // a boss: its health at the top of the screens, see getBossBarColor
     @Nullable
     private ServerBossEvent bossBar;
@@ -299,13 +300,17 @@ public abstract class DofusMobEntity extends PathfinderMob {
 
     /**
      * Its speed follows its movement points, the same for all the mobs (see MovementPoints#mobSpeed): a mob losing
-     * some, taken off by a spell for a while (MovementPoints#locked), slows down at once, and stops with none.
+     * some, taken off by a spell for a while (MovementPoints#locked), slows down at once, and stops with none. A tiny
+     * mob (see Miniature) covers as many cells at its size: its speed times the root of its scale, a mob moving as fast
+     * as the square of its speed.
      */
     private void updateSpeed() {
         double points = this.getAttributeValue(DofusAttributeRegistry.MOVEMENT_POINTS) - MovementPoints.locked(this);
-        if (points != this.speedPoints) {
+        float scale = this.getScale();
+        if (points != this.speedPoints || scale != this.speedScale) {
             this.speedPoints = points;
-            this.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(MovementPoints.mobSpeed(points));
+            this.speedScale = scale;
+            this.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(MovementPoints.mobSpeed(points) * Math.sqrt(scale));
         }
     }
 

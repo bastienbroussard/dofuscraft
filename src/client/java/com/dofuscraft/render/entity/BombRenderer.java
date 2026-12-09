@@ -23,11 +23,13 @@ import org.jetbrains.annotations.Nullable;
 /**
  * The bombs of the Rogue (made by tools/models/rogue.py): BombEntity drawn bigger with its Combo, its spark glowing;
  * without the name tag of Minecraft, its name, Combo and health drawn on the HUD instead (MobLabels). Thrown
- * (ThrownBombEntity), the same bomb tumbling as it flies.
+ * (ThrownBombEntity), the same bomb tumbling as it flies. Both as small as their Rogue: the scale of the bomb on the
+ * ground is applied by GeckoLib (a creature's), the one of the thrown bomb here.
  */
 @Environment(EnvType.CLIENT)
 public final class BombRenderer {
     private static final DataTicket<Float> GROWTH = DataTicket.create("dofuscraft_bomb_growth", Float.class);
+    private static final DataTicket<Float> SCALE = DataTicket.create("dofuscraft_thrown_bomb_scale", Float.class);
     // a thrown bomb turns over this many degrees a tick
     private static final float TUMBLE_DEGREES_PER_TICK = 24;
     // about its middle
@@ -71,15 +73,23 @@ public final class BombRenderer {
             @Override
             public boolean shouldRender(ThrownBombEntity bomb, Frustum frustum, double cameraX, double cameraY, double cameraZ,
                                         float partialTick) {
-                if (bomb.tickCount < NEAR_EYES_TICKS && bomb.distanceToSqr(cameraX, cameraY, cameraZ) < NEAR_EYES * NEAR_EYES) {
+                double nearEyes = NEAR_EYES * bomb.getScale();
+                if (bomb.tickCount < NEAR_EYES_TICKS && bomb.distanceToSqr(cameraX, cameraY, cameraZ) < nearEyes * nearEyes) {
                     return false;
                 }
                 return super.shouldRender(bomb, frustum, cameraX, cameraY, cameraZ, partialTick);
             }
 
             @Override
+            public void addRenderData(ThrownBombEntity bomb, @Nullable Void relatedObject, R renderState, float partialTick) {
+                super.addRenderData(bomb, relatedObject, renderState, partialTick);
+                renderState.addGeckolibData(SCALE, bomb.getScale());
+            }
+
+            @Override
             public void scaleModelForRender(RenderPassInfo<R> renderPassInfo, float widthScale, float heightScale) {
-                super.scaleModelForRender(renderPassInfo, widthScale * THROWN_SCALE, heightScale * THROWN_SCALE);
+                float scale = THROWN_SCALE * renderPassInfo.renderState().getOrDefaultGeckolibData(SCALE, 1f);
+                super.scaleModelForRender(renderPassInfo, widthScale * scale, heightScale * scale);
             }
 
             @Override

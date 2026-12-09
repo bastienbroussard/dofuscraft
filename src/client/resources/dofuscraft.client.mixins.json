@@ -3,6 +3,8 @@
   "package": "com.dofuscraft.mixin.client",
   "compatibilityLevel": "JAVA_17",
   "client": [
+    "AbstractClientPlayerMixin",
+    "AbstractContainerScreenMixin",
     "PlayerScreenHandlerMixin",
     "InventoryScreenMixin",
     "ContainerScreenAccessor",
@@ -21,7 +23,10 @@
     "PlayerModelMixin",
     "ItemInHandLayerMixin",
     "HudMixin",
-    "MouseHandlerMixin"
+    "MouseHandlerMixin",
+    "CameraMixin",
+    "ParticleAccessor",
+    "ParticleEngineMixin"
   ],
   "injectors": {
     "defaultRequire": 1

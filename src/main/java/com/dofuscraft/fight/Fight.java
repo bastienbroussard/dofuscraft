@@ -83,7 +83,7 @@ public final class Fight {
             return true;
         }
         for (DofusMobEntity mob : this.mobs) {
-            if (mob.distanceToSqr(player) <= Fights.ZONE_RADIUS * Fights.ZONE_RADIUS) {
+            if (Fights.isInZone(mob, player)) {
                 return true;
             }
         }

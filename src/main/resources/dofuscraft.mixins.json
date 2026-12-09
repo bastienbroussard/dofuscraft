@@ -5,17 +5,23 @@
 	"mixins": [
 		"AdvancementRewardsMixin",
 		"ArmorStandEntityMixin",
+		"ContainerMenuMixin",
+		"EntitySizeMixin",
 		"ExperienceOrbMixin",
 		"FoodDataMixin",
 		"GameRuleMixin",
 		"InventoryMixin",
 		"LivingEntityMixin",
+		"LivingEntitySizeMixin",
 		"MobMixin",
 		"PlayerEntityMixin",
 		"PlayerEquipmentMixin",
+		"PlayerSizeMixin",
+		"ServerGamePacketListenerMixin",
 		"ServerLevelMixin",
 		"ServerPlayerMixin",
 		"StructureTemplateMixin",
+		"WalkAnimationMixin",
 		"WorldGenRegionMixin"
 	],
 	"injectors": {

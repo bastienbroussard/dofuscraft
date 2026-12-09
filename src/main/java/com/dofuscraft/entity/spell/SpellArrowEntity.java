@@ -1,17 +1,22 @@
 package com.dofuscraft.entity.spell;
 
+import com.dofuscraft.Miniature;
 import com.dofuscraft.particle.SnowstormParticleEffect;
 import com.dofuscraft.spell.Spell;
 import com.dofuscraft.spell.SpellDamage;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.ThrowableProjectile;
 import net.minecraft.world.level.Level;
@@ -23,11 +28,14 @@ import net.minecraft.world.phys.Vec3;
  * A magic arrow of the Cra, shot with a bow (see BowSpellItem): it falls like a vanilla arrow, hurts what it hits with
  * its spell, the characteristics of its shooter included, then does what the spell does besides. Its looks: a streak
  * drawn by SpellArrowEntityRenderer, and Snowstorm effects in snowstorm/spell/cra/, after the projectile and the impact
- * of the spell in Dofus 3.
+ * of the spell in Dofus 3. As small as its shooter (Miniature#scale): its box, its streak, its speed and its fall, so
+ * that it flies the same arc, smaller.
  */
 public abstract class SpellArrowEntity extends ThrowableProjectile {
+    // how many times its normal size it is, sent to the clients with it: they fly it too, and draw it
+    private static final EntityDataAccessor<Float> SCALE = SynchedEntityData.defineId(SpellArrowEntity.class, EntityDataSerializers.FLOAT);
     // like a vanilla arrow: blocks per tick when fully drawn (less as drawn less, so it falls sooner and doesn't go as
-    // far), its spread, and what it falls by each tick
+    // far), its spread, and what it falls by each tick; the speed and the fall times its size
     private static final float MAX_SPEED = 3f;
     private static final float DIVERGENCE = 1f;
     private static final float GRAVITY = 0.05f;
@@ -46,17 +54,40 @@ public abstract class SpellArrowEntity extends ThrowableProjectile {
         this.rank = spell.ranks().getFirst();
     }
 
-    /** Shoots the arrow of an entity where it looks, as hard as the bow was drawn (0.1 to 1). */
+    /**
+     * Shoots the arrow of an entity where it looks, as hard as the bow was drawn (0.1 to 1), as small as the entity:
+     * as many times slower, falling as many times slower.
+     */
     protected static <T extends SpellArrowEntity> T aim(T arrow, LivingEntity shooter, float pull, Spell.Rank rank) {
+        float scale = Miniature.scale(shooter);
         arrow.setOwner(shooter);
-        arrow.setPos(shooter.getX(), shooter.getEyeY() - 0.1, shooter.getZ());
+        arrow.getEntityData().set(SCALE, scale);
+        arrow.setPos(shooter.getX(), shooter.getEyeY() - 0.1 * scale, shooter.getZ());
         ((SpellArrowEntity) arrow).rank = rank;
-        arrow.shootFromRotation(shooter, shooter.getXRot(), shooter.getYRot(), 0, pull * MAX_SPEED, DIVERGENCE);
+        arrow.shootFromRotation(shooter, shooter.getXRot(), shooter.getYRot(), 0, pull * MAX_SPEED * scale, DIVERGENCE);
         return arrow;
     }
 
     public Spell getSpell() {
         return this.spell;
+    }
+
+    /** How many times its normal size it is: the size of its shooter. */
+    public float getScale() {
+        return this.entityData.get(SCALE);
+    }
+
+    @Override
+    public void onSyncedDataUpdated(EntityDataAccessor<?> accessor) {
+        super.onSyncedDataUpdated(accessor);
+        if (SCALE.equals(accessor)) {
+            this.refreshDimensions();
+        }
+    }
+
+    @Override
+    public EntityDimensions getDimensions(Pose pose) {
+        return super.getDimensions(pose).scale(this.getScale());
     }
 
     /** The Snowstorm effect following it in flight. */
@@ -76,11 +107,12 @@ public abstract class SpellArrowEntity extends ThrowableProjectile {
 
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        builder.define(SCALE, 1f);
     }
 
     @Override
     protected double getDefaultGravity() {
-        return GRAVITY;
+        return GRAVITY * this.getScale();
     }
 
     @Override
@@ -101,7 +133,9 @@ public abstract class SpellArrowEntity extends ThrowableProjectile {
             return;
         }
         if (!this.isRemoved() && this.tickCount > MAX_AGE) {
-            ((ServerLevel) this.level()).sendParticles(ParticleTypes.END_ROD, this.getX(), this.getY(), this.getZ(), 6, 0.1, 0.1, 0.1, 0.02);
+            double spread = 0.1 * this.getScale();
+            ((ServerLevel) this.level()).sendParticles(ParticleTypes.END_ROD, this.getX(), this.getY(), this.getZ(), 6, spread, spread, spread,
+                    0.02);
             this.discard();
         }
     }
@@ -142,7 +176,9 @@ public abstract class SpellArrowEntity extends ThrowableProjectile {
             if (shooter instanceof Player player) {
                 player.crit(victim);
             } else {
-                world.sendParticles(ParticleTypes.CRIT, victim.getX(), victim.getY(0.5), victim.getZ(), 15, 0.4, 0.5, 0.4, 0.3);
+                float scale = this.getScale();
+                world.sendParticles(ParticleTypes.CRIT, victim.getX(), victim.getY(0.5), victim.getZ(), 15, 0.4 * scale, 0.5 * scale,
+                        0.4 * scale, 0.3);
             }
         }
     }

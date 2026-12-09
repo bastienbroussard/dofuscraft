@@ -1,6 +1,8 @@
 package com.dofuscraft;
 
 import com.dofuscraft.entity.GreenSnapperEntity;
+import com.dofuscraft.entity.KickroachEntity;
+import com.dofuscraft.entity.PyrasiteEntity;
 import com.dofuscraft.render.entity.BombRenderer;
 import com.dofuscraft.render.entity.ConcentrationFistsRenderer;
 import com.dofuscraft.render.entity.DofusMobRenderer;
@@ -10,6 +12,7 @@ import com.dofuscraft.render.entity.SlobberEntityRenderer;
 import com.dofuscraft.render.entity.SlobberPuddleEntityRenderer;
 import com.dofuscraft.render.entity.SpellArrowEntityRenderer;
 import com.dofuscraft.render.entity.SpellFxRenderer;
+import com.dofuscraft.render.entity.ToothpickRenderer;
 import com.dofuscraft.render.entity.model.mob.DofusMobModel;
 import com.dofuscraft.render.entity.model.mob.GobballEntityModel;
 import com.dofuscraft.render.entity.model.mob.PiwiEntityModel;
@@ -72,6 +75,19 @@ public class DofusEntityRendererRegistry {
         EntityRendererRegistry.register(SCARECRO, (context) -> new DofusMobRenderer<>(context, new DofusMobModel<>("scarecro")));
         EntityRendererRegistry.register(COUNTRY_GUARDIAN, (context) -> new DofusMobRenderer<>(context, new DofusMobModel<>("country_guardian")));
         EntityRendererRegistry.register(FAMISHED_SUNFLOWER, (context) -> new DofusMobRenderer<>(context, new DofusMobModel<>("famished_sunflower")));
+        // the Vilinsekts, drawn at their scale by GeckoLib (an eighth of their models in the world)
+        EntityRendererRegistry.register(ROARCHER, (context) -> new DofusMobRenderer<>(context, new DofusMobModel<>("roarcher")));
+        // the flame of its match glows in the dark (textures/entity/mob/pyrasite_glowmask.png)
+        EntityRendererRegistry.register(PYRASITE, (context) -> new DofusMobRenderer<PyrasiteEntity, EntityRenderState>(context,
+                new DofusMobModel<>("pyrasite")).withRenderLayer(AutoGlowingGeoLayer::new));
+        EntityRendererRegistry.register(CROOKET, (context) -> new DofusMobRenderer<>(context, new DofusMobModel<>("crooket")));
+        EntityRendererRegistry.register(SACARID, (context) -> new DofusMobRenderer<>(context, new DofusMobModel<>("sacarid")));
+        EntityRendererRegistry.register(GLUWAX, (context) -> new DofusMobRenderer<>(context, new DofusMobModel<>("gluwax")));
+        EntityRendererRegistry.register(DUSTMIGHT, (context) -> new DofusMobRenderer<>(context, new DofusMobModel<>("dustmight")));
+        // the diamond of its ring glows in the dark (textures/entity/mob/kickroach_glowmask.png)
+        EntityRendererRegistry.register(KICKROACH, (context) -> new DofusMobRenderer<KickroachEntity, EntityRenderState>(context,
+                new DofusMobModel<>("kickroach")).withRenderLayer(AutoGlowingGeoLayer::new));
+        EntityRendererRegistry.register(TOOTHPICK, ToothpickRenderer::new);
         // the sand and the cream they throw, drawn as the items they are (see SnapperProjectileEntity#getDefaultItem)
         EntityRendererRegistry.register(BURNING_SAND, ThrownItemRenderer::new);
         EntityRendererRegistry.register(JOKE, ThrownItemRenderer::new);
@@ -82,6 +98,12 @@ public class DofusEntityRendererRegistry {
         // the grass and the root they make grow under their targets (see PlantSpellFxEntity)
         EntityRendererRegistry.register(SAVAGE_GRASS, (context) -> new SpellFxRenderer<>(context, "savage_grass", 1.5f, false));
         EntityRendererRegistry.register(PIVOTING_ROOT, (context) -> new SpellFxRenderer<>(context, "pivoting_root", 2.5f, false));
+        // the effects of the spells of the Vilinsekts, made by tools/models/vilinsekt_spell_fx.py (see VilinsektSpellFxEntity)
+        EntityRendererRegistry.register(TOOTHPICK_BURST, (context) -> new SpellFxRenderer<>(context, "toothpick_burst", 1f, true));
+        EntityRendererRegistry.register(DUST_CLOUD, (context) -> new SpellFxRenderer<>(context, "dust_cloud", 2f, false));
+        EntityRendererRegistry.register(SUMMON_PUFF, (context) -> new SpellFxRenderer<>(context, "summon_puff", 1f, true));
+        EntityRendererRegistry.register(SACARID_QUAKE, (context) -> new SpellFxRenderer<>(context, "sacarid_quake", 2.5f, true));
+        EntityRendererRegistry.register(WAX_GLYPH, (context) -> new SpellFxRenderer<>(context, "wax_glyph", 2.5f, true));
         // its water is all particles, see WaveletEntity
         EntityRendererRegistry.register(WAVELET, NoopRenderer::new);
     }

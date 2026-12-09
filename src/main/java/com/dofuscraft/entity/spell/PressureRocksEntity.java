@@ -67,7 +67,7 @@ public class PressureRocksEntity extends SpellFxEntity {
         if (this.tickCount == SHOT_TICKS) {
             IopSpells.pressureHit(level, this.caster, following ? this.target : null, this.position(), this.getSize(), this.rank);
         } else if (this.tickCount > SHOT_TICKS) {
-            IopSpells.pressureRocks(level, this.position(), this.getSize(), this.tickCount - SHOT_TICKS);
+            IopSpells.pressureRocks(level, this.caster, this.position(), this.getSize(), this.tickCount - SHOT_TICKS);
         }
     }
 }

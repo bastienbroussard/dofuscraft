@@ -1,5 +1,6 @@
 package com.dofuscraft;
 
+import com.dofuscraft.fight.Fights;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Player;
@@ -54,8 +55,37 @@ public class DofusEquipmentSlot extends Slot {
         return 1;
     }
 
+    /**
+     * Like in Dofus, the equipment can't be changed in a fight: its slots greyed out (see AbstractContainerScreenMixin),
+     * nothing taken from them nor put in them, the Baguette Rikiki neither (see Miniature). Known by the client too.
+     */
+    public boolean isLocked() {
+        return Fights.isInFight(this.owner);
+    }
+
+    @Override
+    public boolean isHighlightable() {
+        return !this.isLocked();
+    }
+
+    /** The Baguette Rikiki can't be taken off where its tiny player wouldn't fit at his size (see Miniature). */
+    @Override
+    public boolean mayPickup(Player player) {
+        if (this.isLocked()) {
+            return false;
+        }
+        if (this.slotType == DofusEquipmentType.WEAPON && this.getItem().getItem() instanceof RikikiWandItem
+                && !Miniature.canTakeOff(this.owner)) {
+            return false;
+        }
+        return super.mayPickup(player);
+    }
+
     @Override
     public boolean mayPlace(ItemStack stack) {
+        if (this.isLocked()) {
+            return false;
+        }
         var item = stack.getItem();
         if (item instanceof DofusEquipmentItem dofusEquipmentItem) {
             if (dofusEquipmentItem.getType() != this.slotType) {

@@ -102,12 +102,41 @@ public final class Fights {
         fight = new Fight(level);
         FIGHTS.add(fight);
         fight.add(mob);
-        double radius = ZONE_RADIUS;
+        double radius = zoneRadius(mob);
         List<DofusMobEntity> joining = level.getEntitiesOfClass(DofusMobEntity.class, mob.getBoundingBox().inflate(radius),
                 other -> other != mob && other.isAlive() && other.getFight() == null && other.distanceToSqr(mob) <= radius * radius);
         joining.forEach(fight::add);
         fight.engage(player);
         joining.forEach(DofusMobEntity::onFightJoined);
+    }
+
+    /**
+     * The radius of the zone of a mob, at its size: the tiny insects of the Cache de Kankreblath (see Miniature) fight
+     * in rooms an eighth as big, the other rooms of the attic around them staying out of their fight.
+     */
+    public static double zoneRadius(DofusMobEntity mob) {
+        return ZONE_RADIUS * mob.getScale();
+    }
+
+    /**
+     * Whether the player is in the zone of the mob: within its radius, and about its size (at most twice as big or
+     * small), so that a player walking over the floor of the attic doesn't join the fight of the tiny ones under it,
+     * nor a tiny one the fights of the mobs of the attic. A blow still gets him into any fight.
+     */
+    public static boolean isInZone(DofusMobEntity mob, Player player) {
+        double radius = zoneRadius(mob);
+        double sizes = player.getScale() / mob.getScale();
+        return sizes <= 2 && sizes >= 0.5 && mob.distanceToSqr(player) <= radius * radius;
+    }
+
+    /** A mob summoned by another one joins its fight, turning on its closest player: nothing if it isn't fighting. */
+    public static void join(DofusMobEntity summoned, DofusMobEntity summoner) {
+        Fight fight = summoner.getFight();
+        if (fight == null || summoned.getFight() != null) {
+            return;
+        }
+        fight.add(summoned);
+        summoned.onFightJoined();
     }
 
     /** The mob leaves its fight, e.g. as it dies. */

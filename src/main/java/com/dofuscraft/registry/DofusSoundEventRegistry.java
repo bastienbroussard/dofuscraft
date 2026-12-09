@@ -151,6 +151,28 @@ public class DofusSoundEventRegistry {
     public static SoundEvent BOMB_HIT_2;
     public static SoundEvent BOMB_HIT_3;
     public static SoundEvent BOMB_DEATH;
+    // the Vilinsekts of the Cache de Kankreblath (their Dofus sounds, see sounds/vilinsekt)
+    public static SoundEvent VILINSEKT_STEP;
+    public static SoundEvent ROARCHER_TOOTHPICK_SHOT;
+    public static SoundEvent ROARCHER_TOOTHPICK_WHACK;
+    public static SoundEvent ROARCHER_DEATH;
+    public static SoundEvent PYRASITE_BURNING_BLOW;
+    public static SoundEvent PYRASITE_INSECT_CRY;
+    public static SoundEvent PYRASITE_DEATH;
+    public static SoundEvent CROOKET_IMPALEMENT;
+    public static SoundEvent CROOKET_BUTTONSHIELD;
+    public static SoundEvent CROOKET_DEATH;
+    public static SoundEvent SACARID_SUMMON;
+    public static SoundEvent SACARID_ROUNDHOUSE;
+    public static SoundEvent SACARID_DEATH;
+    public static SoundEvent GLUWAX_COTTON_BUD_CATCH;
+    public static SoundEvent GLUWAX_SMEARWAX;
+    public static SoundEvent GLUWAX_DEATH;
+    public static SoundEvent DUSTMIGHT_CLOUD;
+    public static SoundEvent DUSTMIGHT_RUN;
+    public static SoundEvent DUSTMIGHT_DEATH;
+    public static SoundEvent KICKROACH_ENTRANCE;
+    public static SoundEvent KICKROACH_DEATH;
 
     public static void registerAll() {
         PIWI_ATTACK = register("piwi_attack");
@@ -287,6 +309,27 @@ public class DofusSoundEventRegistry {
         BOMB_HIT_2 = register("bomb_hit_2");
         BOMB_HIT_3 = register("bomb_hit_3");
         BOMB_DEATH = register("bomb_death");
+        VILINSEKT_STEP = register("vilinsekt_step");
+        ROARCHER_TOOTHPICK_SHOT = register("roarcher_toothpick_shot");
+        ROARCHER_TOOTHPICK_WHACK = register("roarcher_toothpick_whack");
+        ROARCHER_DEATH = register("roarcher_death");
+        PYRASITE_BURNING_BLOW = register("pyrasite_burning_blow");
+        PYRASITE_INSECT_CRY = register("pyrasite_insect_cry");
+        PYRASITE_DEATH = register("pyrasite_death");
+        CROOKET_IMPALEMENT = register("crooket_impalement");
+        CROOKET_BUTTONSHIELD = register("crooket_buttonshield");
+        CROOKET_DEATH = register("crooket_death");
+        SACARID_SUMMON = register("sacarid_summon");
+        SACARID_ROUNDHOUSE = register("sacarid_roundhouse");
+        SACARID_DEATH = register("sacarid_death");
+        GLUWAX_COTTON_BUD_CATCH = register("gluwax_cotton_bud_catch");
+        GLUWAX_SMEARWAX = register("gluwax_smearwax");
+        GLUWAX_DEATH = register("gluwax_death");
+        DUSTMIGHT_CLOUD = register("dustmight_cloud");
+        DUSTMIGHT_RUN = register("dustmight_run");
+        DUSTMIGHT_DEATH = register("dustmight_death");
+        KICKROACH_ENTRANCE = register("kickroach_entrance");
+        KICKROACH_DEATH = register("kickroach_death");
     }
 
     private static SoundEvent register(String name) {

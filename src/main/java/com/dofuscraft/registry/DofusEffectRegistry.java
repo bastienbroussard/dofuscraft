@@ -103,6 +103,19 @@ public final class DofusEffectRegistry {
      */
     public static final Holder<MobEffect> POISONED_PETAL = register("poisoned_petal", new PoisonedPetalEffect());
 
+    // the Vilinsekts of the Cache de Kankreblath
+    /** Nuage of the dustmight: -1 range per level. */
+    public static final Holder<MobEffect> RANGE_LOSS = characteristic("range_loss", MobEffectCategory.HARMFUL, 0x7FB0C8, -1,
+            Characteristic.RANGE);
+    /** Badigeonnage de Cérumen of the gluwax: -10 dodge (Fuite) for 2 levels. */
+    public static final Holder<MobEffect> DODGE_LOSS = characteristic("dodge_loss", MobEffectCategory.HARMFUL, 0xD89A3A, -5,
+            Characteristic.DODGE);
+    /**
+     * Brûlure, of Souffle Brûlant of the pyrasite: Fire damage at the start of each of the next turns of its target
+     * while it lasts, its amplifier + 1 each time (see Poisons#BURN_INTERVAL).
+     */
+    public static final Holder<MobEffect> BURN = register("burn", new BurnEffect());
+
     /**
      * Casting a spell until it strikes (Pression, Concentration of the Iop): the player walks CASTING_SPEED times as fast
      * meanwhile, like drawing a bow (see LocalPlayerMixin), not a state: never shown. See casting.
@@ -279,6 +292,24 @@ public final class DofusEffectRegistry {
         @Override
         public boolean applyEffectTick(ServerLevel level, LivingEntity entity, int amplifier) {
             Poisons.petalHit(level, entity, amplifier + 1);
+            return true;
+        }
+    }
+
+    /** Brûlure: its damage once a turn, see Poisons. */
+    private static final class BurnEffect extends MobEffect {
+        private BurnEffect() {
+            super(MobEffectCategory.HARMFUL, 0xE8642A);
+        }
+
+        @Override
+        public boolean shouldApplyEffectTickThisTick(int duration, int amplifier) {
+            return Poisons.isBurnHit(duration);
+        }
+
+        @Override
+        public boolean applyEffectTick(ServerLevel level, LivingEntity entity, int amplifier) {
+            Poisons.burnHit(level, entity, amplifier + 1);
             return true;
         }
     }

@@ -12,6 +12,9 @@ the resistance to spells) at half its size.
 - The plants of the fields: Fuyez ! Pauvres fous ! of the scarecro (-Power) and Goinfrage of the famished sunflower
   (+damage, its icon of the damage with a green arrow up); their poisons drawn by hand: a drop of pollen (Poison
   Sauvage of the wild sunflower) and a dripping petal (Pétale Empoisonné of the demonic rose).
+- The Vilinsekts of the Cache de Kankreblath: the range (Nuage of the dustmight) and the dodge (the wax of the gluwax)
+  taken off, their icons of Dofus 3 (range.png, dodge.png) with a red arrow down; the burn of Souffle Brûlant (the
+  pyrasite), the icon of the Fire element (fire.png).
 
 Writes textures/mob_effect/<effect>.png, 18 x 18 like the vanilla ones.
 
@@ -42,6 +45,9 @@ ICONS = {
     "damage_taken": ("damage", MORE_TAKEN),
     "power_loss": ("power", LOSS),
     "damage_boost": ("damage", GAIN),
+    "range_loss": ("range", LOSS),
+    "dodge_loss": ("dodge", LOSS),
+    "burn": ("fire", None),
 }
 # the arrow in the bottom right corner: o its outline, x its color
 DOWN_ARROW = [

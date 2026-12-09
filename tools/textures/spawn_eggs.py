@@ -2,7 +2,8 @@
 The spawn eggs of the mobs of Dofus, in the creative tab of the spawn eggs (see DofusSpawnEggs): an egg of the shape
 of the vanilla ones of 26.x, in the colors of its mob (taken from its texture), with what tells it apart, like the
 vanilla eggs show their mob: the wool, face and horns of a gobball (the crown of the royal one, the war paint of the
-chief), the beak and tuft of a piwi, the eyes and fin of a snapper, the flower of a field plant.
+chief), the beak and tuft of a piwi, the eyes and fin of a snapper, the flower of a field plant, the shell, antennae
+and weapon of a Vilinsekt (a toothpick, a match, a pencil, fists, a cotton bud; the dust bunny its eyes).
 
 Writes, in src/client/resources/assets/dofuscraft:
 - textures/item/spawn_egg/<mob>_spawn_egg.png (16 x 16);
@@ -258,6 +259,95 @@ def guardian():
     return e
 
 
+# --- the Vilinsekts of the Cache de Kankreblath: a shell, antennae, and what they fight with ----------------------------
+
+def insect(shell, body, *, eyes=WHITE):
+    e = Egg()
+    e.fill(rgb(shell))
+    s = rgb(shell)
+    # the plates of its shell, and its dark body below
+    e.where(lambda x, y: y in (5, 8), scale(s, 0.78))
+    e.where(lambda x, y: y >= 11, rgb(body))
+    # its antennae, curling out of the top
+    e.put([(6, 1), (5, 0), (4, 0)], BLACK)
+    e.put([(9, 1), (10, 0), (11, 0)], BLACK)
+    e.put([(6, 10), (9, 10)], eyes)
+    return e
+
+
+def roarcher():
+    e = insect("#8C2A1C", "#2C2420")
+    wood = rgb("#E8D2A0")
+    e.put([(12, 3), (11, 4), (10, 5), (9, 6), (8, 7), (7, 8)], wood)
+    e.put([(13, 2)], rgb("#B89A64"))
+    return e
+
+
+def pyrasite():
+    e = insect("#A8A090", "#4C4440")
+    e.where(lambda x, y: y in (3, 6, 9), rgb("#847C70"))
+    stick = rgb("#E8C890")
+    e.put([(3, 12), (4, 11), (5, 10), (6, 9), (7, 8), (8, 7), (9, 6), (10, 5)], stick)
+    e.put([(11, 4), (12, 3), (11, 3)], rgb("#C8302A"))
+    return e
+
+
+def crooket():
+    e = insect("#3C4654", "#1C1C24")
+    e.put([(9, 3), (10, 4)], rgb("#8CC8B8"))
+    pencil = rgb("#F08C28")
+    e.put([(13, 1), (13, 2), (13, 3), (13, 4), (13, 5), (13, 6), (13, 7), (13, 8)], pencil)
+    e.put([(13, 0)], rgb("#3C3C3C"))
+    e.put([(13, 6)], rgb("#3C78C8"))
+    button = rgb("#8C5A34")
+    e.put([(x, y) for x in range(1, 5) for y in range(8, 12)], button)
+    e.put([(2, 9), (3, 10)], rgb("#E8C850"))
+    return e
+
+
+def sacarid():
+    e = insect("#6C7C3C", "#2C241C")
+    e.where(lambda x, y: (x + y) % 4 == 0 and y < 9, rgb("#8C9C4C"))
+    fist = rgb("#3C3428")
+    e.put([(0, 10), (1, 10), (0, 11), (1, 11), (2, 11), (1, 12)], fist)
+    e.put([(15, 10), (14, 10), (15, 11), (14, 11), (13, 11), (14, 12)], fist)
+    return e
+
+
+def dustmight():
+    e = Egg()
+    dust = rgb("#9C9C94")
+    e.fill(dust)
+    e.where(lambda x, y: (x * 3 + y * 5) % 7 == 0, rgb("#BCBCB4"))
+    e.where(lambda x, y: (x * 5 + y) % 9 == 0, rgb("#7C7C74"))
+    e.put([(4, 1), (11, 1), (2, 4), (13, 4)], rgb("#8C8C84"))
+    e.put([(5, 6), (6, 6), (5, 7), (6, 7), (9, 6), (10, 6), (9, 7), (10, 7)], rgb("#F0D040"))
+    e.put([(6, 7), (9, 7)], BLACK)
+    e.put([(6, 10), (7, 10), (8, 10), (9, 10)], rgb("#3C3434"))
+    return e
+
+
+def gluwax():
+    e = insect("#7C5C3C", "#2C2018", eyes=rgb("#E89CA8"))
+    e.where(lambda x, y: y in (3, 6, 9), rgb("#9C8064"))
+    stick = rgb("#F0E8D4")
+    e.put([(13, y) for y in range(2, 13)], stick)
+    e.put([(12, 0), (13, 0), (14, 0), (12, 1), (13, 1), (14, 1)], WHITE)
+    e.put([(12, 13), (13, 13), (14, 13), (12, 14), (13, 14), (14, 14)], rgb("#E8A040"))
+    return e
+
+
+def kickroach():
+    e = insect("#6C2C1C", "#24140C", eyes=rgb("#F0D040"))
+    e.where(lambda x, y: y in (3, 6, 9) and 4 <= x <= 11, rgb("#8C4428"))
+    # the ring it spins like a hula hoop, around its middle
+    gold, dark = rgb("#F4C430"), rgb("#B88A18")
+    e.put([(x, 8) for x in range(1, 15)], gold)
+    e.put([(1, 7), (14, 7), (0, 8), (15, 8), (1, 9), (14, 9)], dark)
+    e.put([(7, 7), (8, 7)], rgb("#8CE0F0"))
+    return e
+
+
 # the mobs, in the order of the creative tab: by family
 EGGS = {
     "red_piwi": lambda: piwi("#C80808"),
@@ -284,6 +374,13 @@ EGGS = {
     "scarecro": scarecro,
     "country_guardian": guardian,
     "famished_sunflower": lambda: sunflower(famished=True),
+    "roarcher": roarcher,
+    "pyrasite": pyrasite,
+    "crooket": crooket,
+    "sacarid": sacarid,
+    "dustmight": dustmight,
+    "gluwax": gluwax,
+    "kickroach": kickroach,
 }
 
 

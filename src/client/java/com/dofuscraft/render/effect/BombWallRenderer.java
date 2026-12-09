@@ -1,6 +1,7 @@
 package com.dofuscraft.render.effect;
 
 import com.dofuscraft.AimedSpellItem;
+import com.dofuscraft.Miniature;
 import com.dofuscraft.entity.BombEntity;
 import com.dofuscraft.spell.BombWalls;
 import com.dofuscraft.spell.RogueSpells;
@@ -16,8 +17,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -25,7 +24,6 @@ import net.minecraft.util.Util;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
-import net.minecraft.world.phys.shapes.VoxelShape;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -36,11 +34,12 @@ import java.util.Map;
  * The walls of fire of the Rogues (BombWalls), worked out by each client from where their bombs are: a lane of fire
  * on the ground between two bombs, its edges brighter, flickering, flames rising from it (the glyph of Mur de Feu,
  * FX 4756 of Dofus 3, its flames and its yellow light). While the player aims Explobombe at the ground, the walls the
- * bomb would make with his are drawn fainter, before he throws it.
+ * bomb would make with his are drawn fainter, before he throws it. Each lane is as wide as the cells of its wall: a
+ * block for the bombs of normal size, an eighth of one for the bombs of a tiny Rogue (see BombWalls).
  */
 @Environment(EnvType.CLIENT)
 public final class BombWallRenderer {
-    // the lane this wide, its edges this wide, just above the ground
+    // the lane this wide, its edges this wide, just above the ground: in a cell a block wide, times the size of the cell
     private static final float HALF_WIDTH = 0.42f;
     private static final float EDGE = 0.07f;
     private static final float LIFT = 0.03f;
@@ -80,14 +79,19 @@ public final class BombWallRenderer {
         }
         RandomSource random = level.getRandom();
         for (BombWalls.Wall wall : walls(level)) {
-            for (BlockPos cell : wall.cells()) {
-                double y = floor(level, cell) + 0.05;
+            for (BombWalls.Cell cell : wall.cells()) {
+                // all over the cell, as small as it is (their size and speed are shrunk near a tiny player, see
+                // ParticleEngineMixin)
+                double size = cell.size();
+                double x = cell.x() * size;
+                double z = cell.z() * size;
+                double y = floor(level, cell) + 0.05 * size;
                 if (random.nextFloat() < FLAME_CHANCE) {
-                    level.addParticle(ParticleTypes.FLAME, cell.getX() + 0.1 + random.nextDouble() * 0.8, y,
-                            cell.getZ() + 0.1 + random.nextDouble() * 0.8, 0, 0.02 + random.nextDouble() * 0.02, 0);
+                    level.addParticle(ParticleTypes.FLAME, x + 0.1 * size + random.nextDouble() * 0.8 * size, y,
+                            z + 0.1 * size + random.nextDouble() * 0.8 * size, 0, 0.02 + random.nextDouble() * 0.02, 0);
                 }
                 if (random.nextFloat() < SMALL_FLAME_CHANCE) {
-                    level.addParticle(ParticleTypes.SMALL_FLAME, cell.getX() + random.nextDouble(), y, cell.getZ() + random.nextDouble(),
+                    level.addParticle(ParticleTypes.SMALL_FLAME, x + random.nextDouble() * size, y, z + random.nextDouble() * size,
                             0, 0.03, 0);
                 }
             }
@@ -114,8 +118,8 @@ public final class BombWallRenderer {
         float time = (Util.getMillis() % 100000) / 1000f;
         context.submitNodeCollector().submitCustomGeometry(poseStack, RenderTypes.debugQuads(), (pose, buffer) -> {
             for (Lane lane : lit) {
-                BlockPos cell = lane.cell();
-                float flicker = 0.85f + 0.15f * Mth.sin(time * 9 + cell.getX() * 1.7f + cell.getZ() * 2.3f);
+                BombWalls.Cell cell = lane.cell();
+                float flicker = 0.85f + 0.15f * Mth.sin(time * 9 + cell.x() * 1.7f + cell.z() * 2.3f);
                 lane(pose, buffer, level, lane, flicker);
             }
             for (Lane lane : preview) {
@@ -125,7 +129,10 @@ public final class BombWallRenderer {
         poseStack.popPose();
     }
 
-    /** The blocks of the walls the bomb aimed with Explobombe would make with the ones of the player, if any. */
+    /**
+     * The cells of the walls the bomb aimed with Explobombe would make with the ones of the player, if any: a bomb of
+     * his size.
+     */
     private static List<Lane> preview(Level level, LocalPlayer player, float partialTick) {
         ItemStack stack = player.getMainHandItem();
         if (!(stack.getItem() instanceof AimedSpellItem spell) || spell.spell() != Spell.EXPLOBOMB) {
@@ -136,37 +143,40 @@ public final class BombWallRenderer {
         if (aim == null || aim.creature() != null || bombs.size() >= RogueSpells.MAX_BOMBS) {
             return List.of();
         }
-        BlockPos spot = BlockPos.containing(aim.spot().x, aim.spot().y + 0.1, aim.spot().z);
         List<Lane> lanes = new ArrayList<>();
-        BombWalls.with(level, spot, bombs).forEach(wall -> lanes.addAll(lanes(wall)));
+        BombWalls.with(level, aim.spot(), Miniature.scale(player), bombs).forEach(wall -> lanes.addAll(lanes(wall)));
         return lanes;
     }
 
-    /** A block of a wall, the wall going along x or along z. */
-    private record Lane(BlockPos cell, boolean alongX) {
+    /** A cell of a wall, the wall going along x or along z. */
+    private record Lane(BombWalls.Cell cell, boolean alongX) {
     }
 
-    private static List<Lane> lanes(List<BlockPos> cells) {
-        // the blocks of a wall have the same z along x
-        boolean alongX = cells.size() < 2 || cells.get(0).getZ() == cells.get(1).getZ();
+    private static List<Lane> lanes(List<BombWalls.Cell> cells) {
+        // the cells of a wall have the same z along x
+        boolean alongX = cells.size() < 2 || cells.get(0).z() == cells.get(1).z();
         return cells.stream().map(cell -> new Lane(cell, alongX)).toList();
     }
 
-    // the lane of fire over a block of a wall, as bright as that, the whole block long, its edges along the wall
+    // the lane of fire over a cell of a wall, as bright as that, the whole cell long, its edges along the wall: as wide
+    // as the cell is
     private static void lane(PoseStack.Pose pose, VertexConsumer buffer, Level level, Lane lane, float brightness) {
-        BlockPos cell = lane.cell();
-        float y = (float) floor(level, cell) + LIFT;
-        float x = cell.getX() + 0.5f;
-        float z = cell.getZ() + 0.5f;
-        float h = HALF_WIDTH;
+        BombWalls.Cell cell = lane.cell();
+        float size = cell.size();
+        float y = (float) floor(level, cell) + LIFT * size;
+        float x = (float) cell.middleX();
+        float z = (float) cell.middleZ();
+        float half = 0.5f * size;
+        float h = HALF_WIDTH * size;
+        float edge = EDGE * size;
         if (lane.alongX()) {
-            quad(pose, buffer, x - 0.5f, z - h, x + 0.5f, z + h, y, FIRE, FILL * brightness);
-            quad(pose, buffer, x - 0.5f, z - h, x + 0.5f, z - h + EDGE, y + 0.002f, FIRE_EDGE, LINE * brightness);
-            quad(pose, buffer, x - 0.5f, z + h - EDGE, x + 0.5f, z + h, y + 0.002f, FIRE_EDGE, LINE * brightness);
+            quad(pose, buffer, x - half, z - h, x + half, z + h, y, FIRE, FILL * brightness);
+            quad(pose, buffer, x - half, z - h, x + half, z - h + edge, y + 0.002f, FIRE_EDGE, LINE * brightness);
+            quad(pose, buffer, x - half, z + h - edge, x + half, z + h, y + 0.002f, FIRE_EDGE, LINE * brightness);
         } else {
-            quad(pose, buffer, x - h, z - 0.5f, x + h, z + 0.5f, y, FIRE, FILL * brightness);
-            quad(pose, buffer, x - h, z - 0.5f, x - h + EDGE, z + 0.5f, y + 0.002f, FIRE_EDGE, LINE * brightness);
-            quad(pose, buffer, x + h - EDGE, z - 0.5f, x + h, z + 0.5f, y + 0.002f, FIRE_EDGE, LINE * brightness);
+            quad(pose, buffer, x - h, z - half, x + h, z + half, y, FIRE, FILL * brightness);
+            quad(pose, buffer, x - h, z - half, x - h + edge, z + half, y + 0.002f, FIRE_EDGE, LINE * brightness);
+            quad(pose, buffer, x + h - edge, z - half, x + h, z + half, y + 0.002f, FIRE_EDGE, LINE * brightness);
         }
     }
 
@@ -181,9 +191,9 @@ public final class BombWallRenderer {
         buffer.addVertex(pose, x1, y, z0).setColor(red, green, blue, alpha);
     }
 
-    // where the ground is in this block: its bottom, or the top of the slab in it
-    private static double floor(Level level, BlockPos cell) {
-        VoxelShape shape = level.getBlockState(cell).getCollisionShape(level, cell);
-        return cell.getY() + (shape.isEmpty() ? 0 : shape.max(Direction.Axis.Y));
+    // where the ground is in this cell: its bottom, or the top of the slab in it
+    private static double floor(Level level, BombWalls.Cell cell) {
+        double top = BombWalls.collisionTop(level, cell.box());
+        return Double.isNaN(top) ? cell.minY() : top;
     }
 }

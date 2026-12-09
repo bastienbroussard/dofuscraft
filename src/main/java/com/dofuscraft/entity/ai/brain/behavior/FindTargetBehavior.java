@@ -6,6 +6,7 @@ import com.dofuscraft.entity.ai.MemoryCell;
 import com.dofuscraft.fight.Fights;
 import com.dofuscraft.fight.MovementPoints;
 import net.minecraft.server.level.ServerPlayer;
+import com.dofuscraft.entity.ai.navigation.FinePathNavigation;
 import net.minecraft.world.entity.ai.util.LandRandomPos;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
@@ -65,7 +66,10 @@ public class FindTargetBehavior extends Behavior {
         super.tick(entity);
         if (this.wanderSpeed > 0 && --this.wanderCooldown <= 0) {
             this.wanderCooldown = this.nextWanderDelay(entity);
-            Vec3 destination = LandRandomPos.getPos(entity, WANDER_DISTANCE, WANDER_HEIGHT);
+            // a tiny mob strolls as far at its size, on its grid of pixels (see FinePathNavigation)
+            Vec3 destination = entity.getNavigation() instanceof FinePathNavigation
+                    ? FinePathNavigation.randomSpot(entity, WANDER_DISTANCE * entity.getScale())
+                    : LandRandomPos.getPos(entity, WANDER_DISTANCE, WANDER_HEIGHT);
             if (destination != null) {
                 entity.getNavigation().moveTo(destination.x, destination.y, destination.z,
                         MovementPoints.gait(this.wanderSpeed));

@@ -7,6 +7,7 @@ import com.dofuscraft.registry.DofusSoundEventRegistry;
 import com.dofuscraft.spell.RogueSpells;
 import com.dofuscraft.spell.Spell;
 import com.geckolib.animatable.GeoEntity;
+import net.minecraft.core.Holder;
 import com.geckolib.animatable.instance.AnimatableInstanceCache;
 import com.geckolib.animatable.manager.AnimatableManager;
 import com.geckolib.animation.AnimationController;
@@ -24,6 +25,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -103,8 +105,11 @@ public class BombEntity extends Mob implements GeoEntity {
                 .add(Attributes.KNOCKBACK_RESISTANCE, 1);
     }
 
-    /** Thrown by this Rogue with this rank of Explobombe: its health and resistances. */
-    public void setUp(Player owner, int rank) {
+    /**
+     * Thrown by this Rogue with this rank of Explobombe, that many times its normal size (the one of the Rogue as he
+     * threw it, see Miniature#scale): its health and resistances, its size.
+     */
+    public void setUp(Player owner, int rank, float scale) {
         this.owner = owner.getUUID();
         this.entityData.set(OWNER, owner.getId());
         this.rank = rank;
@@ -115,6 +120,18 @@ public class BombEntity extends Mob implements GeoEntity {
         }
         set(this.getAttribute(Characteristic.FIRE_RESISTANCE.getAttribute()), FIRE_RESISTANCE);
         this.setHealth(this.getMaxHealth());
+        if (scale != 1) {
+            // as small as its Rogue, like him with the Baguette Rikiki: its box and its model (the scale is sent to the
+            // clients), its fall and the height it steps up when pushed, an eighth as much for a tiny one
+            for (Holder<Attribute> shrunk : List.of(Attributes.SCALE, Attributes.GRAVITY, Attributes.STEP_HEIGHT,
+                    Attributes.SAFE_FALL_DISTANCE)) {
+                AttributeInstance attribute = this.getAttribute(shrunk);
+                set(attribute, attribute != null ? attribute.getBaseValue() * scale : 0);
+            }
+            AttributeInstance fallDamage = this.getAttribute(Attributes.FALL_DAMAGE_MULTIPLIER);
+            set(fallDamage, fallDamage != null ? fallDamage.getBaseValue() / scale : 0);
+            this.refreshDimensions();
+        }
     }
 
     private static void set(@Nullable AttributeInstance attribute, double value) {
@@ -244,14 +261,14 @@ public class BombEntity extends Mob implements GeoEntity {
             this.fuse--;
         } else if (this.fuse == 0) {
             this.fuse = -1;
-            RogueSpells.blast((ServerLevel) this.level(), owner, this.rank, this.position(), this.chainBonus);
+            RogueSpells.blast((ServerLevel) this.level(), owner, this.rank, this.position(), this.chainBonus, this.getScale());
             this.discard();
         }
     }
 
     /** Where the tip of its fuse is, about. */
     private Vec3 fuseTip() {
-        return this.position().add(0, 1.2 * this.growth(), 0);
+        return this.position().add(0, 1.2 * this.growth() * this.getScale(), 0);
     }
 
     @Override
@@ -266,8 +283,11 @@ public class BombEntity extends Mob implements GeoEntity {
     @Override
     protected void tickDeath() {
         if (this.level() instanceof ServerLevel level && !this.isRemoved()) {
-            level.sendParticles(ParticleTypes.POOF, this.getX(), this.getY() + 0.4, this.getZ(), 12, 0.25, 0.25, 0.25, 0.02);
-            level.sendParticles(ParticleTypes.LARGE_SMOKE, this.getX(), this.getY() + 0.5, this.getZ(), 4, 0.2, 0.2, 0.2, 0.01);
+            float scale = this.getScale();
+            level.sendParticles(ParticleTypes.POOF, this.getX(), this.getY() + 0.4 * scale, this.getZ(), 12, 0.25 * scale, 0.25 * scale,
+                    0.25 * scale, 0.02);
+            level.sendParticles(ParticleTypes.LARGE_SMOKE, this.getX(), this.getY() + 0.5 * scale, this.getZ(), 4, 0.2 * scale,
+                    0.2 * scale, 0.2 * scale, 0.01);
             this.discard();
         }
     }

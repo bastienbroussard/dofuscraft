@@ -1,6 +1,7 @@
 package com.dofuscraft.spell;
 
 import com.dofuscraft.AimedSpellItem.Aim;
+import com.dofuscraft.Miniature;
 import com.dofuscraft.entity.DofusMobEntity;
 import com.dofuscraft.entity.spell.ConcentrationFistsEntity;
 import com.dofuscraft.entity.spell.PressureRocksEntity;
@@ -60,6 +61,8 @@ import java.util.function.BiConsumer;
  * blocks away (10 at rank 3),
  * without fall damage, and the enemies around where he lands take more damage for a turn.</li>
  * </ul>
+ * Every distance here is the one of an Iop of normal size, times his size (Miniature#scale): a tiny Iop casts them an
+ * eighth as far, their zones, pushes, leaps and effects an eighth as big, so that his fight looks like any other.
  */
 public final class IopSpells {
     // how much bigger than their box the creatures are to aim at
@@ -107,8 +110,7 @@ public final class IopSpells {
     private static final int JUMP_TICKS_BASE = 6;
     private static final int JUMP_MIN_TICKS = 8;
     private static final int JUMP_MAX_TICKS = 24;
-    // how the players move in the air, see LivingEntity#travelInAir
-    private static final double GRAVITY = 0.08;
+    // how the players move in the air, see LivingEntity#travelInAir; their gravity is their own (see leap)
     private static final double VERTICAL_DRAG = 0.98;
     private static final double AIR_FRICTION = 0.91;
     // landed once on the ground after a few ticks (the client says it left it), given up after a few seconds
@@ -165,7 +167,8 @@ public final class IopSpells {
     /** The creature looked at up to 6 blocks away, or the ground looked at. */
     @Nullable
     public static Aim pressureAim(Level level, Player player, Spell.Rank rank, float partialTick) {
-        return aim(level, player, PRESSURE_RANGE, PRESSURE_DROP, partialTick);
+        float scale = Miniature.scale(player);
+        return aim(level, player, PRESSURE_RANGE * scale, PRESSURE_DROP * scale, partialTick);
     }
 
     /**
@@ -182,19 +185,22 @@ public final class IopSpells {
             return;
         }
         LivingEntity creature = aim.creature();
-        float size = creature != null ? Mth.clamp(creature.getBbWidth() / ROCKS_WIDTH, 1f, MAX_FX_SIZE) : 1f;
+        // bigger for a creature wider than the creatures of the size of the Iop, all of it times his size
+        float scale = Miniature.scale(player);
+        float size = (creature != null ? Mth.clamp(creature.getBbWidth() / (ROCKS_WIDTH * scale), 1f, MAX_FX_SIZE) : 1f) * scale;
         server.addFreshEntity(new PressureRocksEntity(server, player, creature, aim.spot(), size, rank));
         server.playSound(null, player.getX(), player.getY(), player.getZ(), DofusSoundEventRegistry.PRESSURE_CAST,
                 SoundSource.PLAYERS, 1f, 1f);
     }
 
     /**
-     * The earth of Pression bursts there (PressureRocksEntity, size times bigger), under its target, or else under the
-     * creature standing there now if any, eroding it and throwing it up a bit. Its rocks and its light come out of the
-     * ground with the earth thrown up and a few drops of lava, the air shaken.
+     * The earth of Pression bursts there (PressureRocksEntity, size times bigger, the size of the Iop included), under
+     * its target, or else under the creature standing there now if any, eroding it and throwing it up a bit. Its rocks
+     * and its light come out of the ground with the earth thrown up and a few drops of lava, the air shaken.
      */
     public static void pressureHit(ServerLevel level, Player caster, @Nullable LivingEntity target, Vec3 at, float size,
                                    Spell.Rank rank) {
+        float scale = Miniature.scale(caster);
         if (target == null) {
             target = creatureAt(level, caster, at);
         }
@@ -202,23 +208,27 @@ public final class IopSpells {
             // eroded first: its own damage too
             target.addEffect(DofusEffectRegistry.percent(DofusEffectRegistry.EROSION, EROSION_TICKS, EROSION_PERCENT), caster);
             hit(caster, target, Spell.PRESSURE, rank);
-            double lift = PRESSURE_LIFT * (1 - target.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE));
+            double lift = PRESSURE_LIFT * scale * (1 - target.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE));
             if (lift > 0) {
                 target.push(0, lift, 0);
             }
         }
         double radius = 0.5 * size;
-        level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, ground(level, at)), at.x, at.y + 0.1, at.z, 40, radius, 0.1,
-                radius, 0.3);
-        level.sendParticles(PRESSURE_SHOCKWAVE, at.x, at.y + 0.2, at.z, 1, 0, 0, 0, 0);
-        level.sendParticles(ParticleTypes.LAVA, at.x, at.y + 0.2, at.z, 3, radius * 0.5, 0, radius * 0.5, 0);
+        level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, ground(level, at)), at.x, at.y + 0.1 * scale, at.z, 40, radius,
+                0.1 * scale, radius, 0.3);
+        level.sendParticles(shockwave(PRESSURE_SHOCKWAVE, scale), at.x, at.y + 0.2 * scale, at.z, 1, 0, 0, 0, 0);
+        level.sendParticles(ParticleTypes.LAVA, at.x, at.y + 0.2 * scale, at.z, 3, radius * 0.5, 0, radius * 0.5, 0);
         level.playSound(null, at.x, at.y, at.z, DofusSoundEventRegistry.PRESSURE_IMPACT, SoundSource.PLAYERS, 1f, 1f);
     }
 
-    /** Drops of lava thrown out of the rocks of Pression (PressureRocksEntity) while its light rises, every few ticks. */
-    public static void pressureRocks(ServerLevel level, Vec3 at, float size, int tick) {
+    /**
+     * Drops of lava thrown out of the rocks of Pression (PressureRocksEntity, size times bigger) cast by the Iop while
+     * its light rises, every few ticks.
+     */
+    public static void pressureRocks(ServerLevel level, Player caster, Vec3 at, float size, int tick) {
         if (tick <= MAGMA_TICKS && tick % MAGMA_EVERY == 1) {
-            level.sendParticles(ParticleTypes.LAVA, at.x, at.y + 0.3, at.z, 2, 0.3 * size, 0.1, 0.3 * size, 0);
+            float scale = Miniature.scale(caster);
+            level.sendParticles(ParticleTypes.LAVA, at.x, at.y + 0.3 * scale, at.z, 2, 0.3 * size, 0.1 * scale, 0.3 * size, 0);
         }
     }
 
@@ -232,7 +242,10 @@ public final class IopSpells {
     /** The creature looked at, at contact, or the ground looked at. */
     @Nullable
     public static Aim concentrationAim(Level level, Player player, Spell.Rank rank, float partialTick) {
-        return aim(level, player, player.entityInteractionRange() + CONCENTRATION_REACH, CONCENTRATION_DROP, partialTick);
+        // his reach is his size already (an attribute, see Miniature)
+        float scale = Miniature.scale(player);
+        return aim(level, player, player.entityInteractionRange() + CONCENTRATION_REACH * scale, CONCENTRATION_DROP * scale,
+                partialTick);
     }
 
     /**
@@ -250,8 +263,9 @@ public final class IopSpells {
         ConcentrationFistsEntity fists = new ConcentrationFistsEntity(server, player, aim.creature(), aim.spot(), rank);
         server.addFreshEntity(fists);
         // the pebbles they are made of
+        float scale = Miniature.scale(player);
         server.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, FIST_ROCK), fists.getX(), fists.getY(), fists.getZ(), 12,
-                0.8, 0.3, 0.8, 0.05);
+                0.8 * scale, 0.3 * scale, 0.8 * scale, 0.05);
         server.playSound(null, player.getX(), player.getY(), player.getZ(), DofusSoundEventRegistry.CONCENTRATION_CAST,
                 SoundSource.PLAYERS, 1f, 1f);
         server.playSound(null, fists.getX(), fists.getY(), fists.getZ(), DofusSoundEventRegistry.CONCENTRATION_IMPACT,
@@ -271,12 +285,13 @@ public final class IopSpells {
         if (target != null && caster.isAlive() && !caster.isRemoved() && caster.level() == level) {
             hit(caster, target, Spell.CONCENTRATION, rank);
         }
-        double spread = target != null ? target.getBbWidth() / 2 : 0.3;
-        double tall = target != null ? target.getBbHeight() / 4 : 0.25;
-        level.sendParticles(FISTS_SHOCKWAVE, at.x, at.y, at.z, 1, 0, 0, 0, 0);
+        float scale = Miniature.scale(caster);
+        double spread = target != null ? target.getBbWidth() / 2 : 0.3 * scale;
+        double tall = target != null ? target.getBbHeight() / 4 : 0.25 * scale;
+        level.sendParticles(shockwave(FISTS_SHOCKWAVE, scale), at.x, at.y, at.z, 1, 0, 0, 0, 0);
         level.sendParticles(ParticleTypes.CRIT, at.x, at.y, at.z, 14, spread / 2, tall, spread / 2, 0.5);
-        level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, FIST_ROCK), at.x, at.y, at.z, 24, spread + 0.3, tall,
-                spread + 0.3, 0.15);
+        level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, FIST_ROCK), at.x, at.y, at.z, 24, spread + 0.3 * scale, tall,
+                spread + 0.3 * scale, 0.15);
     }
 
     // Bond
@@ -284,7 +299,7 @@ public final class IopSpells {
     /** Where the Iop lands. */
     @Nullable
     public static Aim jumpAim(Level level, Player player, Spell.Rank rank, float partialTick) {
-        Vec3 landing = landing(level, player, rank.level() >= 3 ? FAR_JUMP_RANGE : JUMP_RANGE, partialTick);
+        Vec3 landing = landing(level, player, (rank.level() >= 3 ? FAR_JUMP_RANGE : JUMP_RANGE) * Miniature.scale(player), partialTick);
         return landing != null ? new Aim(landing, null) : null;
     }
 
@@ -295,13 +310,14 @@ public final class IopSpells {
         if (level instanceof ServerLevel server && player instanceof ServerPlayer serverPlayer) {
             LEAPS.put(serverPlayer, new Leap(DAMAGE_TAKEN_PERCENT[Mth.clamp(rank.level(), 1, DAMAGE_TAKEN_PERCENT.length) - 1]));
             serverPlayer.resetFallDistance();
+            float scale = Miniature.scale(player);
             double x = player.getX();
             double y = player.getY();
             double z = player.getZ();
-            server.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, ground(server, player.position())), x, y + 0.1, z, 20, 0.4,
-                    0.05, 0.4, 0.15);
-            server.sendParticles(ParticleTypes.GUST, x, y + 0.2, z, 1, 0, 0, 0, 0);
-            trail(server, x, y, z);
+            server.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, ground(server, player.position())), x, y + 0.1 * scale, z, 20,
+                    0.4 * scale, 0.05 * scale, 0.4 * scale, 0.15);
+            server.sendParticles(ParticleTypes.GUST, x, y + 0.2 * scale, z, 1, 0, 0, 0, 0);
+            trail(server, x, y, z, scale);
             server.playSound(null, x, y, z, DofusSoundEventRegistry.JUMP, SoundSource.PLAYERS, 1f, 1f);
         }
     }
@@ -317,24 +333,26 @@ public final class IopSpells {
 
     /** Landed: the earth shakes, the enemies around take more damage for a turn. */
     private static void land(ServerLevel level, ServerPlayer player, int damageTaken) {
+        float scale = Miniature.scale(player);
+        double radius = MARK_RADIUS * scale;
         double x = player.getX();
         double y = player.getY();
         double z = player.getZ();
-        level.sendParticles(LANDING_SHOCKWAVE, x, y + 0.2, z, 1, 0, 0, 0, 0);
-        level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, ground(level, player.position())), x, y + 0.1, z, 40,
-                MARK_RADIUS / 2, 0.05, MARK_RADIUS / 2, 0.25);
-        level.sendParticles(EARTH_DUST, x, y + 0.2, z, 20, MARK_RADIUS / 2, 0.1, MARK_RADIUS / 2, 0.02);
+        level.sendParticles(shockwave(LANDING_SHOCKWAVE, scale), x, y + 0.2 * scale, z, 1, 0, 0, 0, 0);
+        level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, ground(level, player.position())), x, y + 0.1 * scale, z, 40,
+                radius / 2, 0.05 * scale, radius / 2, 0.25);
+        level.sendParticles(EARTH_DUST, x, y + 0.2 * scale, z, 20, radius / 2, 0.1 * scale, radius / 2, 0.02);
         // the dark crater under the Iop
-        level.sendParticles(CRATER, x, y + 0.05, z, 30, MARK_RADIUS * 0.6, 0, MARK_RADIUS * 0.6, 0);
-        trail(level, x, y, z);
+        level.sendParticles(CRATER, x, y + 0.05 * scale, z, 30, radius * 0.6, 0, radius * 0.6, 0);
+        trail(level, x, y, z, scale);
         level.playSound(null, x, y, z, DofusSoundEventRegistry.JUMP_LANDING, SoundSource.PLAYERS, 1f, 1f);
         level.playSound(null, x, y, z, SoundEvents.MACE_SMASH_GROUND, SoundSource.PLAYERS, 0.4f, 0.9f);
 
-        AABB around = new AABB(x - MARK_RADIUS, y - 1, z - MARK_RADIUS, x + MARK_RADIUS, y + 2, z + MARK_RADIUS);
+        AABB around = new AABB(x - radius, y - scale, z - radius, x + radius, y + 2 * scale, z + radius);
         for (LivingEntity enemy : level.getEntitiesOfClass(LivingEntity.class, around, entity -> isEnemy(player, entity))) {
             double dx = enemy.getX() - x;
             double dz = enemy.getZ() - z;
-            if (Math.sqrt(dx * dx + dz * dz) > MARK_RADIUS + enemy.getBbWidth() / 2) {
+            if (Math.sqrt(dx * dx + dz * dz) > radius + enemy.getBbWidth() / 2) {
                 continue;
             }
             enemy.addEffect(DofusEffectRegistry.percent(DofusEffectRegistry.DAMAGE_TAKEN, DAMAGE_TAKEN_TICKS, damageTaken), player);
@@ -343,24 +361,25 @@ public final class IopSpells {
         }
     }
 
-    /** White trails going up from the feet of the Iop, as he leaps and lands. */
-    private static void trail(ServerLevel level, double x, double y, double z) {
+    /** White trails going up from the feet of the Iop, as he leaps and lands, as small as he is. */
+    private static void trail(ServerLevel level, double x, double y, double z, float scale) {
         for (int i = 0; i < 5; i++) {
-            level.sendParticles(JUMP_TRAIL, x, y + 0.3 + i * 0.4, z, 3, 0.35, 0.1, 0.35, 0);
+            level.sendParticles(JUMP_TRAIL, x, y + 0.3 * scale + i * 0.4 * scale, z, 3, 0.35 * scale, 0.1 * scale, 0.35 * scale, 0);
         }
     }
 
     /**
      * Where the player lands, looking: on the ground he looks at (see groundLookedAt), with room to stand there. Null if
      * there is no such place, too close to him, or on a barrier: the invisible walls of the dungeons, over their walls
-     * (his look stops at them too).
+     * (his look stops at them too). The range is in blocks, his size included.
      */
     @Nullable
     private static Vec3 landing(Level level, Player player, double range, float partialTick) {
-        Vec3 feet = groundLookedAt(level, player, range, JUMP_DROP, player.getBbWidth() / 2 + 0.05, player.getBbHeight() + 0.05,
-                partialTick);
-        if (feet == null || feet.subtract(player.getPosition(partialTick)).horizontalDistance() < JUMP_MIN
-                || level.getBlockState(BlockPos.containing(feet.x, feet.y - 0.5, feet.z)).is(Blocks.BARRIER)) {
+        float scale = Miniature.scale(player);
+        Vec3 feet = groundLookedAt(level, player, range, JUMP_DROP * scale, player.getBbWidth() / 2 + 0.05 * scale,
+                player.getBbHeight() + 0.05 * scale, partialTick);
+        if (feet == null || feet.subtract(player.getPosition(partialTick)).horizontalDistance() < JUMP_MIN * scale
+                || level.getBlockState(BlockPos.containing(feet.x, feet.y - 0.5 * scale, feet.z)).is(Blocks.BARRIER)) {
             return null;
         }
         AABB body = player.getDimensions(Pose.STANDING).makeBoundingBox(feet).deflate(1.0E-4);
@@ -369,20 +388,24 @@ public final class IopSpells {
 
     /**
      * The speed that takes the player to its landing on its own, falling: in a time longer the further it is; the first
-     * tick slowed down by the ground if it leaps from it, then by the air, its height pulled down by gravity.
+     * tick slowed down by the ground if it leaps from it, then by the air, its height pulled down by gravity. A tiny
+     * player leaps for as long as he would at his normal size to a landing as many times further: his gravity is as many
+     * times weaker (see Miniature), so his speed is as many times slower, and his arc the same, smaller.
      */
     private static Vec3 leap(Player player, Vec3 landing) {
         Vec3 from = player.position();
         double dx = landing.x - from.x;
         double dz = landing.z - from.z;
         double distance = Math.sqrt(dx * dx + dz * dz);
-        int ticks = Mth.clamp(Mth.ceil(JUMP_TICKS_BASE + distance), JUMP_MIN_TICKS, JUMP_MAX_TICKS);
+        int ticks = Mth.clamp(Mth.ceil(JUMP_TICKS_BASE + distance / Miniature.scale(player)), JUMP_MIN_TICKS, JUMP_MAX_TICKS);
 
         double firstFriction = player.onGround() ? player.getBlockStateOn().getBlock().getFriction() * AIR_FRICTION : AIR_FRICTION;
         double covered = 1 + firstFriction * (1 - Math.pow(AIR_FRICTION, ticks - 1)) / (1 - AIR_FRICTION);
         double horizontal = distance / covered;
 
-        // the height reached is linear in the speed upward: a per unit of it, plus b fallen by gravity
+        // the height reached is linear in the speed upward: a per unit of it, plus b fallen by gravity, his own (0.08 at
+        // his normal size, an eighth of it for a tiny player)
+        double gravity = player.getGravity();
         double a = 0;
         double b = 0;
         double unit = 1;
@@ -391,7 +414,7 @@ public final class IopSpells {
             a += unit;
             b += fall;
             unit *= VERTICAL_DRAG;
-            fall = (fall - GRAVITY) * VERTICAL_DRAG;
+            fall = (fall - gravity) * VERTICAL_DRAG;
         }
         double vertical = (landing.y - from.y - b) / a;
         return new Vec3(dx / distance * horizontal, vertical, dz / distance * horizontal);
@@ -408,13 +431,15 @@ public final class IopSpells {
     /**
      * Where a spell is cast, the player looking: on the creature he looks at, up to this far, or else on the ground he
      * looks at, and the creature standing there if any. Null if he looks at nothing that close. Seen from where he is
-     * between two ticks (1 for where he is now).
+     * between two ticks (1 for where he is now). The range and the drop are in blocks, his size included; the rest is
+     * made as small as he is.
      */
     @Nullable
     static Aim aim(Level level, Player player, double range, double drop, float partialTick) {
         LivingEntity creature = lookedAt(level, player, range, partialTick);
         if (creature == null) {
-            Vec3 spot = groundLookedAt(level, player, range, drop, WALL_AWAY, CEILING_BELOW, partialTick);
+            float scale = Miniature.scale(player);
+            Vec3 spot = groundLookedAt(level, player, range, drop, WALL_AWAY * scale, CEILING_BELOW * scale, partialTick);
             if (spot == null) {
                 return null;
             }
@@ -429,7 +454,7 @@ public final class IopSpells {
     /**
      * The ground where the player looks: where his look hits it, at most that far; in front of a wall, this far from it;
      * under a ceiling, this much under it; or under the end of his look if it hits nothing; at most drop under it. Null
-     * if there is none.
+     * if there is none. All in blocks, his size included.
      */
     @Nullable
     static Vec3 groundLookedAt(Level level, Player player, double range, double drop, double away, double below,
@@ -447,8 +472,10 @@ public final class IopSpells {
                 spot = spot.subtract(0, below, 0);
             }
         }
-        Vec3 from = spot.add(0, 0.25, 0);
-        BlockHitResult ground = level.clip(new ClipContext(from, from.subtract(0, drop + 0.25, 0), ClipContext.Block.COLLIDER,
+        // looked for from a bit above it, as small a bit as the player
+        double above = 0.25 * Miniature.scale(player);
+        Vec3 from = spot.add(0, above, 0);
+        BlockHitResult ground = level.clip(new ClipContext(from, from.subtract(0, drop + above, 0), ClipContext.Block.COLLIDER,
                 ClipContext.Fluid.NONE, player));
         return ground.getType() == HitResult.Type.BLOCK && !ground.isInside() ? ground.getLocation() : null;
     }
@@ -462,10 +489,15 @@ public final class IopSpells {
         }
     }
 
-    /** The creature the spells of the player can hit standing on the spot, the closest to it; null if none. */
+    /**
+     * The creature the spells of the player can hit standing on the spot, the closest to it; null if none. As close to
+     * it as the player is small.
+     */
     @Nullable
     static LivingEntity creatureAt(Level level, Player player, Vec3 spot) {
-        AABB cell = new AABB(spot.x - ON_SPOT, spot.y - 0.5, spot.z - ON_SPOT, spot.x + ON_SPOT, spot.y + 1, spot.z + ON_SPOT);
+        float scale = Miniature.scale(player);
+        double onSpot = ON_SPOT * scale;
+        AABB cell = new AABB(spot.x - onSpot, spot.y - 0.5 * scale, spot.z - onSpot, spot.x + onSpot, spot.y + scale, spot.z + onSpot);
         LivingEntity closest = null;
         double best = Double.MAX_VALUE;
         for (LivingEntity creature : level.getEntitiesOfClass(LivingEntity.class, cell, entity -> canHit(player, entity))) {
@@ -478,17 +510,21 @@ public final class IopSpells {
         return closest;
     }
 
-    /** The creature the player looks at, up to this far, not behind a block; null if none. */
+    /**
+     * The creature the player looks at, up to this far (in blocks, his size included), not behind a block; null if
+     * none. The creatures are as much bigger to aim at as he is small.
+     */
     @Nullable
     static LivingEntity lookedAt(Level level, Player player, double range, float partialTick) {
+        float scale = Miniature.scale(player);
         Vec3 eye = player.getEyePosition(partialTick);
         Vec3 end = eye.add(player.getViewVector(partialTick).scale(range));
         BlockHitResult block = level.clip(new ClipContext(eye, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
         if (block.getType() != HitResult.Type.MISS) {
             end = block.getLocation();
         }
-        EntityHitResult hit = ProjectileUtil.getEntityHitResult(level, player, eye, end, new AABB(eye, end).inflate(1 + AIM_MARGIN),
-                entity -> canHit(player, entity), AIM_MARGIN);
+        EntityHitResult hit = ProjectileUtil.getEntityHitResult(level, player, eye, end,
+                new AABB(eye, end).inflate((1 + AIM_MARGIN) * scale), entity -> canHit(player, entity), AIM_MARGIN * scale);
         return hit != null && hit.getEntity() instanceof LivingEntity target ? target : null;
     }
 
@@ -507,6 +543,15 @@ public final class IopSpells {
     static BlockState ground(Level level, Vec3 at) {
         BlockState state = level.getBlockState(BlockPos.containing(at.x, at.y - 0.1, at.z));
         return state.isAir() ? Blocks.DIRT.defaultBlockState() : state;
+    }
+
+    /**
+     * A shockwave as small as its caster: its rings drawn by the clients are not particles shrunk around a tiny player
+     * (see ParticleEngineMixin), their radius is in blocks. It shakes the screen as much.
+     */
+    static ShockwaveParticleEffect shockwave(ShockwaveParticleEffect wave, float scale) {
+        return new ShockwaveParticleEffect(wave.radius() * scale, wave.strength(), wave.duration(), wave.shake(), wave.waves(),
+                wave.interval());
     }
 
     private static final class Leap {

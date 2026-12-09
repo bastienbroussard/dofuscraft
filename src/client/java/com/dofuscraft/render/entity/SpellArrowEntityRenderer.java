@@ -39,7 +39,7 @@ public class SpellArrowEntityRenderer<T extends SpellArrowEntity> extends Entity
     public static final float HEAD_V = 7 / 8f;
     private static final float BOTTOM_V = HEAD_V;
 
-    // in blocks
+    // in blocks, times the size of the arrow (the one of its shooter, see SpellArrowEntity#getScale)
     private static final float STREAK_WIDTH = 0.45f;
     private static final float MIN_LENGTH = 1.2f;
     private static final float MAX_LENGTH = 2.6f;
@@ -55,6 +55,8 @@ public class SpellArrowEntityRenderer<T extends SpellArrowEntity> extends Entity
 
     public static class State extends EntityRenderState {
         boolean hidden;
+        // how many times its normal size it is
+        float scale = 1;
         // along its flight, and its length behind its head, in blocks
         final Vector3f direction = new Vector3f();
         float length;
@@ -84,14 +86,16 @@ public class SpellArrowEntityRenderer<T extends SpellArrowEntity> extends Entity
         Entity viewer = this.entityRenderDispatcher.camera != null ? this.entityRenderDispatcher.camera.entity() : null;
         Vec3 velocity = arrow.getDeltaMovement();
         double speed = velocity.length();
-        state.hidden = speed < 1e-4
-                || arrow.tickCount < HIDDEN_TICKS && viewer != null && viewer.distanceToSqr(arrow) < HIDDEN_DISTANCE_SQUARED;
+        float scale = arrow.getScale();
+        state.scale = scale;
+        state.hidden = speed < 1e-4 || arrow.tickCount < HIDDEN_TICKS && viewer != null
+                && viewer.distanceToSqr(arrow) < HIDDEN_DISTANCE_SQUARED * scale * scale;
         if (state.hidden) {
             return;
         }
         state.direction.set((float) (velocity.x / speed), (float) (velocity.y / speed), (float) (velocity.z / speed));
-        // never longer than the way it already flew
-        float length = Mth.clamp((float) speed * LENGTH_PER_SPEED, MIN_LENGTH, MAX_LENGTH);
+        // never longer than the way it already flew; its speed is its size already
+        float length = Mth.clamp((float) speed * LENGTH_PER_SPEED, MIN_LENGTH * scale, MAX_LENGTH * scale);
         state.length = Math.min(length, (arrow.tickCount + tickDelta) * (float) speed);
         Vec3 camera = this.entityRenderDispatcher.camera != null ? this.entityRenderDispatcher.camera.position() : arrow.getPosition(tickDelta);
         state.toCamera.set(camera.subtract(arrow.getPosition(tickDelta)).toVector3f());
@@ -107,10 +111,10 @@ public class SpellArrowEntityRenderer<T extends SpellArrowEntity> extends Entity
                 // looked at along its line: only the head glow shows
                 side.set(Math.abs(direction.y) < 0.99f ? new Vector3f(0, 1, 0).cross(direction) : new Vector3f(1, 0, 0).cross(direction));
             }
-            side.normalize(STREAK_WIDTH / 2);
+            side.normalize(STREAK_WIDTH / 2 * state.scale);
             Vector3f normal = litNormal();
             Vector3f tail = new Vector3f(direction).mul(-state.length);
-            Vector3f head = new Vector3f(direction).mul(HEAD_OVERHANG);
+            Vector3f head = new Vector3f(direction).mul(HEAD_OVERHANG * state.scale);
             // in this order its front faces the camera: the back of a quad is lit as if its normal were reversed
             queue.submitCustomGeometry(matrices, this.layer, (entry, buffer) -> {
                 vertex(buffer, entry, new Vector3f(head).add(side), STREAK_U, 0, normal);
@@ -122,7 +126,7 @@ public class SpellArrowEntityRenderer<T extends SpellArrowEntity> extends Entity
             // the glow of the head, facing the camera, pulsing a little (its normal stays the one of the world, unturned)
             matrices.pushPose();
             matrices.rotate(camera.orientation);
-            float half = HEAD_SIZE / 2 * (1 + 0.12f * Mth.sin(state.ageInTicks * 1.7f));
+            float half = HEAD_SIZE / 2 * state.scale * (1 + 0.12f * Mth.sin(state.ageInTicks * 1.7f));
             queue.submitCustomGeometry(matrices, this.layer, (entry, buffer) -> {
                 vertex(buffer, entry, new Vector3f(-half, -half, 0), STREAK_U, BOTTOM_V, normal);
                 vertex(buffer, entry, new Vector3f(half, -half, 0), HEAD_U1, BOTTOM_V, normal);

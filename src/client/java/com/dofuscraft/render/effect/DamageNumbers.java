@@ -16,6 +16,7 @@ import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix3x2fStack;
 
@@ -88,11 +89,15 @@ public final class DamageNumbers {
         private final int color;
         private final int outline;
         private final int lifetime;
+        // the scale of its entity: a tiny one (see Miniature) has its numbers as small, rising as little
+        private final float world;
         // negative while it waits for the one before it
         private int age;
 
-        private DamageNumber(int entityId, Vec3 position, String text, float size, boolean critical, int color, int outline, int age) {
+        private DamageNumber(int entityId, float world, Vec3 position, String text, float size, boolean critical, int color, int outline,
+                             int age) {
             this.entityId = entityId;
+            this.world = world;
             this.position = position;
             this.text = text;
             this.size = size;
@@ -150,15 +155,20 @@ public final class DamageNumbers {
         // after the last number of the entity
         int start = Math.max(ticks, NEXT_START.getOrDefault(mob.getId(), ticks));
         NEXT_START.put(mob.getId(), start + STAGGER);
-        NUMBERS.add(new DamageNumber(mob.getId(), position(client, mob), text, size, payload.critical(), color, outline, ticks - start));
+        NUMBERS.add(new DamageNumber(mob.getId(), scaleOf(mob), position(client, mob), text, size, payload.critical(), color, outline,
+                ticks - start));
     }
 
     /** Where a number of the entity pops out: a little above its middle, to the side as seen from the camera. */
     private static Vec3 position(Minecraft client, Entity mob) {
         Vec3 right = Vec3.directionFromRotation(0, client.gameRenderer.mainCamera().yRot() + 90);
         return mob.position()
-                .add(right.scale((RANDOM.nextFloat() * 2 - 1) * SPREAD))
+                .add(right.scale((RANDOM.nextFloat() * 2 - 1) * SPREAD * scaleOf(mob)))
                 .add(0, mob.getBbHeight() * START_HEIGHT, 0);
+    }
+
+    private static float scaleOf(Entity mob) {
+        return mob instanceof LivingEntity living ? Math.max(living.getScale(), 0.01f) : 1;
     }
 
     public static void tick() {
@@ -206,13 +216,14 @@ public final class DamageNumbers {
             return;
         }
         // rises fast then slows down
-        float rise = RISE * (1 - (1 - progress) * (1 - progress));
+        float rise = RISE * number.world * (1 - (1 - progress) * (1 - progress));
         WorldProjection.Projected at = WorldProjection.project(number.position.add(0, rise, 0), graphics.guiWidth(), graphics.guiHeight());
         if (at == null) {
             return;
         }
         float pop = Mth.lerp(Mth.clamp(age / POP_TICKS, 0, 1), number.critical ? CRITICAL_POP_SCALE : POP_SCALE, 1);
-        float scale = PIXEL * number.size * pop * Mth.clamp(at.distance() / SCALE_DISTANCE, 0.8f, 1.5f) * at.pixelsPerBlock();
+        float scale = PIXEL * number.world * number.size * pop * Mth.clamp(at.distance() / number.world / SCALE_DISTANCE, 0.8f, 1.5f)
+                * at.pixelsPerBlock();
 
         Matrix3x2fStack pose = graphics.pose();
         pose.pushMatrix();

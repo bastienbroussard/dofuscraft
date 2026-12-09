@@ -145,7 +145,8 @@ public class BiteBehavior extends Behavior {
     }
 
     private boolean canBite(DofusMobEntity entity, LivingEntity target) {
-        if (ChaseBehavior.gap(entity, target) > this.reach || Math.abs(target.getY() - entity.getY()) > entity.getBbHeight() + 0.5) {
+        if (ChaseBehavior.gap(entity, target) > this.reach
+                || Math.abs(target.getY() - entity.getY()) > entity.getBbHeight() + 0.5 * entity.getScale()) {
             return false;
         }
         float toTarget = DofusMobEntity.yawTowards(entity.position(), target.position());
@@ -157,7 +158,9 @@ public class BiteBehavior extends Behavior {
         // pushed back where the bite comes from, replacing the small knockback of the damage
         Vec3 away = new Vec3(target.getX() - entity.getX(), 0, target.getZ() - entity.getZ());
         away = away.lengthSqr() > 1e-4 ? away.normalize() : Vec3.directionFromRotation(0, entity.getYRot());
-        double strength = (1 - Mth.clamp(target.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE), 0, 1)) * this.knockback;
+        // as far at the size of the mob: a tiny one pushes a tiny player as far in cells
+        double strength = (1 - Mth.clamp(target.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE), 0, 1)) * this.knockback
+                * entity.getScale();
         if (strength > 0) {
             target.setDeltaMovement(away.x * strength, Math.max(target.getDeltaMovement().y, 0.2 * strength), away.z * strength);
             target.needsSync = true;

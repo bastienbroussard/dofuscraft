@@ -1,0 +1,146 @@
+package com.dofuscraft.entity;
+
+import com.dofuscraft.entity.ai.EntityState;
+import com.dofuscraft.entity.ai.brain.behavior.CastAtTargetBehavior;
+import com.dofuscraft.entity.ai.brain.behavior.ChaseBehavior;
+import com.dofuscraft.registry.DofusSoundEventRegistry;
+import com.dofuscraft.spell.ActionPoints;
+import com.dofuscraft.spell.Spell;
+import com.mojang.datafixers.util.Pair;
+import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.List;
+
+/**
+ * The Mirgrillon of Dofus 3 (monster 3942), a Vilinsekt: an armored beetle, a pencil for a spear and a sewing button
+ * for a shield. It comes at its target and thrusts its pencil through the 2 cells in front of it (Mini Empalement,
+ * twice a turn, Earth), and bashes it with its button (Coup de Boutonclier, every other turn: Fire damage, pushed back
+ * a cell, -2 action points for a turn).
+ */
+public class CrooketEntity extends VilinsektEntity {
+    private static final List<MobGrade> GRADES = List.of(
+            new MobGrade(32, 5248, 340, 6, 128, 128, 128, 128, 96, 0, 6, 2, 0, -14, -2, 0),
+            new MobGrade(34, 5712, 370, 6, 136, 136, 136, 136, 102, 0, 7, 4, 0, -13, -3, 0),
+            new MobGrade(36, 6192, 410, 6, 144, 144, 144, 144, 108, 0, 8, 6, 0, -12, -3, 0),
+            new MobGrade(38, 6688, 440, 6, 152, 152, 152, 152, 114, 0, 9, 8, 0, -11, -3, 0),
+            new MobGrade(40, 7200, 480, 6, 160, 160, 160, 160, 120, 0, 10, 10, 0, -10, -3, 0));
+    public static final int MOVEMENT_POINTS = 3;
+    private static final int DODGE = 20;
+
+    private static final double CHASE_SPEED = 1;
+    private static final double START_DISTANCE = cells(0.6);
+    // Mini Empalement, twice a turn: animation.model.attack (tools/models/crooket.py) thrusts at 0.45 s, on the server
+    // 2 ticks later, through a line of 2 cells in front of it
+    private static final int IMPALEMENT_TICKS = 20;
+    private static final int IMPALEMENT_RELEASE_TICK = 11;
+    private static final int IMPALEMENT_COOLDOWN = Spell.TURN_TICKS / 2;
+    private static final double IMPALEMENT_LENGTH = cells(2);
+    private static final double IMPALEMENT_HALF_WIDTH = cells(0.5);
+    // Coup de Boutonclier, every other turn: animation.model.cast bashes at 0.45 s, pushing back a cell
+    private static final int BUTTONSHIELD_TICKS = 18;
+    private static final int BUTTONSHIELD_RELEASE_TICK = 11;
+    private static final int BUTTONSHIELD_COOLDOWN = Spell.TURN_TICKS;
+    private static final double BUTTONSHIELD_REACH = cells(0.9);
+    private static final double PUSH = cells(1);
+
+    public CrooketEntity(EntityType<? extends CrooketEntity> entityType, Level world) {
+        super(entityType, world);
+    }
+
+    public static AttributeSupplier.Builder createAttributes() {
+        return createVilinsektAttributes(GRADES, MOVEMENT_POINTS, DODGE);
+    }
+
+    @Override
+    protected List<MobGrade> getGrades() {
+        return GRADES;
+    }
+
+    @Override
+    protected void initBrain() {
+        CastAtTargetBehavior impalement = castAt(IMPALEMENT_TICKS, IMPALEMENT_RELEASE_TICK, Spell.CROOKET_MINI_IMPALEMENT,
+                ATTACK_TRIGGER, IMPALEMENT_COOLDOWN, DofusSoundEventRegistry.CROOKET_IMPALEMENT,
+                (CrooketEntity crooket, LivingEntity target) -> crooket.miniImpalement());
+        CastAtTargetBehavior buttonshield = castAt(BUTTONSHIELD_TICKS, BUTTONSHIELD_RELEASE_TICK, Spell.CROOKET_BUTTONSHIELD_BLOW,
+                CAST_TRIGGER, BUTTONSHIELD_COOLDOWN, DofusSoundEventRegistry.CROOKET_BUTTONSHIELD,
+                (CrooketEntity crooket, LivingEntity target) -> crooket.buttonshieldBlow(target));
+        this.brain.setBehaviors(
+                lookForTarget(),
+                Pair.of(EntityState.APPROACHING, new ChaseBehavior()
+                        .speed(CHASE_SPEED)
+                        .reach(START_DISTANCE)
+                        .until((entity, target) -> choose(entity, target) != null)
+                        .onStop(entity -> act(entity, CrooketEntity::choose))),
+                Pair.of(EntityState.ATTACKING, impalement),
+                Pair.of(EntityState.CASTING, buttonshield)
+        );
+    }
+
+    /** At its feet: its pencil first, the heavier blow, then its button, which pushes the target away. */
+    @Nullable
+    private static EntityState choose(DofusMobEntity entity, LivingEntity target) {
+        if (ChaseBehavior.gap(entity, target) > START_DISTANCE) {
+            return null;
+        }
+        if (isCastReady(entity, Spell.CROOKET_MINI_IMPALEMENT)) {
+            return EntityState.ATTACKING;
+        }
+        if (isCastReady(entity, Spell.CROOKET_BUTTONSHIELD_BLOW)
+                && ActionPoints.canAfford(entity, Spell.CROOKET_BUTTONSHIELD_BLOW.actionPoints())) {
+            return EntityState.CASTING;
+        }
+        return null;
+    }
+
+    /** Mini Empalement: its pencil thrust through the line of 2 cells in front of it. */
+    private void miniImpalement() {
+        ServerLevel world = this.serverLevel();
+        if (world == null) {
+            return;
+        }
+        Vec3 facing = Vec3.directionFromRotation(0, this.getYRot());
+        Vec3 side = new Vec3(-facing.z, 0, facing.x);
+        for (Player player : this.playersAround(this.position(), IMPALEMENT_LENGTH + this.getBbWidth())) {
+            Vec3 toward = new Vec3(player.getX() - this.getX(), 0, player.getZ() - this.getZ());
+            double along = toward.dot(facing);
+            if (along > 0 && along <= IMPALEMENT_LENGTH + this.getBbWidth() / 2 + player.getBbWidth() / 2
+                    && Math.abs(toward.dot(side)) <= IMPALEMENT_HALF_WIDTH + player.getBbWidth() / 2) {
+                this.hit(player, Spell.CROOKET_MINI_IMPALEMENT);
+            }
+        }
+        Vec3 tip = this.position().add(facing.scale(IMPALEMENT_LENGTH)).add(0, this.getBbHeight() * 0.4, 0);
+        world.sendParticles(ParticleTypes.CRIT, tip.x, tip.y, tip.z, 6, cells(0.2), cells(0.1), cells(0.2), 0.1);
+        world.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.DIRT.defaultBlockState()),
+                tip.x, this.getY(), tip.z, 5, cells(0.3), 0, cells(0.3), 0.02);
+    }
+
+    /** Coup de Boutonclier: its button bashed on its target still at its feet, pushed back a cell. */
+    private void buttonshieldBlow(LivingEntity target) {
+        if (!(target instanceof Player player) || ChaseBehavior.gap(this, target) > BUTTONSHIELD_REACH) {
+            return;
+        }
+        this.hit(player, Spell.CROOKET_BUTTONSHIELD_BLOW);
+        this.knock(player, player.position().subtract(this.position()), PUSH);
+        ServerLevel world = this.serverLevel();
+        if (world != null) {
+            world.sendParticles(ParticleTypes.SMALL_FLAME, player.getX(), player.getY() + player.getBbHeight() * 0.5,
+                    player.getZ(), 6, player.getBbWidth() / 2, player.getBbHeight() / 4, player.getBbWidth() / 2, 0.02);
+        }
+    }
+
+    @Override
+    protected SoundEvent getDyingSound() {
+        return DofusSoundEventRegistry.CROOKET_DEATH;
+    }
+}

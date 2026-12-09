@@ -49,6 +49,13 @@ public final class DofusSpawnEggs {
         egg("scarecro", SCARECRO);
         egg("country_guardian", COUNTRY_GUARDIAN);
         egg("famished_sunflower", FAMISHED_SUNFLOWER);
+        egg("roarcher", ROARCHER);
+        egg("pyrasite", PYRASITE);
+        egg("crooket", CROOKET);
+        egg("sacarid", SACARID);
+        egg("dustmight", DUSTMIGHT);
+        egg("gluwax", GLUWAX);
+        egg("kickroach", KICKROACH);
         CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.SPAWN_EGGS).register(entries -> EGGS.forEach(entries::accept));
     }
 

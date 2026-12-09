@@ -101,6 +101,10 @@ public final class MobLabels {
         STATES.entrySet().removeIf(entry -> entry.getKey().isRemoved() || entry.getValue().isOver());
     }
 
+    private static float world(LivingEntity mob) {
+        return Math.max(mob.getScale(), 0.01f);
+    }
+
     /** The Dofus mob under the crosshair, the way Minecraft picks the entity looked at, but from farther. */
     private static @Nullable LivingEntity findLookedAt(Entity camera) {
         Vec3 from = camera.getEyePosition();
@@ -166,7 +170,8 @@ public final class MobLabels {
                 return;
             }
             Vec3 attachment = mob.getAttachments().getNullable(EntityAttachment.NAME_TAG, 0, mob.getYRot(partialTick));
-            Vec3 anchor = mob.getPosition(partialTick).add(attachment != null ? attachment : new Vec3(0, mob.getBbHeight(), 0)).add(0, 0.5, 0);
+            Vec3 anchor = mob.getPosition(partialTick).add(attachment != null ? attachment : new Vec3(0, mob.getBbHeight(), 0))
+                    .add(0, 0.5 * world(mob), 0);
             WorldProjection.Projected at = WorldProjection.project(anchor, graphics.guiWidth(), graphics.guiHeight());
             if (at != null) {
                 labels.add(new Label(mob, state, alpha, at));
@@ -183,7 +188,9 @@ public final class MobLabels {
     private static void draw(GuiGraphicsExtractor graphics, LivingEntity mob, State state, float alpha, WorldProjection.Projected at,
                              float partialTick) {
         Font font = Minecraft.getInstance().font;
-        float scale = PIXEL * Mth.clamp(at.distance() / SCALE_DISTANCE, MIN_SCALE, MAX_SCALE) * at.pixelsPerBlock();
+        // at the size of its mob: the label of a tiny one (see Miniature) as small, seen by a player as tiny like a normal one
+        float world = world(mob);
+        float scale = PIXEL * world * Mth.clamp(at.distance() / world / SCALE_DISTANCE, MIN_SCALE, MAX_SCALE) * at.pixelsPerBlock();
         Matrix3x2fStack pose = graphics.pose();
         pose.pushMatrix();
         pose.translate(at.x(), at.y());

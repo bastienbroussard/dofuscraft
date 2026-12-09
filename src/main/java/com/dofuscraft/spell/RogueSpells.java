@@ -1,6 +1,7 @@
 package com.dofuscraft.spell;
 
 import com.dofuscraft.AimedSpellItem.Aim;
+import com.dofuscraft.Miniature;
 import com.dofuscraft.PlayerLevel;
 import com.dofuscraft.entity.BombEntity;
 import com.dofuscraft.entity.ThrownBombEntity;
@@ -10,7 +11,6 @@ import com.dofuscraft.registry.DofusEntityRegistry;
 import com.dofuscraft.registry.DofusSoundEventRegistry;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -36,6 +36,7 @@ import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.WeakHashMap;
 
@@ -57,6 +58,10 @@ import java.util.WeakHashMap;
  * 1 blocks further from the middle the closer they are, shielded for 2 turns, the rest a block.</li>
  * </ul>
  * The explosions, the walls and Pulsar only hurt the enemies (the Dofus mobs and the monsters), never the players.
+ * <p>
+ * Every distance here is the one of a Rogue of normal size, times his size (Miniature#scale): a tiny Rogue throws tiny
+ * bombs, on a grid of cells as small as he is (BombWalls), their explosions, chains and walls, his ranges, zones and
+ * pushes an eighth as big, so that his fight looks like any other.
  */
 public final class RogueSpells {
     // the ground at most this far under where he looks
@@ -92,10 +97,10 @@ public final class RogueSpells {
     // pushed: this many blocks a tick
     private static final double PUSH_SPEED = 0.5;
 
-    // the walls of each world, by their blocks: worked out every tick
-    private static final Map<ServerLevel, Map<BlockPos, Fire>> FIRES = new WeakHashMap<>();
+    // the walls of each world, by their cells: worked out every tick
+    private static final Map<ServerLevel, Map<BombWalls.Cell, Fire>> FIRES = new WeakHashMap<>();
     // the walls of each Rogue last tick, to sound the new ones
-    private static final Map<Player, Set<List<BlockPos>>> WALLS_BEFORE = new WeakHashMap<>();
+    private static final Map<Player, Set<List<BombWalls.Cell>>> WALLS_BEFORE = new WeakHashMap<>();
     // the creatures burnt by the walls, the ones pushed by his spells
     private static final Map<LivingEntity, Burning> BURNING = new WeakHashMap<>();
     private static final Map<LivingEntity, Push> PUSHES = new WeakHashMap<>();
@@ -117,7 +122,8 @@ public final class RogueSpells {
     /** The creature looked at up to 9 blocks away, or the ground looked at. */
     @Nullable
     public static Aim explobombAim(Level level, Player player, Spell.Rank rank, float partialTick) {
-        return IopSpells.aim(level, player, EXPLOBOMB_RANGE, DROP, partialTick);
+        float scale = Miniature.scale(player);
+        return IopSpells.aim(level, player, EXPLOBOMB_RANGE * scale, DROP * scale, partialTick);
     }
 
     /** An action point more for each of his bombs, the ones in flight too. */
@@ -139,18 +145,24 @@ public final class RogueSpells {
         return BombEntity.of(player).size() + flying;
     }
 
-    /** He throws the bomb in his hand, in an arc, where he aimed: on the creature there, if any. */
+    /**
+     * He throws the bomb in his hand, in an arc, where he aimed: on the creature there, if any. A tiny Rogue throws a
+     * tiny bomb, flying as long as his bomb would at his normal size to a spot as many times further.
+     */
     public static void explobomb(Level level, Player player, Spell.Rank rank, Aim aim) {
         IopSpells.gesture(level, player, SpellGesture.THROW_BOMB);
         if (!(level instanceof ServerLevel server)) {
             return;
         }
+        float scale = Miniature.scale(player);
         Vec3 from = hand(player);
         Vec3 to = aim.creature() != null ? aim.creature().position().add(0, aim.creature().getBbHeight() * 0.4, 0) : aim.spot();
-        int ticks = Mth.clamp((int) Math.round(from.distanceTo(to) * THROW_TICKS_PER_BLOCK) + 3, THROW_MIN_TICKS, THROW_MAX_TICKS);
+        int ticks = Mth.clamp((int) Math.round(from.distanceTo(to) / scale * THROW_TICKS_PER_BLOCK) + 3, THROW_MIN_TICKS,
+                THROW_MAX_TICKS);
         BombEntity own = aim.creature() instanceof BombEntity target && target.isOwnedBy(player) ? target : null;
-        ThrownBombEntity bomb = new ThrownBombEntity(server, player, from, rank.level(), aim.creature() != null && own == null, own);
-        ProjectileArc.launch(bomb, ThrownBombEntity.launchVelocity(from, to, ticks));
+        ThrownBombEntity bomb = new ThrownBombEntity(server, player, from, rank.level(), aim.creature() != null && own == null, own,
+                scale);
+        ProjectileArc.launch(bomb, ThrownBombEntity.launchVelocity(from, to, ticks, scale));
         server.playSound(null, player.getX(), player.getY(), player.getZ(), DofusSoundEventRegistry.EXPLOBOMB_CAST, SoundSource.PLAYERS,
                 1f, 1f);
     }
@@ -158,32 +170,35 @@ public final class RogueSpells {
     /**
      * A bomb thrown by the Rogue lands there, on that entity if any: on one of his bombs, that one gets a Combo more and
      * explodes; on a creature, or thrown at one, it explodes at once; on the ground, it is one of his bombs, unless he
-     * has all of them already (then it explodes at once).
+     * has all of them already (then it explodes at once). The bomb is that many times its normal size, the one of the
+     * Rogue as he threw it.
      */
-    public static void bombLanded(ServerLevel level, Player owner, int rank, Vec3 at, @Nullable Entity hit, boolean atCreature) {
+    public static void bombLanded(ServerLevel level, Player owner, int rank, Vec3 at, @Nullable Entity hit, boolean atCreature,
+                                  float scale) {
         if (hit instanceof BombEntity bomb && bomb.isOwnedBy(owner)) {
             bomb.addCombo(1);
             detonate(bomb);
             return;
         }
         if (hit instanceof LivingEntity || atCreature || BombEntity.of(owner).size() >= MAX_BOMBS) {
-            burst(level, owner, rank, at);
+            burst(level, owner, rank, at, scale);
             return;
         }
         BombEntity bomb = DofusEntityRegistry.ROGUE_BOMB.create(level, EntitySpawnReason.TRIGGERED);
         if (bomb == null) {
             return;
         }
-        // in the middle of its block, for the walls
-        bomb.setPos(Mth.floor(at.x) + 0.5, at.y, Mth.floor(at.z) + 0.5);
+        // in the middle of its cell, for the walls
+        bomb.setPos(BombWalls.middle(at.x, scale), at.y, BombWalls.middle(at.z, scale));
         // its skull toward the Rogue
         float yaw = (float) (Mth.atan2(owner.getZ() - bomb.getZ(), owner.getX() - bomb.getX()) * Mth.RAD_TO_DEG) - 90;
         bomb.setYRot(yaw);
         bomb.setYHeadRot(yaw);
         bomb.setYBodyRot(yaw);
-        bomb.setUp(owner, rank);
+        bomb.setUp(owner, rank, scale);
         level.addFreshEntity(bomb);
-        level.sendParticles(ParticleTypes.POOF, bomb.getX(), bomb.getY() + 0.1, bomb.getZ(), 5, 0.2, 0.05, 0.2, 0.01);
+        level.sendParticles(ParticleTypes.POOF, bomb.getX(), bomb.getY() + 0.1 * scale, bomb.getZ(), 5, 0.2 * scale, 0.05 * scale,
+                0.2 * scale, 0.01);
     }
 
     /** The bomb explodes, lighting the bombs of its chain (see chain). */
@@ -192,14 +207,17 @@ public final class RogueSpells {
         if (owner == null || bomb.isLit()) {
             return;
         }
-        light(chain(owner, bomb.position(), bomb));
+        light(chain(owner, bomb.position(), bomb, Miniature.scale(bomb)));
     }
 
-    /** A bomb thrown at a creature explodes there at once, at Combo I, lighting his bombs close to it. */
-    private static void burst(ServerLevel level, Player owner, int rank, Vec3 at) {
-        Map<BombEntity, Integer> chain = chain(owner, at, null);
+    /**
+     * A bomb thrown at a creature explodes there at once, at Combo I, lighting his bombs close to it: that many times
+     * its normal size.
+     */
+    private static void burst(ServerLevel level, Player owner, int rank, Vec3 at, float scale) {
+        Map<BombEntity, Integer> chain = chain(owner, at, null, scale);
         int bonus = light(chain);
-        blast(level, owner, rank, at, bonus);
+        blast(level, owner, rank, at, bonus, scale);
     }
 
     // lights the bombs of a chain, each after the ones lighting it: all with the bonus of all of them; returns it
@@ -215,10 +233,11 @@ public final class RogueSpells {
     }
 
     /**
-     * The bombs of the Rogue lit by an explosion there (by that bomb, if any), with how many explosions away: the ones
-     * of his not lit yet within 2 blocks of it, then of them, and the ones in a wall with any of them.
+     * The bombs of the Rogue lit by an explosion there (by that bomb, if any) that many times its normal size, with how
+     * many explosions away: the ones of his not lit yet within 2 blocks of it, then of them (each as far as it is big),
+     * and the ones in a wall with any of them.
      */
-    private static Map<BombEntity, Integer> chain(Player owner, Vec3 from, @Nullable BombEntity first) {
+    private static Map<BombEntity, Integer> chain(Player owner, Vec3 from, @Nullable BombEntity first, float scale) {
         List<BombEntity> bombs = new ArrayList<>(BombEntity.of(owner));
         bombs.removeIf(BombEntity::isLit);
         List<BombWalls.Wall> walls = BombWalls.of(owner.level(), bombs);
@@ -229,7 +248,7 @@ public final class RogueSpells {
             next.add(first);
         } else {
             for (BombEntity bomb : bombs) {
-                if (close(from, bomb.position())) {
+                if (close(from, bomb.position(), CHAIN_RADIUS * scale)) {
                     chain.put(bomb, 1);
                     next.add(bomb);
                 }
@@ -237,8 +256,9 @@ public final class RogueSpells {
         }
         while (!next.isEmpty()) {
             BombEntity bomb = next.poll();
+            double radius = CHAIN_RADIUS * Miniature.scale(bomb);
             for (BombEntity other : bombs) {
-                if (!chain.containsKey(other) && (close(bomb.position(), other.position()) || walled(walls, bomb, other))) {
+                if (!chain.containsKey(other) && (close(bomb.position(), other.position(), radius) || walled(walls, bomb, other))) {
                     chain.put(other, chain.get(bomb) + 1);
                     next.add(other);
                 }
@@ -247,8 +267,8 @@ public final class RogueSpells {
         return chain;
     }
 
-    private static boolean close(Vec3 a, Vec3 b) {
-        return a.subtract(b).horizontalDistanceSqr() <= CHAIN_RADIUS * CHAIN_RADIUS && Math.abs(a.y - b.y) <= CHAIN_RADIUS;
+    private static boolean close(Vec3 a, Vec3 b, double radius) {
+        return a.subtract(b).horizontalDistanceSqr() <= radius * radius && Math.abs(a.y - b.y) <= radius;
     }
 
     private static boolean walled(List<BombWalls.Wall> walls, BombEntity a, BombEntity b) {
@@ -261,21 +281,22 @@ public final class RogueSpells {
     }
 
     /**
-     * A bomb of the Rogue explodes there, thrown with that rank of Explobombe: the enemies within 2 blocks take its
-     * damage, more by the bonus of its chain, in percent; never a critical hit. Fire bursts up, a ring of flames spreads.
+     * A bomb of the Rogue explodes there, thrown with that rank of Explobombe, that many times its normal size: the
+     * enemies within 2 blocks (times its size) take its damage, more by the bonus of its chain, in percent; never a
+     * critical hit. Fire bursts up, a ring of flames spreads.
      */
-    public static void blast(ServerLevel level, Player owner, int rank, Vec3 at, int bonus) {
+    public static void blast(ServerLevel level, Player owner, int rank, Vec3 at, int bonus, float scale) {
         Spell.Rank values = Spell.EXPLOBOMB.ranks().get(Mth.clamp(rank, 1, Spell.EXPLOBOMB.ranks().size()) - 1);
         float multiplier = 1 + bonus / 100f;
-        for (LivingEntity enemy : enemiesAround(level, owner, at, EXPLOSION_RADIUS)) {
+        for (LivingEntity enemy : enemiesAround(level, owner, at, EXPLOSION_RADIUS * scale)) {
             enemy.setInvulnerableTime(0);
             SpellDamage.cast(owner, enemy, Spell.EXPLOBOMB.element(), values, false, multiplier,
                     owner.damageSources().playerAttack(owner));
         }
-        RogueSpellFxEntity.play(level, DofusEntityRegistry.EXPLOBOMB_EXPLOSION, at, 1f);
-        level.sendParticles(ParticleTypes.FLAME, at.x, at.y + 0.4, at.z, 24, 0.6, 0.3, 0.6, 0.08);
-        level.sendParticles(ParticleTypes.LAVA, at.x, at.y + 0.3, at.z, 5, 0.4, 0.1, 0.4, 0);
-        level.sendParticles(ParticleTypes.LARGE_SMOKE, at.x, at.y + 0.8, at.z, 6, 0.5, 0.4, 0.5, 0.02);
+        RogueSpellFxEntity.play(level, DofusEntityRegistry.EXPLOBOMB_EXPLOSION, at, scale);
+        level.sendParticles(ParticleTypes.FLAME, at.x, at.y + 0.4 * scale, at.z, 24, 0.6 * scale, 0.3 * scale, 0.6 * scale, 0.08);
+        level.sendParticles(ParticleTypes.LAVA, at.x, at.y + 0.3 * scale, at.z, 5, 0.4 * scale, 0.1 * scale, 0.4 * scale, 0);
+        level.sendParticles(ParticleTypes.LARGE_SMOKE, at.x, at.y + 0.8 * scale, at.z, 6, 0.5 * scale, 0.4 * scale, 0.5 * scale, 0.02);
         level.playSound(null, at.x, at.y, at.z, DofusSoundEventRegistry.EXPLOBOMB_EXPLOSION, SoundSource.PLAYERS, 1.2f, 1f);
     }
 
@@ -295,7 +316,8 @@ public final class RogueSpells {
     /** One of his bombs, looked at up to 9 blocks away (10.5 at rank 2, 12 at rank 3). */
     @Nullable
     public static Aim detonatorAim(Level level, Player player, Spell.Rank rank, float partialTick) {
-        Aim aim = IopSpells.aim(level, player, DETONATOR_RANGE[rank.level() - 1], DROP, partialTick);
+        float scale = Miniature.scale(player);
+        Aim aim = IopSpells.aim(level, player, DETONATOR_RANGE[rank.level() - 1] * scale, DROP * scale, partialTick);
         return aim != null && aim.creature() instanceof BombEntity bomb && bomb.isOwnedBy(player) ? aim : null;
     }
 
@@ -326,7 +348,8 @@ public final class RogueSpells {
     /** The creature looked at up to 6 blocks away (7.5 at rank 2, 9 at rank 3), or the ground looked at. */
     @Nullable
     public static Aim pulsarAim(Level level, Player player, Spell.Rank rank, float partialTick) {
-        return IopSpells.aim(level, player, PULSAR_RANGE[rank.level() - 1], DROP, partialTick);
+        float scale = Miniature.scale(player);
+        return IopSpells.aim(level, player, PULSAR_RANGE[rank.level() - 1] * scale, DROP * scale, partialTick);
     }
 
     /**
@@ -338,25 +361,29 @@ public final class RogueSpells {
         if (!(level instanceof ServerLevel server)) {
             return;
         }
+        float scale = Miniature.scale(player);
+        double radius = PULSAR_RADIUS * scale;
         Vec3 center = aim.creature() != null ? aim.creature().position() : aim.spot();
         muzzle(server, player);
         server.playSound(null, player.getX(), player.getY(), player.getZ(), DofusSoundEventRegistry.PULSAR_CAST, SoundSource.PLAYERS, 1f, 1f);
         boolean critical = SpellDamage.rollCritical(player, rank, player.getRandom());
-        for (LivingEntity enemy : enemiesAround(server, player, center, PULSAR_RADIUS)) {
+        for (LivingEntity enemy : enemiesAround(server, player, center, radius)) {
             enemy.setInvulnerableTime(0);
             SpellDamage.cast(player, enemy, Spell.PULSAR.element(), rank, critical, 1, player.damageSources().playerAttack(player));
         }
-        for (LivingEntity creature : pushable(server, player, center, PULSAR_RADIUS)) {
+        for (LivingEntity creature : pushable(server, player, center, radius)) {
             Vec3 away = creature.position().subtract(center).multiply(1, 0, 1);
-            if (away.lengthSqr() < 0.01) {
+            if (away.lengthSqr() < 0.01 * scale * scale) {
                 // in its middle: away from the Rogue
                 away = center.subtract(player.position()).multiply(1, 0, 1);
             }
-            push(creature, creature instanceof BombEntity ? alongAxis(away) : away.normalize(), PULSAR_PUSH, player);
+            push(creature, creature instanceof BombEntity ? alongAxis(away) : away.normalize(), PULSAR_PUSH * scale, player);
         }
-        RogueSpellFxEntity.play(server, DofusEntityRegistry.PULSAR_BURST, center, 1f);
-        server.sendParticles(ParticleTypes.FLAME, center.x, center.y + 0.5, center.z, 16, 0.5, 0.3, 0.5, 0.05);
-        server.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, center.x, center.y + 0.3, center.z, 3, 0.6, 0.1, 0.6, 0.01);
+        RogueSpellFxEntity.play(server, DofusEntityRegistry.PULSAR_BURST, center, scale);
+        server.sendParticles(ParticleTypes.FLAME, center.x, center.y + 0.5 * scale, center.z, 16, 0.5 * scale, 0.3 * scale, 0.5 * scale,
+                0.05);
+        server.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, center.x, center.y + 0.3 * scale, center.z, 3, 0.6 * scale, 0.1 * scale,
+                0.6 * scale, 0.01);
         server.playSound(null, center.x, center.y, center.z, DofusSoundEventRegistry.PULSAR_IMPACT, SoundSource.PLAYERS, 1f, 1f);
     }
 
@@ -369,46 +396,52 @@ public final class RogueSpells {
     /** The creature looked at up to 9 blocks away (10.5 at rank 2, 12 at rank 3), or the ground looked at. */
     @Nullable
     public static Aim kickAim(Level level, Player player, Spell.Rank rank, float partialTick) {
-        return IopSpells.aim(level, player, KICK_RANGE[rank.level() - 1], DROP, partialTick);
+        float scale = Miniature.scale(player);
+        return IopSpells.aim(level, player, KICK_RANGE[rank.level() - 1] * scale, DROP * scale, partialTick);
     }
 
     /**
      * He fires his blunderbuss: a gust pushes everything in a cross 3 blocks long on each side of the block he aimed
      * at, away from it along x or z: his bombs 3 blocks if next to it, 2 one block further, 1 at its ends, the rest 1
-     * block. His bombs in it get a shield for 2 turns.
+     * block. His bombs in it get a shield for 2 turns. For a tiny Rogue, his cells (see BombWalls) for the blocks.
      */
     public static void kick(Level level, Player player, Spell.Rank rank, Aim aim) {
         IopSpells.gesture(level, player, SpellGesture.SHOOT);
         if (!(level instanceof ServerLevel server)) {
             return;
         }
+        float scale = Miniature.scale(player);
+        double reach = (KICK_REACH + 0.5) * scale;
         Vec3 spot = aim.creature() != null ? aim.creature().position() : aim.spot();
-        Vec3 center = new Vec3(Mth.floor(spot.x) + 0.5, spot.y, Mth.floor(spot.z) + 0.5);
+        Vec3 center = new Vec3(BombWalls.middle(spot.x, scale), spot.y, BombWalls.middle(spot.z, scale));
         muzzle(server, player);
         server.playSound(null, player.getX(), player.getY(), player.getZ(), DofusSoundEventRegistry.KICK_CAST, SoundSource.PLAYERS, 1f, 1f);
         float shield = KICK_SHIELD_PER_LEVEL * PlayerLevel.getLevel(player);
-        for (LivingEntity creature : pushable(server, player, center, KICK_REACH + 0.5)) {
+        for (LivingEntity creature : pushable(server, player, center, reach)) {
             double dx = creature.getX() - center.x;
             double dz = creature.getZ() - center.z;
             double along = Math.max(Math.abs(dx), Math.abs(dz));
             double across = Math.min(Math.abs(dx), Math.abs(dz));
-            if (across > KICK_LANE || along > KICK_REACH + 0.5) {
+            if (across > KICK_LANE * scale || along > reach) {
                 continue;
             }
             boolean ownBomb = creature instanceof BombEntity bomb && bomb.isOwnedBy(player);
             if (ownBomb) {
                 ((BombEntity) creature).shield(shield, KICK_SHIELD_TICKS);
             }
-            if (along < 0.5) {
+            if (along < 0.5 * scale) {
                 continue;
             }
             Vec3 direction = Math.abs(dx) >= Math.abs(dz) ? new Vec3(Math.signum(dx), 0, 0) : new Vec3(0, 0, Math.signum(dz));
-            int distance = Mth.clamp((int) Math.round(along), 1, KICK_REACH);
-            push(creature, direction, ownBomb ? KICK_REACH + 1 - distance : 1, player);
+            // how many of his cells away
+            int distance = Mth.clamp((int) Math.round(along / scale), 1, KICK_REACH);
+            push(creature, direction, (ownBomb ? KICK_REACH + 1 - distance : 1) * scale, player);
         }
-        RogueSpellFxEntity.play(server, DofusEntityRegistry.KICK_GUST, center, 1f);
-        server.sendParticles(ParticleTypes.CLOUD, center.x, center.y + 0.3, center.z, 8, 0.6, 0.1, 0.6, 0.05);
-        server.sendParticles(ParticleTypes.SMALL_FLAME, center.x, center.y + 0.5, center.z, 8, 0.3, 0.3, 0.3, 0.04);
+        RogueSpellFxEntity.play(server, DofusEntityRegistry.KICK_GUST, center, scale);
+        server.sendParticles(ParticleTypes.CLOUD, center.x, center.y + 0.3 * scale, center.z, 8, 0.6 * scale, 0.1 * scale, 0.6 * scale,
+                0.05);
+        server.sendParticles(ParticleTypes.SMALL_FLAME, center.x, center.y + 0.5 * scale, center.z, 8, 0.3 * scale, 0.3 * scale,
+                0.3 * scale, 0.04);
         server.playSound(null, center.x, center.y, center.z, DofusSoundEventRegistry.KICK_IMPACT, SoundSource.PLAYERS, 1f, 1f);
     }
 
@@ -425,11 +458,14 @@ public final class RogueSpells {
 
     // --- the walls
 
-    /** What burns in a block of a wall: the Rogue, the rank of his bombs, the bonus of their Combo, in percent. */
-    private record Fire(Player owner, int rank, int bonus) {
+    /**
+     * What burns in a cell of a wall: the Rogue, the rank of his bombs, the bonus of their Combo, in percent, and their
+     * size.
+     */
+    private record Fire(Player owner, int rank, int bonus, float scale) {
     }
 
-    // the walls of the bombs of each Rogue of the world, their blocks; the new ones sound; the enemies in them burn
+    // the walls of the bombs of each Rogue of the world, their cells; the new ones sound; the enemies in them burn
     private static void updateWalls(ServerLevel level) {
         Map<Player, List<BombEntity>> byOwner = new HashMap<>();
         for (BombEntity bomb : BombEntity.in(level)) {
@@ -438,22 +474,22 @@ public final class RogueSpells {
                 byOwner.computeIfAbsent(owner, key -> new ArrayList<>()).add(bomb);
             }
         }
-        Map<BlockPos, Fire> fires = new HashMap<>();
+        Map<BombWalls.Cell, Fire> fires = new HashMap<>();
         for (Map.Entry<Player, List<BombEntity>> entry : byOwner.entrySet()) {
             Player owner = entry.getKey();
-            Set<List<BlockPos>> now = new HashSet<>();
-            Set<List<BlockPos>> before = WALLS_BEFORE.getOrDefault(owner, Set.of());
+            Set<List<BombWalls.Cell>> now = new HashSet<>();
+            Set<List<BombWalls.Cell>> before = WALLS_BEFORE.getOrDefault(owner, Set.of());
             for (BombWalls.Wall wall : BombWalls.of(level, entry.getValue())) {
                 now.add(wall.cells());
                 // half the Combo of its strongest bomb
                 int bonus = Math.max(wall.first().comboBonus(), wall.second().comboBonus()) / 2;
-                Fire fire = new Fire(owner, Math.max(wall.first().rank(), wall.second().rank()), bonus);
-                for (BlockPos cell : wall.cells()) {
+                Fire fire = new Fire(owner, Math.max(wall.first().rank(), wall.second().rank()), bonus, wall.size());
+                for (BombWalls.Cell cell : wall.cells()) {
                     fires.put(cell, fire);
                 }
                 if (!before.contains(wall.cells())) {
-                    BlockPos middle = wall.cells().get(wall.cells().size() / 2);
-                    level.playSound(null, middle.getX() + 0.5, middle.getY(), middle.getZ() + 0.5, DofusSoundEventRegistry.FIRE_WALL,
+                    BombWalls.Cell middle = wall.cells().get(wall.cells().size() / 2);
+                    level.playSound(null, middle.middleX(), middle.minY(), middle.middleZ(), DofusSoundEventRegistry.FIRE_WALL,
                             SoundSource.PLAYERS, 0.8f, 1f);
                 }
             }
@@ -466,8 +502,8 @@ public final class RogueSpells {
         }
         FIRES.put(level, fires);
         AABB area = null;
-        for (BlockPos cell : fires.keySet()) {
-            AABB box = new AABB(cell);
+        for (BombWalls.Cell cell : fires.keySet()) {
+            AABB box = cell.box();
             area = area == null ? box : area.minmax(box);
         }
         long time = level.getGameTime();
@@ -488,9 +524,9 @@ public final class RogueSpells {
                 // pushed: burnt harder as the push stops in it, see movePushed
                 continue;
             }
-            BlockPos cell = cellUnder(level, creature);
-            if (!cell.equals(burning.cell)) {
-                // stepped into another block of fire
+            BombWalls.Cell cell = cellUnder(level, creature);
+            if (!Objects.equals(cell, burning.cell)) {
+                // stepped into another cell of fire
                 if (time - burning.lastBurnt >= WALL_STEP_TICKS) {
                     burn(level, creature, fire, Spell.FIRE_WALL_CROSSED);
                     burning.lastBurnt = time;
@@ -506,27 +542,33 @@ public final class RogueSpells {
         }
     }
 
-    /** The block of a wall the creature stands in, if any. */
+    /** The cell of a wall the creature stands in, if any. */
     @Nullable
     private static Fire fireUnder(ServerLevel level, LivingEntity creature) {
-        BlockPos cell = cellUnder(level, creature);
+        BombWalls.Cell cell = cellUnder(level, creature);
         return cell != null ? FIRES.getOrDefault(level, Map.of()).get(cell) : null;
     }
 
-    // the block of a wall under the creature, any of the ones its box stands on; else the one of its feet
-    private static BlockPos cellUnder(ServerLevel level, LivingEntity creature) {
-        Map<BlockPos, Fire> fires = FIRES.getOrDefault(level, Map.of());
+    // the cell of a wall under the creature, any of the ones its box stands on, on the grid of each size of the walls
+    // there; null if none
+    @Nullable
+    private static BombWalls.Cell cellUnder(ServerLevel level, LivingEntity creature) {
+        Map<BombWalls.Cell, Fire> fires = FIRES.getOrDefault(level, Map.of());
         AABB box = creature.getBoundingBox();
-        int y = BlockPos.containing(creature.getX(), creature.getY() + 0.1, creature.getZ()).getY();
-        for (int x = Mth.floor(box.minX); x <= Mth.floor(box.maxX - 1e-4); x++) {
-            for (int z = Mth.floor(box.minZ); z <= Mth.floor(box.maxZ - 1e-4); z++) {
-                BlockPos cell = new BlockPos(x, y, z);
-                if (fires.containsKey(cell)) {
-                    return cell;
+        Set<Float> sizes = new HashSet<>();
+        fires.keySet().forEach(cell -> sizes.add(cell.size()));
+        for (float size : sizes) {
+            int y = Mth.floor((creature.getY() + 0.1 * size) / size);
+            for (int x = Mth.floor(box.minX / size); x <= Mth.floor((box.maxX - 1e-4 * size) / size); x++) {
+                for (int z = Mth.floor(box.minZ / size); z <= Mth.floor((box.maxZ - 1e-4 * size) / size); z++) {
+                    BombWalls.Cell cell = new BombWalls.Cell(x, y, z, size);
+                    if (fires.containsKey(cell)) {
+                        return cell;
+                    }
                 }
             }
         }
-        return new BlockPos(Mth.floor(creature.getX()), y, Mth.floor(creature.getZ()));
+        return null;
     }
 
     // the fire of a wall burns the creature: that spell, at the rank of its bombs, more by half their Combo
@@ -535,14 +577,14 @@ public final class RogueSpells {
         creature.setInvulnerableTime(0);
         SpellDamage.cast(fire.owner(), creature, spell.element(), rank, false, 1 + fire.bonus() / 100f,
                 fire.owner().damageSources().playerAttack(fire.owner()));
-        level.sendParticles(ParticleTypes.FLAME, creature.getX(), creature.getY() + 0.3, creature.getZ(), 10,
-                creature.getBbWidth() * 0.4, 0.2, creature.getBbWidth() * 0.4, 0.03);
+        level.sendParticles(ParticleTypes.FLAME, creature.getX(), creature.getY() + 0.3 * fire.scale(), creature.getZ(), 10,
+                creature.getBbWidth() * 0.4, 0.2 * fire.scale(), creature.getBbWidth() * 0.4, 0.03);
     }
 
-    // in the fire of the walls: the block it was last in, since when, when it was last burnt
+    // in the fire of the walls: the cell it was last in, since when, when it was last burnt
     private static final class Burning {
         @Nullable
-        private BlockPos cell;
+        private BombWalls.Cell cell;
         private long since;
         private long lastBurnt = Long.MIN_VALUE / 2;
         private long lastPushedIn = Long.MIN_VALUE / 2;
@@ -550,25 +592,30 @@ public final class RogueSpells {
 
     // --- pushes
 
-    // pushed by the Rogue along that direction, that many blocks still
+    // pushed by the Rogue along that direction, that many blocks still, this many blocks a tick
     private static final class Push {
         private final Vec3 direction;
         private final Player caster;
+        private final double speed;
         private double left;
 
-        private Push(Vec3 direction, Player caster, double left) {
+        private Push(Vec3 direction, Player caster, double left, double speed) {
             this.direction = direction;
             this.caster = caster;
             this.left = left;
+            this.speed = speed;
         }
     }
 
-    /** Pushes the creature that many blocks that way, sliding, stopped by the blocks and by the walls of fire. */
-    private static void push(LivingEntity creature, Vec3 direction, int blocks, Player caster) {
+    /**
+     * Pushes the creature that many blocks that way, sliding, stopped by the blocks and by the walls of fire: as fast as
+     * the Rogue is big, for a push as many times shorter to take as long.
+     */
+    private static void push(LivingEntity creature, Vec3 direction, double blocks, Player caster) {
         if (direction.lengthSqr() < 1e-4 || blocks <= 0) {
             return;
         }
-        PUSHES.put(creature, new Push(direction.normalize(), caster, blocks));
+        PUSHES.put(creature, new Push(direction.normalize(), caster, blocks, PUSH_SPEED * Miniature.scale(caster)));
     }
 
     private static void movePushed() {
@@ -581,7 +628,7 @@ public final class RogueSpells {
                 pushes.remove();
                 continue;
             }
-            double step = Math.min(PUSH_SPEED, push.left);
+            double step = Math.min(push.speed, push.left);
             Vec3 before = creature.position();
             creature.move(MoverType.SELF, push.direction.scale(step));
             creature.setDeltaMovement(0, Math.min(creature.getDeltaMovement().y, 0), 0);
@@ -607,14 +654,15 @@ public final class RogueSpells {
             if (blocked || burnt || push.left <= 1e-4) {
                 pushes.remove();
                 if (creature instanceof BombEntity) {
-                    // back in the middle of its block, for the walls
-                    creature.setPos(Mth.floor(creature.getX()) + 0.5, creature.getY(), Mth.floor(creature.getZ()) + 0.5);
+                    // back in the middle of its cell, for the walls
+                    float scale = Miniature.scale(creature);
+                    creature.setPos(BombWalls.middle(creature.getX(), scale), creature.getY(), BombWalls.middle(creature.getZ(), scale));
                 }
             }
         }
     }
 
-    // along the axis it goes the most along: the bombs stay on the lines of blocks
+    // along the axis it goes the most along: the bombs stay on the lines of cells
     private static Vec3 alongAxis(Vec3 direction) {
         return Math.abs(direction.x) >= Math.abs(direction.z) ? new Vec3(Math.signum(direction.x), 0, 0)
                 : new Vec3(0, 0, Math.signum(direction.z));
@@ -629,24 +677,27 @@ public final class RogueSpells {
                 && entity.getBoundingBox().distanceToSqr(at) <= radius * radius);
     }
 
-    // what a spell of the Rogue pushes there: any creature but him and the players
+    // what a spell of the Rogue pushes there: any creature but him and the players, as high around it as he is big
     private static List<LivingEntity> pushable(ServerLevel level, Player caster, Vec3 at, double radius) {
-        AABB area = new AABB(at, at).inflate(radius, 1.5, radius);
+        AABB area = new AABB(at, at).inflate(radius, 1.5 * Miniature.scale(caster), radius);
         return level.getEntitiesOfClass(LivingEntity.class, area, entity -> entity != caster && entity.isAlive()
                 && !(entity instanceof Player) && !entity.isSpectator() && entity.position().subtract(at).horizontalDistance() <= radius);
     }
 
-    /** About where the hand of the player is, holding what he casts with. */
+    /** About where the hand of the player is, holding what he casts with, as close to him as he is small. */
     private static Vec3 hand(Player player) {
+        float scale = Miniature.scale(player);
         float side = player.getMainArm() == HumanoidArm.RIGHT ? 1 : -1;
         Vec3 right = Vec3.directionFromRotation(0, player.getYRot() + 90 * side);
-        return player.getEyePosition().add(player.getLookAngle().scale(0.5)).add(right.scale(0.35)).subtract(0, 0.35, 0);
+        return player.getEyePosition().add(player.getLookAngle().scale(0.5 * scale)).add(right.scale(0.35 * scale))
+                .subtract(0, 0.35 * scale, 0);
     }
 
     // the blunderbuss fired: a flash and smoke out of its mouth
     private static void muzzle(ServerLevel level, Player player) {
-        Vec3 mouth = hand(player).add(player.getLookAngle().scale(0.5));
-        level.sendParticles(ParticleTypes.FLAME, mouth.x, mouth.y, mouth.z, 4, 0.05, 0.05, 0.05, 0.03);
-        level.sendParticles(ParticleTypes.SMOKE, mouth.x, mouth.y, mouth.z, 5, 0.08, 0.08, 0.08, 0.02);
+        float scale = Miniature.scale(player);
+        Vec3 mouth = hand(player).add(player.getLookAngle().scale(0.5 * scale));
+        level.sendParticles(ParticleTypes.FLAME, mouth.x, mouth.y, mouth.z, 4, 0.05 * scale, 0.05 * scale, 0.05 * scale, 0.03);
+        level.sendParticles(ParticleTypes.SMOKE, mouth.x, mouth.y, mouth.z, 5, 0.08 * scale, 0.08 * scale, 0.08 * scale, 0.02);
     }
 }

@@ -1,5 +1,6 @@
 package com.dofuscraft.entity.spell;
 
+import com.dofuscraft.Miniature;
 import com.dofuscraft.registry.DofusEntityRegistry;
 import com.dofuscraft.spell.IopSpells;
 import com.dofuscraft.spell.Spell;
@@ -55,7 +56,8 @@ public class ConcentrationFistsEntity extends SpellFxEntity {
 
     /**
      * Fists closing on the target, following it (at its mid-height, as wide apart as it), or else above the spot, turned
-     * to face the caster.
+     * to face the caster. As small as the caster (Miniature#scale), bigger for a creature taller than the ones of his
+     * size.
      */
     public ConcentrationFistsEntity(Level level, Player caster, @Nullable LivingEntity target, Vec3 spot, Spell.Rank rank) {
         this(DofusEntityRegistry.CONCENTRATION_FISTS, level);
@@ -63,11 +65,14 @@ public class ConcentrationFistsEntity extends SpellFxEntity {
         this.target = target;
         this.rank = rank;
         this.spot = spot;
+        float scale = Miniature.scale(caster);
         if (target != null) {
             this.entityData.set(WIDTH, target.getBbWidth());
-            this.setSize(Mth.clamp(target.getBbHeight() / CREATURE_HEIGHT, 1f, MAX_SIZE));
+            this.setSize(Mth.clamp(target.getBbHeight() / (CREATURE_HEIGHT * scale), 1f, MAX_SIZE) * scale);
+        } else {
+            this.setSize(scale);
         }
-        this.setPos(spot.x, spot.y + EMPTY_HEIGHT, spot.z);
+        this.setPos(spot.x, spot.y + EMPTY_HEIGHT * scale, spot.z);
         this.follow();
         // their line across the way from the caster to them
         this.setYRot((float) (Mth.atan2(this.spot.z - caster.getZ(), this.spot.x - caster.getX()) * Mth.RAD_TO_DEG) - 90f);

@@ -3,13 +3,13 @@ package com.dofuscraft;
 import com.dofuscraft.network.SpellGesturePayload;
 import com.dofuscraft.particle.ShockwaveParticleEffect;
 import com.dofuscraft.spell.ActionPoints;
+import com.dofuscraft.spell.BombWalls;
 import com.dofuscraft.spell.Spell;
 import com.dofuscraft.spell.SpellDamage;
 import com.dofuscraft.spell.SpellGesture;
 import com.dofuscraft.spell.SpellTooltip;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -32,7 +32,6 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.minecraft.world.phys.shapes.VoxelShape;
 
 import java.util.List;
 import java.util.function.Consumer;
@@ -44,20 +43,21 @@ import java.util.function.Consumer;
  * Dofus, its damage all around where it strikes, on the cell in front of the player (a circle of a cell in Dofus, 10 %
  * less damage a cell away from its middle), one critical roll for all. Once per turn, like in Dofus (its cooldown).
  * The player raises it and slams it with a gesture (SpellGesture#RAISE_HAMMER), the zone it would strike drawn on the
- * ground meanwhile (SpellTelegraph).
+ * ground meanwhile (SpellTelegraph). Its distances are the ones of a player of normal size, times his size
+ * (Miniature#scale): an eighth for a tiny one.
  */
 public class HammerItem extends DofusEquipmentItem {
     /** Raised at least this long to strike, in ticks: let go sooner, it is lowered without striking. */
     public static final int MIN_RAISE_TICKS = 8;
     /** The middle of the zone it strikes, this far in front of the player, in blocks: the cell next to him. */
     public static final double REACH = 1.5;
-    /** The radius of the zone: the cells around the middle one. */
+    /** The radius of the zone: the cells around the middle one. See zoneRadius for the one of a player. */
     public static final double ZONE_RADIUS = 1.5;
     // what is in the middle cell takes all the damage, the rest 10 % less
     private static final double MIDDLE_RADIUS = 0.75;
     private static final float AWAY_SHARE = 0.9f;
     private static final int MAX_USE_TICKS = 72000;
-    // the ground looked for this far above and below the feet of the player
+    // the ground looked for this many cells above and below the feet of the player: blocks at his normal size
     private static final int GROUND_ABOVE = 1;
     private static final int GROUND_BELOW = 3;
 
@@ -118,27 +118,32 @@ public class HammerItem extends DofusEquipmentItem {
     }
 
     private void slam(ServerLevel level, Player player) {
+        float scale = Miniature.scale(player);
+        double radius = zoneRadius(player);
         Vec3 middle = impact(level, player, 1);
         boolean critical = SpellDamage.rollCritical(player, this.lines.getFirst(), player.getRandom());
-        AABB around = new AABB(middle.x - ZONE_RADIUS, middle.y - 1, middle.z - ZONE_RADIUS,
-                middle.x + ZONE_RADIUS, middle.y + 2, middle.z + ZONE_RADIUS);
+        AABB around = new AABB(middle.x - radius, middle.y - scale, middle.z - radius,
+                middle.x + radius, middle.y + 2 * scale, middle.z + radius);
         for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, around, entity -> canHit(player, entity))) {
             double away = Math.max(0, Math.hypot(target.getX() - middle.x, target.getZ() - middle.z) - target.getBbWidth() / 2);
-            if (away > ZONE_RADIUS) {
+            if (away > radius) {
                 continue;
             }
             // always its whole damage, however soon after another hit, like a spell
             target.setInvulnerableTime(0);
-            SpellDamage.cast(player, target, this.lines, critical, away <= MIDDLE_RADIUS ? 1 : AWAY_SHARE,
+            SpellDamage.cast(player, target, this.lines, critical, away <= MIDDLE_RADIUS * scale ? 1 : AWAY_SHARE,
                     player.damageSources().playerAttack(player));
         }
 
-        // the ground cracking and thrown up all around, a wave through the air
+        // the ground cracking and thrown up all around, a wave through the air (its rings in blocks, as wide as the
+        // player is big: they are not particles shrunk around a tiny player)
         BlockState ground = ground(level, middle);
-        level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, ground), middle.x, middle.y + 0.1, middle.z, 50,
-                ZONE_RADIUS / 2, 0.05, ZONE_RADIUS / 2, 0.25);
-        level.sendParticles(DUST, middle.x, middle.y + 0.2, middle.z, 20, ZONE_RADIUS / 2, 0.1, ZONE_RADIUS / 2, 0.02);
-        level.sendParticles(SHOCKWAVE, middle.x, middle.y + 0.2, middle.z, 1, 0, 0, 0, 0);
+        level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, ground), middle.x, middle.y + 0.1 * scale, middle.z, 50,
+                radius / 2, 0.05 * scale, radius / 2, 0.25);
+        level.sendParticles(DUST, middle.x, middle.y + 0.2 * scale, middle.z, 20, radius / 2, 0.1 * scale, radius / 2, 0.02);
+        ShockwaveParticleEffect wave = new ShockwaveParticleEffect(SHOCKWAVE.radius() * scale, SHOCKWAVE.strength(), SHOCKWAVE.duration(),
+                SHOCKWAVE.shake(), SHOCKWAVE.waves(), SHOCKWAVE.interval());
+        level.sendParticles(wave, middle.x, middle.y + 0.2 * scale, middle.z, 1, 0, 0, 0, 0);
         level.playSound(null, middle.x, middle.y, middle.z, critical ? SoundEvents.MACE_SMASH_GROUND_HEAVY : SoundEvents.MACE_SMASH_GROUND,
                 SoundSource.PLAYERS, 1f, 0.9f);
         if (player instanceof ServerPlayer serverPlayer) {
@@ -146,21 +151,30 @@ public class HammerItem extends DofusEquipmentItem {
         }
     }
 
+    /** The radius of the zone a hammer struck by the player hits, as big as he is. */
+    public static double zoneRadius(Player player) {
+        return ZONE_RADIUS * Miniature.scale(player);
+    }
+
     /**
      * Where a hammer raised by the player would strike, on the ground: the cell in front of him, where he looks
      * (horizontally), on the ground there near the height of his feet, or at it. Seen from where he is between two ticks
-     * (1 for where he is now).
+     * (1 for where he is now). The cells are as wide as he is big: the blocks at his normal size, an eighth of them for
+     * a tiny player, the ground found in them (see BombWalls#collisionTop).
      */
     public static Vec3 impact(Level level, Player player, float partialTick) {
+        float scale = Miniature.scale(player);
         Vec3 feet = player.getPosition(partialTick);
         Vec3 forward = Vec3.directionFromRotation(0, player.getViewYRot(partialTick));
-        Vec3 at = feet.add(forward.scale(REACH));
-        int feetY = Mth.floor(feet.y + 0.5);
+        Vec3 at = feet.add(forward.scale(REACH * scale));
+        double minX = Mth.floor(at.x / scale) * (double) scale;
+        double minZ = Mth.floor(at.z / scale) * (double) scale;
+        int feetY = Mth.floor(feet.y / scale + 0.5);
         for (int y = feetY + GROUND_ABOVE; y >= feetY - GROUND_BELOW; y--) {
-            BlockPos pos = BlockPos.containing(at.x, y, at.z);
-            VoxelShape shape = level.getBlockState(pos).getCollisionShape(level, pos);
-            if (!shape.isEmpty() && level.getBlockState(pos.above()).getCollisionShape(level, pos.above()).isEmpty()) {
-                return new Vec3(at.x, pos.getY() + shape.max(Direction.Axis.Y), at.z);
+            AABB cell = new AABB(minX, y * (double) scale, minZ, minX + scale, (y + 1) * (double) scale, minZ + scale);
+            double top = BombWalls.collisionTop(level, cell);
+            if (!Double.isNaN(top) && Double.isNaN(BombWalls.collisionTop(level, cell.move(0, scale, 0)))) {
+                return new Vec3(at.x, top, at.z);
             }
         }
         return new Vec3(at.x, feet.y, at.z);

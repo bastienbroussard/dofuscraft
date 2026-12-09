@@ -57,8 +57,10 @@ public class RetreatArrowEntity extends SpellArrowEntity {
 
     @Override
     protected void impact(ServerLevel world, Vec3 at) {
-        // the air pushed away
-        world.sendParticles(IMPACT_SHOCKWAVE, at.x, at.y, at.z, 1, 0, 0, 0, 0);
+        // the air pushed away, as far around as the arrow is big (its rings are in blocks, not shrunk with the particles)
+        ShockwaveParticleEffect wave = new ShockwaveParticleEffect(IMPACT_SHOCKWAVE.radius() * this.getScale(), IMPACT_SHOCKWAVE.strength(),
+                IMPACT_SHOCKWAVE.duration(), IMPACT_SHOCKWAVE.shake(), IMPACT_SHOCKWAVE.waves(), IMPACT_SHOCKWAVE.interval());
+        world.sendParticles(wave, at.x, at.y, at.z, 1, 0, 0, 0, 0);
     }
 
     @Override
@@ -66,8 +68,8 @@ public class RetreatArrowEntity extends SpellArrowEntity {
         // pushed back the way the arrow flew, replacing the small knockback of the damage
         Vec3 push = new Vec3(direction.x, 0, direction.z);
         push = push.lengthSqr() > 1e-4 ? push.normalize() : Vec3.ZERO;
-        // nothing for what resists it all, like a mob charging: its own speed goes on
-        double strength = 1 - Mth.clamp(victim.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE), 0, 1);
+        // nothing for what resists it all, like a mob charging: its own speed goes on; as far as the arrow is big
+        double strength = (1 - Mth.clamp(victim.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE), 0, 1)) * this.getScale();
         if (strength > 0) {
             victim.setDeltaMovement(push.x * PUSH * strength, Math.max(victim.getDeltaMovement().y, PUSH_UP * strength), push.z * PUSH * strength);
             victim.needsSync = true;

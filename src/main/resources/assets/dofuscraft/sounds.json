@@ -810,5 +810,115 @@
     "sounds": [
       "dofuscraft:spell/rogue/bomb_death"
     ]
+  },
+  "vilinsekt_step": {
+    "sounds": [
+      "dofuscraft:vilinsekt/step_1",
+      "dofuscraft:vilinsekt/step_2",
+      "dofuscraft:vilinsekt/step_3",
+      "dofuscraft:vilinsekt/step_4"
+    ]
+  },
+  "roarcher_toothpick_shot": {
+    "sounds": [
+      "dofuscraft:vilinsekt/roarcher/toothpick_shot"
+    ]
+  },
+  "roarcher_toothpick_whack": {
+    "sounds": [
+      "dofuscraft:vilinsekt/roarcher/toothpick_whack"
+    ]
+  },
+  "roarcher_death": {
+    "sounds": [
+      "dofuscraft:vilinsekt/roarcher/death"
+    ]
+  },
+  "pyrasite_burning_blow": {
+    "sounds": [
+      "dofuscraft:vilinsekt/pyrasite/burning_blow"
+    ]
+  },
+  "pyrasite_insect_cry": {
+    "sounds": [
+      "dofuscraft:vilinsekt/pyrasite/insect_cry"
+    ]
+  },
+  "pyrasite_death": {
+    "sounds": [
+      "dofuscraft:vilinsekt/pyrasite/death"
+    ]
+  },
+  "crooket_impalement": {
+    "sounds": [
+      "dofuscraft:vilinsekt/crooket/impalement"
+    ]
+  },
+  "crooket_buttonshield": {
+    "sounds": [
+      "dofuscraft:vilinsekt/crooket/buttonshield"
+    ]
+  },
+  "crooket_death": {
+    "sounds": [
+      "dofuscraft:vilinsekt/crooket/death"
+    ]
+  },
+  "sacarid_summon": {
+    "sounds": [
+      "dofuscraft:vilinsekt/sacarid/summon"
+    ]
+  },
+  "sacarid_roundhouse": {
+    "sounds": [
+      "dofuscraft:vilinsekt/sacarid/roundhouse"
+    ]
+  },
+  "sacarid_death": {
+    "sounds": [
+      "dofuscraft:vilinsekt/sacarid/death"
+    ]
+  },
+  "gluwax_cotton_bud_catch": {
+    "sounds": [
+      "dofuscraft:vilinsekt/gluwax/cotton_bud_catch"
+    ]
+  },
+  "gluwax_smearwax": {
+    "sounds": [
+      "dofuscraft:vilinsekt/gluwax/smearwax"
+    ]
+  },
+  "gluwax_death": {
+    "sounds": [
+      "dofuscraft:vilinsekt/gluwax/death"
+    ]
+  },
+  "dustmight_cloud": {
+    "sounds": [
+      "dofuscraft:vilinsekt/dustmight/cloud"
+    ]
+  },
+  "dustmight_run": {
+    "sounds": [
+      "dofuscraft:vilinsekt/dustmight/run_1",
+      "dofuscraft:vilinsekt/dustmight/run_2",
+      "dofuscraft:vilinsekt/dustmight/run_3"
+    ]
+  },
+  "dustmight_death": {
+    "sounds": [
+      "dofuscraft:vilinsekt/dustmight/death"
+    ]
+  },
+  "kickroach_entrance": {
+    "sounds": [
+      "dofuscraft:vilinsekt/kickroach/entrance"
+    ]
+  },
+  "kickroach_death": {
+    "sounds": [
+      "dofuscraft:vilinsekt/kickroach/death"
+    ]
   }
 }

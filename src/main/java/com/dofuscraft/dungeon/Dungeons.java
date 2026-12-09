@@ -24,6 +24,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.util.datafix.DataFixTypes;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.portal.TeleportTransition;
@@ -61,6 +62,8 @@ public final class Dungeons extends SavedData {
             DataFixTypes.SAVED_DATA_COMMAND_STORAGE);
     /** The commands find the closest dungeon up to this far. */
     private static final int NEAR = 128;
+    /** The Baguette Rikiki doesn't work this many blocks around a dungeon of normal size either (see forbidsMiniature). */
+    private static final int MINIATURE_MARGIN = 4;
     // the plans read, by name (empty: none)
     private static final Map<String, Optional<DungeonPlan>> PLANS = new HashMap<>();
 
@@ -106,6 +109,26 @@ public final class Dungeons extends SavedData {
             }
         }
         return null;
+    }
+
+    /**
+     * Whether the Baguette Rikiki can't make the player tiny where he is: in a dungeon of normal size, or a few blocks
+     * around it, so that he can't slip through the gaps of its walls and its decor, past its doors and its rooms. A
+     * tiny player coming to it grows back there (see Miniature#update), before he gets to its walls. The dungeons of
+     * tiny ones (see DungeonPlan#miniature) are done with the wand.
+     */
+    public static boolean forbidsMiniature(Player player) {
+        if (!(player.level() instanceof ServerLevel level)) {
+            return false;
+        }
+        BlockPos at = player.blockPosition();
+        for (Dungeon dungeon : get(level).dungeons) {
+            DungeonPlan plan = plan(level.getServer(), dungeon.plan);
+            if (plan != null && !plan.miniature() && dungeon.worldBounds(plan).inflatedBy(MINIATURE_MARGIN).isInside(at)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** The plan data/dofuscraft/dungeon/&lt;name&gt;.json, null without one. */

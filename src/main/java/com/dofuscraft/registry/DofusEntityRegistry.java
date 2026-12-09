@@ -5,6 +5,14 @@ import com.dofuscraft.entity.BlackGobballEntity;
 import com.dofuscraft.entity.BlueSnapperEntity;
 import com.dofuscraft.entity.BrownSnapperEntity;
 import com.dofuscraft.entity.CountryGuardianEntity;
+import com.dofuscraft.entity.CrooketEntity;
+import com.dofuscraft.entity.DustmightEntity;
+import com.dofuscraft.entity.GluwaxEntity;
+import com.dofuscraft.entity.KickroachEntity;
+import com.dofuscraft.entity.PyrasiteEntity;
+import com.dofuscraft.entity.RoarcherEntity;
+import com.dofuscraft.entity.SacaridEntity;
+import com.dofuscraft.entity.ToothpickEntity;
 import com.dofuscraft.entity.DemonicRoseEntity;
 import com.dofuscraft.entity.EvilDandelionEntity;
 import com.dofuscraft.entity.FamishedSunflowerEntity;
@@ -27,6 +35,8 @@ import com.dofuscraft.entity.WaveletEntity;
 import com.dofuscraft.entity.WhiteSnapperEntity;
 import com.dofuscraft.entity.WildSunflowerEntity;
 import com.dofuscraft.entity.spell.ConcentrationFistsEntity;
+import com.dofuscraft.entity.spell.VilinsektSpellFxEntity;
+import com.dofuscraft.entity.spell.WaxGlyphEntity;
 import com.dofuscraft.entity.spell.HandEntity;
 import com.dofuscraft.entity.spell.LashingArrowEntity;
 import com.dofuscraft.entity.spell.PlantSpellFxEntity;
@@ -120,6 +130,15 @@ public class DofusEntityRegistry {
     public static final EntityType<ScarecroEntity> SCARECRO = register("scarecro", 0.6f, 1.45f, ScarecroEntity::new, MobCategory.MONSTER);
     public static final EntityType<CountryGuardianEntity> COUNTRY_GUARDIAN = register("country_guardian", 0.65f, 1.15f, CountryGuardianEntity::new, MobCategory.MONSTER);
     public static final EntityType<FamishedSunflowerEntity> FAMISHED_SUNFLOWER = register("famished_sunflower", 1.3f, 2.4f, FamishedSunflowerEntity::new, MobCategory.MONSTER);
+    // the Vilinsekts of the Cache de Kankreblath: sized as a tiny player sees them, an eighth of it in the world (their
+    // scale attribute, see VilinsektEntity)
+    public static final EntityType<RoarcherEntity> ROARCHER = register("roarcher", 0.9f, 1.4f, RoarcherEntity::new, MobCategory.MONSTER);
+    public static final EntityType<PyrasiteEntity> PYRASITE = register("pyrasite", 0.9f, 1.25f, PyrasiteEntity::new, MobCategory.MONSTER);
+    public static final EntityType<CrooketEntity> CROOKET = register("crooket", 1f, 1.5f, CrooketEntity::new, MobCategory.MONSTER);
+    public static final EntityType<SacaridEntity> SACARID = register("sacarid", 1.3f, 1.8f, SacaridEntity::new, MobCategory.MONSTER);
+    public static final EntityType<GluwaxEntity> GLUWAX = register("gluwax", 1.1f, 1.55f, GluwaxEntity::new, MobCategory.MONSTER);
+    public static final EntityType<DustmightEntity> DUSTMIGHT = register("dustmight", 0.85f, 0.65f, DustmightEntity::new, MobCategory.MONSTER);
+    public static final EntityType<KickroachEntity> KICKROACH = register("kickroach", 1.6f, 2.2f, KickroachEntity::new, MobCategory.MONSTER);
     // the burning sand of the brown snapper and the joke of the kloon one, flown by the clients from the packet spawning
     // them with no update (see ProjectileArc#launch)
     public static final EntityType<SnapperProjectileEntity> BURNING_SAND = snapperProjectile("burning_sand");
@@ -158,6 +177,26 @@ public class DofusEntityRegistry {
             (type, level) -> new RogueSpellFxEntity(type, level, RogueSpellFxEntity.PULSAR_LIFETIME_TICKS));
     public static final EntityType<RogueSpellFxEntity> KICK_GUST = spellFx("kick_gust",
             (type, level) -> new RogueSpellFxEntity(type, level, RogueSpellFxEntity.KICK_LIFETIME_TICKS));
+    // the effects of the spells of the Vilinsekts on the ground (see VilinsektSpellFxEntity), and the puddle of wax of
+    // the gluwax, staying 2 turns (see WaxGlyphEntity)
+    public static final EntityType<VilinsektSpellFxEntity> TOOTHPICK_BURST = spellFx("toothpick_burst",
+            (type, level) -> new VilinsektSpellFxEntity(type, level, VilinsektSpellFxEntity.TOOTHPICK_BURST_LIFETIME_TICKS));
+    public static final EntityType<VilinsektSpellFxEntity> DUST_CLOUD = spellFx("dust_cloud",
+            (type, level) -> new VilinsektSpellFxEntity(type, level, VilinsektSpellFxEntity.DUST_CLOUD_LIFETIME_TICKS));
+    public static final EntityType<VilinsektSpellFxEntity> SUMMON_PUFF = spellFx("summon_puff",
+            (type, level) -> new VilinsektSpellFxEntity(type, level, VilinsektSpellFxEntity.SUMMON_PUFF_LIFETIME_TICKS));
+    public static final EntityType<VilinsektSpellFxEntity> SACARID_QUAKE = spellFx("sacarid_quake",
+            (type, level) -> new VilinsektSpellFxEntity(type, level, VilinsektSpellFxEntity.SACARID_QUAKE_LIFETIME_TICKS));
+    public static final EntityType<WaxGlyphEntity> WAX_GLYPH = spellFx("wax_glyph", WaxGlyphEntity::new);
+    // the toothpick of the roarcher, flown by the clients from the packet spawning it like the clods of the gobballs
+    public static final EntityType<ToothpickEntity> TOOTHPICK = Registry.register(BuiltInRegistries.ENTITY_TYPE,
+            Identifier.fromNamespaceAndPath(DofusCraft.MOD_ID, "toothpick"),
+            EntityType.Builder.<ToothpickEntity>of(ToothpickEntity::new, MobCategory.MISC)
+                    .sized(0.05f, 0.05f)
+                    .clientTrackingRange(4)
+                    .noUpdateInterval()
+                    .noSave()
+                    .build(key("toothpick")));
     // a bomb of the Rogue: a creature of his, never saved, its place sent every tick (pushed by his spells)
     public static final EntityType<BombEntity> ROGUE_BOMB = Registry.register(BuiltInRegistries.ENTITY_TYPE,
             Identifier.fromNamespaceAndPath(DofusCraft.MOD_ID, "rogue_bomb"),
@@ -220,6 +259,13 @@ public class DofusEntityRegistry {
         FabricDefaultAttributeRegistry.register(SCARECRO, ScarecroEntity.createAttributes());
         FabricDefaultAttributeRegistry.register(COUNTRY_GUARDIAN, CountryGuardianEntity.createAttributes());
         FabricDefaultAttributeRegistry.register(FAMISHED_SUNFLOWER, FamishedSunflowerEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(ROARCHER, RoarcherEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(PYRASITE, PyrasiteEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(CROOKET, CrooketEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(SACARID, SacaridEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(GLUWAX, GluwaxEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(DUSTMIGHT, DustmightEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(KICKROACH, KickroachEntity.createAttributes());
     }
 
     private static <E extends Entity> EntityType<E> register(

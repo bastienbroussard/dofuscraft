@@ -2,6 +2,7 @@ package com.dofuscraft.render.item;
 
 import com.dofuscraft.BowSpellItem;
 import com.dofuscraft.DofusCraft;
+import com.dofuscraft.Miniature;
 import com.dofuscraft.particle.SnowstormParticleEffect;
 import com.dofuscraft.registry.DofusItemRegistry;
 import com.dofuscraft.render.entity.SpellArrowEntityRenderer;
@@ -66,7 +67,7 @@ public final class BowSpellItemRendering {
     // radius of the glow, in pixels of the bow texture
     private static final float GLOW_PIXELS = 1.8f;
     // first person: the hand is drawn with a field of view of its own (Camera.BASE_HUD_FOV), the effects play this far
-    // in the world where the head is seen
+    // in the world where the head is seen, times the size of the player (Miniature#scale)
     private static final float FIRST_PERSON_DISTANCE = 1.5f;
     // a head found where the bow was drawn that long ago is still good, else it is guessed
     private static final int ARROW_HEAD_TICKS = 2;
@@ -135,7 +136,7 @@ public final class BowSpellItemRendering {
         int stage = pull >= PULL_STAGE_2 ? 2 : pull >= PULL_STAGE_1 ? 1 : 0;
         Matrix4f model = matrices.last().pose();
         Vector3f head = model.transformPosition(new Vector3f((1f + stage) / 16, 1 - (float) stage / 16, 0.5f));
-        ARROW_HEADS.put(entity, new ArrowHead(toWorld(head, mode.firstPerson()), entity.tickCount));
+        ARROW_HEADS.put(entity, new ArrowHead(toWorld(head, mode.firstPerson(), Miniature.scale(entity)), entity.tickCount));
 
         Glow glow = GLOWS.get(stack.getItem());
         int useTicks = stack.getUseDuration(entity) - entity.getUseItemRemainingTicks();
@@ -166,8 +167,11 @@ public final class BowSpellItemRendering {
                 .setLight(LightCoordsUtil.FULL_BRIGHT).setNormal(normal.x, normal.y, normal.z);
     }
 
-    /** From the world around the camera (where the items are drawn) to the world. */
-    private static Vec3 toWorld(Vector3f relative, boolean firstPerson) {
+    /**
+     * From the world around the camera (where the items are drawn) to the world; in first person, for a player that
+     * many times his normal size.
+     */
+    private static Vec3 toWorld(Vector3f relative, boolean firstPerson, float size) {
         Camera camera = Minecraft.getInstance().gameRenderer.mainCamera();
         Vector3f point = new Vector3f(relative);
         if (firstPerson) {
@@ -177,8 +181,8 @@ public final class BowSpellItemRendering {
             view.transformInverse(point);
             if (point.z < 0) {
                 // the same shape of screen for both: the ratio of their fields of view is the one of their projections
-                float scale = (float) (Math.tan(Math.toRadians(camera.getFov()) / 2) / Math.tan(Math.toRadians(Camera.BASE_HUD_FOV) / 2));
-                point.set(point.x / -point.z * scale, point.y / -point.z * scale, -1).normalize(FIRST_PERSON_DISTANCE);
+                float fovRatio = (float) (Math.tan(Math.toRadians(camera.getFov()) / 2) / Math.tan(Math.toRadians(Camera.BASE_HUD_FOV) / 2));
+                point.set(point.x / -point.z * fovRatio, point.y / -point.z * fovRatio, -1).normalize(FIRST_PERSON_DISTANCE * size);
             }
             view.transform(point);
         }

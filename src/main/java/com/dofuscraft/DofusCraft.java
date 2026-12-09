@@ -58,6 +58,8 @@ public class DofusCraft implements ModInitializer {
 		DofusSpawnEggs.registerAll();
 		// the characteristics of the players, from their equipment and their level
 		EquipmentCharacteristics.register();
+		// the Baguette Rikiki, which makes its player tiny
+		Miniature.register();
 		PlayerLevel.register();
 
 		// particles
