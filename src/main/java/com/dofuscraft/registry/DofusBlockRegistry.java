@@ -42,7 +42,6 @@ import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.level.pathfinder.PathType;
 
 import java.util.EnumMap;
-import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 
@@ -86,21 +85,9 @@ public class DofusBlockRegistry {
                     .isValidSpawn((state, level, pos, type) -> false).isViewBlocking((state, level, pos, box) -> false)
                     .isSuffocating((state, level, pos) -> false));
 
-    // the attic of Kerubim, where the Cache de Kankreblath is (tools/structures/cache_de_kankreblath.py): its floor and
-    // its walls of boards, giant toys (letter blocks, dice) the tiny ones see as walls, and the small objects lying
-    // around (CacheDecor). Textures and models: tools/models/cache_decor.py
-    public static final Block ATTIC_FLOORBOARDS = register("attic_floorboards",
-            Block::new, BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS).mapColor(MapColor.TERRACOTTA_ORANGE));
-    public static final Block ATTIC_WALL_BOARDS = register("attic_wall_boards",
-            Block::new, BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS).mapColor(MapColor.TERRACOTTA_BROWN));
-    public static final Block TOY_BLOCK_A = toy("toy_block_a", MapColor.SAND);
-    public static final Block TOY_BLOCK_B = toy("toy_block_b", MapColor.COLOR_BLUE);
-    public static final Block TOY_BLOCK_P = toy("toy_block_p", MapColor.TERRACOTTA_RED);
-    public static final Block TOY_BLOCK_K = toy("toy_block_k", MapColor.COLOR_GREEN);
-    public static final Block BIG_DIE = register("big_die",
-            Block::new, BlockBehaviour.Properties.ofFullCopy(Blocks.BONE_BLOCK).mapColor(MapColor.QUARTZ));
-    public static final Block BIG_RED_DIE = register("big_red_die",
-            Block::new, BlockBehaviour.Properties.ofFullCopy(Blocks.BONE_BLOCK).mapColor(MapColor.COLOR_RED));
+    // the attic of Kerubim, where the Cache de Kankreblath is (tools/structures/cache_de_kankreblath.py, its floors and
+    // walls of planks of the woods of Dofus): the small objects lying around (CacheDecor). Their textures and models:
+    // tools/models/cache_decor.py
     public static final Map<CacheDecor, CacheDecorBlock> CACHE_DECOR = cacheDecor();
     public static final ResourceKey<CreativeModeTab> ATTIC_TAB = ResourceKey.create(Registries.CREATIVE_MODE_TAB,
             Identifier.fromNamespaceAndPath(DofusCraft.MOD_ID, "kerubim_attic"));
@@ -143,10 +130,9 @@ public class DofusBlockRegistry {
         });
         Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, ATTIC_TAB, FabricCreativeModeTab.builder()
                 .title(Component.translatable("itemGroup.dofuscraft.kerubim_attic"))
-                .icon(() -> new ItemStack(TOY_BLOCK_K))
+                .icon(() -> new ItemStack(CACHE_DECOR.get(CacheDecor.LETTER_BLOCK_K)))
                 .displayItems((parameters, output) -> {
-                    List.of(ATTIC_FLOORBOARDS, ATTIC_WALL_BOARDS, TOY_BLOCK_A, TOY_BLOCK_B, TOY_BLOCK_P, TOY_BLOCK_K,
-                            BIG_DIE, BIG_RED_DIE, WEB_SEAL).forEach(output::accept);
+                    output.accept(WEB_SEAL);
                     CACHE_DECOR.values().forEach(output::accept);
                 })
                 .build());
@@ -163,11 +149,6 @@ public class DofusBlockRegistry {
     private static WorkshopBlock workshop(String name, SoundEvent craftSound) {
         return (WorkshopBlock) register(name, settings -> new WorkshopBlock(settings, craftSound),
                 BlockBehaviour.Properties.ofFullCopy(Blocks.CRAFTING_TABLE).noOcclusion());
-    }
-
-    // a giant toy block with a letter, of wood
-    private static Block toy(String name, MapColor color) {
-        return register(name, Block::new, BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS).mapColor(color));
     }
 
     // the small objects of the attic: none can be stood in, they break at once and give themselves back

@@ -3,15 +3,18 @@ The decor of the Cache de Kankreblath, the dungeon of tiny ones in the attic of 
 tools/structures/cache_de_kankreblath.py), after the maps of Dofus 3 (dofus-tools/cartes/cache_de_kankreblath):
 
 - the small objects lying around the attic, seen by a player shrunk to an eighth of his size: nail heads, bottle caps,
-  matchboxes and matches, pencils, dice, toy letter blocks, buttons, kamas, stamps and a paperclip, playing cards (one
+  matchboxes and matches, pencils, dice, letter blocks, buttons, kamas, stamps and a paperclip, playing cards (one
   pair leaning as a tent: shade from the sun in the room of the boss), a ruler, a spool of thread, marbles and a ball,
   puzzle pieces, gems, a gear, a magnifying glass, a toy rocket, melted candles (they give light), the pennant of
-  Kankreblath, a ladder of pencils, sprigs of leaves, a chestnut burr, the book of Kerubim, cobwebs, a poster, a beam
-  of sunlight, and the mouse hole the tiny ones go through. Each is a block (CacheDecorBlock) whose model is drawn
-  here, a few pixels big, with a texture of TEXELS texels per pixel so that it stays fine when one is that small. Its
-  collision boxes are written to the Java enum CacheDecor, the outline to pick it too.
-- the full blocks of the attic, giant to the tiny ones: its floorboards and its wall boards, the toy letter blocks
-  and the dice, and the cobweb that seals the rooms (DofusBlockRegistry). Their textures are 64 texels wide.
+  Kankreblath, a ladder of pencils, sprigs of leaves, a chestnut burr, the book of Kerubim, cobwebs, a poster, and the
+  mouse hole the tiny ones go through. Each is a block (CacheDecorBlock) whose model is drawn here, a few pixels big,
+  with a texture of TEXELS texels per pixel so that it stays fine when one is that small. Its collision boxes are
+  written to the Java enum CacheDecor, the outline to pick it too.
+  Some faces have a texture of their own instead (Texture): each face of a letter block its letter, 16x16 (a different
+  letter on each face, as on real ones), and the mouse hole the planks of the attic, chestnut, the inside of its hole
+  ebony. A block or item texture drawn here is 16x16 at most from now on (the user's rule).
+- the cobweb that seals the rooms, a full block (DofusBlockRegistry): its texture is 64 texels wide. The rest of the
+  attic is of planks of the woods of Dofus (see tools/structures/cache_de_kankreblath.py).
 
 Every model faces north (the blockstate turns it): the objects are a little off the middle of the block, so that
 turned they lie at four different places. Writes models/block, textures/block, blockstates, items, the loot tables,
@@ -117,12 +120,16 @@ def ring(paint, inner):
     return masked
 
 
-# a 5x7 font for the letters of the toy blocks, a 3x5 one for small labels
-FONT5 = {
-    "A": ["01110", "10001", "10001", "11111", "10001", "10001", "10001"],
-    "B": ["11110", "10001", "10001", "11110", "10001", "10001", "11110"],
-    "P": ["11110", "10001", "10001", "11110", "10000", "10000", "10000"],
-    "K": ["10001", "10010", "10100", "11000", "10100", "10010", "10001"],
+# a 5x5 font for the letters of the letter blocks (drawn twice as big on their faces), a 3x5 one for small labels
+FONT_BLOCK = {
+    "A": [".XXX.", "X...X", "XXXXX", "X...X", "X...X"], "B": ["XXXX.", "X...X", "XXXX.", "X...X", "XXXX."],
+    "C": [".XXXX", "X....", "X....", "X....", ".XXXX"], "D": ["XXXX.", "X...X", "X...X", "X...X", "XXXX."],
+    "E": ["XXXXX", "X....", "XXXX.", "X....", "XXXXX"], "F": ["XXXXX", "X....", "XXXX.", "X....", "X...."],
+    "I": ["XXXXX", "..X..", "..X..", "..X..", "XXXXX"], "K": ["X...X", "X..X.", "XXX..", "X..X.", "X...X"],
+    "L": ["X....", "X....", "X....", "X....", "XXXXX"], "M": ["X...X", "XX.XX", "X.X.X", "X...X", "X...X"],
+    "N": ["X...X", "XX..X", "X.X.X", "X..XX", "X...X"], "O": [".XXX.", "X...X", "X...X", "X...X", ".XXX."],
+    "P": ["XXXX.", "X...X", "XXXX.", "X....", "X...."], "R": ["XXXX.", "X...X", "XXXX.", "X..X.", "X...X"],
+    "S": [".XXXX", "X....", ".XXX.", "....X", "XXXX."], "U": ["X...X", "X...X", "X...X", "X...X", ".XXX."],
 }
 FONT3 = {
     "K": ["101", "101", "110", "101", "101"], "E": ["111", "100", "110", "100", "111"],
@@ -156,6 +163,33 @@ def text(font, word, u, v, box, gap=0.25):
 
 
 # --- pieces ---------------------------------------------------------------------------------------------------------
+
+class Texture:
+    """
+    The paint of a face drawn with a texture of its own, not in the texture its piece packs its faces in (give a cube
+    a dict face -> paint or Texture): an image of 16x16 at most written as textures/block/<name>.png, or with no image
+    a texture there is already (name: its id, e.g. dofuscraft:block/chestnut_planks). key: its name in the model. uv:
+    the part of it on the face, None for that of the face on its block (as on a full block).
+    """
+
+    def __init__(self, key, name, image=None, uv=None):
+        assert image is None or max(image.size) <= 16, f"{name}: a texture drawn here is 16x16 at most"
+        self.key, self.name, self.image, self.uv = key, name, image, uv
+        self.id = name if ":" in name else f"dofuscraft:block/{name}"
+
+    def picture(self):
+        """Its image (for the preview)."""
+        if self.image is not None:
+            return self.image
+        namespace, path = self.id.split(":")
+        return Image.open(ASSETS.parent / namespace / "textures" / f"{path}.png").convert("RGBA").crop((0, 0, 16, 16))
+
+
+def own_texture(cube, face):
+    """The Texture of that face, None if it is painted in the texture of its piece."""
+    paint = cube.material_for(face)
+    return paint if isinstance(paint, Texture) else None
+
 
 class Piece:
     """A small object: its model (cubes and flat planes in pixels of the block), its collision boxes, its sounds."""
@@ -444,24 +478,50 @@ def die(name="die", fr="Dé", en="Die", body=rgb("#f1ede4"), pip=rgb("#26232a"),
     return p
 
 
-def letter_paint(letter, body, ink, frame):
-    def paint(ctx):
-        u, v = face_uv(ctx)
-        if min(u, v, 1 - u, 1 - v) < 0.1:
-            return frame
-        if glyph(FONT5, letter, u, v, (0.24, 0.17, 0.76, 0.83)):
-            return ink
-        x, y, z = tex(ctx)
-        return shade(body, 0.95 + noise(x, y, z, 15) * 0.1)
+def letter_texture(letter, body, ink):
+    """A face of a letter block, 16x16: a dark edge, a frame, the letter (its 5x5 glyph twice as big) standing out in
+    the middle, its shadow below on the right."""
+    frame, edge, shadow = shade(body, 0.8), shade(body, 0.62), shade(body, 0.74)
+    rows = FONT_BLOCK[letter]
 
-    return paint
+    def on(i, j):
+        u, v = i - 3, j - 3
+        return 0 <= u < 10 and 0 <= v < 10 and rows[v // 2][u // 2] == "X"
+
+    img = Image.new("RGBA", (16, 16))
+    px = img.load()
+    for j in range(16):
+        for i in range(16):
+            ring = min(i, j, 15 - i, 15 - j)
+            if ring == 0:
+                color = edge
+            elif ring == 1:
+                color = frame
+            elif on(i, j):
+                color = ink
+            elif on(i - 1, j - 1):
+                color = shadow
+            else:
+                color = shade(body, 0.97 + noise(i, j, 0, 15) * 0.06)
+            px[i, j] = color
+    return img
 
 
-def letter_block(letter, body, ink):
-    p = Piece(f"letter_block_{letter.lower()}", f"Cube à lettre {letter}", f"Letter Block {letter}", sound="wood")
-    frame = shade(body, 0.78)
-    p.box((4, 0, 4), (12, 8, 12), letter_paint(letter, body, ink, frame), rotation=(0, 8, 0), origin=(8, 0, 8))
+# its own letter on top, the others around it and below
+LETTER_FACES = ("up", "south", "east", "north", "west", "down")
+
+
+def letter_block(letter, others, body, ink):
+    """A wooden letter block, a different letter on each face: each face a texture of its own, 16x16."""
+    name = f"letter_block_{letter.lower()}"
+    p = Piece(name, f"Cube à lettre {letter}", f"Letter Block {letter}", sound="wood")
+    assert len(set(letter + others)) == 6, name
+    faces = {face: Texture(glyph_name.lower(), f"{name}_{glyph_name.lower()}", letter_texture(glyph_name, body, ink),
+                           uv=[0, 0, 16, 16])
+             for face, glyph_name in zip(LETTER_FACES, letter + others)}
+    p.box((4, 0, 4), (12, 8, 12), faces, rotation=(0, 8, 0), origin=(8, 0, 8))
     p.solid((3.5, 0, 3.5), (12.5, 8, 12.5))
+    p.particle = faces["up"].id
     return p
 
 
@@ -1058,36 +1118,23 @@ def wanted_poster():
     return p
 
 
-def sunbeam():
-    p = Piece("sunbeam", "Rayon de soleil", "Sunbeam", sound="wool", collides=False, light=7)
-
-    def beam(ctx):
-        if noise(ctx.i, ctx.j, 0, 89) > 0.985:
-            return (255, 250, 220, 200)
-        return (255, 226, 140, 46)
-
-    def spot(ctx):
-        u, v = face_uv(ctx)
-        d = math.hypot(u - 0.5, v - 0.5) * 2
-        return CLEAR if d > 1 else (255, 220, 130, int(70 * (1 - d * d)))
-
-    p.box((6, 0, 6), (10, 31, 10), per_face(up=lambda c: CLEAR, down=lambda c: CLEAR, other=beam),
-          rotation=(28, 0, 0), origin=(8, 0, 8), glow=True)
-    p.plane(1, 0.03, 3.5, 12.5, 3.5, 12.5, spot, ("up",), glow=True)
-    return p
-
-
 def mouse_hole():
-    """A full block of wall boards, an arched hole at the bottom, along z: a tiny one goes through, nobody else."""
+    """A full block of chestnut planks (those of the attic), an arched hole at the bottom, along z: a tiny one goes
+    through, nobody else. Its outside has the texture of the planks, the inside of its hole that of the ebony (almost
+    black)."""
     p = Piece("mouse_hole", "Trou de souris", "Mouse Hole", sound="wood")
-    boards = wall_boards_paint()
-    dark = plain(rgb("#2a1c12"), 0.1, 90)
-    inside = per_face(north=boards, south=boards, other=dark)
+    planks = Texture("planks", "dofuscraft:block/chestnut_planks")
+    dark = Texture("inside", "dofuscraft:block/ebony_planks")
     for frm, to in (((0, 0, 0), (5, 16, 16)), ((11, 0, 0), (16, 16, 16)), ((5, 8, 0), (11, 16, 16)),
                     ((5, 6.4, 0), (6, 8, 16)), ((10, 6.4, 0), (11, 8, 16)), ((6, 7.4, 0), (7, 8, 16)),
                     ((9, 7.4, 0), (10, 8, 16))):
-        p.box(frm, to, inside, solid=True)
-    p.particle = "dofuscraft:block/attic_wall_boards"
+        faces = {}
+        for face in kit.FACES:
+            outward = face in ("south", "east", "up")
+            at = (to if outward else frm)[AXIS[face]]
+            faces[face] = planks if at == (16 if outward else 0) else dark
+        p.box(frm, to, faces, solid=True)
+    p.particle = planks.id
     return p
 
 
@@ -1097,65 +1144,18 @@ PIECES = [
     lambda: pencil("pencil_blue", "Crayon bleu", "Blue Pencil", rgb("#3f73b8"), z=6.0),
     lambda: pencil("pencil_yellow", "Crayon jaune", "Yellow Pencil", rgb("#e3b92e"), x0=3, x1=15, z=10.5),
     die, lambda: die("red_die", "Dé rouge", "Red Die", rgb("#c3342e"), rgb("#f3ece2"), rgb("#8e221d"), None),
-    lambda: letter_block("A", rgb("#e7d4ab"), rgb("#7a4424")),
-    lambda: letter_block("B", rgb("#2f6492"), rgb("#efe0bd")),
-    lambda: letter_block("P", rgb("#93402a"), rgb("#efe0bd")),
-    lambda: letter_block("K", rgb("#4a7f3b"), rgb("#efe0bd")),
+    # their letters around: DOFUS, those of KERUBIM, of ECAFLIP, of KANKREBLATH
+    lambda: letter_block("A", "DOFUS", rgb("#e7d4ab"), rgb("#7a4424")),
+    lambda: letter_block("B", "ERUIM", rgb("#2f6492"), rgb("#efe0bd")),
+    lambda: letter_block("P", "ECAFL", rgb("#93402a"), rgb("#efe0bd")),
+    lambda: letter_block("K", "ANREB", rgb("#4a7f3b"), rgb("#efe0bd")),
     sewing_button, kama, kama_stack, stamps, playing_card, card_standing, card_tent, card_shelter, ruler, spool, marbles, ball,
     puzzle, puzzle_standing, gems, gear, magnifier, toy_rocket, melted_candle, pennant, pencil_ladder, sprig,
-    chestnut_burr, kerubim_book, corner_cobweb, wanted_poster, sunbeam, mouse_hole,
+    chestnut_burr, kerubim_book, corner_cobweb, wanted_poster, mouse_hole,
 ]
 
 
 # --- the full blocks ------------------------------------------------------------------------------------------------
-
-FLOOR_LIGHT, FLOOR, FLOOR_DARK, FLOOR_GAP = rgb("#c98d47"), rgb("#ab7034"), rgb("#7e4d22"), rgb("#3e2413")
-WALL_LIGHT, WALL, WALL_DARK, WALL_GAP = rgb("#a46c37"), rgb("#8a5729"), rgb("#62391a"), rgb("#2c190c")
-
-
-def boards_at(a, b, light, mid, dark, gap, seed, nails=True):
-    """Boards 4 pixels wide across b, running along a (both in pixels of the block, the pattern repeating every
-    16): grain along them, a dark gap between them, a joint and two nail heads on each, a different place each."""
-    board = int(b // 4) % 4
-    rng = random.Random(seed * 31 + board)
-    joint = rng.uniform(1, 15)
-    within = b % 4
-    if within < 0.25:
-        return gap
-    along = (a - joint) % 16
-    if along < 0.25:
-        return shade(gap, 1.3)
-    if nails:
-        for nail in (0.9, 15.1):
-            if math.hypot(along - nail, within - 2.1) < 0.55:
-                return COPPER_DARK if math.hypot(along - nail + 0.15, within - 1.95) > 0.3 else COPPER_LIGHT
-    t = math.sin(within * 2.3 + math.sin(along * 0.45 + board * 1.7) * 1.4 + board) * 0.5 + 0.5
-    n = noise(int(a * TEXELS), int(b * TEXELS), board, seed) * 0.3
-    tone = rng.uniform(0.92, 1.08)
-    color = mix(light, mid, t * 0.6 + n) if t < 0.8 else mix(mid, dark, (t - 0.8) * 3)
-    if within > 3.6:
-        color = shade(color, 0.8)
-    return shade(color, tone)
-
-
-def floorboards_at(u, v):
-    return boards_at(u, v, FLOOR_LIGHT, FLOOR, FLOOR_DARK, FLOOR_GAP, 7)
-
-
-def wall_boards_at(u, v):
-    return boards_at(v, u, WALL_LIGHT, WALL, WALL_DARK, WALL_GAP, 8, nails=False)
-
-
-def wall_boards_paint():
-    """The wall boards on the faces of a model, by their position (vertical boards)."""
-
-    def paint(ctx):
-        x, y, z = ctx.model
-        u = x if ctx.face in ("north", "south", "up", "down") else z
-        return wall_boards_at(u % 16, (16 - y) % 16)
-
-    return paint
-
 
 def image(size, color_at):
     """A square texture: color_at(u, v) with u, v in pixels of the block (0 to 16)."""
@@ -1165,36 +1165,6 @@ def image(size, color_at):
         for i in range(size):
             px[i, j] = tuple(color_at((i + 0.5) * 16 / size, (j + 0.5) * 16 / size))
     return img
-
-
-def letter_face(letter, body, ink):
-    frame = shade(body, 0.78)
-
-    def at(u, v):
-        fu, fv = u / 16, v / 16
-        edge = min(fu, fv, 1 - fu, 1 - fv)
-        if edge < 0.035:
-            return shade(frame, 0.8)
-        if edge < 0.09:
-            return frame
-        if glyph(FONT5, letter, fu, fv, (0.24, 0.17, 0.76, 0.83)):
-            return ink
-        # the letter is carved: a shadow along its lower right
-        if glyph(FONT5, letter, fu - 0.012, fv - 0.012, (0.24, 0.17, 0.76, 0.83)):
-            return shade(body, 0.7)
-        return shade(body, 0.95 + noise(int(u * 4), int(v * 4), 0, 91) * 0.1)
-
-    return at
-
-
-def big_die_face(number, body, pip, rim, first):
-    paint = die_face(number, body, first if number == 1 and first else pip, rim)
-
-    def at(u, v):
-        ctx = type("Ctx", (), {"i": int(u * 4), "j": int(v * 4), "w": 64, "h": 64})()
-        return paint(ctx)
-
-    return at
 
 
 def web_seal_at(u, v):
@@ -1212,16 +1182,6 @@ def web_seal_at(u, v):
 
 FULL_BLOCKS = {
     # name: (fr, en, faces: {face or "all": color_at}, sound)
-    "attic_floorboards": ("Plancher du grenier", "Attic Floorboards", {"all": floorboards_at}, "wood"),
-    "attic_wall_boards": ("Lambris du grenier", "Attic Wall Boards", {"all": wall_boards_at}, "wood"),
-    "toy_block_a": ("Gros cube à lettre A", "Big Letter Block A", {"all": letter_face("A", rgb("#e7d4ab"), rgb("#7a4424"))}, "wood"),
-    "toy_block_b": ("Gros cube à lettre B", "Big Letter Block B", {"all": letter_face("B", rgb("#2f6492"), rgb("#efe0bd"))}, "wood"),
-    "toy_block_p": ("Gros cube à lettre P", "Big Letter Block P", {"all": letter_face("P", rgb("#93402a"), rgb("#efe0bd"))}, "wood"),
-    "toy_block_k": ("Gros cube à lettre K", "Big Letter Block K", {"all": letter_face("K", rgb("#4a7f3b"), rgb("#efe0bd"))}, "wood"),
-    "big_die": ("Gros dé", "Big Die", {face: big_die_face(n, rgb("#f1ede4"), rgb("#26232a"), rgb("#cfc8bb"), rgb("#c2302b"))
-                                       for face, n in (("up", 1), ("north", 2), ("east", 3), ("west", 4), ("south", 5), ("down", 6))}, "bone"),
-    "big_red_die": ("Gros dé rouge", "Big Red Die", {face: big_die_face(n, rgb("#c3342e"), rgb("#f3ece2"), rgb("#8e221d"), None)
-                                                     for face, n in (("up", 1), ("north", 2), ("east", 3), ("west", 4), ("south", 5), ("down", 6))}, "bone"),
     "web_seal": ("Sceau de toile", "Web Seal", {"all": web_seal_at}, "wool"),
 }
 
@@ -1285,36 +1245,78 @@ def paint_face(image_array, cube, face, uv):
             image_array[v + j, u + i] = paint(ctx)
 
 
+def own_textures(piece):
+    """The Textures of the faces that have their own, each once, in order."""
+    found = {}
+    for cube in piece.model.cubes():
+        for face in faces_of(piece, cube):
+            texture = own_texture(cube, face)
+            if texture is not None:
+                found.setdefault(texture.id, texture)
+    return list(found.values())
+
+
+def auto_uv(cube, face):
+    """Where the face is on its block, as Minecraft maps a face with no uv: u0, v0, u1, v1 in pixels."""
+    (fx, fy, fz), (tx, ty, tz) = cube.frm, cube.to
+    return {
+        "north": (16 - tx, 16 - ty, 16 - fx, 16 - fy), "south": (fx, 16 - ty, tx, 16 - fy),
+        "east": (16 - tz, 16 - ty, 16 - fz, 16 - fy), "west": (fz, 16 - ty, tz, 16 - fy),
+        "up": (fx, fz, tx, tz), "down": (fx, 16 - tz, tx, 16 - fz),
+    }[face]
+
+
 def pack(piece):
-    """Packs the faces in the smallest square texture holding them and paints them. Returns {(cube, face): uv}."""
+    """Packs the faces painted in the smallest square texture holding them and paints them (none if they all have a
+    texture of their own). Returns {(cube, face): uv}."""
     cubes = piece.model.cubes()
     rects = []
     for cube in cubes:
         for face in faces_of(piece, cube):
-            if hidden(cube, face, cubes):
+            if own_texture(cube, face) is not None or hidden(cube, face, cubes):
                 continue
             wu, hu = kit.face_size_units(cube, face)
             rects.append((cube, face, max(1, math.ceil(wu * TEXELS - 1e-6)), max(1, math.ceil(hu * TEXELS - 1e-6))))
     rects.sort(key=lambda r: (-r[3], -r[2]))
-    for size in (16, 32, 64, 128, 256, 512, 1024):
-        x = y = shelf = 0
-        places = {}
+    places, size = {}, 0
+    if rects:
+        for size in (16, 32, 64, 128, 256, 512, 1024):
+            x = y = shelf = 0
+            places = {}
+            for cube, face, w, h in rects:
+                if x + w > size:
+                    x, y, shelf = 0, y + shelf, 0
+                places[(id(cube), face)] = (x, y, w, h)
+                x += w
+                shelf = max(shelf, h)
+            if y + shelf <= size:
+                break
+        array = np.zeros((size, size, 4), dtype=np.uint8)
         for cube, face, w, h in rects:
-            if x + w > size:
-                x, y, shelf = 0, y + shelf, 0
-            places[(id(cube), face)] = (x, y, w, h)
-            x += w
-            shelf = max(shelf, h)
-        if y + shelf <= size:
-            break
-    array = np.zeros((size, size, 4), dtype=np.uint8)
-    for cube, face, w, h in rects:
-        paint_face(array, cube, face, places[(id(cube), face)])
-    for cube in cubes:
-        # for the preview (model_kit.render)
-        cube.uvs = {face: places.get((id(cube), face), (0, 0, 0, 0)) for face in kit.FACES}
-    piece.texture = Image.fromarray(array, "RGBA")
+            paint_face(array, cube, face, places[(id(cube), face)])
+        piece.texture = Image.fromarray(array, "RGBA")
+    else:
+        piece.texture = None
     piece.size = size
+    # for the preview (model_kit.render): the packed texture, the textures of their own on its right, 16 pixels each
+    owns = own_textures(piece)
+    sheet = Image.new("RGBA", (size + 16 * len(owns), max(size, 16)))
+    if piece.texture is not None:
+        sheet.paste(piece.texture, (0, 0))
+    spots = {}
+    for k, texture in enumerate(owns):
+        sheet.paste(texture.picture(), (size + 16 * k, 0))
+        spots[texture.id] = size + 16 * k
+    for cube in cubes:
+        cube.uvs = {}
+        for face in kit.FACES:
+            texture = own_texture(cube, face)
+            if texture is not None and face in faces_of(piece, cube) and not hidden(cube, face, cubes):
+                u0, v0, u1, v1 = texture.uv or auto_uv(cube, face)
+                cube.uvs[face] = (spots[texture.id] + u0, v0, u1 - u0, v1 - v0)
+            else:
+                cube.uvs[face] = places.get((id(cube), face), (0, 0, 0, 0))
+    piece.preview = sheet
     return places
 
 
@@ -1364,14 +1366,21 @@ def display(piece):
 
 def block_model(piece, places):
     elements = []
-    for cube in piece.model.cubes():
+    cubes = piece.model.cubes()
+    for cube in cubes:
         faces = {}
         for face in faces_of(piece, cube):
-            key = (id(cube), face)
-            if key not in places:
-                continue
-            u, v, w, h = places[key]
-            entry = {"uv": [number(c * 16 / piece.size) for c in (u, v, u + w, v + h)], "texture": "#all"}
+            texture = own_texture(cube, face)
+            if texture is not None:
+                if hidden(cube, face, cubes):
+                    continue
+                entry = ({"uv": texture.uv} if texture.uv else {}) | {"texture": f"#{texture.key}"}
+            else:
+                key = (id(cube), face)
+                if key not in places:
+                    continue
+                u, v, w, h = places[key]
+                entry = {"uv": [number(c * 16 / piece.size) for c in (u, v, u + w, v + h)], "texture": "#all"}
             axis, at = plane_of(cube, face)
             if not any(cube.rotation) and not is_flat(cube) and at in (0, 16) and (at == 16) == (face in ("south", "east", "up")):
                 entry["cullface"] = face
@@ -1388,9 +1397,12 @@ def block_model(piece, places):
             element["shade"] = False
         element["faces"] = faces
         elements.append(element)
+    textures = {"all": f"dofuscraft:block/{piece.name}"} if piece.texture is not None else {}
+    textures |= {texture.key: texture.id for texture in own_textures(piece)}
+    textures["particle"] = piece.particle or f"dofuscraft:block/{piece.name}"
     return {
         "ambientocclusion": False,
-        "textures": {"all": f"dofuscraft:block/{piece.name}", "particle": piece.particle or f"dofuscraft:block/{piece.name}"},
+        "textures": textures,
         "elements": elements,
         "display": display(piece),
     }
@@ -1409,7 +1421,11 @@ def loot(name):
 
 def export_piece(piece):
     places = pack(piece)
-    piece.texture.save(BLOCK_TEXTURES / f"{piece.name}.png")
+    if piece.texture is not None:
+        piece.texture.save(BLOCK_TEXTURES / f"{piece.name}.png")
+    for texture in own_textures(piece):
+        if texture.image is not None:
+            texture.image.save(BLOCK_TEXTURES / f"{texture.name}.png")
     write_json(ASSETS / f"models/block/{piece.name}.json", block_model(piece, places))
     model = f"dofuscraft:block/{piece.name}"
     write_json(ASSETS / f"blockstates/{piece.name}.json", {"variants": {
@@ -1499,7 +1515,7 @@ def preview(pieces, out):
     images, labels = [], []
     for piece in pieces:
         img = kit.render(piece.model, azimuth=150, elevation=30, scale=12, ground=False, cull=True,
-                         texture=piece.texture)
+                         texture=piece.preview)
         images.append(img)
         labels.append(piece.name)
     kit.sheet(images, columns=8, labels=labels).save(out)
@@ -1517,7 +1533,10 @@ def main():
     for piece in pieces:
         if names is None or piece.name in names:
             export_piece(piece)
-            print(f"{piece.name}: {len(piece.model.cubes())} elements, texture {piece.size}x{piece.size}")
+            owns = own_textures(piece)
+            print(f"{piece.name}: {len(piece.model.cubes())} elements"
+                  + (f", texture {piece.size}x{piece.size}" if piece.texture is not None else "")
+                  + (f", {len(owns)} textures of their own" if owns else ""))
     if names is None:
         for name, (_, _, faces, _) in FULL_BLOCKS.items():
             export_full_block(name, faces)

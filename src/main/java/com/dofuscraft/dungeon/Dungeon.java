@@ -205,6 +205,19 @@ public final class Dungeon {
         return this.toWorld(plan, plan.rooms().get(room).entry());
     }
 
+    /** Where a mob of the plan comes out (feet): the middle of its block, moved by its offset turned as the plan is. */
+    Vec3 feet(DungeonPlan plan, DungeonPlan.Mob mob) {
+        Vec3 middle = Vec3.atBottomCenterOf(this.toWorld(plan, mob.pos()));
+        double dx = mob.offset().x, dz = mob.offset().z;
+        // as BlockPos#rotate turns the blocks around the anchor
+        return switch (this.rotation) {
+            case CLOCKWISE_90 -> middle.add(-dz, 0, dx);
+            case CLOCKWISE_180 -> middle.add(-dx, 0, -dz);
+            case COUNTERCLOCKWISE_90 -> middle.add(dz, 0, -dx);
+            case NONE -> middle.add(dx, 0, dz);
+        };
+    }
+
     /** Where the players who died in it come back (feet), see {@link DungeonPlan#respawn}. */
     BlockPos respawn(DungeonPlan plan) {
         return this.toWorld(plan, plan.respawn());
@@ -426,7 +439,7 @@ public final class Dungeon {
         double size = size(plan);
         DustParticleOptions dust = new DustParticleOptions(plan.dust(), plan.miniature() ? 0.4F : 1.0F);
         for (DungeonPlan.Mob mob : mobs.subList(0, Math.min(room.coming, mobs.size()))) {
-            Vec3 feet = Vec3.atBottomCenterOf(this.toWorld(plan, mob.pos()));
+            Vec3 feet = this.feet(plan, mob);
             level.sendParticles(ground, feet.x, feet.y + 0.05 * size, feet.z, 1 + Math.round(closing * 3),
                     0.3 * size, 0.02 * size, 0.3 * size, (0.04 + closing * 0.12) * size);
             if (ring) {
@@ -472,8 +485,8 @@ public final class Dungeon {
                 DofusCraft.LOGGER.warn("Dungeon {}: no mob {}", this.plan, mob.type());
                 continue;
             }
-            BlockPos pos = this.toWorld(plan, mob.pos());
-            Vec3 feet = Vec3.atBottomCenterOf(pos);
+            Vec3 feet = this.feet(plan, mob);
+            BlockPos pos = BlockPos.containing(feet);
             float yaw = DofusMobEntity.yawTowards(feet, Vec3.atBottomCenterOf(entry));
             entity.snapTo(feet.x, feet.y, feet.z, yaw, 0.0F);
             entity.setYHeadRot(yaw);

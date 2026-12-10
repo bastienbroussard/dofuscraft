@@ -1,8 +1,9 @@
 {
   "ambientocclusion": false,
   "textures": {
-    "all": "dofuscraft:block/mouse_hole",
-    "particle": "dofuscraft:block/attic_wall_boards"
+    "planks": "dofuscraft:block/chestnut_planks",
+    "inside": "dofuscraft:block/ebony_planks",
+    "particle": "dofuscraft:block/chestnut_planks"
   },
   "elements": [
     {
@@ -18,62 +19,26 @@
       ],
       "faces": {
         "north": {
-          "uv": [
-            3,
-            4,
-            4.25,
-            8
-          ],
-          "texture": "#all",
+          "texture": "#planks",
           "cullface": "north"
         },
         "east": {
-          "uv": [
-            0,
-            0,
-            4,
-            4
-          ],
-          "texture": "#all"
+          "texture": "#inside"
         },
         "south": {
-          "uv": [
-            4.25,
-            4,
-            5.5,
-            8
-          ],
-          "texture": "#all",
+          "texture": "#planks",
           "cullface": "south"
         },
         "west": {
-          "uv": [
-            4,
-            0,
-            8,
-            4
-          ],
-          "texture": "#all",
+          "texture": "#planks",
           "cullface": "west"
         },
         "up": {
-          "uv": [
-            5.5,
-            4,
-            6.75,
-            8
-          ],
-          "texture": "#all",
+          "texture": "#planks",
           "cullface": "up"
         },
         "down": {
-          "uv": [
-            6.75,
-            4,
-            8,
-            8
-          ],
-          "texture": "#all",
+          "texture": "#planks",
           "cullface": "down"
         }
       }
@@ -91,62 +56,26 @@
       ],
       "faces": {
         "north": {
-          "uv": [
-            8,
-            4,
-            9.25,
-            8
-          ],
-          "texture": "#all",
+          "texture": "#planks",
           "cullface": "north"
         },
         "east": {
-          "uv": [
-            8,
-            0,
-            12,
-            4
-          ],
-          "texture": "#all",
+          "texture": "#planks",
           "cullface": "east"
         },
         "south": {
-          "uv": [
-            9.25,
-            4,
-            10.5,
-            8
-          ],
-          "texture": "#all",
+          "texture": "#planks",
           "cullface": "south"
         },
         "west": {
-          "uv": [
-            12,
-            0,
-            16,
-            4
-          ],
-          "texture": "#all"
+          "texture": "#inside"
         },
         "up": {
-          "uv": [
-            10.5,
-            4,
-            11.75,
-            8
-          ],
-          "texture": "#all",
+          "texture": "#planks",
           "cullface": "up"
         },
         "down": {
-          "uv": [
-            11.75,
-            4,
-            13,
-            8
-          ],
-          "texture": "#all",
+          "texture": "#planks",
           "cullface": "down"
         }
       }
@@ -164,43 +93,19 @@
       ],
       "faces": {
         "north": {
-          "uv": [
-            14,
-            4,
-            15.5,
-            6
-          ],
-          "texture": "#all",
+          "texture": "#planks",
           "cullface": "north"
         },
         "south": {
-          "uv": [
-            0,
-            8,
-            1.5,
-            10
-          ],
-          "texture": "#all",
+          "texture": "#planks",
           "cullface": "south"
         },
         "up": {
-          "uv": [
-            0,
-            4,
-            1.5,
-            8
-          ],
-          "texture": "#all",
+          "texture": "#planks",
           "cullface": "up"
         },
         "down": {
-          "uv": [
-            1.5,
-            4,
-            3,
-            8
-          ],
-          "texture": "#all"
+          "texture": "#inside"
         }
       }
     },
@@ -217,42 +122,18 @@
       ],
       "faces": {
         "north": {
-          "uv": [
-            9.5,
-            8,
-            9.75,
-            8.4375
-          ],
-          "texture": "#all",
+          "texture": "#planks",
           "cullface": "north"
         },
         "east": {
-          "uv": [
-            1.5,
-            8,
-            5.5,
-            8.4375
-          ],
-          "texture": "#all"
+          "texture": "#inside"
         },
         "south": {
-          "uv": [
-            9.75,
-            8,
-            10,
-            8.4375
-          ],
-          "texture": "#all",
+          "texture": "#planks",
           "cullface": "south"
         },
         "down": {
-          "uv": [
-            13,
-            4,
-            13.25,
-            8
-          ],
-          "texture": "#all"
+          "texture": "#inside"
         }
       }
     },
@@ -269,42 +150,18 @@
       ],
       "faces": {
         "north": {
-          "uv": [
-            10,
-            8,
-            10.25,
-            8.4375
-          ],
-          "texture": "#all",
+          "texture": "#planks",
           "cullface": "north"
         },
         "south": {
-          "uv": [
-            10.25,
-            8,
-            10.5,
-            8.4375
-          ],
-          "texture": "#all",
+          "texture": "#planks",
           "cullface": "south"
         },
         "west": {
-          "uv": [
-            5.5,
-            8,
-            9.5,
-            8.4375
-          ],
-          "texture": "#all"
+          "texture": "#inside"
         },
         "down": {
-          "uv": [
-            13.25,
-            4,
-            13.5,
-            8
-          ],
-          "texture": "#all"
+          "texture": "#inside"
         }
       }
     },
@@ -321,42 +178,18 @@
       ],
       "faces": {
         "north": {
-          "uv": [
-            4,
-            10,
-            4.25,
-            10.1875
-          ],
-          "texture": "#all",
+          "texture": "#planks",
           "cullface": "north"
         },
         "east": {
-          "uv": [
-            10.5,
-            8,
-            14.5,
-            8.1875
-          ],
-          "texture": "#all"
+          "texture": "#inside"
         },
         "south": {
-          "uv": [
-            4.25,
-            10,
-            4.5,
-            10.1875
-          ],
-          "texture": "#all",
+          "texture": "#planks",
           "cullface": "south"
         },
         "down": {
-          "uv": [
-            13.5,
-            4,
-            13.75,
-            8
-          ],
-          "texture": "#all"
+          "texture": "#inside"
         }
       }
     },
@@ -373,42 +206,18 @@
       ],
       "faces": {
         "north": {
-          "uv": [
-            4.5,
-            10,
-            4.75,
-            10.1875
-          ],
-          "texture": "#all",
+          "texture": "#planks",
           "cullface": "north"
         },
         "south": {
-          "uv": [
-            4.75,
-            10,
-            5,
-            10.1875
-          ],
-          "texture": "#all",
+          "texture": "#planks",
           "cullface": "south"
         },
         "west": {
-          "uv": [
-            0,
-            10,
-            4,
-            10.1875
-          ],
-          "texture": "#all"
+          "texture": "#inside"
         },
         "down": {
-          "uv": [
-            13.75,
-            4,
-            14,
-            8
-          ],
-          "texture": "#all"
+          "texture": "#inside"
         }
       }
     }

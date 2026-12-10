@@ -2,7 +2,7 @@
 # place template only places a template if all its chunks are loaded: they are loaded here, and the
 # house is placed from a marker where the player is, once they are.
 data remove storage dofuscraft:cache_de_kankreblath placed
-forceload add ~-4 ~-11 ~38 ~12
+forceload add ~-4 ~-8 ~33 ~10
 summon minecraft:marker ~ ~ ~ {Tags:["dofuscraft.cache_de_kankreblath","dofuscraft.cache_de_kankreblath.est"]}
 tellraw @s {"text":"La maison de Kerubim se construit...","color":"gold"}
 schedule function dofuscraft:cache_de_kankreblath/placer 20t append

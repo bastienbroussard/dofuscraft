@@ -1,6 +1,0 @@
-{
-  "parent": "minecraft:block/cube_all",
-  "textures": {
-    "all": "dofuscraft:block/attic_wall_boards"
-  }
-}

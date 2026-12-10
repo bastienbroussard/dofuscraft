@@ -1,5 +1,5 @@
 {
- "_comment": "made by tools/structures/cache_de_kankreblath.py: local coordinates of the dungeon (x forward, z to the right, y up), the anchor is where the player who placed it stood",
+ "_comment": "made by tools/structures/cache_de_kankreblath.py: local coordinates of the dungeon (x forward, z to the right, y up), the anchor is where the player who placed it stood; the offset of a mob is from the middle of its block (x, z), several tiny ones to a block",
  "name": "dungeon.dofuscraft.cache_de_kankreblath",
  "anchor": [
   -4,
@@ -9,19 +9,19 @@
  "bounds": [
   -7,
   -2,
-  -10,
-  32,
-  21,
-  10
+  -7,
+  27,
+  19,
+  8
  ],
  "respawn": [
   8,
   7,
-  -5
+  -3
  ],
  "miniature": true,
  "seal": "dofuscraft:web_seal",
- "ground": "dofuscraft:attic_floorboards",
+ "ground": "dofuscraft:oak_planks",
  "dust": 13483935,
  "rooms": [
   {
@@ -32,51 +32,36 @@
    ],
    "columns": [
     [
-     -7,
-     17,
-     21
-    ],
-    [
-     -6,
-     17,
-     21
-    ],
-    [
-     -5,
-     17,
-     21
-    ],
-    [
      -4,
      17,
-     21
+     19
     ],
     [
      -3,
      17,
-     21
+     19
     ],
     [
      -2,
      17,
-     21
+     19
     ]
    ],
    "entry": [
     17,
     7,
-    -5
+    -2
    ],
    "entrance": [
     [
      16,
      7,
-     -5
+     -2
     ]
    ],
    "exit": [
     [
-     22,
+     20,
      7,
      -4
     ]
@@ -87,65 +72,97 @@
     {
      "type": "dofuscraft:roarcher",
      "pos": [
-      21,
+      19,
       7,
-      -2
+      -4
+     ],
+     "offset": [
+      0.1875,
+      -0.1875
      ]
     },
     {
      "type": "dofuscraft:pyrasite",
      "pos": [
-      21,
+      18,
       7,
-      -7
+      -4
+     ],
+     "offset": [
+      0.1875,
+      -0.1875
      ]
     },
     {
      "type": "dofuscraft:crooket",
      "pos": [
-      18,
+      17,
       7,
-      -2
+      -4
+     ],
+     "offset": [
+      -0.1875,
+      -0.1875
      ]
     },
     {
-     "type": "dofuscraft:dustmight",
+     "type": "dofuscraft:sacarid",
      "pos": [
-      20,
+      18,
       7,
-      -4
+      -3
+     ],
+     "offset": [
+      0.1875,
+      -0.1875
      ]
     },
     {
      "type": "dofuscraft:roarcher",
      "pos": [
-      18,
+      17,
       7,
-      -7
+      -3
+     ],
+     "offset": [
+      -0.1875,
+      -0.1875
      ]
     },
     {
      "type": "dofuscraft:pyrasite",
      "pos": [
-      21,
+      18,
       7,
-      -5
+      -4
+     ],
+     "offset": [
+      -0.4375,
+      0.3125
      ]
     },
     {
      "type": "dofuscraft:crooket",
      "pos": [
-      20,
+      18,
       7,
-      -6
+      -3
+     ],
+     "offset": [
+      -0.4375,
+      0.1875
      ]
     },
     {
-     "type": "dofuscraft:dustmight",
+     "type": "dofuscraft:gluwax",
      "pos": [
-      17,
+      19,
       7,
-      -3
+      -4
+     ],
+     "offset": [
+      -0.3125,
+      0.1875
      ]
     }
    ]
@@ -158,51 +175,36 @@
    ],
    "columns": [
     [
-     -7,
-     24,
-     29
-    ],
-    [
-     -6,
-     24,
-     29
-    ],
-    [
-     -5,
-     24,
-     29
-    ],
-    [
      -4,
-     24,
-     29
+     22,
+     24
     ],
     [
      -3,
-     24,
-     29
+     22,
+     24
     ],
     [
      -2,
-     24,
-     29
+     22,
+     24
     ]
    ],
    "entry": [
-    24,
+    22,
     7,
     -4
    ],
    "entrance": [
     [
-     23,
+     21,
      7,
      -4
     ]
    ],
    "exit": [
     [
-     27,
+     24,
      7,
      -1
     ]
@@ -213,41 +215,61 @@
     {
      "type": "dofuscraft:sacarid",
      "pos": [
-      29,
+      24,
       7,
-      -6
+      -2
+     ],
+     "offset": [
+      0.1875,
+      0.1875
      ]
     },
     {
      "type": "dofuscraft:roarcher",
      "pos": [
-      29,
+      23,
       7,
-      -3
+      -2
+     ],
+     "offset": [
+      0.1875,
+      0.1875
      ]
     },
     {
      "type": "dofuscraft:gluwax",
      "pos": [
-      26,
+      23,
       7,
-      -7
+      -3
+     ],
+     "offset": [
+      0.1875,
+      0.1875
      ]
     },
     {
      "type": "dofuscraft:crooket",
      "pos": [
-      26,
+      22,
       7,
-      -2
+      -3
+     ],
+     "offset": [
+      -0.1875,
+      0.1875
      ]
     },
     {
      "type": "dofuscraft:sacarid",
      "pos": [
-      27,
+      23,
       7,
-      -5
+      -3
+     ],
+     "offset": [
+      -0.4375,
+      -0.1875
      ]
     },
     {
@@ -255,23 +277,35 @@
      "pos": [
       24,
       7,
-      -6
+      -2
+     ],
+     "offset": [
+      -0.3125,
+      -0.1875
      ]
     },
     {
      "type": "dofuscraft:gluwax",
      "pos": [
-      28,
+      23,
       7,
-      -7
+      -2
+     ],
+     "offset": [
+      -0.1875,
+      -0.3125
      ]
     },
     {
-     "type": "dofuscraft:dustmight",
+     "type": "dofuscraft:pyrasite",
      "pos": [
-      28,
+      22,
       7,
-      -2
+      -3
+     ],
+     "offset": [
+      -0.1875,
+      -0.4375
      ]
     }
    ]
@@ -285,52 +319,37 @@
    "columns": [
     [
      2,
-     25,
-     29
+     22,
+     24
     ],
     [
      3,
-     25,
-     29
+     22,
+     24
     ],
     [
      4,
-     25,
-     29
-    ],
-    [
-     5,
-     25,
-     29
-    ],
-    [
-     6,
-     25,
-     29
-    ],
-    [
-     7,
-     25,
-     29
+     22,
+     24
     ]
    ],
    "entry": [
-    27,
+    24,
     7,
     2
    ],
    "entrance": [
     [
-     27,
+     24,
      7,
      1
     ]
    ],
    "exit": [
     [
-     24,
+     21,
      7,
-     5
+     4
     ]
    ],
    "grade": 3,
@@ -339,65 +358,97 @@
     {
      "type": "dofuscraft:gluwax",
      "pos": [
-      25,
+      22,
       7,
-      7
+      4
+     ],
+     "offset": [
+      -0.1875,
+      0.1875
      ]
     },
     {
      "type": "dofuscraft:pyrasite",
      "pos": [
-      29,
+      22,
       7,
-      6
+      3
+     ],
+     "offset": [
+      -0.1875,
+      0.1875
      ]
     },
     {
      "type": "dofuscraft:sacarid",
      "pos": [
-      25,
+      23,
       7,
-      4
+      3
+     ],
+     "offset": [
+      -0.1875,
+      0.1875
      ]
     },
     {
-     "type": "dofuscraft:dustmight",
+     "type": "dofuscraft:crooket",
      "pos": [
-      27,
+      23,
       7,
-      5
+      2
+     ],
+     "offset": [
+      -0.1875,
+      -0.1875
      ]
     },
     {
      "type": "dofuscraft:gluwax",
      "pos": [
-      29,
+      23,
       7,
       3
+     ],
+     "offset": [
+      0.1875,
+      -0.4375
      ]
     },
     {
      "type": "dofuscraft:pyrasite",
      "pos": [
-      27,
+      22,
       7,
-      7
+      4
+     ],
+     "offset": [
+      0.1875,
+      -0.3125
      ]
     },
     {
      "type": "dofuscraft:sacarid",
      "pos": [
-      25,
+      22,
       7,
-      2
+      3
+     ],
+     "offset": [
+      0.3125,
+      -0.1875
      ]
     },
     {
      "type": "dofuscraft:roarcher",
      "pos": [
-      26,
+      23,
       7,
-      6
+      2
+     ],
+     "offset": [
+      0.4375,
+      -0.1875
      ]
     }
    ]
@@ -411,52 +462,37 @@
    "columns": [
     [
      2,
-     19,
-     22
+     17,
+     19
     ],
     [
      3,
-     19,
-     22
+     17,
+     19
     ],
     [
      4,
-     19,
-     22
-    ],
-    [
-     5,
-     19,
-     22
-    ],
-    [
-     6,
-     19,
-     22
-    ],
-    [
-     7,
-     19,
-     22
+     17,
+     19
     ]
    ],
    "entry": [
-    22,
+    19,
     7,
-    5
+    4
    ],
    "entrance": [
     [
-     23,
+     20,
      7,
-     5
+     4
     ]
    ],
    "exit": [
     [
-     18,
+     16,
      7,
-     4
+     2
     ]
    ],
    "grade": 4,
@@ -465,65 +501,97 @@
     {
      "type": "dofuscraft:crooket",
      "pos": [
-      19,
+      17,
       7,
-      3
+      2
+     ],
+     "offset": [
+      -0.1875,
+      -0.1875
      ]
     },
     {
      "type": "dofuscraft:sacarid",
      "pos": [
-      19,
+      17,
       7,
-      6
+      3
+     ],
+     "offset": [
+      -0.1875,
+      -0.1875
      ]
     },
     {
      "type": "dofuscraft:roarcher",
      "pos": [
-      21,
+      18,
       7,
-      2
+      3
+     ],
+     "offset": [
+      -0.1875,
+      -0.1875
      ]
     },
     {
      "type": "dofuscraft:gluwax",
      "pos": [
-      20,
+      18,
       7,
       4
+     ],
+     "offset": [
+      -0.1875,
+      -0.1875
      ]
     },
     {
      "type": "dofuscraft:crooket",
      "pos": [
-      19,
+      17,
       7,
-      5
+      2
+     ],
+     "offset": [
+      0.1875,
+      0.3125
      ]
     },
     {
      "type": "dofuscraft:sacarid",
      "pos": [
-      20,
+      17,
       7,
       3
+     ],
+     "offset": [
+      0.3125,
+      0.1875
      ]
     },
     {
      "type": "dofuscraft:pyrasite",
      "pos": [
-      20,
+      18,
       7,
-      6
+      3
+     ],
+     "offset": [
+      0.1875,
+      0.3125
      ]
     },
     {
-     "type": "dofuscraft:dustmight",
+     "type": "dofuscraft:roarcher",
      "pos": [
-      21,
+      18,
       7,
-      3
+      4
+     ],
+     "offset": [
+      0.3125,
+      0.1875
      ]
     }
    ]
@@ -538,51 +606,36 @@
     [
      2,
      12,
-     16
+     14
     ],
     [
      3,
      12,
-     16
+     14
     ],
     [
      4,
      12,
-     16
-    ],
-    [
-     5,
-     12,
-     16
-    ],
-    [
-     6,
-     12,
-     16
-    ],
-    [
-     7,
-     12,
-     16
+     14
     ]
    ],
    "entry": [
-    16,
+    14,
     7,
-    4
+    2
    ],
    "entrance": [
     [
-     17,
+     15,
      7,
-     4
+     2
     ]
    ],
    "exit": [
     [
      11,
      7,
-     4
+     3
     ]
    ],
    "grade": 5,
@@ -591,33 +644,49 @@
     {
      "type": "dofuscraft:kickroach",
      "pos": [
-      14,
+      13,
       7,
       3
+     ],
+     "offset": [
+      0.0,
+      0.0
      ]
     },
     {
      "type": "dofuscraft:gluwax",
      "pos": [
-      13,
+      12,
       7,
-      7
+      3
+     ],
+     "offset": [
+      -0.1875,
+      0.1875
      ]
     },
     {
      "type": "dofuscraft:sacarid",
      "pos": [
-      12,
+      13,
       7,
-      5
+      2
+     ],
+     "offset": [
+      -0.1875,
+      -0.1875
      ]
     },
     {
      "type": "dofuscraft:roarcher",
      "pos": [
-      15,
+      14,
       7,
-      6
+      3
+     ],
+     "offset": [
+      0.1875,
+      0.1875
      ]
     },
     {
@@ -625,31 +694,47 @@
      "pos": [
       13,
       7,
-      4
+      2
+     ],
+     "offset": [
+      0.4375,
+      0.4375
      ]
     },
     {
      "type": "dofuscraft:crooket",
      "pos": [
-      15,
+      12,
       7,
-      2
+      3
+     ],
+     "offset": [
+      0.3125,
+      -0.1875
      ]
     },
     {
-     "type": "dofuscraft:dustmight",
+     "type": "dofuscraft:gluwax",
      "pos": [
       13,
       7,
-      3
+      2
+     ],
+     "offset": [
+      -0.1875,
+      0.4375
      ]
     },
     {
      "type": "dofuscraft:sacarid",
      "pos": [
-      13,
+      14,
       7,
-      5
+      3
+     ],
+     "offset": [
+      -0.4375,
+      0.1875
      ]
     }
    ]

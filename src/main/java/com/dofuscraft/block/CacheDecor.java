@@ -48,7 +48,6 @@ public enum CacheDecor {
     KERUBIM_BOOK("kerubim_book", SoundType.WOOL, 0, true, new double[][]{{2, 0, 0, 14, 15.4, 4.2}}),
     CORNER_COBWEB("corner_cobweb", SoundType.WOOL, 0, false, new double[][]{}),
     WANTED_POSTER("wanted_poster", SoundType.WOOL, 0, false, new double[][]{}),
-    SUNBEAM("sunbeam", SoundType.WOOL, 7, false, new double[][]{}),
     MOUSE_HOLE("mouse_hole", SoundType.WOOD, 0, true, new double[][]{{0, 0, 0, 5, 16, 16}, {11, 0, 0, 16, 16, 16}, {5, 8, 0, 11, 16, 16}, {5, 6.4, 0, 6, 8, 16}, {10, 6.4, 0, 11, 8, 16}, {6, 7.4, 0, 7, 8, 16}, {9, 7.4, 0, 10, 8, 16}});
 
     /** Its id, in the namespace of the mod. */

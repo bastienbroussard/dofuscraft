@@ -10,6 +10,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -19,8 +20,9 @@ import java.util.Set;
 /**
  * The plan of a dungeon, in data/dofuscraft/dungeon/&lt;name&gt;.json, made with its templates by its generator (the
  * Château Ensablé: tools/structures/sandy_castle.py, the Grange du Tournesol Affamé:
- * tools/structures/grange_tournesol_affame.py, the Cour du Bouftou Royal: tools/structures/cour_du_bouftou_royal.py). All in the coordinates of the generator, the anchor being where the
- * player who placed the dungeon stood.
+ * tools/structures/grange_tournesol_affame.py, the Cour du Bouftou Royal: tools/structures/cour_du_bouftou_royal.py,
+ * the Cache de Kankreblath: tools/structures/cache_de_kankreblath.py). All in the coordinates of the generator, the
+ * anchor being where the player who placed the dungeon stood.
  *
  * @param name    the translation key of its name
  * @param bounds  the whole dungeon, its way in too
@@ -58,8 +60,11 @@ public record DungeonPlan(String name, BlockPos anchor, BoundingBox bounds, Bloc
         }
     }
 
-    /** A mob of a room, where it comes out of the sand (feet). */
-    public record Mob(Identifier type, BlockPos pos) {
+    /**
+     * A mob of a room, where it comes out of the sand (feet): the middle of its block, moved by its offset (x, z,
+     * "offset", none by default). The tiny mobs of a dungeon of tiny ones come out several to a block.
+     */
+    public record Mob(Identifier type, BlockPos pos, Vec3 offset) {
     }
 
     public static long column(int x, int z) {
@@ -82,7 +87,9 @@ public record DungeonPlan(String name, BlockPos anchor, BoundingBox bounds, Bloc
             List<Mob> mobs = new ArrayList<>();
             for (JsonElement mob : room.getAsJsonArray("mobs")) {
                 JsonObject object = mob.getAsJsonObject();
-                mobs.add(new Mob(Identifier.parse(object.get("type").getAsString()), pos(object.getAsJsonArray("pos"))));
+                JsonArray offset = object.has("offset") ? object.getAsJsonArray("offset") : null;
+                mobs.add(new Mob(Identifier.parse(object.get("type").getAsString()), pos(object.getAsJsonArray("pos")),
+                        offset == null ? Vec3.ZERO : new Vec3(offset.get(0).getAsDouble(), 0, offset.get(1).getAsDouble())));
             }
             rooms.add(new Room(room.get("name").getAsString(), y.get(0).getAsInt(), y.get(1).getAsInt(), columns,
                     cells(room.getAsJsonArray("entrance")), cells(room.getAsJsonArray("exit")), pos(room.getAsJsonArray("entry")), room.get("grade").getAsInt(),

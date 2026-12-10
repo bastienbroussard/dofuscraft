@@ -1,8 +1,13 @@
 {
   "ambientocclusion": false,
   "textures": {
-    "all": "dofuscraft:block/letter_block_p",
-    "particle": "dofuscraft:block/letter_block_p"
+    "a": "dofuscraft:block/letter_block_p_a",
+    "c": "dofuscraft:block/letter_block_p_c",
+    "e": "dofuscraft:block/letter_block_p_e",
+    "f": "dofuscraft:block/letter_block_p_f",
+    "p": "dofuscraft:block/letter_block_p_p",
+    "l": "dofuscraft:block/letter_block_p_l",
+    "particle": "dofuscraft:block/letter_block_p_p"
   },
   "elements": [
     {
@@ -31,55 +36,55 @@
           "uv": [
             0,
             0,
-            4,
-            4
+            16,
+            16
           ],
-          "texture": "#all"
+          "texture": "#a"
         },
         "east": {
           "uv": [
-            4,
             0,
-            8,
-            4
+            0,
+            16,
+            16
           ],
-          "texture": "#all"
+          "texture": "#c"
         },
         "south": {
           "uv": [
-            8,
             0,
-            12,
-            4
+            0,
+            16,
+            16
           ],
-          "texture": "#all"
+          "texture": "#e"
         },
         "west": {
           "uv": [
-            12,
+            0,
             0,
             16,
-            4
+            16
           ],
-          "texture": "#all"
+          "texture": "#f"
         },
         "up": {
           "uv": [
             0,
-            4,
-            4,
-            8
+            0,
+            16,
+            16
           ],
-          "texture": "#all"
+          "texture": "#p"
         },
         "down": {
           "uv": [
-            4,
-            4,
-            8,
-            8
+            0,
+            0,
+            16,
+            16
           ],
-          "texture": "#all"
+          "texture": "#l"
         }
       }
     }
