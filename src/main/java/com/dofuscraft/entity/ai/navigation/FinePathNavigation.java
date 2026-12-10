@@ -1,5 +1,6 @@
 package com.dofuscraft.entity.ai.navigation;
 
+import com.dofuscraft.spell.RogueSpells;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
@@ -25,7 +26,8 @@ import java.util.PriorityQueue;
  * pixels by A*, each spot tested against the real collision shapes: where the mob stands there, whether it fits, how
  * high it steps up or jumps (the scale of a block) and how far it drops (three times that). The path found is
  * straightened where it can walk in a line, then followed waypoint by waypoint through its move control (see
- * FineMoveControl). The behaviors of the mobs use it like any navigation: moveTo, isDone, stop.
+ * FineMoveControl). It goes round the walls of fire of the Rogues (RogueSpells#isBarred), through them only if the way
+ * round is too long or if there is none. The behaviors of the mobs use it like any navigation: moveTo, isDone, stop.
  */
 public class FinePathNavigation extends GroundPathNavigation {
     // the most spots it tests for a path, beyond which it goes to the closest one it found
@@ -33,6 +35,10 @@ public class FinePathNavigation extends GroundPathNavigation {
     // ticks between two checks that it moves along its path, and the share of a grid step it must have moved by then
     private static final int STUCK_CHECK_TICKS = 30;
     private static final double STUCK_MOVE = 0.5;
+    // a step in the fire of a wall is this many times its size longer, so that it goes about fifteen times its size
+    // further rather than through one; it keeps this far from it, in grid steps
+    private static final double FIRE_STEP = 3;
+    private static final double FIRE_MARGIN = 0.75;
     private static final double[][] DIRECTIONS = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}, {1, 1}, {1, -1}, {-1, 1}, {-1, -1}};
 
     @Nullable
@@ -162,6 +168,14 @@ public class FinePathNavigation extends GroundPathNavigation {
         this.mob.getMoveControl().setWantedPosition(waypoint.x, waypoint.y, waypoint.z, this.speedModifier);
     }
 
+    /** A new path to where it goes, e.g. a wall of fire just made on its way. */
+    @Override
+    public void recomputePath() {
+        if (this.waypoints != null && this.destination != null && !this.replan()) {
+            this.stop();
+        }
+    }
+
     private boolean plan(Vec3 target, double speedModifier) {
         this.speedModifier = speedModifier;
         this.destination = target;
@@ -238,8 +252,14 @@ public class FinePathNavigation extends GroundPathNavigation {
                 if (cost >= bestCost.getOrDefault(key, Double.MAX_VALUE)) {
                     continue;
                 }
-                bestCost.put(key, cost);
                 Vec3 spot = new Vec3(start.x + i * grid, y, start.z + j * grid);
+                if (this.isBarred(spot)) {
+                    cost += FIRE_STEP * this.mob.getScale();
+                    if (cost >= bestCost.getOrDefault(key, Double.MAX_VALUE)) {
+                        continue;
+                    }
+                }
+                bestCost.put(key, cost);
                 open.add(new Node(i, j, y, cost, horizontalDistance(spot, target) + Math.abs(y - target.y), node));
             }
         }
@@ -296,6 +316,13 @@ public class FinePathNavigation extends GroundPathNavigation {
         return fromY + lift + moved;
     }
 
+    // a wall of fire would burn it there, or close to it, or one of its bombs is there
+    private boolean isBarred(Vec3 spot) {
+        double half = this.mob.getBbWidth() / 2 + this.grid() * FIRE_MARGIN;
+        return RogueSpells.isBarred(this.mob, new AABB(spot.x - half, spot.y, spot.z - half, spot.x + half, spot.y + this.mob.getBbHeight(),
+                spot.z + half));
+    }
+
     // --- straight lines -------------------------------------------------------------------------------------------
 
     /** Keeps only the waypoints where it turns: from each one, it goes straight to the furthest it walks to in a line. */
@@ -318,7 +345,7 @@ public class FinePathNavigation extends GroundPathNavigation {
         return straight;
     }
 
-    // whether it walks from one spot to the other in a line, without jumping nor dropping
+    // whether it walks from one spot to the other in a line, without jumping nor dropping, out of the walls of fire
     private boolean walksStraight(Vec3 from, Vec3 to) {
         double step = this.grid() / 2;
         double length = horizontalDistance(from, to);
@@ -327,7 +354,8 @@ public class FinePathNavigation extends GroundPathNavigation {
         for (int k = 1; k <= samples; k++) {
             double t = (double) k / samples;
             double next = this.standAt(Mth.lerp(t, from.x, to.x), Mth.lerp(t, from.z, to.z), y);
-            if (Double.isNaN(next) || Math.abs(next - y) > this.mob.maxUpStep()) {
+            if (Double.isNaN(next) || Math.abs(next - y) > this.mob.maxUpStep()
+                    || this.isBarred(new Vec3(Mth.lerp(t, from.x, to.x), next, Mth.lerp(t, from.z, to.z)))) {
                 return false;
             }
             y = next;

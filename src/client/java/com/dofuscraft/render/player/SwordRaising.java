@@ -59,10 +59,17 @@ public final class SwordRaising {
      * thirds of the way after charge; then struck that fast, in ticks, held there, brought back as usual. Readied and
      * struck: the poses of the arm in third person, and of the weapon in first person, where it is also swung down this
      * far into a vanilla swing as it strikes (0: not swung). Drawn this big, its middle this far from where it is held,
-     * along it (see SpellGestures#submitSword).
+     * along it (see SpellGestures#submitSword). While it is held there, it settles from the struck pose to another one:
+     * the same for most.
      */
     public record Style(float charge, int strikeTicks, int struckTicks, int backTicks, Arm readiedArm, Arm struckArm, Hand readiedHand,
-                        Hand struckHand, float swung, float size, float grip) {
+                        Hand struckHand, float swung, float size, float grip, Arm settledArm, Hand settledHand) {
+        public Style(float charge, int strikeTicks, int struckTicks, int backTicks, Arm readiedArm, Arm struckArm, Hand readiedHand,
+                     Hand struckHand, float swung, float size, float grip) {
+            this(charge, strikeTicks, struckTicks, backTicks, readiedArm, struckArm, readiedHand, struckHand, swung, size, grip,
+                    struckArm, struckHand);
+        }
+
         /** From the strike to the weapon held as usual, in ticks. */
         public int lengthTicks() {
             return this.strikeTicks + this.struckTicks + this.backTicks;
@@ -114,10 +121,14 @@ public final class SwordRaising {
     public static final Style PRESS = new Style(0.05f, 2, 5, 6,
             new Arm(-1.9f, 0.2f, 0, 0, 0), new Arm(-0.9f, 0.2f, 0, 0, 0),
             new Hand(-0.05f, 0.25f, 0.05f, 0, -15), new Hand(-0.05f, -0.15f, 0, 0, 10), 0, 1, 0.5f);
-    /** Pulsar, Botte: the blunderbuss pointed forward, then fired, its kick throwing it up a moment. */
-    public static final Style SHOOT = new Style(0.05f, 1, 3, 8,
+    /**
+     * Pulsar, Botte: the blunderbuss pointed forward, then fired, its kick throwing it up, the arm settling in front as
+     * it spins around the finger (PistolSpin); back as usual as he can fire again (RogueSpells#PISTOL_SPIN_TICKS).
+     */
+    public static final Style SHOOT = new Style(0.05f, 1, 13, 4,
             new Arm(-1.55f, 0.15f, 0, 0, 0), new Arm(-2.15f, 0.1f, 0, 0, 0),
-            new Hand(-0.12f, 0.08f, -0.05f, 0, 0), new Hand(-0.12f, 0.18f, 0.18f, 0, 30), 0, 1, 0.5f);
+            new Hand(-0.12f, 0.08f, -0.05f, 0, 0), new Hand(-0.12f, 0.18f, 0.18f, 0, 30), 0, 1, 0.5f,
+            new Arm(-1.6f, 0.1f, 0, 0, 0), new Hand(-0.16f, 0.2f, 0, 0, 0));
     // let go before it struck: lowered back that fast, in ticks
     public static final int LOWER_TICKS = 5;
     private static final float LOWER = LOWER_TICKS / 20f;
@@ -175,14 +186,17 @@ public final class SwordRaising {
         P lerp(P from, float delta, P to);
     }
 
-    private static <P> P between(Style style, P usual, P readied, P struck, Lerp<P> lerp, float time, float strike, float lowered) {
+    private static <P> P between(Style style, P usual, P readied, P struck, P settled, Lerp<P> lerp, float time, float strike,
+                                 float lowered) {
         if (strike < 0) {
             return lerp.lerp(usual, readied(style, time, lowered), readied);
         }
         if (strike < style.strike()) {
             return lerp.lerp(lerp.lerp(usual, charged(style, time - strike), readied), Ease.IN.apply(strike / style.strike()), struck);
         }
-        return lerp.lerp(struck, Ease.IN_OUT.apply(Math.clamp((strike - style.struck()) / (style.length() - style.struck()), 0, 1)), usual);
+        // settled halfway through it, the weapon still held there
+        P held = lerp.lerp(struck, Ease.IN_OUT.apply(Math.clamp(2 * (strike - style.strike()) / (style.struck() - style.strike()), 0, 1)), settled);
+        return lerp.lerp(held, Ease.IN_OUT.apply(Math.clamp((strike - style.struck()) / (style.length() - style.struck()), 0, 1)), usual);
     }
 
     /**
@@ -190,8 +204,8 @@ public final class SwordRaising {
      * before), or lowered it without striking (negative but then), in seconds, from the one they have as usual.
      */
     private static Pose pose(Style style, Pose usual, float side, float time, float strike, float lowered) {
-        return between(style, usual, style.readiedArm().pose(side), style.struckArm().pose(side), (from, delta, to) -> from.lerp(delta, to),
-                time, strike, lowered);
+        return between(style, usual, style.readiedArm().pose(side), style.struckArm().pose(side), style.settledArm().pose(side),
+                (from, delta, to) -> from.lerp(delta, to), time, strike, lowered);
     }
 
     /** Poses the main arm of the player, this long since the gesture started and since he struck, or lowered it. */
@@ -233,8 +247,8 @@ public final class SwordRaising {
      * swung (swing), then put back (fromHand), and popped once the weapon is drawn.
      */
     public static void lift(PoseStack poseStack, HumanoidArm arm, Style style, float time, float strike, float lowered) {
-        Hand hand = between(style, Hand.USUAL, style.readiedHand(), style.struckHand(), (from, delta, to) -> from.lerp(delta, to),
-                time, strike, lowered);
+        Hand hand = between(style, Hand.USUAL, style.readiedHand(), style.struckHand(), style.settledHand(),
+                (from, delta, to) -> from.lerp(delta, to), time, strike, lowered);
         float side = arm == HumanoidArm.RIGHT ? 1 : -1;
         poseStack.pushPose();
         poseStack.translate(side * (HAND_X + hand.out()), HAND_Y + hand.up(), HAND_Z + hand.back());

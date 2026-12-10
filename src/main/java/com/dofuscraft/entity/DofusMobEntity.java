@@ -25,6 +25,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
@@ -426,8 +428,21 @@ public abstract class DofusMobEntity extends PathfinderMob {
         }
     }
 
+    /**
+     * Whether an attack of a mob hurting all there is in its way or around it (a charge, a wave...) hits this: the
+     * players, their bombs, the other creatures, but never the other mobs of Dofus, on its side as in Dofus.
+     */
+    public static boolean canHit(@Nullable Entity attacker, Entity victim) {
+        return victim != attacker && victim.isAlive() && !(victim instanceof DofusMobEntity)
+                && EntitySelector.NO_CREATIVE_OR_SPECTATOR.test(victim);
+    }
+
+    /** Never hurt by another mob of Dofus, whatever its attack; their heals and their buffs are no damage. */
     @Override
     public boolean hurtServer(ServerLevel world, DamageSource source, float amount) {
+        if (source.getEntity() instanceof DofusMobEntity attacker && attacker != this) {
+            return false;
+        }
         // hit by a player (an arrow from afar too): it gets into a fight with it, and turns on it if it had no target
         if (source.getEntity() instanceof ServerPlayer player && Fights.canFight(player) && this.isAlive()) {
             Fights.engage(this, player);

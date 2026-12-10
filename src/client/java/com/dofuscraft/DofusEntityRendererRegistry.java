@@ -1,13 +1,13 @@
 package com.dofuscraft;
 
 import com.dofuscraft.entity.GreenSnapperEntity;
-import com.dofuscraft.entity.KickroachEntity;
 import com.dofuscraft.entity.PyrasiteEntity;
 import com.dofuscraft.render.entity.BombRenderer;
 import com.dofuscraft.render.entity.ConcentrationFistsRenderer;
 import com.dofuscraft.render.entity.DofusMobRenderer;
 import com.dofuscraft.render.entity.GobballRockEntityRenderer;
 import com.dofuscraft.render.entity.GroundShockwaveEntityRenderer;
+import com.dofuscraft.render.entity.KickroachRenderer;
 import com.dofuscraft.render.entity.SlobberEntityRenderer;
 import com.dofuscraft.render.entity.SlobberPuddleEntityRenderer;
 import com.dofuscraft.render.entity.SpellArrowEntityRenderer;
@@ -44,9 +44,9 @@ public class DofusEntityRendererRegistry {
         // (and more as it spreads), the dome of Pulsar, the gust of Botte flying 2.5 blocks out
         EntityRendererRegistry.register(ROGUE_BOMB, BombRenderer::bomb);
         EntityRendererRegistry.register(THROWN_BOMB, BombRenderer::thrown);
-        EntityRendererRegistry.register(EXPLOBOMB_EXPLOSION, (context) -> new SpellFxRenderer<>(context, "explobomb_explosion", 2.5f, true));
+        EntityRendererRegistry.register(EXPLOBOMB_EXPLOSION, (context) -> new SpellFxRenderer<>(context, "explobomb_explosion", 2.5f, true).fadeOut(9));
         EntityRendererRegistry.register(PULSAR_BURST, (context) -> new SpellFxRenderer<>(context, "pulsar_burst", 1.6f, true));
-        EntityRendererRegistry.register(KICK_GUST, (context) -> new SpellFxRenderer<>(context, "kick_gust", 3f, true));
+        EntityRendererRegistry.register(KICK_GUST, (context) -> new SpellFxRenderer<>(context, "kick_gust", 3.5f, true).fadeOut(8));
 
         // mobs, with their name and health above them
         PIWIS.values().forEach(piwi -> EntityRendererRegistry.register(piwi, (context) -> new DofusMobRenderer<>(context, new PiwiEntityModel())));
@@ -84,9 +84,7 @@ public class DofusEntityRendererRegistry {
         EntityRendererRegistry.register(SACARID, (context) -> new DofusMobRenderer<>(context, new DofusMobModel<>("sacarid")));
         EntityRendererRegistry.register(GLUWAX, (context) -> new DofusMobRenderer<>(context, new DofusMobModel<>("gluwax")));
         EntityRendererRegistry.register(DUSTMIGHT, (context) -> new DofusMobRenderer<>(context, new DofusMobModel<>("dustmight")));
-        // the diamond of its ring glows in the dark (textures/entity/mob/kickroach_glowmask.png)
-        EntityRendererRegistry.register(KICKROACH, (context) -> new DofusMobRenderer<KickroachEntity, EntityRenderState>(context,
-                new DofusMobModel<>("kickroach")).withRenderLayer(AutoGlowingGeoLayer::new));
+        EntityRendererRegistry.register(KICKROACH, KickroachRenderer::new);
         EntityRendererRegistry.register(TOOTHPICK, ToothpickRenderer::new);
         // the sand and the cream they throw, drawn as the items they are (see SnapperProjectileEntity#getDefaultItem)
         EntityRendererRegistry.register(BURNING_SAND, ThrownItemRenderer::new);
@@ -104,6 +102,8 @@ public class DofusEntityRendererRegistry {
         EntityRendererRegistry.register(SUMMON_PUFF, (context) -> new SpellFxRenderer<>(context, "summon_puff", 1f, true));
         EntityRendererRegistry.register(SACARID_QUAKE, (context) -> new SpellFxRenderer<>(context, "sacarid_quake", 2.5f, true));
         EntityRendererRegistry.register(WAX_GLYPH, (context) -> new SpellFxRenderer<>(context, "wax_glyph", 2.5f, true));
+        // the ring of the Kankreblath in the air, made by tools/models/kickroach.py: its light drawn by SunbeamRenderer
+        EntityRendererRegistry.register(BURNING_GLASS, (context) -> new SpellFxRenderer<>(context, "burning_glass", 3f, true));
         // its water is all particles, see WaveletEntity
         EntityRendererRegistry.register(WAVELET, NoopRenderer::new);
     }

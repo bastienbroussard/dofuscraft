@@ -17,6 +17,7 @@
 		"LivingEntitySizeMixin",
 		"MobMixin",
 		"PacketProcessorParticleScaleMixin",
+		"PathNavigationMixin",
 		"PlayerEntityMixin",
 		"PlayerEquipmentMixin",
 		"PlayerSizeMixin",
@@ -28,6 +29,7 @@
 		"ServerPlayerParticleScaleMixin",
 		"StructureTemplateMixin",
 		"WalkAnimationMixin",
+		"WalkNodeEvaluatorMixin",
 		"WorldGenRegionMixin"
 	],
 	"injectors": {

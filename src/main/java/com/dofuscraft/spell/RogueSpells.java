@@ -1,6 +1,7 @@
 package com.dofuscraft.spell;
 
 import com.dofuscraft.AimedSpellItem.Aim;
+import com.dofuscraft.DofusCraft;
 import com.dofuscraft.Miniature;
 import com.dofuscraft.PlayerLevel;
 import com.dofuscraft.entity.BombEntity;
@@ -10,20 +11,29 @@ import com.dofuscraft.entity.spell.RogueSpellFxEntity;
 import com.dofuscraft.fight.Fights;
 import com.dofuscraft.particle.ParticleScale;
 import com.dofuscraft.registry.DofusEntityRegistry;
+import com.dofuscraft.registry.DofusItemRegistry;
 import com.dofuscraft.registry.DofusSoundEventRegistry;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
+import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -31,14 +41,13 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.Deque;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Set;
 import java.util.WeakHashMap;
 
@@ -50,15 +59,26 @@ import java.util.WeakHashMap;
  * at most, each making the spell cost an action point more. Thrown at a creature, it explodes at once; at one of his
  * bombs, that one gets a Combo more and explodes. A bomb explodes 2 blocks around it, lighting his other bombs that
  * close, which explode in turn: all the bombs of a chain add their Combo to each explosion (detonate). Two of his bombs
- * in a line make a wall of fire between them (BombWalls), burning the enemies walking or standing in it, and harder the
- * ones pushed into it by his spells, which stop there. His bombs are gone as he gets into a fight, and as he gets
- * out of it.</li>
+ * in a line make a wall of fire between them (BombWalls), burning the enemies that get into it, and harder the ones
+ * pushed into it by his spells, which stop there: once, however long they stay in it, until they get out of it and back
+ * in. It never pushes them back. Two bombs never stand in the same cell: thrown on one of his, a bomb makes it explode.
+ * His bombs are gone as he gets into a fight, and as he gets out of it.</li>
  * <li>Détonateur: he pushes the handle of his detonator, and the bomb aimed at gets a Combo more and explodes. Its
  * action point is given back.</li>
  * <li>Pulsar: he fires his blunderbuss, and fire bursts where he aimed, burning the enemies around and pushing
  * everything there 2 blocks away, his bombs too.</li>
  * <li>Botte: he fires his blunderbuss, and a gust pushes everything in a cross around where he aimed: his bombs 3, 2 or
  * 1 blocks further from the middle the closer they are, shielded for 2 turns, the rest a block.</li>
+ * </ul>
+ * He fires his blunderbuss at once, then spins it around his finger before he can fire again, with Pulsar and Botte
+ * alike (PISTOL_SPIN_TICKS).
+ * <p>
+ * A bomb pushed by any of his spells, the ones here and the next ones (all through push), slides from cell to cell
+ * along x or z and stops before the end of its push (slideBomb, makesWall):
+ * <ul>
+ * <li>in front of a cell with another bomb in it;</li>
+ * <li>in the first cell where it makes a wall of fire with another of his bombs, unless it already made one with it
+ * along the same line as it was pushed: that wall only gets longer or shorter.</li>
  * </ul>
  * The explosions, the walls and Pulsar only hurt the enemies (the Dofus mobs and the monsters), never the players.
  * <p>
@@ -86,6 +106,12 @@ public final class RogueSpells {
     private static final int THROW_MAX_TICKS = 18;
     private static final double THROW_TICKS_PER_BLOCK = 1.2;
 
+    /**
+     * Once he fired his blunderbuss, with Pulsar or Botte, he spins it around his finger for this long: he can't cast
+     * either of them until he caught it.
+     */
+    public static final int PISTOL_SPIN_TICKS = 20;
+
     // Pulsar: around where it bursts (the cells next to it), pushed this far
     public static final double PULSAR_RADIUS = 1.5;
     private static final int PULSAR_PUSH = 2;
@@ -95,17 +121,25 @@ public final class RogueSpells {
     private static final float KICK_SHIELD_PER_LEVEL = 1.75f;
     private static final int KICK_SHIELD_TICKS = 2 * Spell.TURN_TICKS;
 
-    // the walls: burning what steps into another of their blocks at most this often, and what stays in them each turn
-    private static final int WALL_STEP_TICKS = 10;
-    // pushed: this many blocks a tick
+    // the walls burn what gets into them once, until it gets out of them for this long: on their edge, it isn't burnt
+    // over and over
+    private static final int WALL_OUT_TICKS = 10;
+    /** The damage of the walls of fire: hurting without pushing back, what they burn goes on through them. */
+    public static final ResourceKey<DamageType> WALL_DAMAGE =
+            ResourceKey.create(Registries.DAMAGE_TYPE, Identifier.fromNamespaceAndPath(DofusCraft.MOD_ID, "fire_wall"));
+    // a mob in a wall looks for its way out this far at most, in steps of half its size; the ones on their way this close
+    // to a new wall look for a way round it, in blocks
+    private static final int WAY_OUT_STEPS = 6;
+    private static final double GO_ROUND_RANGE = 24;
+    // pushed: this many blocks a tick, half a cell for the bombs to stop in each
     private static final double PUSH_SPEED = 0.5;
 
     // the walls of each world, by their cells: worked out every tick
     private static final Map<ServerLevel, Map<BombWalls.Cell, Fire>> FIRES = new WeakHashMap<>();
     // the walls of each Rogue last tick, to sound the new ones
     private static final Map<Player, Set<List<BombWalls.Cell>>> WALLS_BEFORE = new WeakHashMap<>();
-    // the creatures burnt by the walls, the ones pushed by his spells
-    private static final Map<LivingEntity, Burning> BURNING = new WeakHashMap<>();
+    // when each creature burnt by the walls was last in one, in game time; the ones pushed by his spells
+    private static final Map<LivingEntity, Long> IN_FIRE = new WeakHashMap<>();
     private static final Map<LivingEntity, Push> PUSHES = new WeakHashMap<>();
 
     private RogueSpells() {
@@ -183,19 +217,22 @@ public final class RogueSpells {
     }
 
     /**
-     * A bomb thrown by the Rogue lands there, on that entity if any: on one of his bombs, that one gets a Combo more and
-     * explodes; on a creature, or thrown at one, it explodes at once; on the ground, it is one of his bombs, unless he
-     * has all of them already (then it explodes at once). The bomb is that many times its normal size, the one of the
-     * Rogue as he threw it.
+     * A bomb thrown by the Rogue lands there, on that entity if any: on one of his bombs, or in its cell, that one gets
+     * a Combo more and explodes; on a creature, or thrown at one, it explodes at once; on the ground, it is one of his
+     * bombs, unless he has all of them already, or the bomb of another Rogue is in this cell (then it explodes at once).
+     * The bomb is that many times its normal size, the one of the Rogue as he threw it.
      */
     public static void bombLanded(ServerLevel level, Player owner, int rank, Vec3 at, @Nullable Entity hit, boolean atCreature,
                                   float scale) {
-        if (hit instanceof BombEntity bomb && bomb.isOwnedBy(owner)) {
-            bomb.addCombo(1);
-            detonate(bomb);
+        // in the middle of its cell, for the walls
+        Vec3 spot = new Vec3(BombWalls.middle(at.x, scale), at.y, BombWalls.middle(at.z, scale));
+        BombEntity there = hit instanceof BombEntity bomb ? bomb : hit == null && !atCreature ? bombIn(level, spot, scale) : null;
+        if (there != null && there.isOwnedBy(owner)) {
+            there.addCombo(1);
+            detonate(there);
             return;
         }
-        if (hit instanceof LivingEntity || atCreature || BombEntity.of(owner).size() >= MAX_BOMBS) {
+        if (there != null || hit instanceof LivingEntity || atCreature || BombEntity.of(owner).size() >= MAX_BOMBS) {
             burst(level, owner, rank, at, scale);
             return;
         }
@@ -203,8 +240,7 @@ public final class RogueSpells {
         if (bomb == null) {
             return;
         }
-        // in the middle of its cell, for the walls
-        bomb.setPos(BombWalls.middle(at.x, scale), at.y, BombWalls.middle(at.z, scale));
+        bomb.setPos(spot);
         // its skull toward the Rogue
         float yaw = (float) (Mth.atan2(owner.getZ() - bomb.getZ(), owner.getX() - bomb.getX()) * Mth.RAD_TO_DEG) - 90;
         bomb.setYRot(yaw);
@@ -214,6 +250,23 @@ public final class RogueSpells {
         level.addFreshEntity(bomb);
         ParticleScale.send(level, scale, ParticleTypes.POOF, bomb.getX(), bomb.getY() + 0.1 * scale, bomb.getZ(), 5, 0.2 * scale,
                 0.05 * scale, 0.2 * scale, 0.01);
+    }
+
+    // the bomb, of any Rogue, in the cell that wide with this middle, as high as it, if any
+    @Nullable
+    private static BombEntity bombIn(ServerLevel level, Vec3 middle, float size) {
+        for (BombEntity bomb : BombEntity.in(level)) {
+            if (inCell(bomb, middle, size) && Math.abs(bomb.getY() - middle.y) < size) {
+                return bomb;
+            }
+        }
+        return null;
+    }
+
+    // the cell of the bomb is over the one that wide with this middle, higher or lower: the same one, for the same sizes
+    private static boolean inCell(BombEntity bomb, Vec3 middle, float size) {
+        double apart = 0.99 * (size + Miniature.scale(bomb)) / 2;
+        return Math.abs(bomb.getX() - middle.x) < apart && Math.abs(bomb.getZ() - middle.z) < apart;
     }
 
     /** The bomb explodes, lighting the bombs of its chain (see chain). */
@@ -360,7 +413,28 @@ public final class RogueSpells {
                 Component.translatable("dofuscraft.spell.refund", 1).withStyle(ChatFormatting.BLUE));
     }
 
-    // --- Pulsar
+    // --- his blunderbuss: Pulsar, Botte
+
+    /** Whether he holds his blunderbuss to cast this spell. */
+    public static boolean isPistol(ItemStack stack) {
+        return stack.is(DofusItemRegistry.SPELLITEM_PULSAR) || stack.is(DofusItemRegistry.SPELLITEM_KICK);
+    }
+
+    // fired, he spins it: neither of its spells until he is done, in creative too; the longer cooldown of Botte goes on.
+    // On both sides
+    private static void spinPistol(Player player) {
+        for (Item spell : List.of(DofusItemRegistry.SPELLITEM_PULSAR, DofusItemRegistry.SPELLITEM_KICK)) {
+            ItemStack stack = new ItemStack(spell);
+            // a running one longer than the spin is the one of Botte, a turn
+            if (player.getCooldowns().getCooldownPercent(stack, 0) * Spell.TURN_TICKS < PISTOL_SPIN_TICKS) {
+                player.getCooldowns().addCooldown(stack, PISTOL_SPIN_TICKS);
+            }
+        }
+    }
+
+    private static Component spinDetail() {
+        return Component.translatable("dofuscraft.spell.pistol_spin", PISTOL_SPIN_TICKS / 20).withStyle(ChatFormatting.GRAY);
+    }
 
     /** The creature looked at up to 6 blocks away (7.5 at rank 2, 9 at rank 3), or the ground looked at. */
     @Nullable
@@ -375,6 +449,7 @@ public final class RogueSpells {
      */
     public static void pulsar(Level level, Player player, Spell.Rank rank, Aim aim) {
         IopSpells.gesture(level, player, SpellGesture.SHOOT);
+        spinPistol(player);
         if (!(level instanceof ServerLevel server)) {
             return;
         }
@@ -394,7 +469,7 @@ public final class RogueSpells {
                 // in its middle: away from the Rogue
                 away = center.subtract(player.position()).multiply(1, 0, 1);
             }
-            push(creature, creature instanceof BombEntity ? alongAxis(away) : away.normalize(), PULSAR_PUSH * scale, player);
+            push(creature, away, PULSAR_PUSH * scale, player);
         }
         RogueSpellFxEntity.play(server, DofusEntityRegistry.PULSAR_BURST, center, scale);
         ParticleScale.send(server, scale, ParticleTypes.FLAME, center.x, center.y + 0.5 * scale, center.z, 16, 0.5 * scale, 0.3 * scale,
@@ -405,7 +480,8 @@ public final class RogueSpells {
     }
 
     public static List<Component> pulsarDetails(Spell.Rank rank) {
-        return List.of(Component.translatable("dofuscraft.spell.pulsar.zone", PULSAR_RADIUS, PULSAR_PUSH).withStyle(ChatFormatting.GRAY));
+        return List.of(Component.translatable("dofuscraft.spell.pulsar.zone", PULSAR_RADIUS, PULSAR_PUSH).withStyle(ChatFormatting.GRAY),
+                spinDetail());
     }
 
     // --- Botte
@@ -424,6 +500,7 @@ public final class RogueSpells {
      */
     public static void kick(Level level, Player player, Spell.Rank rank, Aim aim) {
         IopSpells.gesture(level, player, SpellGesture.SHOOT);
+        spinPistol(player);
         if (!(level instanceof ServerLevel server)) {
             return;
         }
@@ -470,7 +547,8 @@ public final class RogueSpells {
     public static List<Component> kickDetails(Spell.Rank rank) {
         return List.of(Component.translatable("dofuscraft.spell.kick.push", KICK_REACH).withStyle(ChatFormatting.GRAY),
                 Component.translatable("dofuscraft.spell.kick.shield", (int) (KICK_SHIELD_PER_LEVEL * 100), KICK_SHIELD_TICKS / 20)
-                        .withStyle(ChatFormatting.GRAY));
+                        .withStyle(ChatFormatting.GRAY),
+                spinDetail());
     }
 
     // --- the walls
@@ -492,6 +570,7 @@ public final class RogueSpells {
             }
         }
         Map<BombWalls.Cell, Fire> fires = new HashMap<>();
+        List<BombWalls.Wall> fresh = new ArrayList<>();
         for (Map.Entry<Player, List<BombEntity>> entry : byOwner.entrySet()) {
             Player owner = entry.getKey();
             Set<List<BombWalls.Cell>> now = new HashSet<>();
@@ -505,6 +584,7 @@ public final class RogueSpells {
                     fires.put(cell, fire);
                 }
                 if (!before.contains(wall.cells())) {
+                    fresh.add(wall);
                     BombWalls.Cell middle = wall.cells().get(wall.cells().size() / 2);
                     level.playSound(null, middle.middleX(), middle.minY(), middle.middleZ(), DofusSoundEventRegistry.FIRE_WALL,
                             SoundSource.PLAYERS, 0.8f, 1f);
@@ -518,6 +598,7 @@ public final class RogueSpells {
             return;
         }
         FIRES.put(level, fires);
+        fresh.forEach(wall -> goRound(level, wall.first().getOwner(), wall));
         AABB area = null;
         for (BombWalls.Cell cell : fires.keySet()) {
             AABB box = cell.box();
@@ -525,36 +606,88 @@ public final class RogueSpells {
         }
         long time = level.getGameTime();
         for (LivingEntity creature : level.getEntitiesOfClass(LivingEntity.class, area.inflate(1), LivingEntity::isAlive)) {
-            Burning burning = BURNING.get(creature);
             Fire fire = fireUnder(level, creature);
             if (fire == null || !IopSpells.isEnemy(fire.owner(), creature)) {
-                if (burning != null) {
-                    burning.cell = null;
-                }
                 continue;
             }
-            if (burning == null) {
-                burning = new Burning();
-                BURNING.put(creature, burning);
-            }
-            if (PUSHES.containsKey(creature)) {
-                // pushed: burnt harder as the push stops in it, see movePushed
+            boolean entered = time - lastInFire(creature) > WALL_OUT_TICKS;
+            if (entered && PUSHES.containsKey(creature)) {
+                // pushed into it: burnt harder as its push stops there, see slide
                 continue;
             }
-            BombWalls.Cell cell = cellUnder(level, creature);
-            if (!Objects.equals(cell, burning.cell)) {
-                // stepped into another cell of fire
-                if (time - burning.lastBurnt >= WALL_STEP_TICKS) {
-                    burn(level, creature, fire, Spell.FIRE_WALL_CROSSED);
-                    burning.lastBurnt = time;
-                }
-                burning.cell = cell;
-                burning.since = time;
-            } else if (time - burning.since >= Spell.TURN_TICKS) {
-                // a whole turn in it
+            IN_FIRE.put(creature, time);
+            if (entered) {
                 burn(level, creature, fire, Spell.FIRE_WALL_CROSSED);
-                burning.lastBurnt = time;
-                burning.since = time;
+            }
+        }
+    }
+
+    // when the creature was last in a wall of fire, in game time; long ago if it never was
+    private static long lastInFire(LivingEntity creature) {
+        return IN_FIRE.getOrDefault(creature, Long.MIN_VALUE / 2);
+    }
+
+    /**
+     * Whether a wall of fire burns this mob where it stands, or where it would with its feet at the bottom of this box.
+     * On the server.
+     */
+    public static boolean burns(Mob mob, AABB box) {
+        if (FIRES.isEmpty() || !(mob.level() instanceof ServerLevel level)) {
+            return false;
+        }
+        for (Map.Entry<BombWalls.Cell, Fire> fire : FIRES.getOrDefault(level, Map.of()).entrySet()) {
+            BombWalls.Cell cell = fire.getKey();
+            AABB room = cell.box();
+            if (Mth.floor((box.minY + 0.1 * cell.size()) / cell.size()) == cell.y() && box.minX < room.maxX && box.maxX > room.minX
+                    && box.minZ < room.maxZ && box.maxZ > room.minZ && IopSpells.isEnemy(fire.getValue().owner(), mob)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Whether a wall of fire is in the way of this mob there, the bombs at its ends as well as its fire: what its paths
+     * go round (see WalkNodeEvaluatorMixin, FinePathNavigation). On the server.
+     */
+    public static boolean isBarred(Mob mob, AABB box) {
+        return burns(mob, box) || isNearWalls(mob) && BombEntity.in(mob.level()).stream()
+                .anyMatch(bomb -> bomb.getOwner() != null && IopSpells.isEnemy(bomb.getOwner(), mob) && bomb.getBoundingBox().intersects(box));
+    }
+
+    /** Whether there is a wall of fire around the mob, close enough for the way round it to be longer than its usual paths. */
+    public static boolean isNearWalls(Mob mob) {
+        return !FIRES.isEmpty() && mob.level() instanceof ServerLevel level && FIRES.getOrDefault(level, Map.of()).keySet().stream()
+                .anyMatch(cell -> cell.box().getCenter().closerThan(mob.position(), GO_ROUND_RANGE));
+    }
+
+    /** The closest spot out of the walls of fire the mob stands in; null if it isn't in one, or if there is none close. */
+    @Nullable
+    public static Vec3 wayOutOfFire(Mob mob) {
+        AABB box = mob.getBoundingBox();
+        if (!burns(mob, box)) {
+            return null;
+        }
+        double step = 0.5 * mob.getScale();
+        for (int k = 1; k <= WAY_OUT_STEPS; k++) {
+            int first = mob.getRandom().nextInt(8);
+            for (int turn = 0; turn < 8; turn++) {
+                double angle = (first + turn) * Math.PI / 4;
+                Vec3 away = new Vec3(Math.cos(angle) * k * step, 0, Math.sin(angle) * k * step);
+                if (!burns(mob, box.move(away)) && mob.level().noCollision(mob, box.move(away))) {
+                    return mob.position().add(away);
+                }
+            }
+        }
+        return null;
+    }
+
+    // the mobs on their way near a new wall look for another one, round it
+    private static void goRound(ServerLevel level, Player owner, BombWalls.Wall wall) {
+        AABB area = wall.first().getBoundingBox().minmax(wall.second().getBoundingBox()).inflate(GO_ROUND_RANGE);
+        for (Mob mob : level.getEntitiesOfClass(Mob.class, area, mob -> IopSpells.isEnemy(owner, mob))) {
+            if (mob.getNavigation().isInProgress()) {
+                mob.getNavigation().recomputePath();
             }
         }
     }
@@ -588,23 +721,15 @@ public final class RogueSpells {
         return null;
     }
 
-    // the fire of a wall burns the creature: that spell, at the rank of its bombs, more by half their Combo
+    // the fire of a wall burns the creature, without pushing it: that spell, at the rank of its bombs, more by half their
+    // Combo
     private static void burn(ServerLevel level, LivingEntity creature, Fire fire, Spell spell) {
         Spell.Rank rank = spell.ranks().get(Mth.clamp(fire.rank(), 1, spell.ranks().size()) - 1);
         creature.setInvulnerableTime(0);
         SpellDamage.cast(fire.owner(), creature, spell.element(), rank, false, 1 + fire.bonus() / 100f,
-                fire.owner().damageSources().playerAttack(fire.owner()));
+                level.damageSources().source(WALL_DAMAGE, fire.owner()));
         ParticleScale.send(level, fire.scale(), ParticleTypes.FLAME, creature.getX(), creature.getY() + 0.3 * fire.scale(), creature.getZ(),
                 10, creature.getBbWidth() * 0.4, 0.2 * fire.scale(), creature.getBbWidth() * 0.4, 0.03);
-    }
-
-    // in the fire of the walls: the cell it was last in, since when, when it was last burnt
-    private static final class Burning {
-        @Nullable
-        private BombWalls.Cell cell;
-        private long since;
-        private long lastBurnt = Long.MIN_VALUE / 2;
-        private long lastPushedIn = Long.MIN_VALUE / 2;
     }
 
     // --- pushes
@@ -615,6 +740,11 @@ public final class RogueSpells {
         private final Player caster;
         private final double speed;
         private double left;
+        // a bomb: the middle of the last cell it got to, whether it just did, and the bombs it made a wall with along its
+        // way as it was pushed
+        private Vec3 cell = Vec3.ZERO;
+        private boolean arrived;
+        private Set<BombEntity> walled = Set.of();
 
         private Push(Vec3 direction, Player caster, double left, double speed) {
             this.direction = direction;
@@ -624,59 +754,189 @@ public final class RogueSpells {
         }
     }
 
+    private record Pushed(LivingEntity creature, Push push) {
+        // how far along its way it is
+        private double along() {
+            return this.creature.position().dot(this.push.direction);
+        }
+    }
+
     /**
-     * Pushes the creature that many blocks that way, sliding, stopped by the blocks and by the walls of fire: as fast as
-     * the Rogue is big, for a push as many times shorter to take as long.
+     * Pushes the creature that many blocks that way, sliding, stopped by the blocks and by the walls of fire it gets
+     * into: as fast as the Rogue is big, for a push as many times shorter to take as long. The one way his spells push
+     * anything: the bombs go along x or z, and stop before the others and where they make a wall with them (see
+     * RogueSpells, slideBomb, makesWall).
      */
     private static void push(LivingEntity creature, Vec3 direction, double blocks, Player caster) {
         if (direction.lengthSqr() < 1e-4 || blocks <= 0) {
             return;
         }
-        PUSHES.put(creature, new Push(direction.normalize(), caster, blocks, PUSH_SPEED * Miniature.scale(caster)));
+        if (!(creature instanceof BombEntity bomb)) {
+            PUSHES.put(creature, new Push(direction.normalize(), caster, blocks, PUSH_SPEED * Miniature.scale(caster)));
+            return;
+        }
+        // half a cell a tick at most, not to go through one
+        Push push = new Push(alongAxis(direction), caster, blocks, PUSH_SPEED * Math.min(Miniature.scale(caster), Miniature.scale(bomb)));
+        // pushed again on its way: from the last cell it got to
+        Push before = PUSHES.get(bomb);
+        push.cell = before != null ? before.cell : middle(bomb);
+        bomb.setPos(push.cell.x, bomb.getY(), push.cell.z);
+        push.walled = new HashSet<>();
+        for (BombWalls.Wall wall : wallsWith(bomb)) {
+            if (wall.line().alongX() == (push.direction.x != 0)) {
+                push.walled.add(other(wall, bomb));
+            }
+        }
+        PUSHES.put(bomb, push);
     }
 
     private static void movePushed() {
-        Iterator<Map.Entry<LivingEntity, Push>> pushes = PUSHES.entrySet().iterator();
-        while (pushes.hasNext()) {
-            Map.Entry<LivingEntity, Push> entry = pushes.next();
-            LivingEntity creature = entry.getKey();
-            Push push = entry.getValue();
-            if (!creature.isAlive() || creature.isRemoved() || !(creature.level() instanceof ServerLevel level)) {
-                pushes.remove();
-                continue;
+        PUSHES.keySet().removeIf(creature -> !creature.isAlive() || creature.isRemoved());
+        if (PUSHES.isEmpty()) {
+            return;
+        }
+        List<Pushed> all = new ArrayList<>();
+        PUSHES.forEach((creature, push) -> all.add(new Pushed(creature, push)));
+        // the ones ahead first: the bombs pushed together follow one another
+        all.sort(Comparator.comparingDouble(Pushed::along).reversed());
+        for (Pushed pushed : all) {
+            if (pushed.creature() instanceof BombEntity bomb) {
+                slideBomb(bomb, pushed.push());
+            } else {
+                slide(pushed.creature(), pushed.push());
             }
-            double step = Math.min(push.speed, push.left);
-            Vec3 before = creature.position();
-            creature.move(MoverType.SELF, push.direction.scale(step));
-            creature.setDeltaMovement(0, Math.min(creature.getDeltaMovement().y, 0), 0);
-            push.left -= step;
-            boolean blocked = creature.position().subtract(before).horizontalDistance() < step * 0.5;
-            boolean burnt = false;
-            if (!(creature instanceof BombEntity) && IopSpells.isEnemy(push.caster, creature)) {
-                Fire fire = fireUnder(level, creature);
-                if (fire != null && fire.owner() == push.caster) {
-                    // into a wall of fire: stopped there, burnt hard, once a turn
-                    burnt = true;
-                    Burning burning = BURNING.computeIfAbsent(creature, key -> new Burning());
-                    long time = level.getGameTime();
-                    if (time - burning.lastPushedIn >= Spell.TURN_TICKS) {
-                        burn(level, creature, fire, Spell.FIRE_WALL);
-                        burning.lastPushedIn = time;
-                        burning.lastBurnt = time;
-                    }
-                    burning.cell = cellUnder(level, creature);
-                    burning.since = time;
-                }
+        }
+        // the walls once they all moved, each where it is by now
+        List<BombEntity> walled = new ArrayList<>();
+        for (Pushed pushed : all) {
+            if (pushed.creature() instanceof BombEntity bomb && pushed.push().arrived && makesWall(bomb, pushed.push())) {
+                walled.add(bomb);
             }
-            if (blocked || burnt || push.left <= 1e-4) {
-                pushes.remove();
-                if (creature instanceof BombEntity) {
-                    // back in the middle of its cell, for the walls
-                    float scale = Miniature.scale(creature);
-                    creature.setPos(BombWalls.middle(creature.getX(), scale), creature.getY(), BombWalls.middle(creature.getZ(), scale));
+        }
+        walled.forEach(PUSHES::remove);
+    }
+
+    // a creature pushed, a tick: until the end of its push, a block in its way or a wall of fire it gets into
+    private static void slide(LivingEntity creature, Push push) {
+        double step = Math.min(push.speed, push.left);
+        boolean blocked = !move(creature, push.direction.scale(step));
+        push.left -= step;
+        boolean burnt = false;
+        if (creature.level() instanceof ServerLevel level && IopSpells.isEnemy(push.caster, creature)) {
+            Fire fire = fireUnder(level, creature);
+            if (fire != null && fire.owner() == push.caster) {
+                long time = level.getGameTime();
+                // into a wall of fire: stopped there, burnt hard; in it already, it was burnt, and slides out of it
+                burnt = time - lastInFire(creature) > 1;
+                IN_FIRE.put(creature, time);
+                if (burnt) {
+                    burn(level, creature, fire, Spell.FIRE_WALL);
                 }
             }
         }
+        if (blocked || burnt || push.left <= 1e-4) {
+            PUSHES.remove(creature);
+        }
+    }
+
+    /**
+     * A bomb pushed, a tick: from the middle of its cell to the one of the next. It stops in the last one it got to, at
+     * the end of its push, in front of a block, and in front of another bomb, of any Rogue, unless that one is pushed
+     * away the same way.
+     */
+    private static void slideBomb(BombEntity bomb, Push push) {
+        float size = Miniature.scale(bomb);
+        Vec3 next = push.cell.add(push.direction.scale(size));
+        double step = Math.min(push.speed, push.left);
+        push.arrived = false;
+        if (isTaken(bomb, next, push.direction) || !move(bomb, push.direction.scale(step))) {
+            stopBomb(bomb, push);
+            return;
+        }
+        push.left -= step;
+        if (bomb.position().subtract(push.cell).horizontalDistance() >= 0.99 * size) {
+            push.cell = new Vec3(next.x, bomb.getY(), next.z);
+            push.arrived = true;
+        }
+        if (push.left <= 1e-4) {
+            stopBomb(bomb, push);
+        }
+    }
+
+    // in the middle of the last cell it got to, on its ground
+    private static void stopBomb(BombEntity bomb, Push push) {
+        PUSHES.remove(bomb);
+        bomb.setPos(push.cell.x, Math.max(bomb.getY(), push.cell.y), push.cell.z);
+    }
+
+    // another bomb is in the cell with this middle, where the bomb comes along that way: where it would stand there, or
+    // over the ground it would fall on; not if it goes away the same way
+    private static boolean isTaken(BombEntity bomb, Vec3 middle, Vec3 direction) {
+        float size = Miniature.scale(bomb);
+        for (BombEntity other : BombEntity.in(bomb.level())) {
+            if (other == bomb || !inCell(other, middle, size) || other.getY() >= bomb.getY() + size) {
+                continue;
+            }
+            Push push = PUSHES.get(other);
+            if (push != null && push.direction.dot(direction) > 0.99) {
+                continue;
+            }
+            Vec3 from = new Vec3(middle.x, bomb.getY() + 0.5 * size, middle.z);
+            Vec3 ground = bomb.level().clip(new ClipContext(from, from.subtract(0, DROP * size, 0), ClipContext.Block.COLLIDER,
+                    ClipContext.Fluid.NONE, bomb)).getLocation();
+            if (other.getY() > ground.y - 0.5 * size) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Whether the bomb, pushed, makes a wall of fire in the cell it just got to with another bomb of its Rogue, and so
+     * stops there: with any of those standing in a cell, the pushed ones in the middle of one too, but the ones it had a
+     * wall with along the line of its push as it was pushed. Not while it falls.
+     */
+    private static boolean makesWall(BombEntity bomb, Push push) {
+        if (bomb.level().noCollision(bomb, bomb.getBoundingBox().move(0, -0.1 * Miniature.scale(bomb), 0))) {
+            return false;
+        }
+        for (BombWalls.Wall wall : wallsWith(bomb)) {
+            BombEntity other = other(wall, bomb);
+            Push its = PUSHES.get(other);
+            boolean had = push.walled.contains(other) && wall.line().alongX() == (push.direction.x != 0);
+            if ((its == null || its.arrived) && !had) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // the walls between the bomb and the others of its Rogue, where they are now
+    private static List<BombWalls.Wall> wallsWith(BombEntity bomb) {
+        Player owner = bomb.getOwner();
+        if (owner == null || bomb.isLit()) {
+            return List.of();
+        }
+        List<BombEntity> bombs = BombEntity.of(owner);
+        bombs.removeIf(BombEntity::isLit);
+        return BombWalls.of(bomb.level(), bombs).stream().filter(wall -> wall.has(bomb)).toList();
+    }
+
+    private static BombEntity other(BombWalls.Wall wall, BombEntity bomb) {
+        return wall.first() == bomb ? wall.second() : wall.first();
+    }
+
+    private static Vec3 middle(BombEntity bomb) {
+        float size = Miniature.scale(bomb);
+        return new Vec3(BombWalls.middle(bomb.getX(), size), bomb.getY(), BombWalls.middle(bomb.getZ(), size));
+    }
+
+    // slides the creature by that much; false if a block is in its way
+    private static boolean move(LivingEntity creature, Vec3 step) {
+        Vec3 before = creature.position();
+        creature.move(MoverType.SELF, step);
+        creature.setDeltaMovement(0, Math.min(creature.getDeltaMovement().y, 0), 0);
+        return creature.position().subtract(before).horizontalDistance() >= step.length() * 0.5;
     }
 
     // along the axis it goes the most along: the bombs stay on the lines of cells

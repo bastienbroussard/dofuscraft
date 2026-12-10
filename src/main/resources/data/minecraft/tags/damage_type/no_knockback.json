@@ -1,6 +1,9 @@
 {
   "replace": false,
   "values": [
-    "#dofuscraft:damage_over_time"
+    "#dofuscraft:damage_over_time",
+    "dofuscraft:laser",
+    "dofuscraft:fire_wall",
+    "dofuscraft:burning_glass"
   ]
 }

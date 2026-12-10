@@ -1,6 +1,6 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "dofuscraft:block/melted_candle"
+    "model": "dofuscraft:block/book_tent"
   }
 }

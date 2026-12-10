@@ -172,7 +172,15 @@ public class DofusSoundEventRegistry {
     public static SoundEvent DUSTMIGHT_RUN;
     public static SoundEvent DUSTMIGHT_DEATH;
     public static SoundEvent KICKROACH_ENTRANCE;
+    public static SoundEvent KICKROACH_WHIRL;
     public static SoundEvent KICKROACH_DEATH;
+    public static SoundEvent KICKROACH_LASER_SPIN;
+    public static SoundEvent KICKROACH_LASER_CHARGE;
+    public static SoundEvent KICKROACH_LASER_FIRE;
+    public static SoundEvent KICKROACH_LASER_HUM;
+    public static SoundEvent KICKROACH_RING_THROW;
+    public static SoundEvent KICKROACH_RING_CATCH;
+    public static SoundEvent KICKROACH_LAUGH;
 
     public static void registerAll() {
         PIWI_ATTACK = register("piwi_attack");
@@ -329,7 +337,15 @@ public class DofusSoundEventRegistry {
         DUSTMIGHT_RUN = register("dustmight_run");
         DUSTMIGHT_DEATH = register("dustmight_death");
         KICKROACH_ENTRANCE = register("kickroach_entrance");
+        KICKROACH_WHIRL = register("kickroach_whirl");
         KICKROACH_DEATH = register("kickroach_death");
+        KICKROACH_LASER_SPIN = register("kickroach_laser_spin");
+        KICKROACH_LASER_CHARGE = register("kickroach_laser_charge");
+        KICKROACH_LASER_FIRE = register("kickroach_laser_fire");
+        KICKROACH_LASER_HUM = register("kickroach_laser_hum");
+        KICKROACH_RING_THROW = register("kickroach_ring_throw");
+        KICKROACH_RING_CATCH = register("kickroach_ring_catch");
+        KICKROACH_LAUGH = register("kickroach_laugh");
     }
 
     private static SoundEvent register(String name) {

@@ -8,8 +8,9 @@ The bomb of the Fire Rogue and the effects of his spells, after Dofus 3 (see dof
   around a dark scorched crater.
 - pulsar_burst: Pulsar (FX 8324): a flash, then a dome of fire, yellow at its heart and orange at its edge, collapsing
   into beige puffs of smoke around it, as wide as its zone.
-- kick_gust: Botte (FX 8290): four crescents of pale wind flying out along the cross of its pushes, a white swirl
-  turning at its middle, and a spark.
+- kick_gust: Botte (FX 8290): four crescents of pale wind blown out along the cross of its pushes, each bulging the way
+  it goes, over a jet along the ground, a white swirl turning at their middle, and a spark.
+The explosion and the gust fade out at their end: drawn more and more see-through by their renderer (SpellFxRenderer).
 The tongues of flame, the embers and the smoke of Dofus are left to particles (RogueSpells).
 
 Writes src/client/resources/assets/dofuscraft/geckolib/models/spell/<name>.geo.json, textures/entity/spell/<name>.png
@@ -246,14 +247,14 @@ def explosion():
 
 def explosion_animation():
     """Like 8302: the fire bursts up white (f0-3), puffs up yellow and orange (f3-12), and breaks into embers rising
-    (f12-21); like 8301: the ring spreads out (f0-8) and its flames die out one after the other (f12-30)."""
+    (f12-21); like 8301: the ring spreads out (f0-8) and its flames die out one after the other (f12-30), its glow and
+    the crater still there at the end, faded out by the renderer."""
     bones = {
         "burst": {"scale": [(0, [0.2, 0.2, 0.2], None), (0.1, [1, 0.9, 1], O), (0.3, [1.1, 1.25, 1.1], S),
                             (0.5, [0.45, 1.5, 0.45], I), (0.6, [0, 1.6, 0], None)],
                   "position": [(0, [0, 0, 0], None), (0.3, [0, 1, 0], None), (0.6, [0, 6, 0], I)]},
-        "ring": {"scale": [(0, [0.25, 1, 0.25], None), (0.25, [1, 1, 1], O), (0.8, [1.08, 1, 1.08], None),
-                           (0.95, [1.1, 0, 1.1], I)]},
-        "crater": {"scale": [(0, [0, 1, 0], None), (0.08, [1, 1, 1], O), (0.8, [1, 1, 1], None), (1.0, [0, 1, 0], I)]},
+        "ring": {"scale": [(0, [0.25, 1, 0.25], None), (0.25, [1, 1, 1], O), (EXPLOSION_LENGTH, [1.1, 1, 1.1], None)]},
+        "crater": {"scale": [(0, [0, 1, 0], None), (0.08, [1, 1, 1], O)]},
     }
     for k in range(TUFTS):
         out = 0.45 + 0.35 * ((k * 7) % TUFTS) / TUFTS
@@ -341,19 +342,53 @@ def pulsar_animation():
 # --- Botte ------------------------------------------------------------------------------------------------------------
 
 KICK_LENGTH = 0.75
-WIND = {"edge": (236, 242, 200, 220), "mid": (200, 212, 160, 190), "dark": (160, 176, 130, 160)}
+# from pale yellow at its edge to nearly white, as it thins out toward its middle
+WIND = {"edge": (255, 252, 196, 230), "mid": (250, 250, 222, 190), "dark": (238, 242, 214, 130)}
+# the cross of its pushes, as they are in the model: +x, -x, +z, -z
+CROSS = (("east", (1, 0)), ("west", (-1, 0)), ("south", (0, 1)), ("north", (0, -1)))
+# the crescents start this far from the middle; as long along their way, as high and as wide, in pixels
+GUST_START, GUST_LENGTH, GUST_HEIGHT, GUST_WIDTH = 2, 15, 18, 22
+JET_LENGTH = 40
 
 
-def crescent(ctx):
-    """A crescent of wind, its hollow toward its middle: a disc with a disc taken out of it."""
-    across, up = plane_coords(ctx)
-    up -= 8
-    outer = across ** 2 + up ** 2 < 7.5 ** 2
-    inner = (across + 3.5) ** 2 + (up + 0.5) ** 2 < 6.5 ** 2
-    if not outer or inner:
+def gust(out, side, reach, half):
+    """The color of a crescent bulging outward at this place: how far out it is, and how far to a side of its middle, on
+    `reach` by twice `half` pixels. A disc with another one taken out of it behind, thick at its front, its two horns
+    thinning backward."""
+    out, side = out / reach, side / half
+    if math.hypot((out - 0.36) / 0.62, side / 0.97) > 1:
         return CLEAR
-    edge = math.sqrt(across ** 2 + up ** 2)
-    return WIND["edge"] if edge > 6.3 else WIND["mid"] if across > 1.5 else WIND["dark"]
+    if math.hypot((out - 0.12) / 0.56, side / 0.9) < 1:
+        return CLEAR
+    front = math.hypot((out - 0.12) / 0.56, side / 0.9) - 1
+    return WIND["edge"] if front > 0.34 else WIND["mid"] if front > 0.14 else WIND["dark"]
+
+
+def gust_profile(dx, dz):
+    """A crescent seen from the side, on the vertical plane going through the middle along (dx, dz)."""
+    return lambda ctx: gust(ctx.local[0] * dx + ctx.local[2] * dz - GUST_START, ctx.local[1] - GUST_HEIGHT / 2, GUST_LENGTH,
+                            GUST_HEIGHT / 2)
+
+
+def gust_front(dx, dz):
+    """A crescent seen from above, flat, its front the way it goes."""
+    return lambda ctx: gust(ctx.local[0] * dx + ctx.local[2] * dz - GUST_START, ctx.local[0] * dz + ctx.local[2] * dx, GUST_LENGTH,
+                            GUST_WIDTH / 2)
+
+
+def jet(dx, dz):
+    """Streaks of wind along the ground, out of the middle: thinner and fainter away from it."""
+
+    def paint(ctx):
+        out = (ctx.local[0] * dx + ctx.local[2] * dz) / JET_LENGTH
+        across = ctx.local[0] * dz + ctx.local[2] * dx
+        if not 0 < out < 1 or abs(across) > 3 * (1 - 0.7 * out):
+            return CLEAR
+        if noise(int(across + 8), 0, int(out * 5), 21) > 0.75:
+            return CLEAR
+        return (255, 255, 240, int(190 * (1 - 0.6 * out)))
+
+    return paint
 
 
 def swirl(ctx):
@@ -370,12 +405,24 @@ def swirl(ctx):
 def kick_gust():
     model = kit.Model("kick_gust")
     root = model.bone("root", (0, 0, 0))
-    # along the cross of its pushes: +x, -x, +z, -z
-    for name, (dx, dz) in (("east", (1, 0)), ("west", (-1, 0)), ("south", (0, 1)), ("north", (0, -1))):
-        bone = model.bone(f"crescent_{name}", (6 * dx, 0, 6 * dz), parent=root)
-        # a plane facing out of the middle
-        model.cube(bone, (6 * dx - 8 * abs(dz), 0, 6 * dz - 8 * abs(dx)), (6 * dx + 8 * abs(dz), 16, 6 * dz + 8 * abs(dx)),
-                   crescent, name=f"crescent_{name}", glow=True)
+    for name, (dx, dz) in CROSS:
+        bone = model.bone(f"crescent_{name}", (GUST_START * dx, 0, GUST_START * dz), parent=root)
+        near, far = GUST_START, GUST_START + GUST_LENGTH
+        ends = sorted((near * (dx + dz), far * (dx + dz)))
+        half = GUST_WIDTH / 2
+        # in the plane of its way, seen from the side, and flat halfway up, seen from above and from its front
+        if dx:
+            profile = (ends[0], 0, 0), (ends[1], GUST_HEIGHT, 0)
+            front = (ends[0], GUST_HEIGHT / 3, -half), (ends[1], GUST_HEIGHT / 3, half)
+            ground = (min(0, JET_LENGTH * dx), 0.3, -3), (max(0, JET_LENGTH * dx), 0.3, 3)
+        else:
+            profile = (0, 0, ends[0]), (0, GUST_HEIGHT, ends[1])
+            front = (-half, GUST_HEIGHT / 3, ends[0]), (half, GUST_HEIGHT / 3, ends[1])
+            ground = (-3, 0.3, min(0, JET_LENGTH * dz)), (3, 0.3, max(0, JET_LENGTH * dz))
+        model.cube(bone, *profile, gust_profile(dx, dz), name=f"crescent_{name}", glow=True)
+        model.cube(bone, *front, gust_front(dx, dz), name=f"front_{name}", glow=True)
+        stream = model.bone(f"jet_{name}", (0, 0, 0), parent=root)
+        model.cube(stream, *ground, jet(dx, dz), name=f"jet_{name}", glow=True)
     for level, size in (("swirl_low", 1), ("swirl_high", 5)):
         bone = model.bone(level, (0, size, 0), parent=root)
         model.cube(bone, (-8, size, -8), (8, size, 8), swirl, name=level, glow=True)
@@ -399,22 +446,30 @@ def kick_spark(ctx):
 
 
 def kick_animation():
-    """Like 8290: the crescents of wind fly out along the cross (f0-10) and thin out (f10-22), the swirl turns and
-    spreads (f2-14), a spark at the kick (f0-4)."""
+    """Like 8290: jets along the cross (f0-4), the crescents of wind rising low out of the middle and flying out along it
+    (f0-10), slower and slower and spreading (f10-22), the swirl turning and spreading (f2-14), a spark at the kick
+    (f0-4); all faded out by the renderer."""
     bones = {
         "spark": {"scale": [(0, [0.4, 0.4, 0.4], None), (0.05, [1.4, 1.4, 1.4], O), (0.2, [0, 0, 0], I)]},
-        "swirl_low": {"scale": [(0, [0.3, 1, 0.3], None), (0.3, [1.4, 1, 1.4], O), (0.55, [1.7, 1, 1.7], None),
-                                (0.6, [0, 1, 0], I)],
-                      "rotation": [(0, [0, 0, 0], None), (0.6, [0, -200, 0], O)]},
-        "swirl_high": {"scale": [(0, [0.2, 1, 0.2], None), (0.3, [1.1, 1, 1.1], O), (0.5, [1.3, 1, 1.3], None),
-                                 (0.55, [0, 1, 0], I)],
-                       "rotation": [(0, [0, 0, 0], None), (0.55, [0, 160, 0], O)]},
+        "swirl_low": {"scale": [(0, [0.3, 1, 0.3], None), (0.3, [1.4, 1, 1.4], O), (KICK_LENGTH, [1.7, 1, 1.7], None)],
+                      "rotation": [(0, [0, 0, 0], None), (KICK_LENGTH, [0, -220, 0], O)]},
+        "swirl_high": {"scale": [(0, [0.2, 1, 0.2], None), (0.3, [1.1, 1, 1.1], O), (KICK_LENGTH, [1.3, 1, 1.3], None)],
+                       "rotation": [(0, [0, 0, 0], None), (KICK_LENGTH, [0, 180, 0], O)]},
     }
-    for name, (dx, dz) in (("east", (1, 0)), ("west", (-1, 0)), ("south", (0, 1)), ("north", (0, -1))):
-        out = [30 * dx, 0, 30 * dz]
+    for name, (dx, dz) in CROSS:
+        # in an animation, x goes the other way than in the model
+        def at(out):
+            return [-out * dx, 0, out * dz]
+
+        def along(far, high, wide):
+            return [far, high, wide] if dx else [wide, high, far]
+
         bones[f"crescent_{name}"] = {
-            "position": [(0, [0, 0, 0], None), (0.4, out, O), (KICK_LENGTH, [36 * dx, 2, 36 * dz], None)],
-            "scale": [(0, [0.5, 0.5, 0.5], None), (0.15, [1.2, 1.2, 1.2], O), (0.45, [1, 1, 1], None), (0.7, [0, 0, 0], I)]}
+            "position": [(0, at(0), None), (0.4, at(30), O), (KICK_LENGTH, at(37), O)],
+            "scale": [(0, along(0.8, 0.3, 0.4), None), (0.15, along(1.2, 1, 0.9), O), (KICK_LENGTH, along(1, 1.15, 1.2), O)]}
+        bones[f"jet_{name}"] = {
+            "scale": [(0, along(0.2, 1, 1), None), (0.12, along(1, 1, 1), O), (0.2, along(1.05, 1, 0.8), None),
+                      (0.35, along(1.1, 1, 0), I)]}
     return {"length": KICK_LENGTH, "loop": "hold", "bones": bones}
 
 
@@ -440,7 +495,7 @@ def main():
     spell_fx.finish(args, pulsar_burst(), {"animation.model.play": pulsar_animation()}, "pulsar_burst", 128,
                     (3, 2, (0, 0.7, 0)), (3, 2, 0.7),
                     preview("pulsar_burst", "animation.model.play", (0.03, 0.1, 0.2, 0.35, 0.5, 0.65), 5))
-    spell_fx.finish(args, kick_gust(), {"animation.model.play": kick_animation()}, "kick_gust", 64,
+    spell_fx.finish(args, kick_gust(), {"animation.model.play": kick_animation()}, "kick_gust", 128,
                     (6, 1.5, (0, 0.5, 0)), (6, 1.5, 0.5),
                     preview("kick_gust", "animation.model.play", (0.03, 0.12, 0.25, 0.4, 0.55, 0.7), 5))
 

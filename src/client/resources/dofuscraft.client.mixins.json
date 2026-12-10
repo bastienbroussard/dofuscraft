@@ -8,6 +8,8 @@
     "PlayerScreenHandlerMixin",
     "InventoryScreenMixin",
     "ContainerScreenAccessor",
+    "CreativeInventoryScreenMixin",
+    "CreativeSlotWrapperMixin",
     "RecipeBookMixin",
     "RecipeBookComponentMixin",
     "RecipeToastMixin",

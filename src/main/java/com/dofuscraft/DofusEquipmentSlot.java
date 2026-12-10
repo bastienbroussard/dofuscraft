@@ -122,6 +122,21 @@ public class DofusEquipmentSlot extends Slot {
         }
     }
 
+    /**
+     * What the creative inventory put there, on the server (see ServerGamePacketListenerMixin): its client changes the
+     * slot itself, then tells it. Only what a click could do there, the rest refused.
+     */
+    public void setByCreative(Player player, ItemStack stack) {
+        // told again as he opens it, or as the server rolled the effects of the stack
+        if (ItemStack.matches(stack, this.getItem())) {
+            return;
+        }
+        boolean free = !this.hasItem() || this.mayPickup(player);
+        if (free && (stack.isEmpty() || stack.getCount() <= this.getMaxStackSize() && this.mayPlace(stack))) {
+            this.setByPlayer(stack);
+        }
+    }
+
     @Override
     public Identifier getNoItemIcon() {
         Identifier textureIdentifier = null;

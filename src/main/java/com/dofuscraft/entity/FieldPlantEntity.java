@@ -369,7 +369,10 @@ public abstract class FieldPlantEntity extends DofusMobEntity implements GeoEnti
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         var movementController = new AnimationController<>("movement", ANIMATION_TRANSITION_TICKS, animationState -> {
-            if (this.entityData.get(STATE) == EntityState.ENTERING) {
+            boolean entering = this.entityData.get(STATE) == EntityState.ENTERING;
+            // from its first frame at once, out of sight: not from where it stands at rest
+            animationState.controller().setTransitionTicks(entering ? 0 : ANIMATION_TRANSITION_TICKS);
+            if (entering) {
                 return animationState.setAndContinue(SPAWN_ANIM);
             }
             if (!animationState.isMoving()) {

@@ -10,40 +10,53 @@ In game: stand where the porch of the house should be, look where the house shou
 
 The house, after its maps in Dofus 3 (dofus-tools/cartes/astrub: 3,-17 and its interiors): plaster and golden
 timber below, chestnut planks above, a barrel roof of blue slate tiles, a porch with stalls, the white cat head of the
-shop hanging from its post. On the ground floor, the shop of Kerubim (the golden cat, shelves of potions, the counter)
-and behind an arch his reading room (bookcases, the armchair and its lamp, a fish skeleton hanging); stairs go up to
-the attic. Its floors are of oak planks, the walls and the roof of its attic inside of chestnut planks.
+shop hanging from its post. On the ground floor, the shop of Kerubim (the golden cat, shelves of potions, the counter),
+behind an arch his living room (the yellow armchair on its rug, the lamp on its small table, the red bookcases and
+their ladders, the striped tunnel of a cat) and a small kitchen at the back; stairs go up to the attic. Its floors are
+of oak planks, the walls and the roof of its attic inside of chestnut planks.
 
-The attic: the stairs come up at the front, among junk (x 4 to 9); the rest of it (x 10 to 24) is the Cache, walled off
+The attic: the stairs come up at the front, among junk (x 4 to 9); the rest of it (x 10 to 31) is the Cache, walled off
 by heaps of junk that no player of normal size gets past (invisible walls over them). The tiny ones get in through a
-mouse hole at the bottom of that heap. In the Cache, pens of 3 x 3 blocks between the junk: an eighth of a block being
-one cell of Dofus to a tiny one, who walks at an eighth of the speed, a pen is 24 cells wide to him, a map of Dofus.
-The attic seen from above (S the sas, 1 to 5 the rooms, o the mouse holes, = the doorways, # junk, s the stairwell, R
-where the dead come back), the room names of Dofus 3:
+mouse hole at the bottom of that heap. In the Cache, pens of different sizes between the junk: an eighth of a block
+being one cell of Dofus to a tiny one, who walks at an eighth of the speed, a block is 8 cells wide to him. The attic
+seen from above (S the sas, 1 to 5 the rooms, o the mouse holes, = the doorways, # junk, s the stairwell, v the floor
+open over the living room, R where the dead come back), the room names of Dofus 3:
 
-      x  3      10   15   20   25
-    z -5 -----------------------      the house: x 3 to 25, z -5 to 5
-      -4 |......##SSS##111==222|
-      -3 |....R.o=SSS##111##222|      walls of junk 2 thick between the rooms, 3 between the rows
-      -2 |......##SSS==111##222|
-      -1 |......##############=|
-       0 |......##############=|
-       1 |......##############=|
-       2 |......##555==444##333|
-       3 |.sss..o=555##444##333|
-       4 |.sss..##555##444==333|
-       5 -----------------------
+      x  3      10   15   20   25   30
+    z -8 -------------------------------      the house: x 3 to 32, z -8 to 8
+      -7 |......#######vvvvvvvvv######|
+      -6 |......##SSS##vvvvvvvvv##222#|      S: 3 x 3
+      -5 |....R.o=SSS==111111111##222#|      1, on the beam: 9 x 2, between two invisible walls
+      -4 |......##SSS##111111111==222#|      2: 3 x 3
+      -3 |......#######vvvvvvvvv###=##|
+      -2 |......#######vvvvvvvvv###=##|
+      -1 |......#######vvvvvvvvv###=##|
+       0 |......#######vvvvvvvvv###=##|
+       1 |......##################3333|
+       2 |......##5555555#########3333|      3: 4 x 4
+       3 |......##5555555##44444==3333|      4: 5 x 4
+       4 |......o=5555555##44444##3333|
+       5 |......##5555555==44444######|      5, the boss: 7 x 6
+       6 |.sss..##5555555##44444######|
+       7 |.sss..##5555555#############|
+       8 -------------------------------
 
 - the sas (Entrée de la cache), where the group gathers: no fight;
-- 1. to 4.: letter blocks, matches, the book of Kerubim, the ladder of pencils, puzzles... (CacheDecor);
+- 1. Première salle: in Dofus too, a beam over the living room of Kerubim, seen below on both sides. The floor of the
+  attic is open there and the beam crosses the gap, invisible walls (barriers) along it: nobody falls, all is seen;
+- 2. to 4.: letter blocks, matches, the book of Kerubim, the ladder of pencils, puzzles... (CacheDecor);
 - 5. Cinquième salle, the boss: the hoard of Kankreblath (kamas) under a skylight of the roof. The sunlight falling
-  through it will be his mechanic: shelters to hide under (a card tent, cards on dice) are in the room.
+  through it is his mechanic: what to hide under (SHELTERS: a card on dice, cards and a book open as tents, shelves
+  along the junk) is spread over the room.
 The players who die come back in the attic, in front of the mouse hole. Every room is 1 block high under invisible
 walls (barriers): nobody grows back in it with the wand off (see Miniature#fitsAtNormalSize). From a room to the next
 one, a doorway of one block through the junk: its cell on the side of the room before is the exit of that room, on
 the side of the room after the entrance of that one; the dungeon seals them with cobweb (dofuscraft:web_seal). The mobs
 of a room come out of its floor several to a block, on the cells of the tiny ones (an offset from the middle of their
 block in the plan, see DungeonPlan.Mob).
+
+The candles and the cobwebs are the ones of vanilla: candles on the floor of the rooms (they light them, and stop a
+tiny one), cobwebs only where nobody goes, on the heaps and under the roof: they would hold back whoever walks in them.
 
 Local coordinates: x forward (where the player who places it looks), z to their right, y up, y = 0 the ground under
 the feet of that player. Running this script again overwrites the template.
@@ -63,13 +76,15 @@ TITLE = "La maison de Kerubim"
 FUNCTIONS = STRUCTURES.parent / "function"
 
 ANCHOR = (-4, 1, 0)  # the feet of the player who places it: in front of the porch, looking at the house
-X_MIN, X_MAX, Z_MIN, Z_MAX = -7, 27, -7, 8  # the plot, cleared and flattened
-BASE, CEILING = -2, 16
-FRONT, BACK, LEFT, RIGHT = 3, 25, -5, 5  # the walls of the house
+X_MIN, X_MAX, Z_MIN, Z_MAX = -7, 34, -10, 11  # the plot, cleared and flattened
+BASE, CEILING = -2, 18
+FRONT, BACK, LEFT, RIGHT = 3, 32, -8, 8  # the walls of the house
+ARCH, KITCHEN = 14, 27  # the walls across its ground floor: behind the shop, behind the living room
 FLOOR = 6  # the attic floor (its players stand at FLOOR + 1)
 F = FLOOR + 1
 KNEE = 8  # the top of the walls of the attic, the roof springs from above it
-RESPAWN = (8, F, -3)  # in the attic, in front of the mouse hole
+RIDGE = 16  # the top of the roof
+RESPAWN = (8, F, -5)  # in the attic, in front of the mouse hole
 
 # blocks: the woods of Dofus (golden oak floors, warm chestnut boards in the attic)
 PLASTER = "dofuscraft:plaster"
@@ -82,6 +97,7 @@ WALL_PLANKS = "dofuscraft:chestnut_planks"
 TILES = "dofuscraft:blue_slate_tiles"
 TILE_SLAB = "dofuscraft:blue_slate_tile_slab"
 PLANKS = "dofuscraft:chestnut_planks"
+SLAB = "dofuscraft:chestnut_slab"
 ASH_PLANKS = "dofuscraft:ash_planks"
 STAIRS = "dofuscraft:chestnut_stairs"
 ASH_STAIRS = "dofuscraft:ash_stairs"
@@ -99,16 +115,18 @@ def decor(name):
 
 # --- the Cache: its pens, their doors -------------------------------------------------------------------------------
 
-CACHE = (10, 24, -4, 4)  # x from, x to, z from, z to: within the walls of the house
-SAS = (12, 14, -4, -2)
-ROOMS = {1: (17, 19, -4, -2), 2: (22, 24, -4, -2), 3: (22, 24, 2, 4), 4: (17, 19, 2, 4), 5: (12, 14, 2, 4)}
-ENTRIES = {1: (17, F, -2), 2: (22, F, -4), 3: (24, F, 2), 4: (19, F, 4), 5: (14, F, 2)}
+CACHE = (10, 31, -7, 7)  # x from, x to, z from, z to: within the walls of the house
+SAS = (12, 14, -6, -4)
+# the floor of the attic open over the living room; the first room is the beam across it
+GAP = (17, 25, -7, 0)
+ROOMS = {1: (17, 25, -5, -4), 2: (28, 30, -6, -4), 3: (28, 31, 1, 4), 4: (21, 25, 3, 6), 5: (12, 18, 2, 7)}
+ENTRIES = {1: (17, F, -5), 2: (28, F, -4), 3: (29, F, 1), 4: (25, F, 3), 5: (18, F, 5)}
 # the doors: (entrance of room k, exit of room k), the cells between rooms that belong to none, the mouse holes
-ENTRANCES = {1: (16, F, -2), 2: (21, F, -4), 3: (24, F, 1), 4: (20, F, 4), 5: (15, F, 2)}
-EXITS = {1: (20, F, -4), 2: (24, F, -1), 3: (21, F, 4), 4: (16, F, 2), 5: (11, F, 3)}
-BETWEEN = [(15, F, -2), (24, F, 0), (11, F, -3)]  # out of the sas, across the middle wall, in from the mouse hole
-HOLES = [(10, F, -3), (10, F, 3)]  # the way in to the sas, the way out from room 5
-SKYLIGHT = (12, 14, 2, 4)  # x from, x to, z from, z to: in the roof over room 5
+ENTRANCES = {1: (16, F, -5), 2: (27, F, -4), 3: (29, F, 0), 4: (26, F, 3), 5: (19, F, 5)}
+EXITS = {1: (26, F, -4), 2: (29, F, -3), 3: (27, F, 3), 4: (20, F, 5), 5: (11, F, 4)}
+BETWEEN = [(15, F, -5), (29, F, -2), (29, F, -1), (11, F, -5)]  # out of the sas, to room 3, in from the mouse hole
+HOLES = [(10, F, -5), (10, F, 4)]  # the way in to the sas, the way out from room 5
+SKYLIGHT = (12, 18, 2, 7)  # x from, x to, z from, z to: in the roof over room 5
 BASE_MOBS = 4
 # the Poupoussière (dustmight) is no mob of a room: the sacarids summon it
 ROOM_MOBS = {
@@ -118,38 +136,51 @@ ROOM_MOBS = {
     4: ["crooket", "sacarid", "roarcher", "gluwax", "crooket", "sacarid", "pyrasite", "roarcher"],
     5: ["kickroach", "gluwax", "sacarid", "roarcher", "pyrasite", "crooket", "gluwax", "sacarid"],
 }
-BOSS = (13, F, 3)  # Kankreblath, in the middle of his hoard
+BOSS = (15, F, 4)  # Kankreblath, in the middle of his hoard
 # how far apart the mobs of a room come out (blocks), at least as far as they can be; and from the junk (cells)
-SPREAD = 1.0
+SPREAD = 1.5
 MARGIN = 2
 
+# what a tiny one hides under from the sun in room 5: (piece, x, z, facing), "shelf" a plank sticking out of the junk
+# half a block high. Nowhere in the room is he further than SHADE blocks from the block of one of them
+SHELTERS = [
+    ("card_shelter", 14, 3, "north"), ("book_tent", 17, 3, "north"), ("card_tent", 13, 6, "east"),
+    ("card_shelter", 16, 6, "east"), ("shelf", 12, 2, None), ("shelf", 12, 3, None), ("shelf", 18, 7, None),
+    ("shelf", 17, 7, None),
+]
+SHADE = 1.75
 # the objects in the rooms: (piece, x, z, facing): the facing is the side the back of the object is to (see
-# CacheDecorBlock), e.g. the wall a card leans against; small ones are sprinkled once the mobs found their places
+# CacheDecorBlock), e.g. the wall a card leans against; "candles": that many candles of vanilla, lit. Small ones are
+# sprinkled once the mobs found their places
 DECOR = {
     "sas": [
-        ("card_standing", 12, -4, "north"), ("wanted_poster", 13, -4, "north"), ("corner_cobweb", 14, -4, "east"),
-        ("melted_candle", 14, -3, "east"), ("red_die", 12, -2, "south"),
+        ("card_standing", 12, -6, "north"), ("wanted_poster", 13, -6, "north"), ("candles", 14, -6, 4),
+        ("red_die", 12, -4, "south"), ("nail_head", 13, -4, "south"), ("matchbox", 14, -4, "south"),
     ],
     1: [
-        ("corner_cobweb", 17, -4, "north"), ("wanted_poster", 18, -4, "north"), ("melted_candle", 19, -3, "east"),
-        ("chestnut_burr", 18, -2, "south"), ("pencil_green", 19, -2, "south"),
+        ("wanted_poster", 17, -4, "west"), ("nail_head", 19, -4, "north"), ("stamps", 20, -5, "south"),
+        ("chestnut_burr", 21, -4, "south"), ("sprig", 22, -5, "north"), ("nail_head", 23, -5, "east"),
+        ("matches", 24, -4, "west"), ("candles", 25, -5, 2),
     ],
     2: [
-        ("matchbox", 23, -4, "north"), ("letter_block_a", 24, -4, "east"), ("melted_candle", 24, -3, "east"),
-        ("ruler", 22, -3, "west"), ("letter_block_b", 22, -2, "south"),
+        ("matchbox", 29, -6, "north"), ("letter_block_a", 30, -6, "east"), ("candles", 28, -6, 3),
+        ("marbles", 30, -5, "east"),
     ],
     3: [
-        ("letter_block_k", 22, 2, "north"), ("sewing_button", 22, 3, "north"), ("melted_candle", 24, 3, "east"),
-        ("kerubim_book", 23, 4, "south"), ("pencil_ladder", 24, 4, "south"),
+        ("candles", 31, 1, 4), ("pencil_ladder", 31, 3, "east"), ("ball", 31, 4, "east"),
+        ("kerubim_book", 30, 4, "south"), ("card_standing", 29, 4, "south"), ("letter_block_k", 28, 4, "south"),
+        ("sewing_button", 30, 2, "south"),
     ],
     4: [
-        ("puzzle_standing", 18, 2, "north"), ("letter_block_p", 19, 2, "north"), ("die", 19, 3, "east"),
-        ("melted_candle", 17, 4, "south"),
+        ("letter_block_p", 21, 3, "north"), ("pennant", 22, 3, "north"), ("puzzle_standing", 23, 3, "north"),
+        ("candles", 24, 6, 4), ("pencil_ladder", 25, 6, "south"), ("letter_block_b", 21, 6, "south"),
+        ("die", 23, 5, "east"), ("puzzle", 23, 4, "south"), ("puzzle", 22, 4, "east"), ("puzzle", 24, 4, "north"),
+        ("puzzle", 24, 5, "west"),
     ],
-    # the hoard of Kankreblath, and the shelters from the sun that falls through the skylight over the whole room
+    # the hoard of Kankreblath, against the junk: the middle of the room is his
     5: [
-        ("card_shelter", 12, 2, "west"), ("card_tent", 12, 4, "west"), ("kama_stack", 13, 4, "south"),
-        ("card_shelter", 14, 4, "south"),
+        ("candles", 18, 2, 4), ("toy_rocket", 15, 2, "north"), ("kama_stack", 16, 2, "north"),
+        ("kama_stack", 14, 7, "south"), ("gems", 15, 7, "south"), ("candles", 12, 7, 4),
     ],
 }
 # sprinkled in the cells left, walked over (they hardly stop a tiny one), kamas too around the hoard
@@ -178,9 +209,9 @@ def stair(facing, half="bottom", shape="straight"):
 
 
 def roof_height(z):
-    """The top of the barrel roof over z: from the eaves at z = +-6 (y 10) to the ridge (y 14)."""
-    t = max(0.0, 1 - (abs(z) / 6.3) ** 2)
-    return 9 + 5 * t ** 0.6
+    """The top of the barrel roof over z: from its eaves, out of the long walls (y 10), to its ridge."""
+    t = max(0.0, 1 - (abs(z) / (RIGHT + 1.35)) ** 2)
+    return 9 + (RIDGE - 9) * t ** 0.6
 
 
 class House:
@@ -210,8 +241,8 @@ class House:
                     self.set(x, 0, z, self.s.pick([("cobblestone", 2), ("stone", 2), ("andesite", 2), ("dirt_path", 1)]))
 
     def build_walls(self):
-        posts_x = {FRONT, 8, 14, 19, BACK}
-        posts_z = {LEFT, -1, 1, RIGHT}
+        posts_x = {FRONT, 8, ARCH, 20, KITCHEN, BACK}
+        posts_z = {LEFT, -3, -1, 1, 3, RIGHT}
         for x in range(FRONT, BACK + 1):
             for z in range(LEFT, RIGHT + 1):
                 edge = x in (FRONT, BACK) or z in (LEFT, RIGHT)
@@ -231,17 +262,19 @@ class House:
                         self.set(x, y, z, BEAM, axis="x" if z in (LEFT, RIGHT) else "z")
                     else:
                         self.set(x, y, z, WALL_PLANKS)
-        # ceiling beams of the shop, across it in its ceiling (the attic floor)
-        for x in (8, 14, 19):
+        # beams across the ground floor in its ceiling (the attic floor)
+        for x in (8, ARCH, 20, KITCHEN):
             for z in range(LEFT + 1, RIGHT):
                 self.set(x, FLOOR, z, BEAM, axis="z")
-        # round windows of the ground floor on the long walls, and in front
-        for x in (6, 11, 17, 22):
+        self.build_gap()
+        # round windows of the ground floor on the long walls, in front and at the back
+        for x in (6, 11, 17, 24, 30):
             for z in (LEFT, RIGHT):
                 if (x, z) != (6, RIGHT):  # the stairs are there
                     self.round_window(x, 3, z, "x")
-        for z in (-3, 3):
+        for z in (-5, 5):
             self.round_window(FRONT, 3, z, "z")
+            self.round_window(BACK, 3, z, "z")
         # the door of the shop
         self.set(FRONT, 1, 0, DOOR, facing="west", half="lower", hinge="left", open="false", powered="false")
         self.set(FRONT, 2, 0, DOOR, facing="west", half="upper", hinge="left", open="false", powered="false")
@@ -249,6 +282,28 @@ class House:
         # the back door, to the yard
         self.set(BACK, 1, 0, DOOR, facing="east", half="lower", hinge="right", open="false", powered="false")
         self.set(BACK, 2, 0, DOOR, facing="east", half="upper", hinge="right", open="false", powered="false")
+
+    def build_gap(self):
+        """The floor of the attic open over the living room, edged with beams, and across it the big beam of the first
+        room, two blocks wide and thick, on posts and braces at its ends."""
+        x1, x2, z1, z2 = GAP
+        for z in range(z1, z2 + 1):
+            for x in range(x1, x2 + 1):
+                self.set(x, FLOOR, z, "air")
+            for x in (x1 - 1, x2 + 1):
+                self.set(x, FLOOR, z, BEAM, axis="z")
+        for x in range(x1 - 1, x2 + 2):
+            self.set(x, FLOOR, z2 + 1, BEAM, axis="x")
+        bx1, bx2, bz1, bz2 = ROOMS[1]
+        for z in range(bz1, bz2 + 1):
+            for x in range(bx1 - 1, bx2 + 2):
+                self.set(x, FLOOR, z, BEAM, axis="x")
+                self.set(x, FLOOR - 1, z, BEAM, axis="x")
+            self.set(bx1, FLOOR - 2, z, STAIRS, **stair("west", "top"))
+            self.set(bx2, FLOOR - 2, z, STAIRS, **stair("east", "top"))
+            for x in (bx1 - 1, bx2 + 1):
+                for y in range(1, FLOOR - 1):
+                    self.set(x, y, z, POST, axis="y")
 
     def round_window(self, x, y, z, along):
         """A round window of glass panes: a plus of panes in the wall, along x or z."""
@@ -289,7 +344,7 @@ class House:
                         break
                     under.add((x, y, z))
         self.under = under
-        for cell in self.roof_cells:
+        for cell in sorted(self.roof_cells):
             if len(cell) == 4:
                 x, y, z, _ = cell
                 self.set(x, y, z, ASH_SLAB if x in (FRONT - 1, BACK + 1) else TILE_SLAB, type="bottom",
@@ -315,21 +370,21 @@ class House:
                         self.set(x, y, z, WALL_PLANKS)
             for z in range(LEFT, RIGHT + 1):
                 self.set(x, KNEE + 1, z, BEAM, axis="z") if (x, KNEE + 1, z) not in self.roof_cells else None
-            for y in range(KNEE, KNEE + 5):
-                for z in range(-2, 3):
+            for y in range(KNEE, KNEE + 7):
+                for z in range(-3, 4):
                     if (x, y, z) in self.roof_cells:
                         continue
-                    d = math.hypot(z, y - 10)
-                    if d < 1.2:
+                    d = math.hypot(z, y - 11)
+                    if d < 2.3:
                         self.set(x, y, z, "glass_pane", north="true", south="true", east="false", west="false", waterlogged="false")
-                    elif d < 2.3:
+                    elif d < 3.3:
                         self.set(x, y, z, RIB, axis="x")
-        # the skylight over room 5
+        # the skylight over room 5: glass in a frame, a bar in its middle
         x1, x2, z1, z2 = SKYLIGHT
+        top_of = {z: full[z] for z in full}
         for x in range(x1 - 1, x2 + 2):
             for z in range(z1 - 1, z2 + 2):
                 cells = sorted(c for c in self.roof_cells if len(c) == 3 and c[0] == x and c[2] == z)
-                slab = (x, int(tops[z]), z, "slab") in self.roof_cells
                 if not cells:
                     continue
                 frame = not (x1 <= x <= x2 and z1 <= z <= z2)
@@ -338,11 +393,16 @@ class House:
                         self.set(x, y, z, RIB, axis="y")
                     else:
                         self.set(x, y, z, "air")
-                top_y = cells[-1][1]
-                if not frame:
-                    self.set(x, top_y, z, "glass")
-                    if slab:
-                        self.set(x, int(tops[z]), z, "air")
+                if frame:
+                    continue
+                if (x, int(tops[z]), z, "slab") in self.roof_cells:
+                    self.set(x, int(tops[z]), z, "air")
+                # (down to the glass of the next row, lower on the slope)
+                for y in range(min(top_of[z], top_of[z + 1] + 1), top_of[z] + 1):
+                    if x == (x1 + x2) // 2:
+                        self.set(x, y, z, RIB, axis="z")
+                    else:
+                        self.set(x, y, z, "glass")
 
     # --- outside: the porch and the sign ----------------------------------------------------------------------------
 
@@ -352,22 +412,26 @@ class House:
             for z in range(LEFT, RIGHT + 1):
                 self.set(x, 0, z, ASH_PLANKS)
                 self.set(x, 5, z, TILE_SLAB, type="top" if x >= 1 else "bottom", waterlogged="false")
-        for z in (LEFT, -2, 2, RIGHT):
+        for z in (LEFT, -5, -2, 2, 5, RIGHT):
             for y in range(1, 5):
                 self.set(-1, y, z, FENCE)
         # the stalls: barrels and a counter with pots on the left, crates of flowers on the right
-        for x, z in ((0, -5), (1, -5), (0, -4)):
+        for x, z in ((0, -8), (1, -8), (0, -7)):
             self.set(x, 1, z, "barrel", facing="up", open="false")
-        self.set(1, 2, -5, "barrel", facing="up", open="false")
+        self.set(1, 2, -8, "barrel", facing="up", open="false")
         for x in (0, 1):
-            self.set(x, 1, -3, ASH_SLAB, type="top", waterlogged="false")
-        self.set(0, 2, -3, "decorated_pot", facing="west", cracked="false", waterlogged="false")
-        self.set(1, 2, -3, "brewing_stand", has_bottle_0="true", has_bottle_1="false", has_bottle_2="true")
-        for x, z, flower in ((0, 3, "potted_red_tulip"), (0, 4, "potted_oxeye_daisy"), (1, 5, "potted_blue_orchid")):
+            for z in (-5, -4):
+                self.set(x, 1, z, ASH_SLAB, type="top", waterlogged="false")
+        self.set(0, 2, -5, "decorated_pot", facing="west", cracked="false", waterlogged="false")
+        self.set(1, 2, -5, "brewing_stand", has_bottle_0="true", has_bottle_1="false", has_bottle_2="true")
+        self.set(0, 2, -4, "candle", candles="3", lit="true", waterlogged="false")
+        for x, z, flower in ((0, 4, "potted_red_tulip"), (0, 5, "potted_oxeye_daisy"), (0, 6, "potted_allium"),
+                             (1, 8, "potted_blue_orchid")):
             self.set(x, 1, z, "barrel", facing="west", open="false")
             self.set(x, 2, z, flower)
-        self.set(1, 1, 3, "composter", level="7")
-        for z in (-2, 2):
+        self.set(1, 1, 4, "composter", level="7")
+        self.set(0, 1, 8, "hay_block", axis="x")
+        for z in (-5, -2, 2, 5):
             self.set(0, 4, z, "lantern", hanging="true", waterlogged="false")
         # tufts of grass on the sides of the path
         for z in range(LEFT, RIGHT + 1):
@@ -377,22 +441,22 @@ class House:
     def build_sign(self):
         """The white cat head of the shop, its tongue out, hanging from a green post bent over it (the right of the
         porch, facing the street)."""
-        x = -2
+        x, z = -2, 6
         for y in range(1, 8):
-            self.set(x, y, 7, "waxed_oxidized_lightning_rod", facing="up", powered="false", waterlogged="false")
-        for z in range(4, 8):
-            self.set(x, 8, z, "waxed_oxidized_lightning_rod", facing="north", powered="false", waterlogged="false")
-        self.set(x, 7, 4, "waxed_oxidized_copper_chain", axis="y", waterlogged="false")
+            self.set(x, y, z + 4, "waxed_oxidized_lightning_rod", facing="up", powered="false", waterlogged="false")
+        for dz in range(1, 5):
+            self.set(x, 8, z + dz, "waxed_oxidized_lightning_rod", facing="north", powered="false", waterlogged="false")
+        self.set(x, 7, z + 1, "waxed_oxidized_copper_chain", axis="y", waterlogged="false")
         for y in range(4, 7):
-            for z in range(3, 6):
-                self.set(x, y, z, "white_concrete")
-        for z in (3, 5):
-            self.set(x, 7, z, "white_concrete")  # the ears
-            self.set(x, 5, z, "black_concrete")  # the eyes
-        self.set(x, 4, 4, "pink_concrete")  # the tongue
-        self.set(x, 3, 4, "pink_concrete")
+            for dz in range(3):
+                self.set(x, y, z + dz, "white_concrete")
+        for dz in (0, 2):
+            self.set(x, 7, z + dz, "white_concrete")  # the ears
+            self.set(x, 5, z + dz, "black_concrete")  # the eyes
+        self.set(x, 4, z + 1, "pink_concrete")  # the tongue
+        self.set(x, 3, z + 1, "pink_concrete")
 
-    # --- the ground floor: the shop, the reading room, the stairs ---------------------------------------------------
+    # --- the ground floor: the shop, the living room, the kitchen, the stairs -----------------------------------------
 
     def shelf(self, x, y, z, facing, items):
         self.set(x, y, z, "dofuscraft:chestnut_shelf", facing=facing, powered="false", side_chain="unconnected",
@@ -417,114 +481,201 @@ class House:
                 if self.s.chance(0.85) else None for _ in range(3)]
 
     def build_shop(self):
+        wall = RIGHT - 1
         # a red runner from the door to the arch
-        for x in range(4, 14):
+        for x in range(4, ARCH):
             for z in (-1, 0, 1):
                 self.set(x, 1, z, "red_carpet")
-        # the counter, potions on it, shelves of potions behind it on the wall
-        for z in range(-4, -1):
+        # the counter, potions on it, shelves of potions behind it on the walls
+        for z in range(-6, -2):
             self.set(10, 1, z, PLANKS)
-        self.set(10, 2, -4, "brewing_stand", has_bottle_0="true", has_bottle_1="true", has_bottle_2="false")
-        self.set(10, 2, -3, "decorated_pot", facing="west", cracked="false", waterlogged="false")
-        self.set(10, 2, -2, "lantern", hanging="false", waterlogged="false")
-        for x in range(11, 14):
-            for y in (2, 3):
-                self.shelf(x, y, -4, "south", self.potions())
-        for x in range(4, 9):
-            self.shelf(x, 3, -4, "south", self.potions())
+        self.set(10, 2, -6, "brewing_stand", has_bottle_0="true", has_bottle_1="true", has_bottle_2="false")
+        self.set(10, 2, -5, "decorated_pot", facing="west", cracked="false", waterlogged="false")
+        self.set(10, 2, -3, "lantern", hanging="false", waterlogged="false")
+        for y in (2, 3):
+            for x in (4, 8, 9, 13):
+                self.shelf(x, y, -wall, "south", self.potions())
+            for z in range(-6, -3):
+                self.shelf(13, y, z, "west", self.potions())
+            for z in range(4, wall):
+                self.shelf(13, y, z, "west", self.potions())
         # the golden cat of Kerubim, on its pedestal by the door
-        self.set(5, 1, -3, "chiseled_stone_bricks")
-        self.set(5, 2, -3, "gold_block")
-        self.set(5, 3, -3, "gold_block")
+        self.set(5, 1, -4, "chiseled_stone_bricks")
+        self.set(5, 2, -4, "gold_block")
+        self.set(5, 3, -4, "gold_block")
+        # things to sell on a table on the other side
+        for x in (9, 10, 11):
+            self.set(x, 1, 4, ASH_SLAB, type="top", waterlogged="false")
+        self.set(9, 2, 4, "decorated_pot", facing="north", cracked="false", waterlogged="false")
+        self.set(10, 2, 4, "candle", candles="2", lit="true", waterlogged="false")
+        self.set(11, 2, 4, "potted_azure_bluet")
         # the stairs up to the attic, along the right wall: up toward the front, the attic floor open over them
         for step in range(6):
             x, y = 9 - step, 1 + step
-            for z in (3, 4):
+            for z in (wall - 1, wall):
                 self.set(x, y, z, STAIRS, facing="west", half="bottom", shape="straight", waterlogged="false")
                 for below in range(1, y):
                     self.set(x, below, z, PLANKS)
         for x in range(5, 8):
-            for z in (3, 4):
+            for z in (wall - 1, wall):
                 self.set(x, FLOOR, z, "air")
-        for x in range(11, 14):
-            self.shelf(x, 2, 4, "north", self.potions())
         # lanterns from the ceiling
-        for x, z in ((7, -2), (12, 2), (12, -2)):
+        for x, z in ((7, -4), (7, 3), (12, 3), (12, -4)):
             self.set(x, 5, z, "lantern", hanging="true", waterlogged="false")
 
-    def build_arch(self):
-        """The wall between the shop and the reading room, an arch in it."""
-        x = 14
+    def cross_wall(self, x, wide):
+        """A wall across the ground floor, an arch in its middle: wide blocks on each side of the middle."""
         for z in range(LEFT + 1, RIGHT):
             for y in range(1, FLOOR):
-                if abs(z) <= 2 and y <= 2 or abs(z) <= 1 and y == 3:
+                if abs(z) <= wide and y <= 2 or abs(z) < wide and y == 3:
                     continue
-                self.set(x, y, z, POST if abs(z) == 3 else BEAM if y == 5 else PLASTER,
-                         axis="y" if abs(z) == 3 else "z")
-        self.set(x, 3, -2, ASH_STAIRS, **stair("north", "top"))
-        self.set(x, 3, 2, ASH_STAIRS, **stair("south", "top"))
+                post = abs(z) == wide + 1
+                self.set(x, y, z, POST if post else BEAM if y == 5 else PLASTER, axis="y" if post else "z")
+        self.set(x, 3, -wide, ASH_STAIRS, **stair("north", "top"))
+        self.set(x, 3, wide, ASH_STAIRS, **stair("south", "top"))
 
-    def build_reading_room(self):
-        # bookcases along the walls
-        for x in range(16, 24):
-            for y in (2, 3, 4):
-                self.shelf(x, y, 4, "north", self.books())
-        for x in range(20, 24):
-            for y in (2, 3, 4):
-                self.shelf(x, y, -4, "south", self.books())
-        for z in (-3, -2, 2, 3):
-            for y in (2, 3, 4):
-                self.shelf(24, y, z, "west", self.books())
-        # the armchair of Kerubim on its rug, his lamp, a small table
-        for x in range(16, 20):
-            for z in range(-3, 0):
-                self.set(x, 1, z, "purple_carpet")
-        self.set(17, 1, -2, "smooth_sandstone_stairs", **stair("west"))
-        self.set(17, 1, -3, "dofuscraft:ash_trapdoor", facing="north", half="bottom", open="true", powered="false", waterlogged="false")
-        self.set(17, 1, -1, "dofuscraft:ash_trapdoor", facing="south", half="bottom", open="true", powered="false", waterlogged="false")
-        self.set(16, 1, -3, FENCE)
-        self.set(16, 2, -3, "lantern", hanging="false", waterlogged="false")
+    def bookcase(self, x1, x2, z, facing):
+        """A big red bookcase of the living room, against a long wall: 4 high, its top rounded."""
+        for x in range(x1, x2 + 1):
+            side = x in (x1, x2)
+            for y in range(1, 5):
+                if y == 4 and side:
+                    self.set(x, y, z, "red_nether_brick_stairs", **stair("east" if x == x1 else "west"))
+                elif side or y == 4:
+                    self.set(x, y, z, "red_concrete")
+                elif (x + y) % 3 == 0:
+                    self.shelf(x, y, z, facing, self.books() if self.s.chance(0.6) else self.potions())
+                else:
+                    self.set(x, y, z, "bookshelf")
+
+    def build_living_room(self):
+        """Seen from the beam of the first room of the dungeon, which goes over it: the armchair and its lamp are under
+        the wider side of the gap."""
+        wall = RIGHT - 1
+        # the red bookcases on both sides between the windows, a ladder against each
+        self.bookcase(19, 22, -wall, "south")
+        self.bookcase(19, 22, wall, "north")
+        for y in (1, 2, 3, 4):
+            self.set(21, y, -wall + 1, "ladder", facing="south", waterlogged="false")
+            self.set(20, y, wall - 1, "ladder", facing="north", waterlogged="false")
+        # the rug: red, its middle green
+        for x in range(18, 25):
+            for z in range(-3, 3):
+                border = x in (18, 24) or z in (-3, 2)
+                self.set(x, 1, z, "red_carpet" if border else "lime_carpet" if (x + z) % 3 else "green_carpet")
+        # the big yellow armchair of Kerubim, its back to the kitchen
+        for z in (-2, -1, 0, 1):
+            for x, high in ((21, 1), (22, 1), (23, 2)):
+                for y in range(1, high + 1):
+                    self.set(x, y, z, "yellow_wool")
+            for x in (21, 22):
+                if z in (-2, 1):
+                    self.set(x, 2, z, "yellow_wool")
+        for z in (-1, 0):
+            self.set(23, 3, z, "yellow_wool")
+        # his lamp on its small round table, and a stool
         self.set(19, 1, -2, FENCE)
-        self.set(19, 2, -2, "dofuscraft:ash_pressure_plate", powered="false")
-        # hanging from the ceiling
-        for x, z in ((18, 0), (22, 0), (21, -2)):
+        self.set(19, 2, -2, "dofuscraft:cherry_slab", type="bottom", waterlogged="false")
+        self.set(19, 3, -2, "lantern", hanging="false", waterlogged="false")
+        self.set(19, 1, 1, "dofuscraft:cherry_slab", type="bottom", waterlogged="false")
+        # the tunnel of a cat, striped yellow and brown
+        for k, x in enumerate(range(16, 19)):
+            wool = "brown_wool" if k % 2 else "yellow_wool"
+            for z in (4, 6):
+                self.set(x, 1, z, wool)
+            self.set(x, 2, 5, wool)
+            for z, facing in ((4, "south"), (6, "north")):
+                self.set(x, 2, z, f"dofuscraft:{'ebony' if k % 2 else 'maple'}_stairs", **stair(facing))
+        # chests, pots and books lying around, a ball of wool
+        self.set(17, 1, -7, "chest", facing="south", type="single", waterlogged="false")
+        self.set(18, 1, -7, "decorated_pot", facing="south", cracked="false", waterlogged="false")
+        self.set(23, 1, -7, "barrel", facing="south", open="false")
+        self.set(25, 1, -7, "decorated_pot", facing="west", cracked="false", waterlogged="false")
+        self.set(24, 1, -6, "light_blue_wool")
+        self.set(26, 1, 3, "barrel", facing="up", open="false")
+        self.set(26, 2, 3, "candle", candles="4", lit="true", waterlogged="false")
+        self.set(24, 1, 7, "chest", facing="north", type="single", waterlogged="false")
+        self.set(25, 1, 7, "decorated_pot", facing="north", cracked="false", waterlogged="false")
+        for z in (5, 6):
+            self.set(26, 1, z, "bookshelf")
+        self.set(26, 2, 6, "potted_fern")
+        self.set(15, 1, -7, "barrel", facing="up", open="false")
+        self.set(15, 2, -7, "candle", candles="4", lit="true", waterlogged="false")
+        # hanging from the ceiling, where there is one: lanterns, a fish skeleton
+        for x, z in ((16, 2), (22, 3), (26, 5), (20, 5), (15, -3), (26, -1)):
             self.set(x, 5, z, "lantern", hanging="true", waterlogged="false")
-        self.set(21, 4, 2, "waxed_oxidized_copper_chain", axis="y", waterlogged="false")
-        self.set(21, 5, 2, "waxed_oxidized_copper_chain", axis="y", waterlogged="false")
-        self.set(21, 3, 2, "bone_block", axis="x")
+        for y in (4, 5):
+            self.set(24, y, 4, "waxed_oxidized_copper_chain", axis="y", waterlogged="false")
+        self.set(24, 3, 4, "bone_block", axis="x")
+
+    def build_kitchen(self):
+        x1, x2, wall = KITCHEN + 1, BACK - 1, RIGHT - 1
+        for x in range(x1, x2 + 1):
+            if x == x1 + 1:
+                self.set(x, 1, -wall, "smoker", facing="south", lit="true")
+            else:
+                self.set(x, 1, -wall, PLANKS)
+        self.set(x1, 2, -wall, "decorated_pot", facing="south", cracked="false", waterlogged="false")
+        self.set(x2, 2, -wall, "cake", bites="0")
+        self.set(x2, 1, -wall + 1, "water_cauldron", level="3")
+        self.set(x2, 1, 2, "barrel", facing="west", open="false")
+        self.set(x2, 1, 3, "barrel", facing="up", open="false")
+        self.set(x2, 2, 3, "barrel", facing="west", open="false")
+        # a table laid, two stools
+        for z in (4, 5):
+            self.set(x1 + 1, 1, z, ASH_SLAB, type="top", waterlogged="false")
+        self.set(x1 + 1, 2, 4, "candle", candles="2", lit="true", waterlogged="false")
+        self.set(x1 + 1, 1, 3, ASH_STAIRS, **stair("north"))
+        self.set(x1 + 1, 1, 6, ASH_STAIRS, **stair("south"))
+        for z in (-5, -4, 4, 5):
+            self.shelf(x1, 3, z, "east", self.potions())
+        for z in (-4, 4):
+            self.set(x1 + 1, 5, z, "lantern", hanging="true", waterlogged="false")
 
     # --- the attic ----------------------------------------------------------------------------------------------------
 
     def build_attic(self):
         """Its front, where the stairs come up: junk along the walls, a fence around the stairwell, the heap of the
         Cache across it."""
+        wall = RIGHT - 1
         for x in range(5, 8):
-            self.set(x, F, 2, FENCE)
-        for z in (3, 4):
+            self.set(x, F, wall - 2, FENCE)
+        for z in (wall - 1, wall):
             self.set(8, F, z, FENCE)
-        # (the way from the top of the stairs goes along the front wall, by z 1 and 2)
-        props = [((4, -4), "barrel"), ((5, -4), "barrel"), ((4, -3), "chest"), ((4, 0), "barrel"),
-                 ((4, -1), "dofuscraft:chestnut_shelf"), ((9, -4), "hay_block"), ((7, -4), "decorated_pot")]
+        # (the way from the top of the stairs goes along the front wall, then across to the mouse hole)
+        props = [((4, -7), "barrel"), ((5, -7), "barrel"), ((6, -7), "barrel"), ((4, -6), "barrel"), ((4, -4), "chest"),
+                 ((9, -7), "hay_block"), ((8, -7), "decorated_pot"), ((4, -2), "shelves"), ((4, -1), "shelves"),
+                 ((4, 2), "shelves"), ((4, 3), "bookshelf"), ((9, -2), "barrel"), ((9, -1), "barrel"), ((9, 1), "hay_block"),
+                 ((9, 6), "bookshelf"), ((9, 7), "barrel")]
         for (x, z), name in props:
             if name == "barrel":
                 self.set(x, F, z, name, facing=self.s.pick([("up", 2), ("east", 1)]), open="false")
             elif name == "chest":
                 self.set(x, F, z, name, facing="east", type="single", waterlogged="false")
-            elif name.endswith("shelf"):
-                self.shelf(x, F + 1, z, "east", self.books())
+            elif name == "shelves":
+                self.shelf(x, F, z, "east", self.books())
+                self.shelf(x, F + 1, z, "east", self.potions())
             elif name == "hay_block":
                 self.set(x, F, z, name, axis="x")
+            elif name == "bookshelf":
+                self.set(x, F, z, name)
             else:
                 self.set(x, F, z, name, facing="south", cracked="true", waterlogged="false")
-        self.set(5, F + 1, -4, "barrel", facing="up", open="false")
-        for x, z in ((4, -4), (9, -4), (4, 4), (9, 4)):
+        self.set(5, F + 1, -7, "barrel", facing="up", open="false")
+        self.set(4, F + 1, -6, "candle", candles="3", lit="true", waterlogged="false")
+        self.set(9, F + 1, -1, "candle", candles="2", lit="true", waterlogged="false")
+        self.set(4, F + 1, 3, "decorated_pot", facing="east", cracked="true", waterlogged="false")
+        # cobwebs under the roof, in the corners of the attic and of the gap
+        for x, z in ((4, -7), (9, -7), (4, 7), (9, 7), (17, -7), (25, -7), (31, -7), (31, 7), (20, 7)):
             top = max(y for (cx, y, cz) in self.under if (cx, cz) == (x, z))
             self.set(x, top, z, "cobweb")
-        self.set(6, F, -4, "candle", candles="3", lit="true", waterlogged="false")
 
-    def hang_lantern(self, x, z):
+    def hang_lantern(self, x, z, chain=0):
+        """From the roof, at the end of a chain of that many links."""
         top = max(y for (cx, y, cz) in self.under if (cx, cz) == (x, z))
-        self.set(x, top, z, "waxed_oxidized_copper_lantern", hanging="true", waterlogged="false")
+        for y in range(top - chain + 1, top + 1):
+            self.set(x, y, z, "waxed_oxidized_copper_chain", axis="y", waterlogged="false")
+        self.set(x, top - chain, z, "waxed_oxidized_copper_lantern", hanging="true", waterlogged="false")
 
     def junk(self, x, y, z):
         name = self.s.pick(JUNK)
@@ -536,15 +687,23 @@ class House:
             self.set(x, y, z, name)
 
     def build_cache(self):
-        """The heaps of junk 2 to 3 high, the pens between them under invisible walls, their doors, the mouse holes."""
+        """The heaps of junk 2 to 4 high, the pens between them under invisible walls, their doors, the mouse holes."""
         pens = [SAS] + list(ROOMS.values())
         doors = set(ENTRANCES.values()) | set(EXITS.values()) | set(BETWEEN)
         x1, x2, z1, z2 = CACHE
+        beside_beam = (GAP[0], GAP[1], ROOMS[1][2] - 1, ROOMS[1][3] + 1)
+        heaps = []
         for x in range(x1, x2 + 1):
             for z in range(z1, z2 + 1):
                 if any(inside(area, x, z) for area in pens):
                     self.set(x, F + 1, z, "barrier")
                     continue
+                if inside(GAP, x, z):
+                    # nothing there, but the invisible walls along the beam
+                    if inside(beside_beam, x, z):
+                        self.set(x, F, z, "barrier")
+                    continue
+                heaps.append((x, z))
                 if (x, F, z) in HOLES:
                     self.set(x, F, z, decor("mouse_hole"), facing="east")
                 elif (x, F, z) in doors:
@@ -552,25 +711,46 @@ class House:
                 else:
                     self.junk(x, F, z)
                 self.junk(x, F + 1, z)
-                if self.s.chance(0.45 if x > 11 else 0.7):
-                    self.junk(x, F + 2, z)
+                # higher away from the rooms and from the gap
+                far = not any(inside((a[0] - 1, a[1] + 1, a[2] - 1, a[3] + 1), x, z) for a in pens + [GAP])
+                for y in (F + 2, F + 3):
+                    if (x, y, z) not in self.under or not self.s.chance(0.75 if far or x <= 11 else 0.3):
+                        break
+                    self.junk(x, y, z)
         # over the front heap, invisible walls up to the roof: nobody of normal size gets past it
         for x in (10, 11):
             for z in range(z1, z2 + 1):
                 for (cx, y, cz) in self.under:
                     if (cx, cz) == (x, z) and y > F + 1 and self.get(x, y, z) is None:
                         self.set(x, y, z, "barrier")
-        # over the front of the attic and each room (over a shelter of room 5, under the glass of the skylight)
-        for x, z in ((6, 0), (13, -3), (18, -3), (23, -3), (23, 3), (18, 3), (14, 4)):
-            self.hang_lantern(x, z)
+        # cobwebs of vanilla on the heaps, and in holes of their top, seen from the rooms: nobody gets there (none over
+        # a doorway nor in the front heap, where they would let someone through)
+        for x, z in heaps:
+            if x <= 11:
+                continue
+            top = F + 1
+            while (x, top + 1, z) in self.under and self.get(x, top + 1, z) is not None:
+                top += 1
+            if top == F + 1 and (x, F, z) not in doors and self.s.chance(0.14):
+                self.set(x, top, z, "cobweb")
+            elif (x, top + 1, z) in self.under and self.s.chance(0.07):
+                self.set(x, top + 1, z, "cobweb")
+        # over the front of the attic, the rooms and both sides of the beam (not over room 5, where the sun falls)
+        for x, z, chain in ((6, 0, 2), (13, -5, 2), (29, -5, 2), (30, 2, 3), (23, 5, 2), (18, -2, 3), (24, -2, 3)):
+            self.hang_lantern(x, z, chain)
 
     def build_decor(self):
         for area, pieces in DECOR.items():
-            for name, x, z, facing in pieces:
+            for name, x, z, facing in pieces + (SHELTERS if area == 5 else []):
                 assert inside(SAS if area == "sas" else ROOMS[area], x, z), (area, name, x, z)
                 assert (x, z) not in self.decor, (name, x, z)
                 self.decor[(x, z)] = name
-                self.set(x, F, z, decor(name), facing=facing)
+                if name == "candles":
+                    self.set(x, F, z, "candle", candles=facing, lit="true", waterlogged="false")
+                elif name == "shelf":
+                    self.set(x, F, z, SLAB, type="top", waterlogged="false")
+                else:
+                    self.set(x, F, z, decor(name), facing=facing)
 
     def sprinkle(self, kept):
         """Small flat things in some cells left empty, walked over (also where mobs come out): not in the cells the
@@ -619,10 +799,10 @@ class House:
 
 # --- the dungeon: walkability, mobs, plan -----------------------------------------------------------------------------
 
-# the objects a tiny one walks through (cobwebs, a poster, things lying flat) or steps over (lower than his step, 1.2
-# pixels: a nail head, a coin, a button, the ruler); the others stop him
-WALKED_OVER = {"matches", "stamps", "playing_card", "puzzle", "sprig", "corner_cobweb", "wanted_poster", "nail_head",
-               "kama", "sewing_button", "ruler"}
+# the objects a tiny one walks through (a poster, things lying flat) or steps over (lower than his step, 1.2 pixels: a
+# nail head, a coin, a button, the ruler); the others stop him
+WALKED_OVER = {"matches", "stamps", "playing_card", "puzzle", "sprig", "wanted_poster", "nail_head", "kama",
+               "sewing_button", "ruler"}
 
 
 def walked_over(name):
@@ -763,7 +943,7 @@ def check_attic(house):
         floor = house.get(x, FLOOR, z)
         return (floor not in (None, "air") and all(house.get(x, y, z) in (None, "air") for y in (F, F + 1)))
 
-    start, goals = (4, 3), {(RESPAWN[0], RESPAWN[2])} | {(h[0] - 1, h[2]) for h in HOLES}
+    start, goals = (4, RIGHT - 2), {(RESPAWN[0], RESPAWN[2])} | {(h[0] - 1, h[2]) for h in HOLES}
     seen, todo = {start}, [start]
     while todo:
         x, z = todo.pop()
@@ -772,6 +952,35 @@ def check_attic(house):
                 seen.add(n)
                 todo.append(n)
     assert goals <= seen, goals - seen
+
+
+def check_shade(house):
+    """Wherever a tiny one stands in the room of the boss, a shelter is at most SHADE blocks away (to its block)."""
+    x1, x2, z1, z2 = ROOMS[5]
+    blocks = [(x, z) for _, x, z, _ in SHELTERS]
+    furthest = 0
+    for i in range(8 * x1, 8 * (x2 + 1)):
+        for k in range(8 * z1, 8 * (z2 + 1)):
+            x, z = (i + 0.5) / 8, (k + 0.5) / 8
+            furthest = max(furthest, min(math.hypot(max(bx - x, 0, x - bx - 1), max(bz - z, 0, z - bz - 1))
+                                         for bx, bz in blocks))
+    assert furthest <= SHADE, furthest
+    # nothing between a tiny one and the sky there but the invisible walls and the glass
+    for x in range(x1, x2 + 1):
+        for z in range(z1, z2 + 1):
+            over = {house.get(x, y, z) for y in range(F + 1, CEILING + 1)} - {None, "air", "barrier", "glass"}
+            assert over <= {RIB}, (x, z, over)
+    print(f"room 5: a shelter at most {furthest:.2f} blocks away")
+
+
+def check_gap(house):
+    """Nobody falls from the beam: a floor under it, invisible walls along it and over it, the gap empty beside it."""
+    x1, x2, z1, z2 = ROOMS[1]
+    for x in range(x1, x2 + 1):
+        for z in range(z1, z2 + 1):
+            assert house.get(x, FLOOR, z) == BEAM and house.get(x, F + 1, z) == "barrier", (x, z)
+        for z in (z1 - 1, z2 + 1):
+            assert house.get(x, F, z) == "barrier" and house.get(x, FLOOR, z) == "air", (x, z)
 
 
 def check_paths(house):
@@ -882,13 +1091,17 @@ def build():
     house.build_porch()
     house.build_sign()
     house.build_shop()
-    house.build_arch()
-    house.build_reading_room()
+    house.cross_wall(ARCH, 2)
+    house.cross_wall(KITCHEN, 1)
+    house.build_living_room()
+    house.build_kitchen()
     house.build_attic()
     house.build_cache()
     house.build_decor()
     check_paths(house)
     check_attic(house)
+    check_gap(house)
+    check_shade(house)
     return house
 
 

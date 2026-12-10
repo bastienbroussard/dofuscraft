@@ -157,7 +157,7 @@ public class DofusBlockRegistry {
         for (CacheDecor decor : CacheDecor.values()) {
             BlockBehaviour.Properties settings = BlockBehaviour.Properties.of().mapColor(MapColor.WOOD)
                     .strength(decor == CacheDecor.MOUSE_HOLE ? 2.0F : 0.2F).sound(decor.sound).noOcclusion()
-                    .lightLevel(state -> decor.light).pushReaction(PushReaction.POPPED)
+                    .pushReaction(PushReaction.POPPED)
                     .isValidSpawn((state, level, pos, type) -> false).isRedstoneConductor((state, level, pos) -> false)
                     .isSuffocating((state, level, pos) -> false).isViewBlocking((state, level, pos, box) -> false);
             if (!decor.collides) {

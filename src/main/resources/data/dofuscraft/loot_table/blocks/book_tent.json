@@ -6,7 +6,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "dofuscraft:melted_candle"
+          "name": "dofuscraft:book_tent"
         }
       ],
       "conditions": [
@@ -16,5 +16,5 @@
       ]
     }
   ],
-  "random_sequence": "dofuscraft:blocks/melted_candle"
+  "random_sequence": "dofuscraft:blocks/book_tent"
 }

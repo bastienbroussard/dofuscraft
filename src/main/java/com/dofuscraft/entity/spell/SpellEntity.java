@@ -21,6 +21,11 @@ public class SpellEntity extends Entity {
         this.lifetimeTicks = lifetimeTicks;
     }
 
+    /** How many ticks it lives. */
+    public int getLifetimeTicks() {
+        return this.lifetimeTicks;
+    }
+
     @Override
     public void tick() {
         super.tick();

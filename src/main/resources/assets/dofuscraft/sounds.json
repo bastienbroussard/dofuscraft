@@ -916,9 +916,49 @@
       "dofuscraft:vilinsekt/kickroach/entrance"
     ]
   },
+  "kickroach_whirl": {
+    "sounds": [
+      "dofuscraft:vilinsekt/kickroach/whirl"
+    ]
+  },
   "kickroach_death": {
     "sounds": [
       "dofuscraft:vilinsekt/kickroach/death"
+    ]
+  },
+  "kickroach_laser_spin": {
+    "sounds": [
+      "dofuscraft:vilinsekt/kickroach/laser_spin"
+    ]
+  },
+  "kickroach_laser_charge": {
+    "sounds": [
+      "dofuscraft:vilinsekt/kickroach/laser_charge"
+    ]
+  },
+  "kickroach_laser_fire": {
+    "sounds": [
+      "dofuscraft:vilinsekt/kickroach/laser_fire"
+    ]
+  },
+  "kickroach_laser_hum": {
+    "sounds": [
+      "dofuscraft:vilinsekt/kickroach/laser_hum"
+    ]
+  },
+  "kickroach_ring_throw": {
+    "sounds": [
+      "dofuscraft:vilinsekt/kickroach/ring_throw"
+    ]
+  },
+  "kickroach_ring_catch": {
+    "sounds": [
+      "dofuscraft:vilinsekt/kickroach/ring_catch"
+    ]
+  },
+  "kickroach_laugh": {
+    "sounds": [
+      "dofuscraft:vilinsekt/kickroach/laugh"
     ]
   }
 }

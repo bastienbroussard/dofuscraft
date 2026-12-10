@@ -48,12 +48,8 @@
 							"vector": [1, 1, 1],
 							"easing": "easeOutSine"
 						},
-						"0.8": {
-							"vector": [1.08, 1, 1.08]
-						},
-						"0.95": {
-							"vector": [1.1, 0, 1.1],
-							"easing": "easeInSine"
+						"1.0": {
+							"vector": [1.1, 1, 1.1]
 						}
 					}
 				},
@@ -65,13 +61,6 @@
 						"0.08": {
 							"vector": [1, 1, 1],
 							"easing": "easeOutSine"
-						},
-						"0.8": {
-							"vector": [1, 1, 1]
-						},
-						"1.0": {
-							"vector": [0, 1, 0],
-							"easing": "easeInSine"
 						}
 					}
 				},

@@ -13,8 +13,9 @@ import net.minecraft.world.phys.Vec3;
  * <ul>
  * <li>the explosion of a bomb (FX 8301 and 8302): fire bursting up, a ring of flames spreading as far as it hits;</li>
  * <li>Pulsar (FX 8324): a dome of fire, collapsing into puffs of smoke;</li>
- * <li>Botte (FX 8290): crescents of wind flying out along the cross of its pushes.</li>
+ * <li>Botte (FX 8290): crescents of wind flying out along the cross of its pushes, each bulging the way it goes.</li>
  * </ul>
+ * The ring of the explosion and the wind fade out at their end (SpellFxRenderer#fadeOut).
  * Only seen: the spells hit as they are cast (RogueSpells).
  */
 public class RogueSpellFxEntity extends SpellFxEntity {

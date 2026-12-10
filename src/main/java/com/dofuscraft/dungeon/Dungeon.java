@@ -4,6 +4,7 @@ import com.dofuscraft.DofusCraft;
 import com.dofuscraft.Miniature;
 import com.dofuscraft.entity.DofusMobEntity;
 import com.dofuscraft.fight.Fights;
+import com.dofuscraft.particle.ParticleScale;
 import com.dofuscraft.registry.DofusBlockRegistry;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -399,8 +400,8 @@ public final class Dungeon {
         for (BlockPos cell : entrance) {
             if (cell.getY() == bottom) {
                 BlockPos pos = this.toWorld(plan, cell);
-                level.sendParticles(ground, pos.getX() + 0.5, pos.getY() + 0.1 * size, pos.getZ() + 0.5, 3,
-                        0.3 * size, 0.05 * size, 0.3 * size, 0.05 * size);
+                ParticleScale.send(level, (float) size, ground, pos.getX() + 0.5, pos.getY() + 0.1 * size, pos.getZ() + 0.5, 3,
+                        0.3 * size, 0.05 * size, 0.3 * size, 0.05);
             }
         }
         if (room.countdown % 20 != 0 || entrance.isEmpty()) {
@@ -437,16 +438,16 @@ public final class Dungeon {
         boolean ring = this.ticks % SPAWN_RING_TICKS == 0;
         BlockParticleOption ground = ground(plan);
         double size = size(plan);
-        DustParticleOptions dust = new DustParticleOptions(plan.dust(), plan.miniature() ? 0.4F : 1.0F);
+        DustParticleOptions dust = new DustParticleOptions(plan.dust(), 1.0F);
         for (DungeonPlan.Mob mob : mobs.subList(0, Math.min(room.coming, mobs.size()))) {
             Vec3 feet = this.feet(plan, mob);
-            level.sendParticles(ground, feet.x, feet.y + 0.05 * size, feet.z, 1 + Math.round(closing * 3),
-                    0.3 * size, 0.02 * size, 0.3 * size, (0.04 + closing * 0.12) * size);
+            ParticleScale.send(level, (float) size, ground, feet.x, feet.y + 0.05 * size, feet.z, 1 + Math.round(closing * 3),
+                    0.3 * size, 0.02 * size, 0.3 * size, 0.04 + closing * 0.12);
             if (ring) {
                 for (int k = 0; k < SPAWN_RING_POINTS; k++) {
                     double angle = 2 * Math.PI * k / SPAWN_RING_POINTS + this.ticks * 0.04;
-                    level.sendParticles(dust, feet.x + Math.cos(angle) * SPAWN_RING_RADIUS * size, feet.y + 0.1 * size,
-                            feet.z + Math.sin(angle) * SPAWN_RING_RADIUS * size, 1, 0, 0, 0, 0);
+                    ParticleScale.send(level, (float) size, dust, feet.x + Math.cos(angle) * SPAWN_RING_RADIUS * size,
+                            feet.y + 0.1 * size, feet.z + Math.sin(angle) * SPAWN_RING_RADIUS * size, 1, 0, 0, 0, 0);
                 }
             }
         }
@@ -506,8 +507,8 @@ public final class Dungeon {
             }
             // out of the ground
             double size = size(plan);
-            level.sendParticles(ground(plan), feet.x, feet.y + 0.3 * size, feet.z, 40, 0.4 * size, 0.3 * size,
-                    0.4 * size, 0.15 * size);
+            ParticleScale.send(level, (float) size, ground(plan), feet.x, feet.y + 0.3 * size, feet.z, 40, 0.4 * size, 0.3 * size,
+                    0.4 * size, 0.15);
             level.playSound(null, pos, plan.ground().defaultBlockState().getSoundType().getBreakSound(), SoundSource.HOSTILE,
                     1.2F, 0.6F);
         }
@@ -644,7 +645,11 @@ public final class Dungeon {
             BlockState state = level.getBlockState(pos);
             if (open) {
                 if (state.is(plan.seal())) {
-                    if (effects) {
+                    if (effects && plan.miniature()) {
+                        // tiny crumbs, where vanilla breaks a block in bits bigger than a tiny player
+                        crumble(level, plan, new BlockParticleOption(ParticleTypes.BLOCK, state), pos);
+                        level.playSound(null, pos, state.getSoundType().getBreakSound(), SoundSource.BLOCKS, 1.0F, 0.8F);
+                    } else if (effects) {
                         level.levelEvent(null, LevelEvent.PARTICLES_AND_SOUND_DESTROY_BLOCK, pos, Block.getId(state));
                     }
                     level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
@@ -656,7 +661,7 @@ public final class Dungeon {
                 }
                 level.setBlock(pos, seal, Block.UPDATE_ALL);
                 if (effects) {
-                    level.sendParticles(ground(plan), pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 10, 0.35, 0.35, 0.35, 0.05);
+                    crumble(level, plan, ground(plan), pos);
                 }
             }
         }
@@ -666,12 +671,21 @@ public final class Dungeon {
         return true;
     }
 
-    /** Bits of the ground of the dungeon flying. */
-    /** How big the effects around the mobs are: those of a dungeon of tiny ones are an eighth as big as they are. */
+    /** Bits flying all over a block of a door: more of them, an eighth as big, in a dungeon of tiny ones. */
+    private static void crumble(ServerLevel level, DungeonPlan plan, BlockParticleOption bits, BlockPos pos) {
+        ParticleScale.send(level, (float) size(plan), bits, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,
+                plan.miniature() ? 60 : 10, 0.35, 0.35, 0.35, 0.05);
+    }
+
+    /**
+     * How big the effects around the mobs are, their particles too (see ParticleScale): those of a dungeon of tiny ones
+     * are an eighth as big as they are.
+     */
     private static double size(DungeonPlan plan) {
         return plan.miniature() ? Miniature.SCALE : 1.0;
     }
 
+    /** Bits of the ground of the dungeon flying. */
     private static BlockParticleOption ground(DungeonPlan plan) {
         return new BlockParticleOption(ParticleTypes.BLOCK, plan.ground().defaultBlockState());
     }

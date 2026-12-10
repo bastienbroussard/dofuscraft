@@ -6,6 +6,7 @@ import com.dofuscraft.fight.MovementPoints;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import com.dofuscraft.entity.ai.navigation.FinePathNavigation;
+import com.dofuscraft.spell.RogueSpells;
 import net.minecraft.world.entity.ai.util.DefaultRandomPos;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -16,7 +17,7 @@ import java.util.function.BiPredicate;
  * Keeps its distance from the attack target, to attack it from afar: comes closer when farther than the
  * {@link #distance band}, backs away when closer, stands facing it in between. Stops when there is no target anymore
  * (dead, out of its fight) or when {@link #until} says it can attack: the mob tells which one happened from its
- * target, like with ChaseBehavior.
+ * target, like with ChaseBehavior. It doesn't stand in a wall of fire of a Rogue: it gets out of it first.
  */
 public class SkirmishBehavior extends Behavior {
     // the path is worked out again this often while it moves
@@ -29,7 +30,7 @@ public class SkirmishBehavior extends Behavior {
     // degrees per tick it turns to face its target while standing
     private static final float TURN_SPEED = 15;
 
-    private enum Move { HOLD, CLOSE_IN, BACK_AWAY }
+    private enum Move { HOLD, CLOSE_IN, BACK_AWAY, LEAVE_FIRE }
 
     private double minDistance = 4;
     private double maxDistance = 7;
@@ -93,6 +94,10 @@ public class SkirmishBehavior extends Behavior {
         } else {
             wanted = Move.HOLD;
         }
+        Vec3 wayOut = wanted == Move.HOLD ? RogueSpells.wayOutOfFire(entity) : null;
+        if (wayOut != null) {
+            wanted = Move.LEAVE_FIRE;
+        }
         if (wanted != this.move) {
             this.move = wanted;
             this.repathCooldown = 0;
@@ -103,6 +108,12 @@ public class SkirmishBehavior extends Behavior {
                 entity.getNavigation().stop();
                 float yaw = DofusMobEntity.yawTowards(entity.position(), target.position());
                 entity.setFacing(Mth.approachDegrees(entity.getYRot(), yaw, TURN_SPEED));
+            }
+            case LEAVE_FIRE -> {
+                if (--this.repathCooldown <= 0 || entity.getNavigation().isDone()) {
+                    this.repathCooldown = REPATH_INTERVAL;
+                    entity.getNavigation().moveTo(wayOut.x, wayOut.y, wayOut.z, 0, MovementPoints.gait(this.speed));
+                }
             }
             case CLOSE_IN -> {
                 if (--this.repathCooldown <= 0 || entity.getNavigation().isDone()) {

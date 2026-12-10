@@ -1,6 +1,7 @@
 package com.dofuscraft.mixin.client;
 
 import com.dofuscraft.render.item.BowSpellItemRendering;
+import com.dofuscraft.render.item.PistolSpin;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -19,11 +20,13 @@ public abstract class ItemRenderStateMixin {
     private void dofuscraft$begin(PoseStack matrices, SubmitNodeCollector queue, int light, int overlay, int outlineColor,
                                   CallbackInfo callback) {
         BowSpellItemRendering.beginItem(((ItemStackRenderState) (Object) this).getData(BowSpellItemRendering.HELD));
+        PistolSpin.beginItem(((ItemStackRenderState) (Object) this).getData(PistolSpin.SPIN));
     }
 
     @Inject(method = "submit", at = @At("RETURN"))
     private void dofuscraft$end(PoseStack matrices, SubmitNodeCollector queue, int light, int overlay, int outlineColor,
                                 CallbackInfo callback) {
         BowSpellItemRendering.endItem();
+        PistolSpin.endItem();
     }
 }

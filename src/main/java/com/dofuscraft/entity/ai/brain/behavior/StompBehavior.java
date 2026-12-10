@@ -11,7 +11,6 @@ import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.block.state.BlockState;
@@ -23,9 +22,9 @@ import java.util.UUID;
 import java.util.function.Consumer;
 
 /**
- * Rears up and slams the ground: at {@code impactTick}, what is within {@link #area radius} around it is hurt and
- * thrown away, and a {@link GroundShockwaveEntity} runs along the ground from it, to jump over. Faces the attack
- * target until the impact, stops after {@code duration} ticks.
+ * Rears up and slams the ground: at {@code impactTick}, what is within {@link #area radius} around it, but the other
+ * mobs, is hurt and thrown away, and a {@link GroundShockwaveEntity} runs along the ground from it, to jump over.
+ * Faces the attack target until the impact, stops after {@code duration} ticks.
  */
 public class StompBehavior extends Behavior {
     private final int duration;
@@ -79,7 +78,7 @@ public class StompBehavior extends Behavior {
     private void impact(DofusMobEntity entity) {
         Set<UUID> hit = new HashSet<>();
         var victims = entity.level().getEntitiesOfClass(LivingEntity.class, entity.getBoundingBox().inflate(this.radius, 2, this.radius),
-                other -> other != entity && other.isAlive() && EntitySelector.NO_CREATIVE_OR_SPECTATOR.test(other));
+                other -> DofusMobEntity.canHit(entity, other));
         for (LivingEntity victim : victims) {
             Vec3 away = new Vec3(victim.getX() - entity.getX(), 0, victim.getZ() - entity.getZ());
             if (away.length() - victim.getBbWidth() / 2 > this.radius) {

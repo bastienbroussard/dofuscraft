@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "dofuscraft:block/book_tent"
+    },
+    "facing=east": {
+      "model": "dofuscraft:block/book_tent",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "dofuscraft:block/book_tent",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "dofuscraft:block/book_tent",
+      "y": 270
+    }
+  }
+}

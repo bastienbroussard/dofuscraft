@@ -2,7 +2,8 @@
 The kickroach (Kankreblath of Dofus 3, monster 3945, bone 3053 at 90 %), the boss of the Cache de Kankreblath and the
 chief of the Vilinsekts, made after the Dofus 3 sprites (dofus-tools/monstres/cache_de_kankreblath/kankreblath) in
 the style of the field plants (field_plants.py): one texel per unit, box UV, flat cut out planes for the antennae, the
-claws and the spikes. Built at its Dofus size, a bit bigger than a mob (the entity shrinks it to an eighth).
+claws and the spikes. Built at its Dofus size, a bit bigger than a mob: the game draws it KickroachEntity.SIZE times
+bigger (the entity then shrinks it to an eighth).
 
 A big cockroach standing up: two domed glossy plates, orange on top and red-brown below (the head plate in front, its
 brim over the face; the back plate behind and lower, scratched with an X), a black body ringed with brown under the
@@ -19,17 +20,25 @@ diamond (a child of the ring, its pivot at the middle of the stone, on the rim o
 Writes:
 - src/client/resources/assets/dofuscraft/geckolib/models/kickroach.geo.json
 - src/client/resources/assets/dofuscraft/textures/entity/mob/kickroach.png and kickroach_glowmask.png (the diamond)
-- src/client/resources/assets/dofuscraft/geckolib/animations/kickroach.animation.json: idle, walk, run, attack
-  (Blathération: turns its back to its target so that the diamond points at it, the beam leaves the diamond), cast
-  (Kankroulahoup: spins its ring like a hula hoop), curse (Sfvc%$*$R ?: swears shaking its fists, curls up, pops back)
-  and spawn (its entrance: curled up as in a bubble, pops up, throws its arms out and shouts); see RELEASES
-- <models folder>/kickroach.bbmodel and .png, to edit it in Blockbench (not overwritten without --force)
+- src/client/resources/assets/dofuscraft/geckolib/animations/kickroach.animation.json: idle, walk, run, laser,
+  laser_charge, laser_fire and laser_end (Blathération, after its AnimAttaque1: it whirls its ring round its waist and
+  catches it, the diamond in front of it; holds it as it charges; holds it as the beam comes out of it; lets it go),
+  glass, glass_hold and glass_end (Effet Loupe, not in Dofus: it throws its ring in the air, laughs without it, gets it
+  back around its waist), cast (Kankroulahoup: spins its ring like a hula hoop), curse (Sfvc%$*$R ?: swears shaking its
+  fists, curls up, pops back) and spawn (its entrance: its ring falls from above and spins on the ground like a coin,
+  it drops into it, whirls it round its waist and shouts); see RELEASES
+- its ring alone, its diamond hanging under it, the burning glass of Effet Loupe: geckolib/models/spell/
+  burning_glass.geo.json, textures/entity/spell/burning_glass.png and its glowmask, geckolib/animations/spell/
+  burning_glass.animation.json (turning slowly on itself)
+- <models folder>/kickroach.bbmodel and burning_glass.bbmodel, with their .png, to edit them in Blockbench (not
+  overwritten without --force)
 - previews in --preview <folder>
 
 Run with: python tools/models/kickroach.py [--models E:/Desktop/dofuscraft_models] [--preview <folder>] [--no-export]
 [--force]. Needs numpy and Pillow.
 """
 import argparse
+import copy
 import math
 from pathlib import Path
 
@@ -39,10 +48,12 @@ from PIL import Image
 import gobball_family as fam
 import model_kit as kit
 import pichons as pc
+import spell_fx
 from gobball_family import CLEAR, I, O, S, cell, noise, rgb
 
 fam.SPRITES = Path("E:/Desktop/dofus-tools/monstres/cache_de_kankreblath")
 NAME = "kickroach"
+GLASS = "burning_glass"
 SPRITE_FOLDER = "kankreblath"
 
 # --- palette ------------------------------------------------------------------------------------------------------
@@ -392,6 +403,40 @@ def leg(model, root, side):
                    name="toe")
 
 
+def add_ring(model, ring, at=lambda material: material):
+    """The ring on this bone: a band of 16 boxes turned around its middle (every other one a hair bigger: their tops
+    would flicker where they overlap), the bezel and, on a bone of its own, the diamond; each material through `at`."""
+    cy = RING_CENTER[1]
+    for k in range(16):
+        model.cube(ring, (-2.5, cy - RING_HALF_HEIGHT, -RING_OUTER), (2.5, cy + RING_HALF_HEIGHT, -RING_INNER),
+                   at(gold_band), rotation=(0, k * 22.5, 0), origin=RING_CENTER, inflate=0.02 if k % 2 else 0, name="band")
+    cylinder_z(model, ring, (0, cy), BEZEL_Z[0], BEZEL_Z[1], BEZEL_DIAMETER, at(bezel), name="bezel")
+    diamond = model.bone("diamond", STONE_CENTER, ring)
+    pc.rounded(model, diamond, STONE_CENTER, (13, 13, 9), at(stone), power=2.2, name="diamond", glow=True)
+
+
+def burning_glass():
+    """The ring alone, upright, its diamond hanging under it (a burning glass): the middle of the diamond at the
+    origin."""
+    offset = -np.array(STONE_CENTER, dtype=float)
+
+    def at(material):
+        # the materials paint by where a texel is on the kickroach
+        def paint(ctx):
+            there = copy.copy(ctx)
+            there.model = tuple(np.array(ctx.model) - offset)
+            return material(there)
+
+        return paint
+
+    model = kit.Model(GLASS, offset=offset)
+    root = model.bone(GLASS, STONE_CENTER)
+    # turned so that the diamond, at the back of the ring, comes under it
+    ring = model.bone("ring", STONE_CENTER, root, rotation=(90, 0, 0))
+    add_ring(model, ring, at)
+    return model
+
+
 def kickroach():
     REST.clear()
     POSE.clear()
@@ -402,16 +447,9 @@ def kickroach():
     body = model.bone("body", (0, 8.5, 0), root)
     pc.rounded(model, body, (0, 15, 0), (12, 14, 11), body_paint, power=2.3, name="body")
 
-    # the ring around the waist: a band of 16 boxes turned around its middle (every other one a hair bigger: their tops
-    # would flicker where they overlap), the bezel at its back and the diamond in it
+    # the ring around the waist, the bezel at its back and the diamond in it
     ring = model.bone("ring", RING_CENTER, body, rotation=(RING_TILT, 0, 0))
-    cy = RING_CENTER[1]
-    for k in range(16):
-        model.cube(ring, (-2.5, cy - RING_HALF_HEIGHT, -RING_OUTER), (2.5, cy + RING_HALF_HEIGHT, -RING_INNER), gold_band,
-                   rotation=(0, k * 22.5, 0), origin=RING_CENTER, inflate=0.02 if k % 2 else 0, name="band")
-    cylinder_z(model, ring, (0, cy), BEZEL_Z[0], BEZEL_Z[1], BEZEL_DIAMETER, bezel, name="bezel")
-    diamond = model.bone("diamond", STONE_CENTER, ring)
-    pc.rounded(model, diamond, STONE_CENTER, (13, 13, 9), stone, power=2.2, name="diamond", glow=True)
+    add_ring(model, ring)
 
     # the back plate, behind the head plate and lower, an X scratched on its right
     shell_bone = model.bone("shell", (0, SHELL_BASE, 3), body)
@@ -575,43 +613,186 @@ def idle(length=3.0):
     }}
 
 
-def blatheration(release, length):
-    """Blathération, after its AnimAttaque1: spreads its arms and turns its back to its target in a hop while its
-    ring whirls round, so that the diamond points at the target; braces, the diamond swells, and the beam leaves it
-    at `release` (a jolt); holds it, then turns back, the ring whirling the other way."""
-    turn0, turn1 = 0.15, release - 0.25
-    back0, back1 = release + 0.35, length - 0.1
-    spread_up = ((1, 0.9, 0.1), (0.7, 0.5, -0.4))
-    spread_low = ((1, -0.2, 0.1), (1, -0.5, -0.2))
+# the ring level and half a turn round, the diamond in front of it (its tilt at rest taken off)
+AIMED = [RING_TILT, 180, 0]
+# the hands of the right arms on the bezel then, and where their shoulders are, how long their upper segments are
+GRIP_UP = ((7, 18.5, -11), (5.5, 19, -1.5), 6, (1, 0.25, -0.8))
+GRIP_LOW = ((8, 10.5, -11), (5.5, 15.5, -2), 4, (1, -0.2, -0.6))
+
+
+def grip(hand, shoulder, upper, upper_dir):
+    """The directions of the two segments of an arm putting its hand there, its elbow out toward upper_dir."""
+    upper_dir = np.array(upper_dir, dtype=float)
+    elbow = np.array(shoulder) + upper * upper_dir / np.linalg.norm(upper_dir)
+    return tuple(upper_dir), tuple(np.array(hand) - elbow)
+
+
+def spun(keyframes, end, cut):
+    """Keyframes of a ring turned several times: at `end` it goes from its last turn to the same angle without the
+    turns (`cut`), or it would unwind them all in the next animation."""
+    return keyframes + [(round(end + 0.001, 3), list(cut), None)]
+
+
+def laser(grab, length):
+    """The start of Blathération, after its AnimAttaque1 (frames 0 to 25): crouches as its ring gleams, winds it up a
+    little the other way, lets it go and throws its arms out, its mouth wide open, the ring whirling round its waist two
+    turns and a half; catches it at `grab`, the diamond in front of it, and braces behind it."""
+    crouch, wind, go = 0.14, 0.56, 0.62
+    out_up = ((1, 1.0, 0.2), (0.8, 0.9, -0.2))
+    out_low = ((1, 0.1, 0.1), (1, 0.1, -0.5))
     return once(length, merge({
-        # half a turn there, the other half back: a full turn, the same as none, back to 0 at once
-        NAME: {"rotation": [(0, [0, 0, 0], None), (turn0, [0, -10, 0], S), (turn1, [0, 180, 0], S), (back0, [0, 180, 0], None),
-                            (back1, [0, 360, 0], S), (back1 + 0.001, [0, 0, 0], None)],
-               "position": keys((0, [0, 0, 0]), (turn0, [0, -0.8, 0]), ((turn0 + turn1) / 2, [0, 2, 0]), (turn1, [0, 0, 0]),
-                                (release, [0, 0, 0]), (release + 0.08, [0, 0, -1.2]), (back0, [0, 0, -0.6]),
-                                ((back0 + back1) / 2, [0, 1.5, 0]), (back1, [0, 0, 0]))},
-        "ring": {"rotation": [(0, [0, 0, 0], None), (turn0, [0, 0, 0], None), (turn1, [0, 360, 0], S),
-                              (turn1 + 0.001, [0, 0, 0], None), (back0, [0, 0, 0], None), (back1, [0, -360, 0], S),
-                              (back1 + 0.001, [0, 0, 0], None)]},
-        "diamond": {"scale": keys((0, [1, 1, 1]), (turn1, [1, 1, 1]), (release - 0.04, [1.25, 1.25, 1.25]),
-                                  (release, [1.35, 1.35, 1.35]), (release + 0.1, [1.05, 1.05, 1.05]), (back0, [1.1, 1.1, 1.1]),
-                                  (length, [1, 1, 1]))},
-        # its back toward the target: leaning back is leaning toward it
-        "body": {"rotation": keys((0, [0, 0, 0]), (turn1, [0, 0, 0]), (release - 0.05, [-10, 0, 0]), (release, [-4, 0, 0]),
-                                  (release + 0.1, [6, 0, 0]), (back0, [4, 0, 0]), (length, [0, 0, 0]))},
-        "head": {"rotation": keys((0, [0, 0, 0]), (turn1, [-10, -25, 0]), (release, [-15, -30, 0]), (back0, [-10, -25, 0]),
-                                  (length, [0, 0, 0]))},
-        "jaw": {"rotation": keys((0, [0, 0, 0]), (turn1, [8, 0, 0]), (release, [28, 0, 0]), (back0, [20, 0, 0]),
-                                 (length, [0, 0, 0]))},
-        "leg_left": {"rotation": keys((0, [0, 0, 0]), (turn0, [0, 0, 0]), ((turn0 + turn1) / 2, [-25, 0, 0]),
-                                      (turn1, [0, 0, -8]), (back0, [0, 0, -8]), ((back0 + back1) / 2, [-25, 0, 0]),
-                                      (back1, [0, 0, 0]))},
-        "leg_right": {"rotation": keys((0, [0, 0, 0]), (turn0, [0, 0, 0]), ((turn0 + turn1) / 2, [-25, 0, 0]),
-                                       (turn1, [0, 0, 8]), (back0, [0, 0, 8]), ((back0 + back1) / 2, [-25, 0, 0]),
-                                       (back1, [0, 0, 0]))},
-    }, arms([(0, "rest"), (turn0, *spread_up), (release, (1, 1.2, 0.3), (0.6, 0.8, -0.3)),
-             (back0, (1, 1.1, 0.2), (0.7, 0.6, -0.3)), (length, "rest")]),
-        arms([(0, "rest"), (turn0, *spread_low), (back1, *spread_low), (length, "rest")], low=True)))
+        "ring": {"rotation": spun([(0, [0, 0, 0], None), (0.2, [0, 0, 0], None), (wind, [0, -55, 0], S), (go, [-6, -45, 0], I),
+                                   (grab - 0.06, [RING_TILT, 800, 0], None), (grab, [RING_TILT, 908, 0], O),
+                                   (length - 0.02, [RING_TILT, 900, 0], S)], length - 0.02, AIMED),
+                 "position": keys((0, [0, 0, 0]), (crouch, [0, -0.8, 0]), (wind, [0, 0.3, 0]), ((go + grab) / 2, [0, 1, 0]),
+                                  (grab, [0, 0.3, 0]), (length, [0, 1, 0]))},
+        "diamond": {"scale": keys((0, [1, 1, 1]), (crouch, [1.15, 1.15, 1.15]), (0.25, [1, 1, 1]), (length, [1, 1, 1]))},
+        "body": {"rotation": keys((0, [0, 0, 0]), (crouch, [8, 0, 0]), (0.25, [0, 4, 0]), (wind, [5, 16, 0]), (go + 0.06, [-10, -8, 0]),
+                                  ((go + grab) / 2 + 0.05, [-8, 6, 3]), (grab, [10, 0, 0]), (length, [3, 0, 0])),
+                 "position": keys((0, [0, 0, 0]), (crouch, [0, -1.2, 0]), (wind, [0, -0.4, 0]), (go + 0.06, [0, 1, 0]),
+                                  (grab, [0, -0.6, -0.8]), (length, [0, 0.6, 0.4]))},
+        "head": {"rotation": keys((0, [0, 0, 0]), (crouch, [6, 0, 0]), (wind, [2, 12, 0]), (go + 0.06, [-22, 0, 0]),
+                                  (grab - 0.1, [-18, 0, 0]), (grab, [8, 0, 0]), (length, [-6, 0, 0])),
+                 "position": keys((0, [0, 0, 0]), (grab, [0, 0, 0]), (length, [0, 1, 0.5]))},
+        "jaw": {"rotation": keys((0, [0, 0, 0]), (wind, [6, 0, 0]), (go + 0.06, [38, 0, 0]), (grab - 0.1, [30, 0, 0]),
+                                 (grab, [2, 0, 0]), (length, [4, 0, 0]))},
+        "antenna_left": {"rotation": keys((0, [0, 0, 0]), (wind, [-10, 0, -6]), (go + 0.1, [-40, 0, -14]), (grab, [18, 0, 0]),
+                                          (length, [-12, 0, -4]))},
+        "antenna_right": {"rotation": keys((0, [0, 0, 0]), (wind, [-10, 0, 6]), (go + 0.1, [-40, 0, 14]), (grab, [18, 0, 0]),
+                                           (length, [-12, 0, 4]))},
+        "leg_left": {"rotation": keys((0, [0, 0, 0]), (go, [0, 0, -4]), (grab, [-14, 0, -12]), (length, [-12, 0, -12]))},
+        "leg_right": {"rotation": keys((0, [0, 0, 0]), (go, [0, 0, 4]), (grab, [14, 0, 12]), (length, [12, 0, 12]))},
+    }, arms([(0, "rest"), (wind, (1, 0.5, 0.4), (0.6, 0.3, -0.9)), (go + 0.06, *out_up), (grab - 0.1, *out_up),
+             (grab, *grip(*GRIP_UP)), (length, *grip(*GRIP_UP))]),
+        arms([(0, "rest"), (wind, "rest"), (go + 0.06, *out_low), (grab - 0.1, *out_low), (grab, *grip(*GRIP_LOW)),
+              (length, *grip(*GRIP_LOW))], low=True)))
+
+
+def braced(length, lean, back, rise, head, gape, swell, shake):
+    """Holding its ring, the diamond in front of it, as in the end of laser(): leaning by `lean`, pushed `back`, its
+    mouth open by `gape`, the diamond swollen between `swell` times; trembling by `shake`. A loop."""
+    n = 4
+    times = [length * k / n for k in range(n + 1)]
+    sign = [0, 1, -0.6, 0.7, 0]
+    low, high = swell
+
+    def shaking(base, amounts, smooth=S):
+        return [(t, [b + a * sign[k] * shake for b, a in zip(base, amounts)], None if k == 0 else smooth)
+                for k, t in enumerate(times)]
+
+    hold_up, hold_low = grip(*GRIP_UP), grip(*GRIP_LOW)
+    return {"length": length, "loop": "loop", "bones": merge({
+        "ring": {"rotation": shaking(AIMED, (1, 0.8, 1.2)), "position": shaking((0, 1, back), (0.25, 0.3, 0.3))},
+        "diamond": {"scale": [(0, [low] * 3, None), (length / 2, [high] * 3, S), (length, [low] * 3, S)]},
+        "body": {"rotation": shaking((lean, 0, 0), (0.6, 0.4, 0.8)), "position": shaking((0, rise, back + 0.4), (0.15, 0.15, 0.2))},
+        "head": {"rotation": shaking((head, 0, 0), (1.5, 1, 1.5)), "position": [(0, [0, 1, 0.5], None), (length, [0, 1, 0.5], None)]},
+        "jaw": {"rotation": shaking((gape, 0, 0), (4, 0, 0))},
+        "antenna_left": {"rotation": shaking((-12 + head, 0, -4), (4, 0, 5))},
+        "antenna_right": {"rotation": shaking((-12 + head, 0, 4), (4, 0, -5))},
+        "leg_left": {"rotation": [(0, [-12, 0, -12], None), (length, [-12, 0, -12], None)]},
+        "leg_right": {"rotation": [(0, [12, 0, 12], None), (length, [12, 0, 12], None)]},
+    }, arms([(0, *hold_up), (length, *hold_up)]), arms([(0, *hold_low), (length, *hold_low)], low=True))}
+
+
+def laser_end(length):
+    """The end of Blathération (frames 43 to 60): the diamond cools, it lets its ring go, which whirls back to its
+    place behind it, and gets its breath back."""
+    go, caught = 0.18, length - 0.18
+    out_up = ((1, 1.0, 0.2), (0.8, 0.9, -0.2))
+    out_low = ((1, 0.1, 0.1), (1, 0.1, -0.5))
+    return once(length, merge({
+        "ring": {"rotation": spun([(0, AIMED, None), (go, AIMED, None), (caught, [0, 740, 0], O), (length - 0.02, [0, 720, 0], S)],
+                                  length - 0.02, (0, 0, 0)),
+                 "position": keys((0, [0, 1, 0]), (go, [0, 0.4, 0]), (caught, [0, 0.8, 0]), (length, [0, 0, 0]))},
+        "diamond": {"scale": keys((0, [1.15, 1.15, 1.15]), (go, [1, 1, 1]), (length, [1, 1, 1]))},
+        "body": {"rotation": keys((0, [3, 0, 0]), (go, [8, 0, 0]), (go + 0.12, [-8, 0, 3]), (caught, [4, 0, -2]), (length, [0, 0, 0])),
+                 "position": keys((0, [0, 0.6, 0.4]), (go, [0, -0.8, 0]), (go + 0.12, [0, 0.8, 0]), (length, [0, 0, 0]))},
+        "head": {"rotation": keys((0, [-6, 0, 0]), (go, [10, 0, 0]), (go + 0.12, [-14, 0, 0]), (length, [0, 0, 0])),
+                 "position": keys((0, [0, 1, 0.5]), (go, [0, 0, 0]), (length, [0, 0, 0]))},
+        "jaw": {"rotation": keys((0, [4, 0, 0]), (go + 0.12, [26, 0, 0]), (caught, [10, 0, 0]), (length, [0, 0, 0]))},
+        "leg_left": {"rotation": keys((0, [-12, 0, -12]), (go, [-6, 0, -8]), (length, [0, 0, 0]))},
+        "leg_right": {"rotation": keys((0, [12, 0, 12]), (go, [6, 0, 8]), (length, [0, 0, 0]))},
+    }, arms([(0, *grip(*GRIP_UP)), (go, *grip(*GRIP_UP)), (go + 0.12, *out_up), (caught, *out_up), (length, "rest")]),
+        arms([(0, *grip(*GRIP_LOW)), (go, *grip(*GRIP_LOW)), (go + 0.12, *out_low), (caught, *out_low), (length, "rest")],
+             low=True)))
+
+
+# the ring away (a scale of 0 would break its normals)
+GONE = [0.001, 0.001, 0.001]
+# how high over its head it throws its ring, in texels above its waist: its burning glass appears there
+THROW_HEIGHT = 26
+# without its ring: an arm conducting the light in the air, the lower hands on its hips
+CONDUCT_UP, CONDUCT_DOWN = ((0.8, 1.2, -0.1), (0.1, 1, -0.5)), ((0.8, 1.2, -0.1), (0.5, 0.7, -1))
+ON_HIPS = ((1, -0.5, 0.3), (-0.9, -0.5, -0.5))
+
+
+def glass(release, length):
+    """The start of Effet Loupe: crouches and grabs its ring, heaves it up over its head and throws it in the air at
+    `release`, then laughs, its arms still up."""
+    down = release - 0.2
+    heave = ((0.5, 1.5, -0.3), (-0.1, 1, -0.1))
+    return once(length, merge({
+        "ring": {"position": keys((0, [0, 0, 0]), (down, [0, -2, 0]), (release - 0.06, [0, 15, 0]), (release, [0, THROW_HEIGHT, 0])),
+                 "rotation": keys((0, [0, 0, 0]), (down, [10, 0, 0]), (release, [-60, 40, 0])),
+                 "scale": [(0, [1, 1, 1], None), (release, [1, 1, 1], None), (release + 0.01, GONE, None), (length, GONE, None)]},
+        "body": {"rotation": keys((0, [0, 0, 0]), (down, [18, 0, 0]), (release, [-16, 0, 0]), (release + 0.15, [-10, 0, 0]),
+                                  (length, [-6, 0, 0])),
+                 "position": keys((0, [0, 0, 0]), (down, [0, -2.2, 0]), (release, [0, 1.6, 0]), (length, [0, 0, 0]))},
+        "head": {"rotation": keys((0, [0, 0, 0]), (down, [14, 0, 0]), (release, [-30, 0, 0]), (length, [-18, 0, 0]))},
+        "jaw": {"rotation": keys((0, [0, 0, 0]), (down, [2, 0, 0]), (release, [32, 0, 0]), (length, [20, 0, 0]))},
+        "antenna_left": {"rotation": keys((0, [0, 0, 0]), (down, [14, 0, 0]), (release, [-40, 0, -10]), (length, [-10, 0, -4]))},
+        "antenna_right": {"rotation": keys((0, [0, 0, 0]), (down, [14, 0, 0]), (release, [-40, 0, 10]), (length, [-10, 0, 4]))},
+        "leg_left": {"rotation": keys((0, [0, 0, 0]), (down, [-12, 0, -8]), (release, [0, 0, -4]), (length, [0, 0, -4]))},
+        "leg_right": {"rotation": keys((0, [0, 0, 0]), (down, [-12, 0, 8]), (release, [0, 0, 4]), (length, [0, 0, 4]))},
+    }, arms([(0, "rest"), (down, (1, -0.4, -0.5), (0.2, -0.7, -0.9)), (release - 0.06, *heave), (release + 0.1, (0.6, 1.6, 0), (0.3, 1, -0.1)),
+             (length, *CONDUCT_UP)]),
+        arms([(0, "rest"), (down, (1, -0.2, -0.4), (0.2, -0.6, -0.8)), (release - 0.06, (1, 1, -0.3), (0.1, 1, -0.2)),
+              (release + 0.1, (1, 0.6, 0), (0.6, 0.6, -0.3)), (length, *ON_HIPS)], low=True)))
+
+
+def glass_hold(length):
+    """Effet Loupe: its ring in the air over its target, it leads the light with its upper claws and laughs at it, its
+    head thrown back, its lower hands on its hips. A loop."""
+    q = length / 4
+    laugh = [length * k / 12 for k in range(13)]
+    up = arms([(0, *CONDUCT_UP), (length / 2, *CONDUCT_DOWN), (length, *CONDUCT_UP)])
+    # the other arm against it
+    for bone, channels in arms([(0, *CONDUCT_DOWN), (length / 2, *CONDUCT_UP), (length, *CONDUCT_DOWN)]).items():
+        if bone.endswith("left"):
+            up[bone] = channels
+    return {"length": length, "loop": "loop", "bones": merge({
+        "ring": {"scale": [(0, GONE, None), (length, GONE, None)]},
+        "body": {"rotation": [(0, [-6, 0, 2], None), (2 * q, [-6, 0, -2], S), (length, [-6, 0, 2], S)],
+                 "position": [(t, [0, 0.5 if k % 2 else 0, 0], None if k == 0 else S) for k, t in enumerate(laugh)]},
+        "head": {"rotation": [(0, [-18, 6, 0], None), (q, [-22, 0, 0], S), (2 * q, [-18, -6, 0], S), (3 * q, [-22, 0, 0], S),
+                              (length, [-18, 6, 0], S)]},
+        "jaw": {"rotation": [(t, [34 if k % 2 else 14, 0, 0], None if k == 0 else S) for k, t in enumerate(laugh)]},
+        "antenna_left": {"rotation": [(0, [-10, 0, -4], None), (2 * q, [-16, 0, 4], S), (length, [-10, 0, -4], S)]},
+        "antenna_right": {"rotation": [(0, [-10, 0, 4], None), (2 * q, [-16, 0, -4], S), (length, [-10, 0, 4], S)]},
+        "leg_left": {"rotation": [(0, [0, 0, -4], None), (length, [0, 0, -4], None)]},
+        "leg_right": {"rotation": [(0, [0, 0, 4], None), (length, [0, 0, 4], None)]},
+    }, up, arms([(0, *ON_HIPS), (length, *ON_HIPS)], low=True))}
+
+
+def glass_end(catch, length):
+    """The end of Effet Loupe: it raises its arms, its ring falls back around its waist at `catch`, whirling, and it
+    holds it again."""
+    raised = ((0.6, 1.6, 0), (0.3, 1, -0.1))
+    return once(length, merge({
+        "ring": {"scale": [(0, GONE, None), (0.1, GONE, None), (0.11, [1, 1, 1], None), (length, [1, 1, 1], None)],
+                 "position": keys((0, [0, THROW_HEIGHT, 0]), (0.11, [0, THROW_HEIGHT, 0]), (catch, [0, -1.5, 0]),
+                                  (catch + 0.12, [0, 1, 0]), (length, [0, 0, 0])),
+                 "rotation": spun([(0, [0, -300, 0], None), (0.11, [-30, -300, 0], None), (catch, [0, 0, 0], None),
+                                   (length - 0.1, [0, 360, 0], O)], length - 0.1, (0, 0, 0))},
+        "body": {"rotation": keys((0, [-6, 0, 0]), (0.15, [-12, 0, 0]), (catch, [8, 0, 0]), (length, [0, 0, 0])),
+                 "position": keys((0, [0, 0, 0]), (0.15, [0, 0.8, 0]), (catch, [0, -1.6, 0]), (length, [0, 0, 0]))},
+        "head": {"rotation": keys((0, [-18, 0, 0]), (0.15, [-30, 0, 0]), (catch, [10, 0, 0]), (length, [0, 0, 0]))},
+        "jaw": {"rotation": keys((0, [20, 0, 0]), (0.15, [10, 0, 0]), (catch, [2, 0, 0]), (length, [0, 0, 0]))},
+        "leg_left": {"rotation": keys((0, [0, 0, -4]), (catch, [-10, 0, -8]), (length, [0, 0, 0]))},
+        "leg_right": {"rotation": keys((0, [0, 0, 4]), (catch, [-10, 0, 8]), (length, [0, 0, 0]))},
+    }, arms([(0, *CONDUCT_UP), (0.15, *raised), (catch, (1, 0.9, 0.1), (0.8, 0.5, -0.4)), (length, "rest")]),
+        arms([(0, *ON_HIPS), (0.15, (1, 0.8, 0), (0.7, 0.7, -0.3)), (catch, (1, 0.7, 0), (0.8, 0.4, -0.4)), (length, "rest")],
+             low=True)))
 
 
 def hula_hoop(hit, length):
@@ -684,69 +865,143 @@ def swear(release, length):
                           (pop, (1, -0.1, 0.1), (1, -0.4, -0.3)), (length, "rest")], low=True)))
 
 
-def bubble_entrance(shout, length):
-    """Its entrance: curled up in a ball as in a bubble, floating, it drops and pops up out of it, throws its four
-    arms out and shouts at `shout` (its jaw wide open, its head thrown back), shaking, then settles."""
-    drop, pop, fling = 0.45, 0.62, shout - 0.2
-    shout_end = shout + 0.5
-    curled_up = ((0.5, -0.2, -0.8), (-1, 0.1, -0.4))
-    curled_low = ((0.8, -0.3, -0.6), (-1, 0.2, -0.3))
-    wide = ((1, 1.1, 0.2), (0.9, 0.9, -0.2))
-    wide_low = ((1, 0.1, 0.1), (1, 0.1, -0.4))
-    trembles = [shout + 0.07 * (k + 1) for k in range(6)]
+# its entrance: the ring hits the ground, it lands in it, it whirls it round its waist until it catches it, it shouts
+RING_FALL, LANDING, WHIRL, CAUGHT, SHOUT = 0.45, 1.75, 2.05, 3.3, 3.45
+# how high it falls from, and its ring, in texels
+SKY, RING_SKY = 400, 300
+
+
+def ring_tilt(tilt):
+    """The animation rotation about x turning the ring to this tilt, its back up: 0 level, 90 on its edge, the diamond
+    on top."""
+    return RING_TILT + tilt
+
+
+def ring_height(tilt):
+    """How high its middle is over its place on the waist, standing on the ground at this tilt."""
+    t = math.radians(tilt)
+    return RING_OUTER * math.sin(t) + RING_HALF_HEIGHT * math.cos(t) - RING_CENTER[1]
+
+
+def sky_entrance(length):
+    """Its entrance: its ring falls alone from above, bounces, spins on its edge like a coin, the diamond on top, then
+    wobbles down, faster and faster; it drops right into it, curled up, squats as it lands, the ring thrown up by the
+    shock falling round its waist, which it whirls, its arms out, roaring with laughter (its AnimAttaque3, only in the
+    sprites: a spell it never casts); it catches it, and bends toward the players to shout at them."""
+    start = LANDING - 0.45
+    # the ring hangs from the body, which is in the sky until it lands: its position makes up for it
+    quick, slow = "easeInQuad", "easeOutQuad"
+    edge, low = ring_height(90), ring_height(16)
+    half = ring_height(52)
+    ring_at = [(0, RING_SKY, None), (RING_FALL, edge, quick), (0.6, edge + 12, slow), (0.75, edge, quick), (0.82, edge + 2.5, slow),
+               (0.89, edge, quick), (start - 0.15, edge, None), (start, half, S)]
+    ring_pos = [(t, [0, y - SKY, 0], e) for t, y, e in ring_at]
+    ring_pos += [(LANDING, [0, low + 3, 0], quick), (LANDING + 0.2, [0, 8, 0], slow), (LANDING + 0.36, [0, 0.5, 0], quick)]
+    hula = [WHIRL + 0.16 * k for k in range(1, 8)]
+    ring_pos += [(t, [(-1.5 if k % 2 else 1.5), 1.2 if k % 2 else 0.4, 0.8 if k % 2 else -0.8], S) for k, t in enumerate(hula)]
+    ring_pos += [(CAUGHT, [0, 0.6, 0], S), (SHOUT, [0, 1.2, -0.6], S), (length - 0.2, [0, 1, -0.4], S), (length, [0, 0, 0], S)]
+    turns = [(0, 0, 90), (RING_FALL, 420, 90), (0.89, 900, 90), (start - 0.15, 1150, 90), (start, 1350, 52), (LANDING, 2050, 16),
+             (LANDING + 0.2, 2200, 30), (LANDING + 0.36, 2340, 4), (CAUGHT - 0.1, 4120, 2), (CAUGHT, 4320, 20)]
+    ring_rot = spun([(t, [ring_tilt(tilt), turn, 0], None if t < CAUGHT else O) for t, turn, tilt in turns], CAUGHT, (0, 0, 0))
+    ring_rot += [(SHOUT, [0, 0, 0], None)] + fam.shiver([0, 0, 0], [SHOUT + 0.07 * (k + 1) for k in range(5)], 4, axis=2) \
+        + [(length, [0, 0, 0], S)]
+    sways = [(t, 1 if k % 2 else -1) for k, t in enumerate(hula)]
+    laughs = [WHIRL + 0.08 * k for k in range(1, 15)]
+    trembles = [SHOUT + 0.07 * (k + 1) for k in range(5)]
+    end = length - 0.2
+
+    def in_the_sky(*after):
+        return [(0, [0, SKY, 0], None), (start, [0, SKY, 0], None), (LANDING, list(after[0]), quick)] + [(t, list(v), S) for t, v in after[1:]]
+
+    def leg(side):
+        return {"position": in_the_sky((0, 0, 0)),
+                "rotation": [(0, [-70, 0, side * 8], None), (LANDING - 0.12, [-70, 0, side * 8], None), (LANDING, [-15, 0, side * 8], O),
+                             (LANDING + 0.08, [-20, 0, side * 24], S), (WHIRL, [0, 0, side * 10], S), (CAUGHT, [0, 0, side * 10], S),
+                             (SHOUT, [0, 0, side * 14], S), (end, [0, 0, side * 14], S), (length, [0, 0, 0], S)]}
+
+    def antenna(side):
+        return {"rotation": [(0, [-25, 0, side * 4], None), (LANDING - 0.05, [-25, 0, side * 4], None), (LANDING + 0.1, [45, 0, side * 10], O),
+                             (WHIRL, [-20, 0, side * 6], S)]
+                + [(t, [-12, 0, side * (14 if k % 2 else 2)], S) for k, t in enumerate(hula)]
+                + [(SHOUT, [-35, 0, side * 16], S)] + fam.shiver([-35, 0, side * 16], trembles, 7, axis=2) + [(length, [0, 0, 0], S)]}
+
+    curled_up, curled_low = ((0.5, -0.2, -0.8), (-1, 0.1, -0.4)), ((0.8, -0.3, -0.6), (-1, 0.2, -0.3))
+    squat_up, squat_low = ((1, -0.5, -0.5), (0.2, -1, -0.3)), ((1, -0.3, -0.2), (0.3, -1, -0.2))
+    out_up = [((1, 0.35, 0.1), (0.8, 0.6, -0.1)), ((1, 0.1, 0.1), (0.9, 0.2, -0.2))]
+    out_low = ((1, 0.5, 0.3), (1, 0.7, -0.3))
+    claws_up, claws_low = ((1, 0.6, -0.5), (0.3, 0.5, -1)), ((1, 0.1, -0.5), (0.6, 0.1, -1))
     return once(length, merge({
-        NAME: {"position": keys((0, [0, 4, 0]), (0.2, [0, 4.6, 0]), (0.4, [0, 4, 0]), (drop, [0, 4.2, 0]), (pop - 0.05, [0, 0, 0]),
-                                (pop + 0.08, [0, 2.2, 0]), (fling, [0, 0, 0])),
-               "rotation": keys((0, [10, 0, -6]), (0.2, [-6, 0, 6]), (0.4, [8, 0, -4]), (drop, [0, 0, 0])),
-               "scale": keys((0, [1.05, 0.72, 1.05]), (drop, [1.05, 0.72, 1.05]), (pop - 0.05, [1.12, 0.78, 1.12]),
-                             (pop + 0.08, [0.9, 1.15, 0.9]), (fling, [1.03, 0.98, 1.03]), (shout, [1, 1.04, 1]),
-                             (shout_end, [1, 1.03, 1]), (length, [1, 1, 1]))},
-        "body": {"rotation": [(0, [30, 0, 0], None), (drop, [30, 0, 0], None), (pop + 0.08, [-5, 0, 0], O),
-                              (shout, [-14, 0, 0], S)] + fam.shiver([-14, 0, 0], trembles, 3, axis=2)
-                 + [(shout_end + 0.1, [-8, 0, 0], S), (length, [0, 0, 0], S)]},
-        "head": {"rotation": keys((0, [32, 0, 0]), (drop, [32, 0, 0]), (pop + 0.08, [0, 0, 0]), (fling, [5, 0, 0]),
-                                  (shout, [-28, 0, 0]), (shout_end, [-24, 0, 0]), (length, [0, 0, 0]))},
-        "jaw": {"rotation": [(0, [0, 0, 0], None), (fling, [5, 0, 0], None), (shout, [40, 0, 0], O)]
-                + fam.shiver([36, 0, 0], trembles, 4, axis=0) + [(shout_end + 0.15, [20, 0, 0], S), (length, [0, 0, 0], S)]},
-        "antenna_left": {"rotation": [(0, [-60, 0, -10], None), (drop, [-60, 0, -10], None), (pop + 0.1, [15, 0, 0], O),
-                                      (shout, [-30, 0, -15], S)] + fam.shiver([-30, 0, -15], trembles, 6, axis=2)
-                         + [(length, [0, 0, 0], S)]},
-        "antenna_right": {"rotation": [(0, [-60, 0, 10], None), (drop, [-60, 0, 10], None), (pop + 0.1, [15, 0, 0], O),
-                                       (shout, [-30, 0, 15], S)] + fam.shiver([-30, 0, 15], trembles, 6, axis=2)
-                          + [(length, [0, 0, 0], S)]},
-        "leg_left": {"rotation": keys((0, [-60, 0, -10]), (drop, [-60, 0, -10]), (pop - 0.05, [-10, 0, -5]), (pop + 0.08, [15, 0, -5]),
-                                      (fling, [0, 0, -8]), (shout_end, [0, 0, -8]), (length, [0, 0, 0]))},
-        "leg_right": {"rotation": keys((0, [-60, 0, 10]), (drop, [-60, 0, 10]), (pop - 0.05, [-10, 0, 5]), (pop + 0.08, [15, 0, 5]),
-                                       (fling, [0, 0, 8]), (shout_end, [0, 0, 8]), (length, [0, 0, 0]))},
-        "ring": {"rotation": [(0, [-15, 0, 0], None), (drop, [-15, 0, 0], None), (pop + 0.1, [8, 0, 0], O), (fling, [0, 0, 0], S)]
-                 + fam.shiver([0, 0, 0], trembles, 5, axis=2) + [(length, [0, 0, 0], S)],
-                 "position": keys((0, [0, 0, 0]), (pop, [0, 0, 0]), (pop + 0.12, [0, 1.5, 0]), (fling, [0, 0, 0]),
-                                  (shout, [0, 0.6, 0]), (length, [0, 0, 0]))},
-    }, arms([(0, *curled_up), (drop, *curled_up), (pop + 0.08, (1, 0.5, -0.2), (0.6, 0.5, -0.6)),
-             (fling, (1, 0.9, 0.2), (0.9, 0.6, -0.3)), (shout, *wide), (shout_end, *wide), (length, "rest")]),
-        arms([(0, *curled_low), (drop, *curled_low), (pop + 0.08, (1, 0, -0.3), (0.5, -0.3, -0.8)), (shout, *wide_low),
-              (shout_end, *wide_low), (length, "rest")], low=True)))
+        NAME: {"scale": keys((0, [1, 1, 1]), (LANDING, [1, 1, 1]), (LANDING + 0.06, [1.16, 0.8, 1.16]), (LANDING + 0.2, [0.96, 1.05, 0.96]),
+                             (WHIRL, [1, 1, 1]), (length, [1, 1, 1]))},
+        "body": {"position": in_the_sky((0, -3, 0), (LANDING + 0.1, (0, -4, 0)), (WHIRL, (0, 0.5, 0)),
+                                        *((t, (a * 1.2, 0.4, 0)) for t, a in sways), (CAUGHT, (0, -1, 0.6)), (SHOUT, (0, 0.8, -1)),
+                                        (end, (0, 0.6, -0.8)), (length, (0, 0, 0))),
+                 # upright until it landed: its ring turns with it
+                 "rotation": [(0, [0, 0, 0], None), (LANDING, [0, 0, 0], None), (LANDING + 0.1, [16, 0, 0], O), (WHIRL, [-8, 0, 0], S)]
+                 + [(t, [-8, 0, a * 5], S) for t, a in sways] + [(CAUGHT, [-12, 0, 0], S), (SHOUT, [16, 0, 0], S)]
+                 + fam.shiver([15, 0, 0], trembles, 2.5, axis=2) + [(length, [0, 0, 0], S)]},
+        "head": {"rotation": [(0, [24, 0, 0], None), (LANDING, [24, 0, 0], None), (LANDING + 0.1, [34, 0, 0], O), (WHIRL, [-22, 0, 0], S)]
+                 + [(t, [-20 if k % 2 else -26, a * 5, 0], S) for k, (t, a) in enumerate(sways)]
+                 + [(CAUGHT, [-18, 0, 0], S), (SHOUT, [-20, 0, 0], S)] + fam.shiver([-20, 0, 0], trembles, 3, axis=1)
+                 + [(length, [0, 0, 0], S)]},
+        "jaw": {"rotation": [(0, [0, 0, 0], None), (LANDING + 0.1, [0, 0, 0], None), (WHIRL, [32, 0, 0], S)]
+                + [(t, [18 if k % 2 else 38, 0, 0], S) for k, t in enumerate(laughs)]
+                + [(CAUGHT, [6, 0, 0], S), (SHOUT, [42, 0, 0], O)] + fam.shiver([39, 0, 0], trembles, 3, axis=0)
+                + [(end, [30, 0, 0], S), (length, [0, 0, 0], S)]},
+        "diamond": {"scale": keys((0, [1, 1, 1]), (CAUGHT, [1, 1, 1]), (SHOUT, [1.25, 1.25, 1.25]), (length, [1, 1, 1]))},
+        "antenna_left": antenna(-1), "antenna_right": antenna(1), "leg_left": leg(-1), "leg_right": leg(1),
+        "ring": {"rotation": ring_rot, "position": ring_pos},
+    }, arms([(0, *curled_up), (LANDING - 0.1, *curled_up), (LANDING + 0.05, *squat_up), (WHIRL - 0.1, *squat_up), (WHIRL + 0.08, *out_up[0])]
+            + [(t, *out_up[k % 2]) for k, t in enumerate(hula)]
+            + [(CAUGHT, *out_up[0]), (SHOUT, *claws_up), (end, *claws_up), (length, "rest")]),
+        arms([(0, *curled_low), (LANDING - 0.1, *curled_low), (LANDING + 0.05, *squat_low), (WHIRL - 0.1, *squat_low),
+              (WHIRL + 0.08, *out_low), (CAUGHT - 0.05, *out_low), (SHOUT, *claws_low), (end, *claws_low), (length, "rest")], low=True)))
 
 
-# the times the spells leave in their animations (the entity casts them 2 ticks later) and their lengths; for the
-# spawn, when it shouts
-RELEASES = {NAME: {"attack": (0.8, 1.6), "cast": (0.8, 1.6), "curse": (0.6, 1.2), "spawn": (1.0, 2.0)}}
+GLASS_TURN = 6.0
+
+
+def turning(length):
+    """The burning glass in the air: turning slowly on itself, bobbing. A loop."""
+    q = length / 4
+    return {"length": length, "loop": "loop", "bones": {
+        GLASS: {"rotation": [(0, [0, 0, 0], None), (length, [0, 360, 0], None)],
+                "position": [(0, [0, 0, 0], None), (q, [0, 0.6, 0], S), (2 * q, [0, 0, 0], S), (3 * q, [0, 0.6, 0], S),
+                             (length, [0, 0, 0], S)]}}}
+
+
+# the times the spells leave in their animations (the entity casts them 2 ticks later) and their lengths: for the laser,
+# when it catches its ring; for the spawn, when it shouts
+RELEASES = {NAME: {"laser": (0.95, 1.1), "laser_end": (0, 0.8), "glass": (0.5, 0.9), "glass_end": (0.42, 0.8),
+                   "cast": (0.8, 1.6), "curse": (0.6, 1.2), "spawn": (SHOUT, 4.0)}}
+# its loops
+LOOPS = {"laser_charge": 0.24, "laser_fire": 0.16, "glass_hold": 1.6}
 
 
 def animations():
     """The animations (after kickroach(): they pose the arms from its rest), and the poses to preview."""
     r = RELEASES[NAME]
     anims = {"animation.model.idle": idle(),
-             "animation.model.walk": gait(0.6, 25, 0.6, 12, 3, 3),
-             "animation.model.run": gait(0.4, 38, 1.2, 22, 4, 5, lean=10, sound="run"),
-             "animation.model.attack": blatheration(*r["attack"]),
+             "animation.model.walk": gait(0.8, 25, 0.6, 12, 3, 3),
+             "animation.model.run": gait(0.52, 38, 1.2, 22, 4, 5, lean=10, sound="run"),
+             "animation.model.laser": laser(*r["laser"]),
+             "animation.model.laser_charge": braced(LOOPS["laser_charge"], 3, 0, 0.6, -6, 4, (1.0, 1.08), 0.7),
+             "animation.model.laser_fire": braced(LOOPS["laser_fire"], -4, 1, 0.8, -16, 28, (1.12, 1.22), 1.6),
+             "animation.model.laser_end": laser_end(r["laser_end"][1]),
+             "animation.model.glass": glass(*r["glass"]),
+             "animation.model.glass_hold": glass_hold(LOOPS["glass_hold"]),
+             "animation.model.glass_end": glass_end(*r["glass_end"]),
              "animation.model.cast": hula_hoop(*r["cast"]),
              "animation.model.curse": swear(*r["curse"]),
-             "animation.model.spawn": bubble_entrance(*r["spawn"])}
-    poses = [("animation.model.attack", 0.3), ("animation.model.attack", r["attack"][0]),
+             "animation.model.spawn": sky_entrance(r["spawn"][1])}
+    poses = [("animation.model.laser", 0.14), ("animation.model.laser", 0.56), ("animation.model.laser", 0.75),
+             ("animation.model.laser", 1.07), ("animation.model.laser_charge", 0.06), ("animation.model.laser_fire", 0.04),
+             ("animation.model.laser_end", 0.4), ("animation.model.glass", 0.3), ("animation.model.glass", 0.49),
+             ("animation.model.glass", 0.85), ("animation.model.glass_hold", 0.13), ("animation.model.glass_end", 0.2),
+             ("animation.model.glass_end", 0.45),
              ("animation.model.cast", 0.55), ("animation.model.cast", r["cast"][0]),
              ("animation.model.curse", 0.25), ("animation.model.curse", r["curse"][0]),
-             ("animation.model.spawn", 0.2), ("animation.model.spawn", 0.7), ("animation.model.spawn", r["spawn"][0])]
+             ("animation.model.spawn", LANDING + 0.06), ("animation.model.spawn", 2.6), ("animation.model.spawn", 3.6)]
     return anims, poses
 
 
@@ -772,11 +1027,11 @@ def bounds(model):
     return pts.max(0)[1] / 16, max(size[0], size[2]) / 16, size[0] / 16, size[2] / 16
 
 
-def diamond_at(model, anims, t):
-    """Where the middle of the diamond is at `t` of the attack, in blocks from the feet: (x right, y up, z forward)."""
-    anim = kit.animation_json(anims)["animations"]["animation.model.attack"]
-    m, o = kit.bone_matrices(model, kit.pose_from_animation(anim, t))["diamond"]
-    p = m @ np.array(STONE_CENTER, dtype=float) + o
+def bone_at(model, anims, name, t, bone, point):
+    """Where this point of a bone is at `t` of an animation, in blocks from the feet: (x right, y up, z forward)."""
+    anim = kit.animation_json(anims)["animations"][f"animation.model.{name}"]
+    m, o = kit.bone_matrices(model, kit.pose_from_animation(anim, t))[bone]
+    p = m @ np.array(point, dtype=float) + o
     # it faces -z, +x on its right
     return p[0] / 16, p[1] / 16, -p[2] / 16
 
@@ -825,12 +1080,13 @@ def main():
     shrunk = kit.separate_touching_faces(model)
     model.texture = kit.pack_box_uv_and_paint(model, 256)
     mask = glowmask(model)
-    release = RELEASES[NAME]["attack"][0]
-    dx, dy, dz = diamond_at(model, anims, release)
+    front = (0, STONE_CENTER[1], STONE_CENTER[2] + 4.5)
+    dx, dy, dz = bone_at(model, anims, "laser_fire", 0, "diamond", front)
+    gx, gy, gz = bone_at(model, anims, "glass", RELEASES[NAME]["glass"][0], "diamond", STONE_CENTER)
     print(f"{NAME}: {len(model.cubes())} cubes, texture {model.texture_size}, {len(shrunk)} faces shrunk, "
           f"{height:.2f} high, {width:.2f} wide ({along_x:.2f} across, {along_z:.2f} deep), glowmask")
-    print(f"  the diamond at the attack release ({release} s): x {dx:.2f}, y {dy:.2f}, z {dz:.2f} blocks from the feet "
-          f"(x right, z forward)")
+    print(f"  the front of the diamond as the beam leaves it: x {dx:.2f}, y {dy:.2f}, z {dz:.2f} blocks from the feet "
+          f"(x right, z forward); its middle as the ring is thrown: x {gx:.2f}, y {gy:.2f}, z {gz:.2f}")
     if args.preview:
         fam.preview(model, anims, args.preview, NAME, SPRITE_FOLDER, 8, attack_poses=poses)
         overview(model, anims, poses, args.preview)
@@ -842,6 +1098,8 @@ def main():
     box = (max(1.5, width + 0.5), height + 0.5, (0, height / 2, 0))
     fam.export(model, anims, NAME, args.models, box, (box[0], box[1], height / 2))
     mask.save(fam.ASSETS / f"textures/entity/mob/{NAME}_glowmask.png")
+    spell_fx.finish(args, burning_glass(), {"animation.model.play": turning(GLASS_TURN)}, GLASS, 128, (3, 3, (0, 0, 0)),
+                    (3, 3, 0))
 
 
 if __name__ == "__main__":

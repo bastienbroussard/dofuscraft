@@ -22,7 +22,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * The Dofus equipment of the player in his inventory, in place of the armor and the offhand of Minecraft: the amulet and
  * the rings at the left of the character, the hat, the cloak, the belt and the boots at his right, and under them a row
  * of their own, the weapon, the shield, and the six Dofus (none yet). The inventory moved down for that row, the screen
- * as much taller (see InventoryScreenMixin and its texture).
+ * as much taller (see InventoryScreenMixin and its texture). In the creative inventory, see CreativeInventoryScreenMixin.
  */
 @Environment(EnvType.CLIENT)
 @Mixin(InventoryMenu.class)
@@ -46,12 +46,25 @@ public abstract class PlayerScreenHandlerMixin extends AbstractCraftingMenu {
 			var slot = this.slots.get(i);
 			if ((slot.index >= 5 && slot.index <= 8) || (slot.index == 45)) {
 				this.slots.remove(i);
-				this.slots.add(i, new Slot(inventory, 80, slot.x, slot.y) {
+				Slot none = new Slot(inventory, 80, slot.x, slot.y) {
 					@Override
 					public boolean isActive() {
 						return false;
 					}
-				});
+
+					// nothing in it, but never free: an armor of Minecraft, clicked with shift, would be lost there
+					@Override
+					public boolean hasItem() {
+						return true;
+					}
+
+					@Override
+					public boolean mayPlace(ItemStack stack) {
+						return false;
+					}
+				};
+				none.index = i;
+				this.slots.add(i, none);
 			}
 		}
 

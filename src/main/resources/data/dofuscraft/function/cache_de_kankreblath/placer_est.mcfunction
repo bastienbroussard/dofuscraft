@@ -1,8 +1,8 @@
 # The house of Kerubim, built toward the est, placed from the marker of cache_de_kankreblath/est:
 # every second, the templates not placed yet, for up to 30 seconds.
 data modify entity @s data.tries append value 1b
-# maison_de_kerubim: 35 x 19 x 16
-execute unless data entity @s data.placed{maison_de_kerubim:1b} store success entity @s data.placed.maison_de_kerubim byte 1 run place template dofuscraft:cache_de_kankreblath/maison_de_kerubim ~-3 ~-3 ~-7 none
+# maison_de_kerubim: 42 x 21 x 22
+execute unless data entity @s data.placed{maison_de_kerubim:1b} store success entity @s data.placed.maison_de_kerubim byte 1 run place template dofuscraft:cache_de_kankreblath/maison_de_kerubim ~-3 ~-3 ~-10 none
 data modify storage dofuscraft:cache_de_kankreblath placed set from entity @s data.placed
 execute if data entity @s data.placed{maison_de_kerubim:1b} run tellraw @a[distance=..150] {"text":"La maison de Kerubim est posée.","color":"gold"}
 # the Cache in its attic works from then on (com.dofuscraft.dungeon, plan in data/dofuscraft/dungeon)
@@ -11,5 +11,5 @@ execute unless data entity @s data.placed{maison_de_kerubim:1b} if data entity @
 execute if data entity @s data.placed{maison_de_kerubim:1b} run data modify entity @s data.done set value 1b
 execute if data entity @s data.tries[29] run data modify entity @s data.done set value 1b
 execute unless data entity @s data.done run schedule function dofuscraft:cache_de_kankreblath/placer 20t append
-execute if data entity @s data.done run forceload remove ~-4 ~-8 ~33 ~10
+execute if data entity @s data.done run forceload remove ~-4 ~-11 ~40 ~13
 execute if data entity @s data.done run kill @s

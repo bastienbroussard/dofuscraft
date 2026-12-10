@@ -315,6 +315,18 @@ public record Spell(Element element, List<Rank> ranks, @Nullable Removal removal
     public static final Spell GLUWAX_COTTON_BUD_BLOW = mob(Element.EARTH, 3, 25, 30, 37, 45, 10);
     /** What its puddle takes off each turn: 2 movement points. */
     public static final Removal GLUWAX_SMEARWAX_MP = new Removal(Characteristic.MOVEMENT_POINTS, 2, TURN_TICKS);
+    /**
+     * Blathération (the Kankreblath, the boss): the laser out of the diamond of its ring, for 4 seconds, its damage twice
+     * a second to the players in it.
+     */
+    public static final Spell KICKROACH_BLATHERATION = mob(Element.FIRE, 4, 8, 13, 12, 19, 10);
+    /**
+     * Effet Loupe, not in Dofus: its ring over its target gathers the light of the sun on him, which bursts into flames
+     * after 5 seconds unless he is under something.
+     */
+    public static final Spell KICKROACH_BURNING_GLASS = mob(Element.FIRE, 3, 40, 50, 56, 70, 10);
+    /** Its burn on the one it catches, each of the next 2 turns (see Poisons#burn). Costs nothing. */
+    public static final Spell KICKROACH_SUNBURN = mob(Element.FIRE, 0, 11, 16, 16, 23, 10);
 
     // the weapons of Dofus 3, a single rank each: their critical hits add their critical bonus (criticalHitBonus) to
     // each line, their critical chance is the one of the weapon (criticalHitProbability)

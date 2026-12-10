@@ -10,7 +10,6 @@ import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.block.RenderShape;
@@ -26,8 +25,8 @@ import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
 /**
- * Charges at the attack target: runs fast, hurts and throws back what it runs into, jumps on the blocks of one high in
- * its way and bumps into walls and higher obstacles.
+ * Charges at the attack target: runs fast, hurts and throws back what it runs into but the other mobs, jumps on the
+ * blocks of one high in its way and bumps into walls and higher obstacles.
  * <p>
  * By default the charge goes in a straight line. It can follow its target in two ways:
  * <ul>
@@ -203,8 +202,8 @@ public class ChargeBehavior extends Behavior {
 
     private void hitEntitiesInTheWay(DofusMobEntity entity, @Nullable LivingEntity target) {
         var box = entity.getBoundingBox().inflate(HIT_MARGIN, 0, HIT_MARGIN);
-        var victims = entity.level().getEntitiesOfClass(LivingEntity.class, box, other -> other != entity && other.isAlive()
-                && EntitySelector.NO_CREATIVE_OR_SPECTATOR.test(other) && !this.hitEntities.contains(other.getUUID()));
+        var victims = entity.level().getEntitiesOfClass(LivingEntity.class, box, other -> DofusMobEntity.canHit(entity, other)
+                && !this.hitEntities.contains(other.getUUID()));
         for (LivingEntity victim : victims) {
             this.hitEntities.add(victim.getUUID());
             this.hit(entity, victim);

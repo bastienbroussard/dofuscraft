@@ -13,7 +13,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -108,6 +107,12 @@ public class GobballRockEntity extends ThrowableProjectile {
         }
     }
 
+    /** It flies through the other mobs. */
+    @Override
+    protected boolean canHitEntity(Entity entity) {
+        return super.canHitEntity(entity) && !(entity instanceof DofusMobEntity);
+    }
+
     @Override
     protected void onHit(HitResult hitResult) {
         super.onHit(hitResult);
@@ -121,8 +126,8 @@ public class GobballRockEntity extends ThrowableProjectile {
         ServerLevel world = (ServerLevel) this.level();
         Entity thrower = this.getOwner();
         var source = this.damageSources().mobProjectile(this, thrower instanceof LivingEntity living ? living : null);
-        var victims = world.getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(RADIUS * this.getScale()), entity -> entity != thrower
-                && entity.isAlive() && EntitySelector.NO_CREATIVE_OR_SPECTATOR.test(entity));
+        var victims = world.getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(RADIUS * this.getScale()),
+                entity -> DofusMobEntity.canHit(thrower, entity));
         for (LivingEntity victim : victims) {
             // the spell of its thrower, with its characteristics
             SpellDamage.cast(thrower instanceof LivingEntity living ? living : null, victim, this.spell, source);

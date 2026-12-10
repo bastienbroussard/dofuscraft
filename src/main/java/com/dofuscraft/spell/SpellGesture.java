@@ -20,6 +20,9 @@ public enum SpellGesture {
     THROW_BOMB,
     /** Détonateur: the Rogue raises his detonator and pushes its handle down. */
     PRESS_DETONATOR,
-    /** Pulsar, Botte: the Rogue points his blunderbuss forward and fires, its kick throwing it up. */
+    /**
+     * Pulsar, Botte: the Rogue points his blunderbuss forward and fires, its kick throwing it up, then spins it around
+     * his finger.
+     */
     SHOOT
 }

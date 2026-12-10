@@ -15,13 +15,16 @@ import com.dofuscraft.render.effect.DamageNumbers;
 import com.dofuscraft.render.effect.DustFog;
 import com.dofuscraft.render.effect.ScreenShake;
 import com.dofuscraft.render.effect.BombWallRenderer;
+import com.dofuscraft.render.effect.LaserRenderer;
 import com.dofuscraft.render.effect.SpellTelegraph;
 import com.dofuscraft.render.effect.Shockwaves;
+import com.dofuscraft.render.effect.SunbeamRenderer;
 import com.dofuscraft.render.entity.MobLabels;
 import com.dofuscraft.render.hud.FightHud;
 import com.dofuscraft.render.hud.HealthHud;
 import com.dofuscraft.render.hud.PointsHud;
 import com.dofuscraft.render.hud.StatesHud;
+import com.dofuscraft.render.hud.SunGlare;
 import com.dofuscraft.render.hud.WeaponCell;
 import com.dofuscraft.render.item.BowSpellItemRendering;
 import com.dofuscraft.mixin.client.ContainerScreenAccessor;
@@ -95,6 +98,9 @@ public class DofusCraftClient implements ClientModInitializer {
 		SpellTelegraph.register();
 		// the walls of fire between the bombs of the Rogues
 		BombWallRenderer.register();
+		// the laser of the Kankreblath, and the sunlight its ring gathers
+		LaserRenderer.register();
+		SunbeamRenderer.register();
 		// the Iop planting his sword in the ground for Pression
 		SpellGestures.register();
 
@@ -133,6 +139,9 @@ public class DofusCraftClient implements ClientModInitializer {
 		StatesHud.register();
 		// and the range lost to the dust of the dustmight, its dust in the eyes: a fog close around
 		ClientTickEvents.END_CLIENT_TICK.register(DustFog::tick);
+		// dazzled by the sunlight the ring of the Kankreblath gathers on him
+		SunGlare.register();
+		ClientTickEvents.END_CLIENT_TICK.register(SunGlare::tick);
 
 		// the name and health of the mobs looked at or hurt
 		ClientTickEvents.END_CLIENT_TICK.register(MobLabels::tick);

@@ -13,7 +13,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -32,8 +31,8 @@ import java.util.UUID;
 
 /**
  * A shockwave running along the ground: a ring growing at a fixed speed until its maximum radius. What its front
- * runs over with the feet near the ground is hurt and thrown back, once: jumping over it avoids it. It goes through
- * everything, and lives only a few seconds (never saved).
+ * runs over with the feet near the ground is hurt and thrown back, once, but the mobs: jumping over it avoids it. It
+ * goes through everything, and lives only a few seconds (never saved).
  */
 public class GroundShockwaveEntity extends Entity {
     private static final EntityDataAccessor<Float> START_RADIUS = SynchedEntityData.defineId(GroundShockwaveEntity.class, EntityDataSerializers.FLOAT);
@@ -109,8 +108,7 @@ public class GroundShockwaveEntity extends Entity {
         float radius = this.getRadius(-CLIENT_LAG_TICKS);
         float previous = this.getRadius(-CLIENT_LAG_TICKS - 1);
         var area = this.getBoundingBox().inflate(radius + 1, 2, radius + 1);
-        var victims = this.level().getEntitiesOfClass(LivingEntity.class, area, entity -> entity != this.owner
-                && entity.isAlive() && EntitySelector.NO_CREATIVE_OR_SPECTATOR.test(entity)
+        var victims = this.level().getEntitiesOfClass(LivingEntity.class, area, entity -> DofusMobEntity.canHit(this.owner, entity)
                 && !this.hitEntities.contains(entity.getUUID()));
         for (LivingEntity victim : victims) {
             // checked once, when the front goes under it: in the air at that moment, it jumped over it

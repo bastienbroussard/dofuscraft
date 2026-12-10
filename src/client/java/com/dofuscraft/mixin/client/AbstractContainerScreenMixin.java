@@ -1,6 +1,7 @@
 package com.dofuscraft.mixin.client;
 
 import com.dofuscraft.DofusEquipmentSlot;
+import com.dofuscraft.render.screen.WrappedSlot;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -15,7 +16,10 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** The slots of the Dofus equipment greyed out while it can't be changed, in a fight (see DofusEquipmentSlot#isLocked). */
+/**
+ * The slots of the Dofus equipment greyed out while it can't be changed, in a fight (see DofusEquipmentSlot#isLocked): in
+ * the creative inventory too.
+ */
 @Environment(EnvType.CLIENT)
 @Mixin(AbstractContainerScreen.class)
 public abstract class AbstractContainerScreenMixin {
@@ -30,7 +34,7 @@ public abstract class AbstractContainerScreenMixin {
     @Inject(method = "extractSlots", at = @At("TAIL"))
     private void dofuscraft$greyLockedEquipment(GuiGraphicsExtractor graphics, int mouseX, int mouseY, CallbackInfo callback) {
         for (Slot slot : this.menu.slots) {
-            if (slot.isActive() && slot instanceof DofusEquipmentSlot equipment && equipment.isLocked()) {
+            if (slot.isActive() && WrappedSlot.unwrap(slot) instanceof DofusEquipmentSlot equipment && equipment.isLocked()) {
                 graphics.fill(slot.x, slot.y, slot.x + 16, slot.y + 16, LOCKED);
             }
         }

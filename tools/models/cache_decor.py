@@ -3,11 +3,12 @@ The decor of the Cache de Kankreblath, the dungeon of tiny ones in the attic of 
 tools/structures/cache_de_kankreblath.py), after the maps of Dofus 3 (dofus-tools/cartes/cache_de_kankreblath):
 
 - the small objects lying around the attic, seen by a player shrunk to an eighth of his size: nail heads, bottle caps,
-  matchboxes and matches, pencils, dice, letter blocks, buttons, kamas, stamps and a paperclip, playing cards (one
-  pair leaning as a tent: shade from the sun in the room of the boss), a ruler, a spool of thread, marbles and a ball,
-  puzzle pieces, gems, a gear, a magnifying glass, a toy rocket, melted candles (they give light), the pennant of
-  Kankreblath, a ladder of pencils, sprigs of leaves, a chestnut burr, the book of Kerubim, cobwebs, a poster, and the
-  mouse hole the tiny ones go through. Each is a block (CacheDecorBlock) whose model is drawn here, a few pixels big,
+  matchboxes and matches, pencils, dice, letter blocks, buttons, kamas, stamps and a paperclip, playing cards, a
+  ruler, a spool of thread, marbles and a ball, puzzle pieces, gems, a gear, a magnifying glass, a toy rocket, the
+  pennant of Kankreblath, a ladder of pencils, sprigs of leaves, a chestnut burr, the book of Kerubim, a poster, and
+  the mouse hole the tiny ones go through; and what a tiny one hides under, shade from the sun in the room of the boss:
+  a pair of cards leaning as a tent, a card on two dice, a book open face down. (The candles and the cobwebs of the
+  attic are the ones of vanilla.) Each is a block (CacheDecorBlock) whose model is drawn here, a few pixels big,
   with a texture of TEXELS texels per pixel so that it stays fine when one is that small. Its collision boxes are
   written to the Java enum CacheDecor, the outline to pick it too.
   Some faces have a texture of their own instead (Texture): each face of a letter block its letter, 16x16 (a different
@@ -194,30 +195,27 @@ def own_texture(cube, face):
 class Piece:
     """A small object: its model (cubes and flat planes in pixels of the block), its collision boxes, its sounds."""
 
-    def __init__(self, name, fr, en, sound="wood", light=0, collides=True, climbable=False):
+    def __init__(self, name, fr, en, sound="wood", collides=True, climbable=False):
         self.name, self.fr, self.en = name, fr, en
-        self.sound, self.light, self.collides, self.climbable = sound, light, collides, climbable
+        self.sound, self.collides, self.climbable = sound, collides, climbable
         self.model = kit.Model(name)
         self.root = self.model.bone("root", (8, 0, 8))
         self.solids = []
         self.only = {}  # id(cube) -> faces drawn (planes: the faces seen)
-        self.lights = set()
         self.particle = None
 
-    def box(self, frm, to, paint, rotation=(0, 0, 0), origin=None, faces=None, solid=False, glow=False):
+    def box(self, frm, to, paint, rotation=(0, 0, 0), origin=None, faces=None, solid=False):
         cube = self.model.cube(self.root, frm, to, paint, rotation=rotation, origin=origin)
         if faces is not None:
             self.only[id(cube)] = tuple(faces)
         if solid:
             self.solid(frm, to)
-        if glow:
-            self.lights.add(id(cube))
         return cube
 
     def solid(self, frm, to):
         self.solids.append(tuple(min(a, b) for a, b in zip(frm, to)) + tuple(max(a, b) for a, b in zip(frm, to)))
 
-    def plane(self, axis, at, a0, a1, b0, b1, paint, faces, rotation=(0, 0, 0), origin=None, glow=False):
+    def plane(self, axis, at, a0, a1, b0, b1, paint, faces, rotation=(0, 0, 0), origin=None):
         """A flat rectangle across axis at `at`, from a0 to a1 and b0 to b1 along the two other axes (in order x, y,
         z), drawn on the faces given."""
         others = [k for k in range(3) if k != axis]
@@ -225,10 +223,10 @@ class Piece:
         frm[axis] = to[axis] = at
         frm[others[0]], to[others[0]] = a0, a1
         frm[others[1]], to[others[1]] = b0, b1
-        return self.box(frm, to, paint, rotation, origin, faces=faces, glow=glow)
+        return self.box(frm, to, paint, rotation, origin, faces=faces)
 
     def cylinder(self, axis, center, radius, start, end, side, cap=None, sides=12, yaw=0.0, caps=(True, True),
-                 tilt=0.0, glow=False, phase=None):
+                 tilt=0.0, phase=None):
         """
         A cylinder along axis ("x", "y" or "z") through center (x, y, z: its position along the axis ignored), from
         start to end along it: `sides` flat sides, round caps cut in planes (cap: their paint). yaw turns the whole of
@@ -239,7 +237,7 @@ class Piece:
         if axis == "z":
             # along x, turned a quarter to the right: +x goes to +z
             self.cylinder("x", center, radius, c[0] + start - c[2], c[0] + end - c[2], side, cap, sides, yaw - 90,
-                          caps, tilt, glow, phase)
+                          caps, tilt, phase)
             return
         apothem = radius * math.cos(math.pi / sides)
         width = 2 * radius * math.sin(math.pi / sides)
@@ -249,24 +247,24 @@ class Piece:
             if axis == "y":
                 # a plane facing south at z + apothem, turned around y
                 self.plane(2, c[2] + apothem, c[0] - width / 2, c[0] + width / 2, start, end, side, ("south",),
-                           rotation=(tilt, angle + yaw, 0), origin=origin, glow=glow)
+                           rotation=(tilt, angle + yaw, 0), origin=origin)
             elif axis == "x":
                 # a plane facing up at y + apothem, turned around x
                 self.plane(1, c[1] + apothem, start, end, c[2] - width / 2, c[2] + width / 2, side, ("up",),
-                           rotation=(angle, yaw, 0), origin=origin, glow=glow)
+                           rotation=(angle, yaw, 0), origin=origin)
         cap = circle(cap or side)
         if axis == "y":
             if caps[1]:
                 self.plane(1, end, c[0] - radius, c[0] + radius, c[2] - radius, c[2] + radius, cap, ("up",),
-                           rotation=(tilt, yaw, 0), origin=origin, glow=glow)
+                           rotation=(tilt, yaw, 0), origin=origin)
             if caps[0]:
                 self.plane(1, start, c[0] - radius, c[0] + radius, c[2] - radius, c[2] + radius, cap, ("down",),
-                           rotation=(tilt, yaw, 0), origin=origin, glow=glow)
+                           rotation=(tilt, yaw, 0), origin=origin)
         elif axis == "x":
             for at, face, on in ((start, "west", caps[0]), (end, "east", caps[1])):
                 if on:
                     self.plane(0, at, c[1] - radius, c[1] + radius, c[2] - radius, c[2] + radius, cap, (face,),
-                               rotation=(0, yaw, 0), origin=origin, glow=glow)
+                               rotation=(0, yaw, 0), origin=origin)
 
     def disc(self, x, z, radius, y0, y1, top, side=None, sides=12, yaw=0.0, solid=True, bottom=False, tilt=0.0):
         """A flat round thing lying on its face: a cylinder along y, its collision a square inside it."""
@@ -314,8 +312,6 @@ PAPER = rgb("#efe5cc")
 CARD_RED = rgb("#b8262c")
 LEAF = rgb("#6f9431")
 LEAF_DARK = rgb("#3e6322")
-WAX = rgb("#f1e6c4")
-WAX_DARK = rgb("#d3c094")
 
 
 def radial(center, edge, seed=0):
@@ -688,16 +684,18 @@ def card_tent():
 
 
 def card_shelter():
-    """A card lying on two dice: a low roof, a tiny one stands under it (shade from the sun in the room of the boss)."""
+    """A card lying on two dice: a low roof, a tiny one stands under it (shade from the sun in the room of the boss), a
+    third of a block high."""
     p = Piece("card_shelter", "Abri de carte", "Card Shelter", sound="wool")
     white = die_paint(rgb("#f1ede4"), rgb("#26232a"), rgb("#cfc8bb"), rgb("#c2302b"))
     red = die_paint(rgb("#c3342e"), rgb("#f3ece2"), rgb("#8e221d"))
-    p.box((1.5, 0, 5.2), (5.9, 4.4, 9.6), white, solid=True)
-    p.box((10.1, 0, 6.2), (14.5, 4.4, 10.6), red, rotation=(0, 12, 0), origin=(12.3, 0, 8.4))
-    p.solid((9.7, 0, 5.8), (14.9, 4.4, 11))
-    p.box((1.5, 4.45, 2), (14.5, 4.65, 14), per_face(up=card_back, down=card_front, other=card_edge), rotation=(0, -4, 0),
-          origin=(8, 4.45, 8))
-    p.solid((1.2, 4.4, 1.7), (14.8, 4.65, 14.3))
+    side, under = 5.3, 5.35
+    p.box((0.9, 0, 4.8), (0.9 + side, side, 4.8 + side), white, solid=True)
+    p.box((10, 0, 5.8), (10 + side, side, 5.8 + side), red, rotation=(0, 12, 0), origin=(10 + side / 2, 0, 5.8 + side / 2))
+    p.solid((9.6, 0, 5.4), (10.4 + side, side, 6.2 + side))
+    p.box((1.5, under, 2), (14.5, under + 0.2, 14), per_face(up=card_back, down=card_front, other=card_edge), rotation=(0, -4, 0),
+          origin=(8, under, 8))
+    p.solid((1.2, side, 1.7), (14.8, under + 0.2, 14.3))
     return p
 
 
@@ -936,23 +934,6 @@ def toy_rocket():
     return p
 
 
-def melted_candle():
-    p = Piece("melted_candle", "Bougie fondue", "Melted Candle", sound="wool", light=11)
-    wax = plain(WAX, 0.06, 54)
-    p.disc(9.5, 9.5, 3.6, 0, 0.5, radial(WAX, WAX_DARK, 55), plain(WAX_DARK, 0.06, 56), sides=12)
-    p.cylinder("y", (9.5, 0, 9.5), 2.2, 0.5, 3.4, wax, cap=radial(WAX, WAX_DARK, 57), sides=10)
-    for k, (dy, length) in enumerate(((1.2, 2.2), (0.9, 1.6), (1.5, 2.6))):
-        p.box((9.5 - 0.45, 3.4 - length, 9.5 + 2.0), (9.5 + 0.45, 3.4, 9.5 + 2.5), wax, rotation=(0, k * 120 + 20, 0),
-              origin=(9.5, 0, 9.5))
-    p.box((9.35, 3.4, 9.35), (9.65, 4.2, 9.65), plain(rgb("#2a2420"), 0.05, 58))
-    flame = per_face(up=plain(rgb("#fff3b0"), 0.05, 59), other=plain(rgb("#ffb53a"), 0.08, 60))
-    p.box((9.1, 4.2, 9.1), (9.9, 5.6, 9.9), flame, glow=True)
-    p.box((9.3, 5.6, 9.3), (9.7, 6.2, 9.7), flame, glow=True)
-    p.solid((6.3, 0, 6.3), (12.7, 0.5, 12.7))
-    p.solid((7.5, 0.5, 7.5), (11.5, 3.4, 11.5))
-    return p
-
-
 def pennant_paint(ctx):
     """The pennant of Kankreblath: red, the white skull of an insect."""
     u, v = face_uv(ctx)
@@ -1070,24 +1051,69 @@ def kerubim_book():
     return p
 
 
-def web(ctx):
-    """A cobweb hanging across a corner: threads from the middle of its top, and their arcs."""
-    u, v = face_uv(ctx)
-    du, dv = u - 0.5, v
-    r, a = math.hypot(du, dv) * 1.9, math.atan2(dv, du)
-    if r > 1:
-        return CLEAR
-    spoke = (a / math.pi * 7) % 1
-    if spoke < 0.13 or (r * 5 + 0.15 * math.sin(a * 14)) % 1 < 0.12:
-        return (240, 240, 235, 215)
-    return CLEAR
+def book_cover_texture(image_size=16):
+    """The cover of an open book, 16x16: red, a darker edge, a cream label and the paw print of Kerubim."""
+    red, label, paw = rgb("#b5372b"), rgb("#efe0bd"), rgb("#7a4a2a")
+    img = Image.new("RGBA", (image_size, image_size))
+    px = img.load()
+    for j in range(16):
+        for i in range(16):
+            color = shade(red, 0.95 + noise(i, j, 0, 91) * 0.1)
+            if min(i, j, 15 - i, 15 - j) == 0:
+                color = shade(red, 0.72)
+            elif 4 <= i <= 11 and 4 <= j <= 10:
+                color = shade(label, 0.82) if i in (4, 11) or j in (4, 10) else label
+                if (i, j) in ((6, 6), (7, 5), (8, 5), (9, 6)) or 7 <= i <= 8 and 7 <= j <= 8:
+                    color = paw
+            px[i, j] = color
+    return img
 
 
-def corner_cobweb():
-    p = Piece("corner_cobweb", "Toile d'araignée d'angle", "Corner Cobweb", sound="wool", collides=False)
-    # across the corner north-west, from (0, 10) to (10, 0), in the top of the block
-    half = 5 * math.sqrt(2)
-    p.plane(2, 5, 5 - half, 5 + half, 4, 16, web, ("south", "north"), rotation=(0, 45, 0), origin=(5, 0, 5))
+def book_page_texture():
+    """A page of the book, 16x16: cream, its lines of text, a small drawing."""
+    ink = rgb("#8a7558")
+    img = Image.new("RGBA", (16, 16))
+    px = img.load()
+    for j in range(16):
+        for i in range(16):
+            color = mix(PAPER, rgb("#dccfa8"), noise(i, j, 0, 92) * 0.5)
+            if 2 <= i <= 13 and j in (2, 4, 6, 12) and (i * 7 + j * 5) % 6:
+                color = ink
+            elif 5 <= i <= 10 and 8 <= j <= 10:
+                color = rgb("#a9543f") if (i, j) in ((6, 9), (9, 9), (7, 8), (8, 8)) else shade(PAPER, 0.85)
+            px[i, j] = color
+    return img
+
+
+def book_tent():
+    """A book of Kerubim open face down: a tent of leather and pages, open to the east and the west, a tiny one stands
+    under it, in the shade."""
+    p = Piece("book_tent", "Livre ouvert en tente", "Open Book Tent", sound="wool")
+    cover = Texture("cover", "book_tent_cover", book_cover_texture(), uv=[0, 0, 16, 16])
+    page = Texture("page", "book_tent_page", book_page_texture(), uv=[0, 0, 16, 16])
+    edge = Texture("edge", "dofuscraft:block/stripped_ash_log", uv=[0, 0, 1, 16])
+    # each half leans on the other, their spines together on top
+    foot, length, thick = 1.2, 12.0, 1.3
+    lean = math.degrees(math.asin((8 - foot) / length))
+    for side in (1, -1):
+        z = foot if side == 1 else 16 - foot
+        near, far = (z, z + 0.4) if side == 1 else (z - 0.4, z)
+        out, inner = ("north", "south") if side == 1 else ("south", "north")
+        p.box((1, 0, near), (15, length, far), {out: cover, inner: cover, "up": cover, "down": cover, "east": cover,
+                                                "west": cover}, rotation=(side * lean, 0, 0), origin=(8, 0, z))
+        near, far = (z + 0.4, z + thick) if side == 1 else (z - thick, z - 0.4)
+        p.box((1.6, 0.5, near), (14.4, length - 0.9, far), {inner: page, out: page, "up": edge, "down": edge, "east": edge,
+                                                            "west": edge}, rotation=(side * lean, 0, 0), origin=(8, 0, z))
+    # its collision: steps along the two halves, open below in the middle
+    slope = math.tan(math.radians(lean))
+    top = length * math.cos(math.radians(lean))
+    deep = thick / math.cos(math.radians(lean))
+    steps = [k * top / 8 for k in range(9)]
+    for y0, y1 in zip(steps, steps[1:]):
+        z0, z1 = foot + y0 * slope - 0.1, min(8, foot + y1 * slope + deep - 0.4)
+        p.solid((1, y0, z0), (15, y1, z1))
+        p.solid((1, y0, 16 - z1), (15, y1, 16 - z0))
+    p.particle = cover.id
     return p
 
 
@@ -1150,8 +1176,8 @@ PIECES = [
     lambda: letter_block("P", "ECAFL", rgb("#93402a"), rgb("#efe0bd")),
     lambda: letter_block("K", "ANREB", rgb("#4a7f3b"), rgb("#efe0bd")),
     sewing_button, kama, kama_stack, stamps, playing_card, card_standing, card_tent, card_shelter, ruler, spool, marbles, ball,
-    puzzle, puzzle_standing, gems, gear, magnifier, toy_rocket, melted_candle, pennant, pencil_ladder, sprig,
-    chestnut_burr, kerubim_book, corner_cobweb, wanted_poster, mouse_hole,
+    puzzle, puzzle_standing, gems, gear, magnifier, toy_rocket, pennant, pencil_ladder, sprig,
+    chestnut_burr, kerubim_book, book_tent, wanted_poster, mouse_hole,
 ]
 
 
@@ -1392,9 +1418,6 @@ def block_model(piece, places):
             rx, ry, rz = cube.rotation
             element["rotation"] = {"origin": [number(c) for c in cube.origin], "x": number(rx), "y": number(ry),
                                    "z": number(rz)}
-        if id(cube) in piece.lights:
-            element["light_emission"] = 15
-            element["shade"] = False
         element["faces"] = faces
         elements.append(element)
     textures = {"all": f"dofuscraft:block/{piece.name}"} if piece.texture is not None else {}
@@ -1463,8 +1486,8 @@ def write_java(pieces):
         "import net.minecraft.world.level.block.SoundType;",
         "",
         "/**",
-        " * The small objects of the attic of Kerubim, in the Cache de Kankreblath: their names, their sounds, the light they",
-        " * give, and their collision boxes in pixels as they face north (see CacheDecorBlock). Their models are drawn by",
+        " * The small objects of the attic of Kerubim, in the Cache de Kankreblath: their names, their sounds, and",
+        " * their collision boxes in pixels as they face north (see CacheDecorBlock). Their models are drawn by",
         " * tools/models/cache_decor.py, which writes this file too: change them there and run it again.",
         " */",
         "public enum CacheDecor {",
@@ -1472,7 +1495,7 @@ def write_java(pieces):
     entries = []
     for piece in pieces:
         boxes = ", ".join("{" + ", ".join(str(number(c)) for c in box) + "}" for box in piece.solids)
-        entries.append(f"    {piece.name.upper()}(\"{piece.name}\", SoundType.{SOUNDS[piece.sound]}, {piece.light}, "
+        entries.append(f"    {piece.name.upper()}(\"{piece.name}\", SoundType.{SOUNDS[piece.sound]}, "
                        f"{str(piece.collides).lower()}, new double[][]{{{boxes}}})")
     lines.append(",\n".join(entries) + ";")
     lines += [
@@ -1480,17 +1503,14 @@ def write_java(pieces):
         "    /** Its id, in the namespace of the mod. */",
         "    public final String id;",
         "    public final SoundType sound;",
-        "    /** The light it gives, 0 for none. */",
-        "    public final int light;",
         "    /** Whether it stops what moves (the tiny ones), else one goes through it. */",
         "    public final boolean collides;",
         "    /** Its collision boxes facing north: x, y, z from, x, y, z to, in pixels. */",
         "    final double[][] boxes;",
         "",
-        "    CacheDecor(String id, SoundType sound, int light, boolean collides, double[][] boxes) {",
+        "    CacheDecor(String id, SoundType sound, boolean collides, double[][] boxes) {",
         "        this.id = id;",
         "        this.sound = sound;",
-        "        this.light = light;",
         "        this.collides = collides;",
         "        this.boxes = boxes;",
         "    }",

@@ -34,6 +34,7 @@ import com.dofuscraft.entity.SpongeMobEntity;
 import com.dofuscraft.entity.WaveletEntity;
 import com.dofuscraft.entity.WhiteSnapperEntity;
 import com.dofuscraft.entity.WildSunflowerEntity;
+import com.dofuscraft.entity.spell.BurningGlassEntity;
 import com.dofuscraft.entity.spell.ConcentrationFistsEntity;
 import com.dofuscraft.entity.spell.VilinsektSpellFxEntity;
 import com.dofuscraft.entity.spell.WaxGlyphEntity;
@@ -138,7 +139,8 @@ public class DofusEntityRegistry {
     public static final EntityType<SacaridEntity> SACARID = register("sacarid", 1.3f, 1.8f, SacaridEntity::new, MobCategory.MONSTER);
     public static final EntityType<GluwaxEntity> GLUWAX = register("gluwax", 1.1f, 1.55f, GluwaxEntity::new, MobCategory.MONSTER);
     public static final EntityType<DustmightEntity> DUSTMIGHT = register("dustmight", 0.85f, 0.65f, DustmightEntity::new, MobCategory.MONSTER);
-    public static final EntityType<KickroachEntity> KICKROACH = register("kickroach", 1.6f, 2.2f, KickroachEntity::new, MobCategory.MONSTER);
+    public static final EntityType<KickroachEntity> KICKROACH = register("kickroach", 1.6f * KickroachEntity.SIZE, 2.2f * KickroachEntity.SIZE,
+            KickroachEntity::new, MobCategory.MONSTER);
     // the burning sand of the brown snapper and the joke of the kloon one, flown by the clients from the packet spawning
     // them with no update (see ProjectileArc#launch)
     public static final EntityType<SnapperProjectileEntity> BURNING_SAND = snapperProjectile("burning_sand");
@@ -188,6 +190,8 @@ public class DofusEntityRegistry {
     public static final EntityType<VilinsektSpellFxEntity> SACARID_QUAKE = spellFx("sacarid_quake",
             (type, level) -> new VilinsektSpellFxEntity(type, level, VilinsektSpellFxEntity.SACARID_QUAKE_LIFETIME_TICKS));
     public static final EntityType<WaxGlyphEntity> WAX_GLYPH = spellFx("wax_glyph", WaxGlyphEntity::new);
+    // the ring of the Kankreblath over its target, following him on each side by itself: its position is never sent
+    public static final EntityType<BurningGlassEntity> BURNING_GLASS = spellFx("burning_glass", BurningGlassEntity::new, Integer.MAX_VALUE);
     // the toothpick of the roarcher, flown by the clients from the packet spawning it like the clods of the gobballs
     public static final EntityType<ToothpickEntity> TOOTHPICK = Registry.register(BuiltInRegistries.ENTITY_TYPE,
             Identifier.fromNamespaceAndPath(DofusCraft.MOD_ID, "toothpick"),
@@ -279,12 +283,17 @@ public class DofusEntityRegistry {
 
     // the effect of a spell (see SpellFxEntity), its place sent every tick: some follow a creature for a while
     private static <E extends Entity> EntityType<E> spellFx(String name, EntityType.EntityFactory<E> factory) {
+        return spellFx(name, factory, 1);
+    }
+
+    // its position sent to the clients every updateInterval ticks
+    private static <E extends Entity> EntityType<E> spellFx(String name, EntityType.EntityFactory<E> factory, int updateInterval) {
         return Registry.register(BuiltInRegistries.ENTITY_TYPE,
                 Identifier.fromNamespaceAndPath(DofusCraft.MOD_ID, name),
                 EntityType.Builder.of(factory, MobCategory.MISC)
                         .sized(1f, 1f)
                         .clientTrackingRange(8)
-                        .updateInterval(1)
+                        .updateInterval(updateInterval)
                         .noSave()
                         .fireImmune()
                         .build(key(name)));

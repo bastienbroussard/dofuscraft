@@ -6,6 +6,7 @@ import com.dofuscraft.AimedSpellItem;
 import com.dofuscraft.entity.spell.ConcentrationFistsEntity;
 import com.dofuscraft.network.SpellGesturePayload;
 import com.dofuscraft.spell.IopSpells;
+import com.dofuscraft.spell.RogueSpells;
 import com.dofuscraft.spell.SpellGesture;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
@@ -29,6 +30,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Iterator;
@@ -204,10 +206,15 @@ public final class SpellGestures {
                 && playing.strike() < SwordRaising.style(playing.gesture()).struck();
     }
 
-    // the hammer for its gesture, the sword for those of the Iop, what the Rogue casts with for his
+    // the hammer for its gesture, the sword for those of the Iop, what the Rogue casts with for his: his blunderbuss as he
+    // fires it, spinning a while after it
     private static boolean holdsWeapon(Player player, SpellGesture gesture) {
-        Object item = player.getMainHandItem().getItem();
-        return gesture == SpellGesture.RAISE_HAMMER ? item instanceof HammerItem : item instanceof AimedSpellItem;
+        ItemStack stack = player.getMainHandItem();
+        return switch (gesture) {
+            case RAISE_HAMMER -> stack.getItem() instanceof HammerItem;
+            case SHOOT -> RogueSpells.isPistol(stack);
+            default -> stack.getItem() instanceof AimedSpellItem;
+        };
     }
 
     /** Puts in the render state of the player the gesture he is making, if any, and his sword. */

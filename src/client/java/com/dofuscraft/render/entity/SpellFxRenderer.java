@@ -12,7 +12,11 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.ARGB;
+import net.minecraft.util.Mth;
 import net.minecraft.world.phys.AABB;
 import org.jetbrains.annotations.Nullable;
 
@@ -27,6 +31,8 @@ public class SpellFxRenderer<T extends SpellFxEntity> extends GeoEntityRenderer<
 
     // how far from its position the model goes, at most, in blocks at its size
     private final float reach;
+    // it fades out over the end of its life, that many ticks: 0 for not
+    private int fadeTicks;
 
     /**
      * @param reach how far from its position the model goes, at most, in blocks: not hidden while that is in sight
@@ -38,6 +44,30 @@ public class SpellFxRenderer<T extends SpellFxEntity> extends GeoEntityRenderer<
         if (glows) {
             this.withRenderLayer(AutoGlowingGeoLayer::new);
         }
+    }
+
+    /** Fades the whole model out, to see-through, over its last ticks, that many, for an effect that doesn't end by itself. */
+    public SpellFxRenderer<T> fadeOut(int ticks) {
+        this.fadeTicks = ticks;
+        return this;
+    }
+
+    /** How much of it is seen, from 1 to 0 as it fades out: gone a tick before the server removes it. */
+    private float opacity(T fx, float partialTick) {
+        return this.fadeTicks > 0 ? Mth.clamp((fx.getLifetimeTicks() - 1 - fx.tickCount - partialTick) / this.fadeTicks, 0, 1) : 1;
+    }
+
+    // its glowing parts too (AutoGlowingGeoLayer)
+    @Override
+    public int getRenderColor(T fx, @Nullable Void relatedObject, float partialTick) {
+        return ARGB.multiplyAlpha(super.getRenderColor(fx, relatedObject, partialTick), this.opacity(fx, partialTick));
+    }
+
+    // see-through for one that fades, the texture being cut out otherwise
+    @Override
+    @Nullable
+    public RenderType getRenderType(EntityRenderState renderState, Identifier texture) {
+        return this.fadeTicks > 0 ? RenderTypes.entityTranslucent(texture) : super.getRenderType(renderState, texture);
     }
 
     @Override
