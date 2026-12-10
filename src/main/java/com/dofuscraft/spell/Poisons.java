@@ -2,33 +2,38 @@ package com.dofuscraft.spell;
 
 import com.dofuscraft.registry.DofusEffectRegistry;
 import net.minecraft.core.particles.DustParticleOptions;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 
 /**
- * The poisons of the plants of the fields, effects on their target (see DofusEffectRegistry), shown like the other
- * states of Dofus:
+ * The poisons and burns of the mobs, effects on their target (see DofusEffectRegistry), shown like the other states of
+ * Dofus:
  * <ul>
  * <li>Poison Sauvage (the wild sunflower): for 3 turns (4 on a critical hit), each action point its target spends does
  * 1 Fire damage, with the characteristics the sunflower had when it cast it, through the resistances of the target;</li>
- * <li>Pétale Empoisonné (the demonic rose): Earth damage 3 times, {@link #POISONED_PETAL_INTERVAL} apart, the first time
- * that long after it hit (at the start of the next 3 turns of its target in Dofus, much longer);</li>
- * <li>Brûlure (Souffle Brûlant of the pyrasite): Fire damage at the start of the next 2 turns of its target.</li>
+ * <li>Pétale Empoisonné (the demonic rose): Earth damage at the start of the next 3 turns of its target in Dofus, here
+ * all of it dealt little by little over {@link #POISONED_PETAL_TICKS};</li>
+ * <li>Brûlure (Souffle Brûlant of the pyrasite): Fire damage at the start of the next 2 turns of its target in Dofus,
+ * here burning it over those 2 turns;</li>
+ * <li>the burning sand of the brown snapper (Sable Brûlant): its Fire damage again at the end of the turn of its target
+ * in Dofus, here burning it over {@link #BURNING_SAND_TICKS}.</li>
  * </ul>
+ * But for Poison Sauvage, they hurt all the time they last, see DamageOverTime.
  */
 public final class Poisons {
     public static final int WILD_POISON_TURNS = 3;
     public static final int WILD_POISON_CRITICAL_TURNS = 4;
-    public static final int POISONED_PETAL_HITS = 3;
-    public static final int POISONED_PETAL_INTERVAL = 40;
     private static final int WILD_POISON_COLOR = 0x9CB82E;
-    private static final int PETAL_COLOR = 0xB8262A;
-    /** Brûlure (Souffle Brûlant of the pyrasite): Fire damage this many times, a turn apart, the first a turn after. */
+    /** Pétale Empoisonné: its 3 hits of Dofus, dealt over 6 seconds (3 turns in Dofus, much longer). */
+    public static final int POISONED_PETAL_HITS = 3;
+    public static final int POISONED_PETAL_TICKS = 120;
+    public static final int PETAL_COLOR = 0xB8262A;
+    /** Brûlure: its 2 hits of Dofus, dealt over the 2 turns they come at. */
     public static final int BURN_HITS = 2;
-    public static final int BURN_INTERVAL = Spell.TURN_TICKS;
-    private static final int BURN_COLOR = 0xF07A2A;
+    public static final int BURN_TICKS = BURN_HITS * Spell.TURN_TICKS;
+    /** Sable Brûlant: its second hit, dealt over 3 seconds (till the end of the turn in Dofus). */
+    public static final int BURNING_SAND_TICKS = 60;
 
     private Poisons() {
     }
@@ -43,57 +48,38 @@ public final class Poisons {
                 (critical ? WILD_POISON_CRITICAL_TURNS : WILD_POISON_TURNS) * Spell.TURN_TICKS, hundred - 1);
     }
 
-    /** Some action points were just spent by the entity (on the server): poisoned, it takes their damage. */
+    /**
+     * Some action points were just spent by the entity (on the server): poisoned, it takes their damage at once, a hit
+     * of its own with its damage number, not a damage over time.
+     */
     public static void onActionPointsSpent(LivingEntity entity, int points) {
         MobEffectInstance poison = entity.getEffect(DofusEffectRegistry.WILD_POISON);
         if (poison == null || points <= 0 || !(entity.level() instanceof ServerLevel world)) {
             return;
         }
-        hurt(world, entity, Element.FIRE, points * (poison.getAmplifier() + 1) / 100, WILD_POISON_COLOR);
-    }
-
-    /** Pétale Empoisonné doing this much damage each time, before the resistances of its target. */
-    public static MobEffectInstance poisonedPetal(int damage) {
-        return new MobEffectInstance(DofusEffectRegistry.POISONED_PETAL, POISONED_PETAL_HITS * POISONED_PETAL_INTERVAL,
-                Math.max(0, damage - 1));
-    }
-
-    /**
-     * Whether Pétale Empoisonné hits with this many ticks left: its time counted down from 3 intervals, it hits one
-     * interval after it was given, then every interval, the last time as it ends.
-     */
-    public static boolean isPetalHit(int duration) {
-        return duration % POISONED_PETAL_INTERVAL == 1;
-    }
-
-    public static void petalHit(ServerLevel world, LivingEntity entity, int damage) {
-        hurt(world, entity, Element.EARTH, damage, PETAL_COLOR);
-    }
-
-    /** Brûlure doing this much damage each time, before the resistances of its target. */
-    public static MobEffectInstance burn(int damage) {
-        return new MobEffectInstance(DofusEffectRegistry.BURN, BURN_HITS * BURN_INTERVAL, Math.max(0, damage - 1));
-    }
-
-    /** Whether Brûlure hits with this many ticks left: like Pétale Empoisonné, a turn apart (see isPetalHit). */
-    public static boolean isBurnHit(int duration) {
-        return duration % BURN_INTERVAL == 1;
-    }
-
-    public static void burnHit(ServerLevel world, LivingEntity entity, int damage) {
-        hurt(world, entity, Element.FIRE, damage, BURN_COLOR);
-        world.sendParticles(ParticleTypes.SMALL_FLAME, entity.getX(), entity.getY() + entity.getBbHeight() * 0.5, entity.getZ(),
-                6, entity.getBbWidth() / 2, entity.getBbHeight() / 3, entity.getBbWidth() / 2, 0.01 * entity.getScale());
-    }
-
-    // damage done by the poison, not by its caster (it may be gone): through the resistances, never a critical hit
-    private static void hurt(ServerLevel world, LivingEntity entity, Element element, int damage, int color) {
+        int damage = points * (poison.getAmplifier() + 1) / 100;
         if (damage <= 0) {
             return;
         }
-        SpellDamage.cast(null, entity, element, new Spell.Rank(1, 1, 0, damage, damage, damage, damage, 0),
+        // damage done by the poison, not by its caster (it may be gone): through the resistances, never a critical hit
+        SpellDamage.cast(null, entity, Element.FIRE, new Spell.Rank(1, 1, 0, damage, damage, damage, damage, 0),
                 world.damageSources().magic(), entity.getRandom());
-        world.sendParticles(new DustParticleOptions(color, 1.2f), entity.getX(), entity.getY() + entity.getBbHeight() * 0.6,
+        world.sendParticles(new DustParticleOptions(WILD_POISON_COLOR, 1.2f), entity.getX(), entity.getY() + entity.getBbHeight() * 0.6,
                 entity.getZ(), 10, entity.getBbWidth() / 2, entity.getBbHeight() / 3, entity.getBbWidth() / 2, 0);
+    }
+
+    /** Pétale Empoisonné doing this much damage each of its 3 hits of Dofus, before the resistances of its target. */
+    public static MobEffectInstance poisonedPetal(int damage) {
+        return DamageOverTime.state(DofusEffectRegistry.POISONED_PETAL, POISONED_PETAL_TICKS, POISONED_PETAL_HITS * damage);
+    }
+
+    /** Brûlure doing this much damage each of its 2 hits of Dofus, before the resistances of its target. */
+    public static MobEffectInstance burn(int damage) {
+        return DamageOverTime.state(DofusEffectRegistry.BURN, BURN_TICKS, BURN_HITS * damage);
+    }
+
+    /** The burn of Sable Brûlant, doing this much damage in all, before the resistances of its target. */
+    public static MobEffectInstance burningSand(int damage) {
+        return DamageOverTime.state(DofusEffectRegistry.BURN, BURNING_SAND_TICKS, damage);
     }
 }

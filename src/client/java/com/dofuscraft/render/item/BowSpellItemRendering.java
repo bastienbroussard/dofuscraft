@@ -3,6 +3,7 @@ package com.dofuscraft.render.item;
 import com.dofuscraft.BowSpellItem;
 import com.dofuscraft.DofusCraft;
 import com.dofuscraft.Miniature;
+import com.dofuscraft.particle.ParticleScale;
 import com.dofuscraft.particle.SnowstormParticleEffect;
 import com.dofuscraft.registry.DofusItemRegistry;
 import com.dofuscraft.render.entity.SpellArrowEntityRenderer;
@@ -44,7 +45,8 @@ import java.util.WeakHashMap;
  * {@code models/item/spell/<spell>_in_hand.json} and its drawn models (textures made by tools/textures/bow_spell_textures.py).
  * <p>
  * Its effects play on the head of the arrow, found where the bow is drawn, in first or third person: a glow drawn with
- * the bow once fully drawn, and the Snowstorm effects of the spell while drawing and when shooting.
+ * the bow once fully drawn, and the Snowstorm effects of the spell while drawing and when shooting, as small as the
+ * archer (Miniature#scale, see ParticleScale).
  */
 @Environment(EnvType.CLIENT)
 public final class BowSpellItemRendering {
@@ -195,23 +197,26 @@ public final class BowSpellItemRendering {
         return head != null && entity.tickCount - head.age() <= ARROW_HEAD_TICKS ? head.position() : BowSpellItem.arrowHead(entity);
     }
 
-    // while drawing: the effect of the spell every few ticks, for everyone seen drawing
+    // while drawing: the effect of the spell every few ticks, for everyone seen drawing, as small as he is
     private static void tick(ClientLevel world) {
         for (AbstractClientPlayer player : world.players()) {
             ItemStack stack = player.getUseItem();
             if (player.isUsingItem() && stack.getItem() instanceof BowSpellItem item && item.getEffects().drawing() != null
                     && (stack.getUseDuration(player) - player.getUseItemRemainingTicks()) % DRAWING_EFFECT_INTERVAL == 0) {
-                SnowstormParticleEffect.spawnAt(world, item.getEffects().drawing(), arrowHead(player));
+                ParticleScale.run(Miniature.scale(player),
+                        () -> SnowstormParticleEffect.spawnAt(world, item.getEffects().drawing(), arrowHead(player)));
             }
         }
     }
 
-    // shot by the player of this client: from the head of the arrow it sees
+    // shot by the player of this client: from the head of the arrow it sees, as small as he is
     private static void playShot(LivingEntity user, BowSpellItem.Effects effects) {
         Vec3 at = arrowHead(user);
         Vec3 direction = user.getViewVector(1);
-        for (String effect : effects.shot()) {
-            SnowstormParticleEffect.spawnAt(user.level(), effect, at, direction);
-        }
+        ParticleScale.run(Miniature.scale(user), () -> {
+            for (String effect : effects.shot()) {
+                SnowstormParticleEffect.spawnAt(user.level(), effect, at, direction);
+            }
+        });
     }
 }

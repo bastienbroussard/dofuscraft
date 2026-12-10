@@ -4,6 +4,7 @@ import com.dofuscraft.Characteristic;
 import com.dofuscraft.Miniature;
 import com.dofuscraft.entity.ai.navigation.FineMoveControl;
 import com.dofuscraft.entity.ai.navigation.FinePathNavigation;
+import com.dofuscraft.entity.spell.WaxGlyphEntity;
 import com.dofuscraft.registry.DofusSoundEventRegistry;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.damagesource.DamageSource;
@@ -41,10 +42,8 @@ public abstract class VilinsektEntity extends FieldPlantEntity {
     private static final double SAFE_FALL_DISTANCE = 3;
     // how far above or below a spot a player is still struck by a zone, at their size
     private static final double ZONE_HEIGHT = 2;
-    // the upward speed of a push or a pull at the size of a player, and how far it carries for a horizontal speed of 1
-    // (airborne then sliding: the same for a tiny player, his gravity shrunk as much)
-    private static final double KNOCK_LIFT = 0.3;
-    private static final double KNOCK_CARRY = 6.5;
+    // how long a push or a pull lasts (see knock)
+    private static final int KNOCK_TICKS = 13;
 
     protected VilinsektEntity(EntityType<? extends VilinsektEntity> entityType, Level world) {
         super(entityType, world);
@@ -95,18 +94,11 @@ public abstract class VilinsektEntity extends FieldPlantEntity {
         return this.position().add(direction.scale(distance));
     }
 
-    /**
-     * Pushes (or pulls, toward it) a player this many blocks along a horizontal direction, like the pulls of the
-     * scarecro: thrown up a little, at the size of the player, then sliding.
-     */
+    /** The wax he stands in lets him go first. */
+    @Override
     protected void knock(Player player, Vec3 direction, double blocks) {
-        Vec3 flat = new Vec3(direction.x, 0, direction.z);
-        if (flat.lengthSqr() < 1.0E-8 || blocks <= 0) {
-            return;
-        }
-        Vec3 speed = flat.normalize().scale(blocks / KNOCK_CARRY);
-        player.setDeltaMovement(speed.x, KNOCK_LIFT * player.getScale(), speed.z);
-        player.needsSync = true;
+        WaxGlyphEntity.letGo(player, KNOCK_TICKS);
+        super.knock(player, direction, blocks);
     }
 
     // --- sounds ---------------------------------------------------------------------------------------------------

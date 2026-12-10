@@ -6,6 +6,7 @@ import com.dofuscraft.entity.DofusMobEntity;
 import com.dofuscraft.entity.spell.ConcentrationFistsEntity;
 import com.dofuscraft.entity.spell.PressureRocksEntity;
 import com.dofuscraft.network.SpellGesturePayload;
+import com.dofuscraft.particle.ParticleScale;
 import com.dofuscraft.particle.ShockwaveParticleEffect;
 import com.dofuscraft.registry.DofusEffectRegistry;
 import com.dofuscraft.registry.DofusSoundEventRegistry;
@@ -62,7 +63,9 @@ import java.util.function.BiConsumer;
  * without fall damage, and the enemies around where he lands take more damage for a turn.</li>
  * </ul>
  * Every distance here is the one of an Iop of normal size, times his size (Miniature#scale): a tiny Iop casts them an
- * eighth as far, their zones, pushes, leaps and effects an eighth as big, so that his fight looks like any other.
+ * eighth as far, their zones, pushes, leaps and effects an eighth as big, so that his fight looks like any other. Their
+ * particles are as small as he is (ParticleScale#send), even those made later, by a tick of their rocks or fists or of
+ * the server.
  */
 public final class IopSpells {
     // how much bigger than their box the creatures are to aim at
@@ -214,10 +217,10 @@ public final class IopSpells {
             }
         }
         double radius = 0.5 * size;
-        level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, ground(level, at)), at.x, at.y + 0.1 * scale, at.z, 40, radius,
-                0.1 * scale, radius, 0.3);
+        ParticleScale.send(level, scale, new BlockParticleOption(ParticleTypes.BLOCK, ground(level, at)), at.x, at.y + 0.1 * scale, at.z,
+                40, radius, 0.1 * scale, radius, 0.3);
         level.sendParticles(shockwave(PRESSURE_SHOCKWAVE, scale), at.x, at.y + 0.2 * scale, at.z, 1, 0, 0, 0, 0);
-        level.sendParticles(ParticleTypes.LAVA, at.x, at.y + 0.2 * scale, at.z, 3, radius * 0.5, 0, radius * 0.5, 0);
+        ParticleScale.send(level, scale, ParticleTypes.LAVA, at.x, at.y + 0.2 * scale, at.z, 3, radius * 0.5, 0, radius * 0.5, 0);
         level.playSound(null, at.x, at.y, at.z, DofusSoundEventRegistry.PRESSURE_IMPACT, SoundSource.PLAYERS, 1f, 1f);
     }
 
@@ -228,7 +231,8 @@ public final class IopSpells {
     public static void pressureRocks(ServerLevel level, Player caster, Vec3 at, float size, int tick) {
         if (tick <= MAGMA_TICKS && tick % MAGMA_EVERY == 1) {
             float scale = Miniature.scale(caster);
-            level.sendParticles(ParticleTypes.LAVA, at.x, at.y + 0.3 * scale, at.z, 2, 0.3 * size, 0.1 * scale, 0.3 * size, 0);
+            ParticleScale.send(level, scale, ParticleTypes.LAVA, at.x, at.y + 0.3 * scale, at.z, 2, 0.3 * size, 0.1 * scale,
+                    0.3 * size, 0);
         }
     }
 
@@ -264,8 +268,8 @@ public final class IopSpells {
         server.addFreshEntity(fists);
         // the pebbles they are made of
         float scale = Miniature.scale(player);
-        server.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, FIST_ROCK), fists.getX(), fists.getY(), fists.getZ(), 12,
-                0.8 * scale, 0.3 * scale, 0.8 * scale, 0.05);
+        ParticleScale.send(server, scale, new BlockParticleOption(ParticleTypes.BLOCK, FIST_ROCK), fists.getX(), fists.getY(), fists.getZ(),
+                12, 0.8 * scale, 0.3 * scale, 0.8 * scale, 0.05);
         server.playSound(null, player.getX(), player.getY(), player.getZ(), DofusSoundEventRegistry.CONCENTRATION_CAST,
                 SoundSource.PLAYERS, 1f, 1f);
         server.playSound(null, fists.getX(), fists.getY(), fists.getZ(), DofusSoundEventRegistry.CONCENTRATION_IMPACT,
@@ -289,9 +293,9 @@ public final class IopSpells {
         double spread = target != null ? target.getBbWidth() / 2 : 0.3 * scale;
         double tall = target != null ? target.getBbHeight() / 4 : 0.25 * scale;
         level.sendParticles(shockwave(FISTS_SHOCKWAVE, scale), at.x, at.y, at.z, 1, 0, 0, 0, 0);
-        level.sendParticles(ParticleTypes.CRIT, at.x, at.y, at.z, 14, spread / 2, tall, spread / 2, 0.5);
-        level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, FIST_ROCK), at.x, at.y, at.z, 24, spread + 0.3 * scale, tall,
-                spread + 0.3 * scale, 0.15);
+        ParticleScale.send(level, scale, ParticleTypes.CRIT, at.x, at.y, at.z, 14, spread / 2, tall, spread / 2, 0.5);
+        ParticleScale.send(level, scale, new BlockParticleOption(ParticleTypes.BLOCK, FIST_ROCK), at.x, at.y, at.z, 24,
+                spread + 0.3 * scale, tall, spread + 0.3 * scale, 0.15);
     }
 
     // Bond
@@ -314,9 +318,9 @@ public final class IopSpells {
             double x = player.getX();
             double y = player.getY();
             double z = player.getZ();
-            server.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, ground(server, player.position())), x, y + 0.1 * scale, z, 20,
-                    0.4 * scale, 0.05 * scale, 0.4 * scale, 0.15);
-            server.sendParticles(ParticleTypes.GUST, x, y + 0.2 * scale, z, 1, 0, 0, 0, 0);
+            ParticleScale.send(server, scale, new BlockParticleOption(ParticleTypes.BLOCK, ground(server, player.position())), x,
+                    y + 0.1 * scale, z, 20, 0.4 * scale, 0.05 * scale, 0.4 * scale, 0.15);
+            ParticleScale.send(server, scale, ParticleTypes.GUST, x, y + 0.2 * scale, z, 1, 0, 0, 0, 0);
             trail(server, x, y, z, scale);
             server.playSound(null, x, y, z, DofusSoundEventRegistry.JUMP, SoundSource.PLAYERS, 1f, 1f);
         }
@@ -339,11 +343,11 @@ public final class IopSpells {
         double y = player.getY();
         double z = player.getZ();
         level.sendParticles(shockwave(LANDING_SHOCKWAVE, scale), x, y + 0.2 * scale, z, 1, 0, 0, 0, 0);
-        level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, ground(level, player.position())), x, y + 0.1 * scale, z, 40,
-                radius / 2, 0.05 * scale, radius / 2, 0.25);
-        level.sendParticles(EARTH_DUST, x, y + 0.2 * scale, z, 20, radius / 2, 0.1 * scale, radius / 2, 0.02);
+        ParticleScale.send(level, scale, new BlockParticleOption(ParticleTypes.BLOCK, ground(level, player.position())), x,
+                y + 0.1 * scale, z, 40, radius / 2, 0.05 * scale, radius / 2, 0.25);
+        ParticleScale.send(level, scale, EARTH_DUST, x, y + 0.2 * scale, z, 20, radius / 2, 0.1 * scale, radius / 2, 0.02);
         // the dark crater under the Iop
-        level.sendParticles(CRATER, x, y + 0.05 * scale, z, 30, radius * 0.6, 0, radius * 0.6, 0);
+        ParticleScale.send(level, scale, CRATER, x, y + 0.05 * scale, z, 30, radius * 0.6, 0, radius * 0.6, 0);
         trail(level, x, y, z, scale);
         level.playSound(null, x, y, z, DofusSoundEventRegistry.JUMP_LANDING, SoundSource.PLAYERS, 1f, 1f);
         level.playSound(null, x, y, z, SoundEvents.MACE_SMASH_GROUND, SoundSource.PLAYERS, 0.4f, 0.9f);
@@ -356,7 +360,7 @@ public final class IopSpells {
                 continue;
             }
             enemy.addEffect(DofusEffectRegistry.percent(DofusEffectRegistry.DAMAGE_TAKEN, DAMAGE_TAKEN_TICKS, damageTaken), player);
-            level.sendParticles(MARK_DUST, enemy.getX(), enemy.getY() + enemy.getBbHeight() / 2, enemy.getZ(), 15,
+            ParticleScale.send(level, scale, MARK_DUST, enemy.getX(), enemy.getY() + enemy.getBbHeight() / 2, enemy.getZ(), 15,
                     enemy.getBbWidth() / 3, enemy.getBbHeight() / 3, enemy.getBbWidth() / 3, 0.02);
         }
     }
@@ -364,7 +368,8 @@ public final class IopSpells {
     /** White trails going up from the feet of the Iop, as he leaps and lands, as small as he is. */
     private static void trail(ServerLevel level, double x, double y, double z, float scale) {
         for (int i = 0; i < 5; i++) {
-            level.sendParticles(JUMP_TRAIL, x, y + 0.3 * scale + i * 0.4 * scale, z, 3, 0.35 * scale, 0.1 * scale, 0.35 * scale, 0);
+            ParticleScale.send(level, scale, JUMP_TRAIL, x, y + 0.3 * scale + i * 0.4 * scale, z, 3, 0.35 * scale, 0.1 * scale,
+                    0.35 * scale, 0);
         }
     }
 
@@ -546,8 +551,8 @@ public final class IopSpells {
     }
 
     /**
-     * A shockwave as small as its caster: its rings drawn by the clients are not particles shrunk around a tiny player
-     * (see ParticleEngineMixin), their radius is in blocks. It shakes the screen as much.
+     * A shockwave as small as its caster: its rings drawn by the clients are not particles shrunk with their maker (see
+     * ParticleScale), their radius is in blocks. It shakes the screen as much.
      */
     static ShockwaveParticleEffect shockwave(ShockwaveParticleEffect wave, float scale) {
         return new ShockwaveParticleEffect(wave.radius() * scale, wave.strength(), wave.duration(), wave.shake(), wave.waves(),

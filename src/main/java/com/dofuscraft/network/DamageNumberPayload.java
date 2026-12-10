@@ -2,6 +2,7 @@ package com.dofuscraft.network;
 
 import com.dofuscraft.Characteristic;
 import com.dofuscraft.DofusCraft;
+import com.dofuscraft.spell.DamageOverTime;
 import io.netty.buffer.ByteBuf;
 import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -12,6 +13,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 
 import java.util.Map;
@@ -51,12 +53,15 @@ public record DamageNumberPayload(int entityId, Kind kind, int points, float rat
 
     /**
      * Shows the health an entity just lost, if it did, on the server: what it really lost from healthBefore, after its
-     * armor and without what was beyond its health, counted like the health shown (rounded up).
+     * armor and without what was beyond its health, counted like the health shown (rounded up). Not what a state dealing
+     * damage over time takes off bit by bit (see DamageOverTime): only its health bar goes down.
      */
     public static void healthLost(LivingEntity victim, float healthBefore) {
         Long criticalTime = CRITICAL_HITS.remove(victim);
         float healthAfter = Math.max(victim.getHealth(), 0);
-        if (healthAfter < healthBefore) {
+        // the source of what it just lost: vanilla keeps it whenever the hurt took some health
+        DamageSource source = victim.getLastDamageSource();
+        if (healthAfter < healthBefore && (source == null || !DamageOverTime.isDamageOverTime(source))) {
             int points = Math.max(1, Mth.ceil(healthBefore) - Mth.ceil(healthAfter));
             boolean critical = criticalTime != null && criticalTime == victim.level().getGameTime();
             send(victim, Kind.HEALTH, points, (healthBefore - healthAfter) / victim.getMaxHealth(), critical);

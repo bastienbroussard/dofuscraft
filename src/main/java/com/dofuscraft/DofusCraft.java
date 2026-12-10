@@ -6,6 +6,7 @@ import com.dofuscraft.fight.MovementPoints;
 import com.dofuscraft.network.BuyCharacteristicPayload;
 import com.dofuscraft.network.DamageNumberPayload;
 import com.dofuscraft.network.ResetCharacteristicsPayload;
+import com.dofuscraft.network.ScaledParticlesPayload;
 import com.dofuscraft.network.SpellGesturePayload;
 import com.dofuscraft.particle.ShockwaveParticleEffect;
 import com.dofuscraft.particle.SnowstormParticleEffect;
@@ -68,6 +69,8 @@ public class DofusCraft implements ModInitializer {
 
 		// network
 		PayloadTypeRegistry.clientboundPlay().register(DamageNumberPayload.TYPE, DamageNumberPayload.CODEC);
+		// particles made at another size than the normal one, see ParticleScale
+		PayloadTypeRegistry.clientboundPlay().register(ScaledParticlesPayload.TYPE, ScaledParticlesPayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(SpellGesturePayload.TYPE, SpellGesturePayload.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(BuyCharacteristicPayload.TYPE, BuyCharacteristicPayload.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(BuyCharacteristicPayload.TYPE, BuyCharacteristicPayload::receive);

@@ -21,13 +21,4 @@ public interface ParticleAccessor {
 
     @Accessor("gravity")
     void dofuscraft$setGravity(float gravity);
-
-    @Accessor("x")
-    double dofuscraft$getX();
-
-    @Accessor("y")
-    double dofuscraft$getY();
-
-    @Accessor("z")
-    double dofuscraft$getZ();
 }

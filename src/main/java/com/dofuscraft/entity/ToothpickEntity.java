@@ -2,8 +2,6 @@ package com.dofuscraft.entity;
 
 import com.dofuscraft.entity.spell.VilinsektSpellFxEntity;
 import com.dofuscraft.registry.DofusEntityRegistry;
-import com.dofuscraft.registry.DofusSoundEventRegistry;
-import com.dofuscraft.spell.Spell;
 import com.geckolib.animatable.GeoEntity;
 import com.geckolib.animatable.instance.AnimatableInstanceCache;
 import com.geckolib.animatable.manager.AnimatableManager;
@@ -20,7 +18,9 @@ import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.ThrowableProjectile;
+import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.entity.projectile.ProjectileUtil;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -28,17 +28,20 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * The toothpick shot by the roarcher with its paperclip bow (Tir de Cure-dent, its missile FX 3064, made by
- * tools/models/vilinsekt_spell_fx.py): it flies nearly straight to where its target stood, a player on the move
- * dodging it like the other projectiles of the mobs, and bursts into flames and smoke where it lands (FX 3065), Fire
- * damage to the player it hits. At the size of the tiny insects. Flown by the clients from the packet spawning it (see
- * ProjectileArc#launch), never saved.
+ * tools/models/vilinsekt_spell_fx.py): it flies nearly straight to where its target stood as it left the bow, never
+ * after it, and bursts into flames and smoke where it lands (FX 3065), Fire damage to the player it hits. At the size of
+ * the tiny insects, what it hits too (see {@link #hitOnTheWay}): a tiny player stepping aside as it is shot is missed,
+ * one standing there is hit. Flown by the clients from the packet spawning it (see ProjectileArc#launch), never saved.
  */
-public class ToothpickEntity extends ThrowableProjectile implements GeoEntity {
+public class ToothpickEntity extends Projectile implements GeoEntity {
     // a light arc: its gravity at the size of the insects
     public static final float GRAVITY = 0.01f * VilinsektEntity.SCALE;
-    // its flight: this many ticks, plus this many per cell to its target
-    private static final int FLIGHT_TICKS = 3;
-    private static final double FLIGHT_TICKS_PER_CELL = 0.8;
+    // the part of its speed it keeps every tick, like the thrown things of Minecraft (see ProjectileArc)
+    private static final double DRAG = 0.99;
+    // its flight: this many ticks, plus this many per cell to its target (9 ticks at 5 cells): seen leaving the bow, a
+    // player still has the time to step out of its way
+    private static final int FLIGHT_TICKS = 4;
+    private static final double FLIGHT_TICKS_PER_CELL = 1;
     // in case it never lands
     private static final int MAX_AGE = 60;
     private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("animation.model.idle");
@@ -50,7 +53,8 @@ public class ToothpickEntity extends ThrowableProjectile implements GeoEntity {
     }
 
     private ToothpickEntity(Level level, LivingEntity shooter, Vec3 position) {
-        super(DofusEntityRegistry.TOOTHPICK, position.x, position.y, position.z, level);
+        this(DofusEntityRegistry.TOOTHPICK, level);
+        this.setPos(position);
         this.setOwner(shooter);
     }
 
@@ -75,12 +79,40 @@ public class ToothpickEntity extends ThrowableProjectile implements GeoEntity {
 
     @Override
     public void tick() {
+        // like ThrowableProjectile#tick: its speed loses the gravity and the drag, then it goes as far, stopped by what
+        // it hits on its way
+        this.applyGravity();
+        this.setDeltaMovement(this.getDeltaMovement().scale(DRAG));
+        HitResult hit = this.hitOnTheWay();
+        this.setPos(hit.getType() != HitResult.Type.MISS ? hit.getLocation() : this.position().add(this.getDeltaMovement()));
+        this.applyEffectsFromBlocks();
         super.tick();
+        if (hit.getType() != HitResult.Type.MISS && this.isAlive()) {
+            this.hitTargetOrDeflectSelf(hit);
+        }
         // its point ahead, as it flies (GeckoLib turns the model by its yaw, its renderer by its pitch)
         this.face(this.getDeltaMovement());
         if (!this.level().isClientSide() && this.tickCount > MAX_AGE) {
             this.discard();
         }
+    }
+
+    /**
+     * What it hits on its way this tick: a block, or a player whose box it passes within the margin of the projectiles
+     * of Minecraft shrunk to its size. That margin grows to 0.3 blocks as they fly (ProjectileUtil#computeMargin): more
+     * than a cell at the size of the insects, wider than a tiny player could step aside while it flies.
+     */
+    private HitResult hitOnTheWay() {
+        Vec3 from = this.position();
+        Vec3 to = from.add(this.getDeltaMovement());
+        HitResult hit = this.level().clipIncludingBorder(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
+        if (hit.getType() != HitResult.Type.MISS) {
+            to = hit.getLocation();
+        }
+        EntityHitResult player = ProjectileUtil.getEntityHitResult(this.level(), this, from, to,
+                this.getBoundingBox().expandTowards(this.getDeltaMovement()).inflate(1), this::canHitEntity,
+                ProjectileUtil.computeMargin(this) * VilinsektEntity.SCALE);
+        return player != null ? player : hit;
     }
 
     private void face(Vec3 velocity) {
@@ -92,6 +124,13 @@ public class ToothpickEntity extends ThrowableProjectile implements GeoEntity {
     }
 
     @Override
+    public boolean shouldRenderAtSqrDistance(double distance) {
+        // as far as the thrown things of Minecraft, but from its first tick: it is never in front of the eyes of a player
+        double size = this.getBoundingBox().getSize() * 4 * 64;
+        return distance < size * size;
+    }
+
+    @Override
     protected boolean canHitEntity(Entity entity) {
         // only the players: it flies through the other mobs
         return super.canHitEntity(entity) && entity instanceof Player player && EntitySelector.NO_CREATIVE_OR_SPECTATOR.test(player);
@@ -100,7 +139,8 @@ public class ToothpickEntity extends ThrowableProjectile implements GeoEntity {
     @Override
     protected void onHitEntity(EntityHitResult hitResult) {
         super.onHitEntity(hitResult);
-        if (hitResult.getEntity() instanceof Player player && this.getOwner() instanceof RoarcherEntity roarcher) {
+        if (!this.level().isClientSide() && hitResult.getEntity() instanceof Player player
+                && this.getOwner() instanceof RoarcherEntity roarcher) {
             roarcher.toothpickHit(player);
         }
     }

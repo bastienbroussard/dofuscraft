@@ -2,6 +2,7 @@ package com.dofuscraft.particle.snowstorm;
 
 import com.dofuscraft.molang.MolangContext;
 import com.dofuscraft.molang.MolangExpression;
+import com.dofuscraft.particle.ParticleScale;
 import com.dofuscraft.particle.SnowstormParticleEffect;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -20,6 +21,10 @@ import org.joml.Vector3d;
 /**
  * Invisible particle running a {@link SnowstormEffect} emitter: it spawns {@link SnowstormParticle}s according to the
  * effect's rate, lifetime and shape components. When attached to an entity, it follows it and stops with it.
+ * <p>
+ * The whole effect is scale times its size in the file (see ParticleScale): where its particles start, their size, their
+ * speed and their motion, as if it were played in a world that many times smaller. That size is the one it is made at
+ * (see ParticleEngineMixin), else the one of the entity it is attached to.
  */
 @Environment(EnvType.CLIENT)
 public class SnowstormEmitter extends NoRenderParticle {
@@ -43,6 +48,8 @@ public class SnowstormEmitter extends NoRenderParticle {
     final MolangContext context = new MolangContext();
     @Nullable
     private final Entity entity;
+    // how many times its size in the file it is played
+    private float scale;
 
     private double emitterAge = 0;
     private double loopStart = 0;
@@ -66,6 +73,7 @@ public class SnowstormEmitter extends NoRenderParticle {
         super(world, x, y, z);
         this.effect = effect;
         this.entity = entity;
+        this.scale = ParticleScale.of(entity);
         this.lifetime = Integer.MAX_VALUE;
 
         for (String random : EMITTER_RANDOMS) {
@@ -79,6 +87,15 @@ public class SnowstormEmitter extends NoRenderParticle {
         this.context.set(EMITTER_AGE, 0);
         this.effect.emitterCreation.evaluate(this.context);
         this.startLoop();
+    }
+
+    /** Plays the effect that many times its size in the file: called as it is made, before it emits anything. */
+    public void setScale(float scale) {
+        this.scale = scale;
+    }
+
+    float getScale() {
+        return this.scale;
     }
 
     private void startLoop() {
@@ -96,9 +113,11 @@ public class SnowstormEmitter extends NoRenderParticle {
             }
             double lastX = this.x, lastY = this.y, lastZ = this.z;
             this.setPos(this.entity.getX(), this.entity.getY(), this.entity.getZ());
-            this.context.set(EMITTER_VELOCITY[0], (this.x - lastX) / SECONDS_PER_TICK);
-            this.context.set(EMITTER_VELOCITY[1], (this.y - lastY) / SECONDS_PER_TICK);
-            this.context.set(EMITTER_VELOCITY[2], (this.z - lastZ) / SECONDS_PER_TICK);
+            // in the blocks of the effect: a tiny arrow flies as many times slower, its trail is as many times shorter
+            double perSecond = SECONDS_PER_TICK * this.scale;
+            this.context.set(EMITTER_VELOCITY[0], (this.x - lastX) / perSecond);
+            this.context.set(EMITTER_VELOCITY[1], (this.y - lastY) / perSecond);
+            this.context.set(EMITTER_VELOCITY[2], (this.z - lastZ) / perSecond);
         } else if (this.effect.lifetimeType != SnowstormEffect.LifetimeType.ONCE && this.age > MAX_UNATTACHED_TICKS) {
             this.remove();
             return;
@@ -199,11 +218,12 @@ public class SnowstormEmitter extends NoRenderParticle {
 
     /**
      * Picks where a new particle starts, relative to the emitter, and its direction (normalized, or zero).
-     * Evaluated with the particle's context so the shape can use its random variables.
+     * Evaluated with the particle's context so the shape can use its random variables. In blocks of the world: the shape
+     * times the scale of the effect, but the box of an entity as it is.
      */
     void sampleShape(MolangContext context, Vector3d position, Vector3d direction) {
         SnowstormEffect e = this.effect;
-        Vector3d offset = evaluate(e.shapeOffset, context, new Vector3d());
+        Vector3d offset = evaluate(e.shapeOffset, context, new Vector3d()).mul(this.scale);
         position.zero();
 
         switch (e.shapeType) {
@@ -252,6 +272,9 @@ public class SnowstormEmitter extends NoRenderParticle {
             randomUnit(direction);
         }
 
+        if (e.shapeType != SnowstormEffect.ShapeType.ENTITY_AABB) {
+            position.mul(this.scale);
+        }
         position.add(offset);
     }
 

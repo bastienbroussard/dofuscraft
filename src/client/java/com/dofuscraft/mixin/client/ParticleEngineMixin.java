@@ -1,36 +1,34 @@
 package com.dofuscraft.mixin.client;
 
-import net.minecraft.client.Minecraft;
+import com.dofuscraft.particle.ParticleScale;
+import com.dofuscraft.particle.snowstorm.SnowstormEmitter;
+import com.dofuscraft.particle.snowstorm.SnowstormParticle;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleEngine;
-import net.minecraft.client.player.LocalPlayer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Tiny with the Baguette Rikiki (see Miniature), the player sees the particles around him shrunk as much, size,
- * speed and gravity: the sparks of a spell in the Cache de Kankreblath are at the size of its insects. Not the ones
- * further away, at the size of the world.
+ * A particle is as big as what makes it (see ParticleScale): made by a tiny player, an insect of the Cache de
+ * Kankreblath or their spells, it is shrunk as much, its size, its speed and its gravity, and a Snowstorm effect its
+ * whole emitter. The ones of the blocks around a tiny player (the flame of a candle...) keep their size.
  */
 @Mixin(ParticleEngine.class)
 public class ParticleEngineMixin {
-    // around the tiny player, in blocks: the rooms of the cache are a few blocks wide
-    private static final double DOFUSCRAFT$RANGE = 6;
-
     @Inject(method = "add", at = @At("HEAD"))
-    private void dofuscraft$shrinkAroundTinyPlayer(Particle particle, CallbackInfo ci) {
-        LocalPlayer player = Minecraft.getInstance().player;
-        if (player == null) {
+    private void dofuscraft$atEmitterSize(Particle particle, CallbackInfo ci) {
+        float scale = ParticleScale.current();
+        if (scale == 1f || particle instanceof SnowstormParticle) {
+            // the particles of a Snowstorm effect are made by its emitter, as big as it
             return;
         }
-        float scale = player.getScale();
+        if (particle instanceof SnowstormEmitter emitter) {
+            emitter.setScale(scale);
+            return;
+        }
         ParticleAccessor access = (ParticleAccessor) particle;
-        if (scale >= 1f || player.distanceToSqr(access.dofuscraft$getX(), access.dofuscraft$getY(), access.dofuscraft$getZ())
-                > DOFUSCRAFT$RANGE * DOFUSCRAFT$RANGE) {
-            return;
-        }
         particle.scale(scale);
         particle.setParticleSpeed(access.dofuscraft$getXd() * scale, access.dofuscraft$getYd() * scale,
                 access.dofuscraft$getZd() * scale);

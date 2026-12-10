@@ -26,7 +26,8 @@ import java.util.List;
  * The Mirgrillon of Dofus 3 (monster 3942), a Vilinsekt: an armored beetle, a pencil for a spear and a sewing button
  * for a shield. It comes at its target and thrusts its pencil through the 2 cells in front of it (Mini Empalement,
  * twice a turn, Earth), and bashes it with its button (Coup de Boutonclier, every other turn: Fire damage, pushed back
- * a cell, -2 action points for a turn).
+ * a cell, -2 action points for a turn). Both strike straight ahead, where it aimed as it wound up: it stops turning to
+ * its target from then on (see CastAtTargetBehavior#lockAim), a player stepping aside is missed.
  */
 public class CrooketEntity extends VilinsektEntity {
     private static final List<MobGrade> GRADES = List.of(
@@ -40,18 +41,24 @@ public class CrooketEntity extends VilinsektEntity {
 
     private static final double CHASE_SPEED = 1;
     private static final double START_DISTANCE = cells(0.6);
-    // Mini Empalement, twice a turn: animation.model.attack (tools/models/crooket.py) thrusts at 0.45 s, on the server
-    // 2 ticks later, through a line of 2 cells in front of it
+    // Mini Empalement, twice a turn: animation.model.attack (tools/models/crooket.py) draws the pencil back at 0.25 s
+    // and thrusts it at 0.45 s, on the server 2 ticks later, through a line of 2 cells in front of it, a bit narrower
+    // than a cell. It aims until its pencil is drawn back: a tiny player moving aside gets out of the line in the 0.3 s
+    // left, one standing there is struck
     private static final int IMPALEMENT_TICKS = 20;
     private static final int IMPALEMENT_RELEASE_TICK = 11;
+    private static final int IMPALEMENT_AIM_LOCK_TICKS = 6;
     private static final int IMPALEMENT_COOLDOWN = Spell.TURN_TICKS / 2;
     private static final double IMPALEMENT_LENGTH = cells(2);
-    private static final double IMPALEMENT_HALF_WIDTH = cells(0.5);
-    // Coup de Boutonclier, every other turn: animation.model.cast bashes at 0.45 s, pushing back a cell
+    private static final double IMPALEMENT_HALF_WIDTH = cells(0.4);
+    // Coup de Boutonclier, every other turn: animation.model.cast winds up at 0.23 s and bashes at 0.45 s, pushing back
+    // a cell what is still in front of its button; it aims until it wound up
     private static final int BUTTONSHIELD_TICKS = 18;
     private static final int BUTTONSHIELD_RELEASE_TICK = 11;
+    private static final int BUTTONSHIELD_AIM_LOCK_TICKS = 6;
     private static final int BUTTONSHIELD_COOLDOWN = Spell.TURN_TICKS;
     private static final double BUTTONSHIELD_REACH = cells(0.9);
+    private static final double BUTTONSHIELD_HALF_WIDTH = cells(0.45);
     private static final double PUSH = cells(1);
 
     public CrooketEntity(EntityType<? extends CrooketEntity> entityType, Level world) {
@@ -71,10 +78,12 @@ public class CrooketEntity extends VilinsektEntity {
     protected void initBrain() {
         CastAtTargetBehavior impalement = castAt(IMPALEMENT_TICKS, IMPALEMENT_RELEASE_TICK, Spell.CROOKET_MINI_IMPALEMENT,
                 ATTACK_TRIGGER, IMPALEMENT_COOLDOWN, DofusSoundEventRegistry.CROOKET_IMPALEMENT,
-                (CrooketEntity crooket, LivingEntity target) -> crooket.miniImpalement());
+                (CrooketEntity crooket, LivingEntity target) -> crooket.miniImpalement())
+                .lockAim(IMPALEMENT_AIM_LOCK_TICKS);
         CastAtTargetBehavior buttonshield = castAt(BUTTONSHIELD_TICKS, BUTTONSHIELD_RELEASE_TICK, Spell.CROOKET_BUTTONSHIELD_BLOW,
                 CAST_TRIGGER, BUTTONSHIELD_COOLDOWN, DofusSoundEventRegistry.CROOKET_BUTTONSHIELD,
-                (CrooketEntity crooket, LivingEntity target) -> crooket.buttonshieldBlow(target));
+                (CrooketEntity crooket, LivingEntity target) -> crooket.buttonshieldBlow(target))
+                .lockAim(BUTTONSHIELD_AIM_LOCK_TICKS);
         this.brain.setBehaviors(
                 lookForTarget(),
                 Pair.of(EntityState.APPROACHING, new ChaseBehavior()
@@ -110,12 +119,8 @@ public class CrooketEntity extends VilinsektEntity {
             return;
         }
         Vec3 facing = Vec3.directionFromRotation(0, this.getYRot());
-        Vec3 side = new Vec3(-facing.z, 0, facing.x);
         for (Player player : this.playersAround(this.position(), IMPALEMENT_LENGTH + this.getBbWidth())) {
-            Vec3 toward = new Vec3(player.getX() - this.getX(), 0, player.getZ() - this.getZ());
-            double along = toward.dot(facing);
-            if (along > 0 && along <= IMPALEMENT_LENGTH + this.getBbWidth() / 2 + player.getBbWidth() / 2
-                    && Math.abs(toward.dot(side)) <= IMPALEMENT_HALF_WIDTH + player.getBbWidth() / 2) {
+            if (this.isInFront(player, IMPALEMENT_LENGTH, IMPALEMENT_HALF_WIDTH)) {
                 this.hit(player, Spell.CROOKET_MINI_IMPALEMENT);
             }
         }
@@ -125,9 +130,23 @@ public class CrooketEntity extends VilinsektEntity {
                 tip.x, this.getY(), tip.z, 5, cells(0.3), 0, cells(0.3), 0.02);
     }
 
-    /** Coup de Boutonclier: its button bashed on its target still at its feet, pushed back a cell. */
+    /**
+     * Whether a player is in the band this long in front of it (from its front to the near side of the player), this
+     * wide on each side of where it faces (to the near side of the player too).
+     */
+    private boolean isInFront(Player player, double length, double halfWidth) {
+        Vec3 facing = Vec3.directionFromRotation(0, this.getYRot());
+        Vec3 side = new Vec3(-facing.z, 0, facing.x);
+        Vec3 toward = new Vec3(player.getX() - this.getX(), 0, player.getZ() - this.getZ());
+        double along = toward.dot(facing);
+        return along > 0 && along <= length + this.getBbWidth() / 2 + player.getBbWidth() / 2
+                && Math.abs(toward.dot(side)) <= halfWidth + player.getBbWidth() / 2
+                && Math.abs(player.getY() - this.getY()) < this.getBbHeight();
+    }
+
+    /** Coup de Boutonclier: its button bashed on its target if still in front of it, pushed back a cell. */
     private void buttonshieldBlow(LivingEntity target) {
-        if (!(target instanceof Player player) || ChaseBehavior.gap(this, target) > BUTTONSHIELD_REACH) {
+        if (!(target instanceof Player player) || !this.isInFront(player, BUTTONSHIELD_REACH, BUTTONSHIELD_HALF_WIDTH)) {
             return;
         }
         this.hit(player, Spell.CROOKET_BUTTONSHIELD_BLOW);

@@ -22,7 +22,7 @@ import java.util.List;
 /**
  * The Rose Démoniaque of Dofus 3 (monster 78): it runs at its target and slashes it with its thorny arms (Rose
  * Épineuse: Water damage, an action point and a movement point taken off for a turn), and every few turns flicks a
- * poisoned petal at it from a little farther (Pétale Empoisonné: Earth damage three times later, see Poisons). Resists
+ * poisoned petal at it from a little farther (Pétale Empoisonné: Earth damage for a while after, see Poisons). Resists
  * Fire, weak to Earth.
  */
 public class DemonicRoseEntity extends FieldPlantEntity {

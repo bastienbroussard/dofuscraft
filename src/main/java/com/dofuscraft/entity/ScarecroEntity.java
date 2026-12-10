@@ -50,9 +50,6 @@ public class ScarecroEntity extends FieldPlantEntity {
     private static final int HOOK_COOLDOWN = Spell.TURN_TICKS / 2;
     private static final double PULL_DISTANCE = 6;
     private static final double PULL_STOP = 1.5;
-    // the upward speed of the pull, and how far it carries for a horizontal speed of 1 (airborne then sliding)
-    private static final double PULL_LIFT = 0.3;
-    private static final double PULL_CARRY = 6.5;
     // Fuyez ! Pauvres fous !, around it (a cross of a cell in Dofus: a disc here), once a turn: animation.model.cast
     // frightens at 0.5 s
     private static final double FLEE_RADIUS = 2.5;
@@ -123,12 +120,9 @@ public class ScarecroEntity extends FieldPlantEntity {
                 0.6f, 1.3f);
         this.hit(player, Spell.SCARECRO_FIELD_PROTECTION);
         // pulled 3 cells towards it, not past it
-        Vec3 toward = new Vec3(this.getX() - player.getX(), 0, this.getZ() - player.getZ());
-        double distance = Math.min(PULL_DISTANCE, toward.length() - PULL_STOP);
+        double distance = Math.min(PULL_DISTANCE, horizontalDistance(this.position(), player.position()) - PULL_STOP);
         if (distance > 0.3) {
-            Vec3 speed = toward.normalize().scale(distance / PULL_CARRY);
-            player.setDeltaMovement(speed.x, PULL_LIFT, speed.z);
-            player.needsSync = true;
+            this.knock(player, this.position().subtract(player.position()), distance);
         }
     }
 

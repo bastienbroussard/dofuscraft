@@ -6,6 +6,8 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.event.Event;
+import net.fabricmc.fabric.api.event.EventFactory;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -35,8 +37,9 @@ import java.util.UUID;
  * like the players out of a fight). When a mob dies, its experience goes to the players of its fight, shared by the
  * formulas of Dofus (see PlayerLevel).
  * <p>
- * A player in a fight is in fight mode ({@link #isInFight}, also known by its client): no health coming back. Only
- * players in survival or adventure fight. Fights are not saved: a mob unloaded leaves its fight.
+ * A player in a fight is in fight mode ({@link #isInFight}, also known by its client): no health coming back; as he gets
+ * into it and out of it, {@link #ENTERED} and {@link #LEFT}. Only players in survival or adventure fight. Fights are not
+ * saved: a mob unloaded leaves its fight.
  */
 public final class Fights {
     /** The zone of a fight: this many blocks around each of its mobs, the same for all. */
@@ -51,9 +54,28 @@ public final class Fights {
             Identifier.fromNamespaceAndPath(DofusCraft.MOD_ID, "in_fight"),
             builder -> builder.initializer(() -> false).syncWith(ByteBufCodecs.BOOL.cast(), AttachmentSyncPredicate.targetOnly()));
 
+    /** A player who wasn't fighting gets into a fight, on the server: as the first blow lands, or as he is spotted. */
+    public static final Event<Change> ENTERED = changes();
+    /** A player isn't in any fight anymore, on the server: its mobs dead, or lost. Not told when he dies. */
+    public static final Event<Change> LEFT = changes();
+
     private static final List<Fight> FIGHTS = new ArrayList<>();
 
     private Fights() {
+    }
+
+    /** A player gets into a fight, or out of it. */
+    @FunctionalInterface
+    public interface Change {
+        void onChange(ServerPlayer player);
+    }
+
+    private static Event<Change> changes() {
+        return EventFactory.createArrayBacked(Change.class, listeners -> player -> {
+            for (Change listener : listeners) {
+                listener.onChange(player);
+            }
+        });
     }
 
     public static void register() {
@@ -97,6 +119,7 @@ public final class Fights {
         Fight fight = mob.getFight();
         if (fight != null) {
             fight.engage(player);
+            setInFight(player, true);
             return;
         }
         fight = new Fight(level);
@@ -107,7 +130,15 @@ public final class Fights {
                 other -> other != mob && other.isAlive() && other.getFight() == null && other.distanceToSqr(mob) <= radius * radius);
         joining.forEach(fight::add);
         fight.engage(player);
+        setInFight(player, true);
         joining.forEach(DofusMobEntity::onFightJoined);
+    }
+
+    private static void setInFight(ServerPlayer player, boolean inFight) {
+        if (inFight != isInFight(player)) {
+            player.setAttached(IN_FIGHT, inFight);
+            (inFight ? ENTERED : LEFT).invoker().onChange(player);
+        }
     }
 
     /**
@@ -165,10 +196,7 @@ public final class Fights {
             }
         }
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-            boolean inFight = fighting.contains(player.getUUID());
-            if (inFight != isInFight(player)) {
-                player.setAttached(IN_FIGHT, inFight);
-            }
+            setInFight(player, fighting.contains(player.getUUID()));
         }
     }
 }

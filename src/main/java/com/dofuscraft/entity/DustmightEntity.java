@@ -26,8 +26,10 @@ import java.util.List;
 /**
  * The Poupoussière of Dofus 3 (monster 3939): a dust bunny summoned by the sacarid (see SacaridEntity), popping out of
  * the ground (animation.model.spawn). It comes at the players and puffs its dust all around it (Nuage de Poupoussière,
- * once a turn: Neutral damage on the 8 cells around it, -1 range for a turn). It falls apart with its summoner, gives
- * no experience and drops nothing.
+ * once a turn: Neutral damage on the 8 cells around it, -1 range for a turn). Not in Dofus, the dust gets in their
+ * eyes too: while they lose that range, they see only a few cells around them, through a fog of dust (DustFog, on
+ * the clients, follows DofusEffectRegistry#RANGE_LOSS). It falls apart with its summoner, gives no experience and drops
+ * nothing.
  */
 public class DustmightEntity extends VilinsektEntity {
     // a summon: a single grade, whatever its summoner, no experience
@@ -110,7 +112,10 @@ public class DustmightEntity extends VilinsektEntity {
         }
     }
 
-    /** Nuage de Poupoussière: its dust on the 8 cells around it, the players in it losing a range for a turn. */
+    /**
+     * Nuage de Poupoussière: its dust on the 8 cells around it, the players in it losing a range for a turn, and their
+     * sight with it.
+     */
     private void cloud() {
         ServerLevel world = this.serverLevel();
         if (world == null) {

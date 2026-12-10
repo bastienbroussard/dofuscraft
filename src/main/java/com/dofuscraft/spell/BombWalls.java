@@ -4,9 +4,13 @@ import com.dofuscraft.Miniature;
 import com.dofuscraft.entity.BombEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
@@ -26,7 +30,7 @@ import java.util.List;
  * sizes make no wall.
  */
 public final class BombWalls {
-    /** The bombs of a wall are this many cells apart, at least and at most. */
+    /** The bombs of a wall are this many cells apart, at least (a cell between them) and at most. */
     public static final int MIN_GAP = 2;
     public static final int MAX_GAP = 7;
 
@@ -65,15 +69,23 @@ public final class BombWalls {
         }
     }
 
-    /** A wall between two bombs: the cells of fire between them, where the creatures stand. */
-    public record Wall(BombEntity first, BombEntity second, List<Cell> cells) {
+    /** The cells of fire of a wall, from one of its bombs to the other: in a line along x, or else along z. */
+    public record Line(List<Cell> cells, boolean alongX) {
+    }
+
+    /** A wall between two bombs: the line of fire between them, where the creatures stand. */
+    public record Wall(BombEntity first, BombEntity second, Line line) {
+        public List<Cell> cells() {
+            return this.line.cells();
+        }
+
         public boolean has(BombEntity bomb) {
             return this.first == bomb || this.second == bomb;
         }
 
         /** How wide its cells are, as big as its bombs. */
         public float size() {
-            return this.cells.getFirst().size();
+            return this.cells().getFirst().size();
         }
     }
 
@@ -85,14 +97,27 @@ public final class BombWalls {
         return (Mth.floor(coordinate / size) + 0.5) * size;
     }
 
+    /**
+     * Where a bomb that big aimed at this spot by the player stands: in the middle of the cell the spot is in, on the
+     * ground there (from a cell above the spot to a cell below it), or as high as the spot if there is none.
+     */
+    public static Vec3 onCell(Level level, Player player, Vec3 spot, float size) {
+        double x = middle(spot.x, size);
+        double z = middle(spot.z, size);
+        BlockHitResult ground = level.clip(new ClipContext(new Vec3(x, spot.y + size, z), new Vec3(x, spot.y - size, z),
+                ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
+        boolean found = ground.getType() == HitResult.Type.BLOCK && !ground.isInside();
+        return new Vec3(x, found ? ground.getLocation().y : spot.y, z);
+    }
+
     /** The walls between these bombs, all of the same Rogue: from one to the next, none going through another. */
     public static List<Wall> of(Level level, List<BombEntity> bombs) {
         List<Wall> walls = new ArrayList<>();
         for (int i = 0; i < bombs.size(); i++) {
             for (int j = i + 1; j < bombs.size(); j++) {
-                List<Cell> cells = cells(level, cell(bombs.get(i)), cell(bombs.get(j)));
-                if (cells != null && bombs.stream().noneMatch(bomb -> across(cells, bomb.position()))) {
-                    walls.add(new Wall(bombs.get(i), bombs.get(j), cells));
+                Line line = line(level, cell(bombs.get(i)), cell(bombs.get(j)));
+                if (line != null && bombs.stream().noneMatch(bomb -> across(line.cells(), bomb.position()))) {
+                    walls.add(new Wall(bombs.get(i), bombs.get(j), line));
                 }
             }
         }
@@ -100,16 +125,16 @@ public final class BombWalls {
     }
 
     /**
-     * The cells of the walls a bomb that many times its normal size put at that spot would make with these, all of the
+     * The lines of the walls a bomb that many times its normal size put at that spot would make with these, all of the
      * same Rogue.
      */
-    public static List<List<Cell>> with(Level level, Vec3 spot, float size, List<BombEntity> bombs) {
+    public static List<Line> with(Level level, Vec3 spot, float size, List<BombEntity> bombs) {
         Cell from = Cell.at(spot, size);
-        List<List<Cell>> walls = new ArrayList<>();
+        List<Line> walls = new ArrayList<>();
         for (BombEntity bomb : bombs) {
-            List<Cell> cells = cells(level, from, cell(bomb));
-            if (cells != null && bombs.stream().noneMatch(other -> across(cells, other.position()))) {
-                walls.add(cells);
+            Line line = line(level, from, cell(bomb));
+            if (line != null && bombs.stream().noneMatch(other -> across(line.cells(), other.position()))) {
+                walls.add(line);
             }
         }
         return walls;
@@ -126,12 +151,11 @@ public final class BombWalls {
     }
 
     /**
-     * The cells of fire of a wall between bombs standing in these cells, from the first to the second; null if they
-     * make none (not of the same size, not in a line, too close, too far, or the ground in between too steep or
-     * missing).
+     * The line of fire of a wall between bombs standing in these cells, from the first to the second; null if they make
+     * none (not of the same size, not in a line, side by side, too far, or the ground in between too steep or missing).
      */
     @Nullable
-    public static List<Cell> cells(Level level, Cell from, Cell to) {
+    public static Line line(Level level, Cell from, Cell to) {
         if (from.size() != to.size()) {
             return null;
         }
@@ -164,7 +188,7 @@ public final class BombWalls {
             y = ground;
             cells.add(new Cell(x, y, z, from.size()));
         }
-        return Math.abs(to.y() - y) <= 1 ? cells : null;
+        return Math.abs(to.y() - y) <= 1 ? new Line(cells, dz == 0) : null;
     }
 
     // a creature could stand in this cell: room in it (half of it filled at most, a slab in a block), ground under it

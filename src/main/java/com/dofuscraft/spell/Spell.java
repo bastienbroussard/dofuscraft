@@ -174,7 +174,7 @@ public record Spell(Element element, List<Rank> ranks, @Nullable Removal removal
 
     // the snappers of Dofus 3 (Pichons, monsters 920 to 924, level 16 to 20): an attack each, and a spell around them
     // weakening the players in an element and strengthening their allies (see DofusEffectRegistry), every 3 turns
-    /** Sable Brûlant, spell 10211 (the brown snapper): burning sand, which burns again a while later. */
+    /** Sable Brûlant, spell 10211 (the brown snapper): burning sand, its damage again while its target burns (see Poisons). */
     public static final Spell BROWN_SNAPPER_BURNING_SAND = mob(Element.FIRE, 3, 13, 16, 19, 24, 10);
     /**
      * Sel Marin, spell 10212: -50 Intelligence (-75 on a critical hit) to the players around it for 2 turns, and its
@@ -238,7 +238,7 @@ public record Spell(Element element, List<Rank> ranks, @Nullable Removal removal
     public static final Removal DEMONIC_ROSE_SPINY_ROSE_MP = new Removal(Characteristic.MOVEMENT_POINTS, 1, TURN_TICKS);
     /**
      * Pétale Empoisonné, spell 10214: a poisoned petal, 10 Earth damage (15) at the start of the next 3 turns of its
-     * target: three times, a couple of seconds apart (see DofusEffectRegistry#POISONED_PETAL).
+     * target: here all three dealt little by little over 6 seconds (see DofusEffectRegistry#POISONED_PETAL).
      */
     public static final Spell DEMONIC_ROSE_POISONED_PETAL = mob(Element.EARTH, 4, 10, 10, 15, 15, 10);
     /** Herbe Sauvage, spell 4257 (the evil dandelion): its seeds, -2 movement points (-3) for a turn. */
@@ -279,7 +279,10 @@ public record Spell(Element element, List<Rank> ranks, @Nullable Removal removal
     public static final Spell ROARCHER_TOOTHPICK_WHACK = mob(Element.FIRE, 5, 23, 28, 34, 42, 15);
     /** Souffle Brûlant, spell 5273 (the pyrasite): the flame of its match blown on 2 cells in front of it. */
     public static final Spell PYRASITE_BURNING_BLOW = mob(Element.FIRE, 4, 27, 38, 40, 57, 10);
-    /** Its burn, at the start of the next 2 turns of the players it hit (see DofusEffectRegistry#BURN). Costs nothing. */
+    /**
+     * Its burn, at the start of the next 2 turns of the players it hit, here all along them (see
+     * DofusEffectRegistry#BURN). Costs nothing.
+     */
     public static final Spell PYRASITE_BURN = mob(Element.FIRE, 0, 11, 18, 16, 27, 10);
     /** Cri de l'Insecte Ardent, spell 5274: its allies around it +2 movement points (+3) and +50 Power (+75) for a turn. */
     public static final Spell PYRASITE_INSECT_CRY = mob(Element.FIRE, 2, 0, 0, 0, 0, 10);
@@ -294,14 +297,22 @@ public record Spell(Element element, List<Rank> ranks, @Nullable Removal removal
     public static final Spell SACARID_SUMMON_DUSTMIGHT = mob(Element.NEUTRAL, 2, 0, 0, 0, 0, 0);
     /** Nuage de Poupoussière, spell 5279 (the dustmight): its dust all around it, -1 range for a turn. */
     public static final Spell DUSTMIGHT_CLOUD = mob(Element.NEUTRAL, 2, 12, 15, 19, 22, 10);
-    /** Attrape Coton-tige, spell 5281 (the gluwax): its cotton bud pulling its target 3 cells, -10 movement points parry (-15). */
-    public static final Spell GLUWAX_COTTON_BUD_CATCH = mob(Element.EARTH, 3, 25, 30, 37, 45, 10);
+    /**
+     * Attrape Coton-tige, spell 5281 (the gluwax): its cotton bud pulling its target 3 cells, -10 movement points parry
+     * (-15). No damage, unlike Dofus (25 to 30 Earth, 37 to 45): its Coup de Coton-tige does it.
+     */
+    public static final Spell GLUWAX_COTTON_BUD_CATCH = mob(Element.EARTH, 3, 0, 0, 0, 0, 10);
     /**
      * Badigeonnage de Cérumen, spell 5280: a puddle of ear wax on 2 cells around a spot 2 cells away, for 2 turns: the
-     * players in it at the start of each of their turns take 28 to 32 Earth damage (its glyph, spell 5285), lose 2
-     * movement points and 10 dodge for a turn; the wax sticks, slowing them while they walk in it.
+     * players in it at the start of each of their turns lose 2 movement points and 10 dodge for a turn (its glyph, spell
+     * 5285, without its 28 to 32 Earth damage); the wax sticks, slowing them while they walk in it.
      */
-    public static final Spell GLUWAX_SMEARWAX = mob(Element.EARTH, 3, 28, 32, 28, 32, 0);
+    public static final Spell GLUWAX_SMEARWAX = mob(Element.EARTH, 3, 0, 0, 0, 0, 0);
+    /**
+     * Coup de Coton-tige, not in Dofus: its cotton bud brought down on a player at its feet, waxy end first, with the
+     * damage its Attrape Coton-tige has in Dofus.
+     */
+    public static final Spell GLUWAX_COTTON_BUD_BLOW = mob(Element.EARTH, 3, 25, 30, 37, 45, 10);
     /** What its puddle takes off each turn: 2 movement points. */
     public static final Removal GLUWAX_SMEARWAX_MP = new Removal(Characteristic.MOVEMENT_POINTS, 2, TURN_TICKS);
 

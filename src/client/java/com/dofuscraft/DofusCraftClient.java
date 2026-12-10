@@ -3,6 +3,8 @@ package com.dofuscraft;
 import com.dofuscraft.SmallTooltip;
 import com.dofuscraft.DofusEquipmentItem;
 import com.mojang.blaze3d.platform.InputConstants;
+import com.dofuscraft.network.ScaledParticlesPayload;
+import com.dofuscraft.particle.ParticleScale;
 import com.dofuscraft.particle.ShockwaveParticle;
 import com.dofuscraft.particle.ShockwaveParticleEffect;
 import com.dofuscraft.particle.SnowstormParticleEffect;
@@ -10,6 +12,7 @@ import com.dofuscraft.particle.snowstorm.SnowstormEffects;
 import com.dofuscraft.particle.snowstorm.SnowstormEmitter;
 import com.dofuscraft.particle.snowstorm.SnowstormParticleRenderer;
 import com.dofuscraft.render.effect.DamageNumbers;
+import com.dofuscraft.render.effect.DustFog;
 import com.dofuscraft.render.effect.ScreenShake;
 import com.dofuscraft.render.effect.BombWallRenderer;
 import com.dofuscraft.render.effect.SpellTelegraph;
@@ -33,6 +36,7 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.particle.v1.ParticleGroupRegistry;
 import net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.ClientTooltipComponentCallback;
@@ -69,6 +73,9 @@ public class DofusCraftClient implements ClientModInitializer {
 		ResourceManagerHelper.get(PackType.CLIENT_RESOURCES).registerReloadListener(SnowstormEffects.INSTANCE);
 		ParticleProviderRegistry.getInstance().register(SnowstormParticleEffect.TYPE, new SnowstormEmitter.Factory());
 		ParticleGroupRegistry.register(SnowstormParticleRenderer.SHEET, SnowstormParticleRenderer::new);
+		// particles sent by the server made at another size than the normal one (see ParticleScale)
+		ClientPlayNetworking.registerGlobalReceiver(ScaledParticlesPayload.TYPE, (payload, context) -> ParticleScale.run(payload.scale(),
+				() -> context.player().connection.handleParticleEvent(payload.particles())));
 
 		// shockwaves: air distortion and screen shake (e.g. the royal gobball roar)
 		ParticleProviderRegistry.getInstance().register(ShockwaveParticleEffect.TYPE, new ShockwaveParticle.Factory());
@@ -124,6 +131,8 @@ public class DofusCraftClient implements ClientModInitializer {
 		ClientTickEvents.END_CLIENT_TICK.register(FightHud::tick);
 		// the points taken off by a spell: how many and for how long, on the icons of their effects
 		StatesHud.register();
+		// and the range lost to the dust of the dustmight, its dust in the eyes: a fog close around
+		ClientTickEvents.END_CLIENT_TICK.register(DustFog::tick);
 
 		// the name and health of the mobs looked at or hurt
 		ClientTickEvents.END_CLIENT_TICK.register(MobLabels::tick);

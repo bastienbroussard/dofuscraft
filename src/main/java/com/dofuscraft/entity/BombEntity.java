@@ -49,8 +49,9 @@ import java.util.WeakHashMap;
  * he throws another bomb at it or detonates it, up to XV: its explosion is that much stronger (see RogueSpells), and it
  * grows with it. Two of his bombs in a line make a wall of fire between them (BombWalls).
  * <p>
- * Killed by anything but a spell making it explode, it dies without exploding, like in Dofus. It is gone with its Rogue
- * (out of the world, dead, logged out), and never saved.
+ * Killed by anything but a spell making it explode, it dies without exploding, like in Dofus. Nobody moves it by walking
+ * into it. It is gone in a puff of smoke (see vanish) as its Rogue gets into a fight, so that he can't prepare it, as he
+ * gets out of it, and with him (out of the world, dead, logged out); never saved.
  */
 public class BombEntity extends Mob implements GeoEntity {
     private static final EntityDataAccessor<Integer> COMBO = SynchedEntityData.defineId(BombEntity.class, EntityDataSerializers.INT);
@@ -229,6 +230,23 @@ public class BombEntity extends Mob implements GeoEntity {
         return this.fuse >= 0;
     }
 
+    /** Gone at once in a puff of smoke, without exploding. */
+    public void vanish() {
+        if (this.level() instanceof ServerLevel level && !this.isRemoved()) {
+            float scale = this.getScale();
+            level.sendParticles(ParticleTypes.POOF, this.getX(), this.getY() + 0.4 * scale, this.getZ(), 12, 0.25 * scale, 0.25 * scale,
+                    0.25 * scale, 0.02);
+            level.sendParticles(ParticleTypes.LARGE_SMOKE, this.getX(), this.getY() + 0.5 * scale, this.getZ(), 4, 0.2 * scale,
+                    0.2 * scale, 0.2 * scale, 0.01);
+            this.discard();
+        }
+    }
+
+    // the bodies walking into it, the explosions: only the spells of the Rogue move it (see RogueSpells)
+    @Override
+    public void push(double x, double y, double z) {
+    }
+
     /** A shield of that many points for that many ticks (Botte), replacing the one it had. */
     public void shield(float points, int ticks) {
         set(this.getAttribute(Attributes.MAX_ABSORPTION), points);
@@ -250,7 +268,7 @@ public class BombEntity extends Mob implements GeoEntity {
         }
         Player owner = this.getOwner();
         if (owner == null || !owner.isAlive()) {
-            this.discard();
+            this.vanish();
             return;
         }
         this.updateCombo();
@@ -279,17 +297,10 @@ public class BombEntity extends Mob implements GeoEntity {
         return hurt;
     }
 
-    // killed: gone at once in a puff of smoke, without exploding
+    // killed: gone at once, without exploding
     @Override
     protected void tickDeath() {
-        if (this.level() instanceof ServerLevel level && !this.isRemoved()) {
-            float scale = this.getScale();
-            level.sendParticles(ParticleTypes.POOF, this.getX(), this.getY() + 0.4 * scale, this.getZ(), 12, 0.25 * scale, 0.25 * scale,
-                    0.25 * scale, 0.02);
-            level.sendParticles(ParticleTypes.LARGE_SMOKE, this.getX(), this.getY() + 0.5 * scale, this.getZ(), 4, 0.2 * scale,
-                    0.2 * scale, 0.2 * scale, 0.01);
-            this.discard();
-        }
+        this.vanish();
     }
 
     @Override

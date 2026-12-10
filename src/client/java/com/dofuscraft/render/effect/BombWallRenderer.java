@@ -3,6 +3,7 @@ package com.dofuscraft.render.effect;
 import com.dofuscraft.AimedSpellItem;
 import com.dofuscraft.Miniature;
 import com.dofuscraft.entity.BombEntity;
+import com.dofuscraft.particle.ParticleScale;
 import com.dofuscraft.spell.BombWalls;
 import com.dofuscraft.spell.RogueSpells;
 import com.dofuscraft.spell.Spell;
@@ -80,20 +81,21 @@ public final class BombWallRenderer {
         RandomSource random = level.getRandom();
         for (BombWalls.Wall wall : walls(level)) {
             for (BombWalls.Cell cell : wall.cells()) {
-                // all over the cell, as small as it is (their size and speed are shrunk near a tiny player, see
-                // ParticleEngineMixin)
+                // all over the cell, as small as it is (their size and speed too, see ParticleScale)
                 double size = cell.size();
                 double x = cell.x() * size;
                 double z = cell.z() * size;
                 double y = floor(level, cell) + 0.05 * size;
-                if (random.nextFloat() < FLAME_CHANCE) {
-                    level.addParticle(ParticleTypes.FLAME, x + 0.1 * size + random.nextDouble() * 0.8 * size, y,
-                            z + 0.1 * size + random.nextDouble() * 0.8 * size, 0, 0.02 + random.nextDouble() * 0.02, 0);
-                }
-                if (random.nextFloat() < SMALL_FLAME_CHANCE) {
-                    level.addParticle(ParticleTypes.SMALL_FLAME, x + random.nextDouble() * size, y, z + random.nextDouble() * size,
-                            0, 0.03, 0);
-                }
+                ParticleScale.run((float) size, () -> {
+                    if (random.nextFloat() < FLAME_CHANCE) {
+                        level.addParticle(ParticleTypes.FLAME, x + 0.1 * size + random.nextDouble() * 0.8 * size, y,
+                                z + 0.1 * size + random.nextDouble() * 0.8 * size, 0, 0.02 + random.nextDouble() * 0.02, 0);
+                    }
+                    if (random.nextFloat() < SMALL_FLAME_CHANCE) {
+                        level.addParticle(ParticleTypes.SMALL_FLAME, x + random.nextDouble() * size, y, z + random.nextDouble() * size,
+                                0, 0.03, 0);
+                    }
+                });
             }
         }
     }
@@ -106,7 +108,7 @@ public final class BombWallRenderer {
             return;
         }
         List<Lane> lit = new ArrayList<>();
-        walls(level).forEach(wall -> lit.addAll(lanes(wall.cells())));
+        walls(level).forEach(wall -> lit.addAll(lanes(wall.line())));
         List<Lane> preview = preview(level, player, context.levelState().worldPartialTicks);
         if (lit.isEmpty() && preview.isEmpty()) {
             return;
@@ -152,10 +154,8 @@ public final class BombWallRenderer {
     private record Lane(BombWalls.Cell cell, boolean alongX) {
     }
 
-    private static List<Lane> lanes(List<BombWalls.Cell> cells) {
-        // the cells of a wall have the same z along x
-        boolean alongX = cells.size() < 2 || cells.get(0).z() == cells.get(1).z();
-        return cells.stream().map(cell -> new Lane(cell, alongX)).toList();
+    private static List<Lane> lanes(BombWalls.Line line) {
+        return line.cells().stream().map(cell -> new Lane(cell, line.alongX())).toList();
     }
 
     // the lane of fire over a cell of a wall, as bright as that, the whole cell long, its edges along the wall: as wide

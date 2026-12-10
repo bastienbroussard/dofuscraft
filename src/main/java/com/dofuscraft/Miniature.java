@@ -3,10 +3,15 @@ package com.dofuscraft;
 import com.dofuscraft.dungeon.Dungeons;
 import com.dofuscraft.registry.DofusItemRegistry;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
+import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
@@ -14,6 +19,9 @@ import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.BucketItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.PlaceOnWaterBlockItem;
 import net.minecraft.world.phys.AABB;
 
 import java.util.HashSet;
@@ -33,6 +41,12 @@ import java.util.UUID;
  * The wand doesn't work in the dungeons of normal size and around them (see Dungeons#forbidsMiniature): tiny, the
  * player would slip through the gaps of their walls. He grows back as he comes to them, and gets tiny again as he
  * leaves them, the wand still on. Nor can it be put on or taken off in a fight (see DofusEquipmentSlot#isLocked).
+ * <p>
+ * Tiny, he can't do anything with the blocks, giant to him: neither place nor break them (in creative too), nor use
+ * them (chests, doors, buttons, workshops...), nor take or pour fluids with a bucket. His client doesn't even try
+ * (MultiPlayerGameModeMixin): a right click on a block uses the item in his hand, his spells cast on the ground. He
+ * sees them as if they were as small as he is, only the eighth of a block he looks at outlined (LevelExtractorMixin);
+ * his bombs stand in the middle of these small cells, as the ones of a Rogue of normal size do on the blocks (BombWalls).
  */
 public final class Miniature {
     /** How small the wand makes its player, and the size of the insects of the Cache de Kankreblath. */
@@ -64,6 +78,28 @@ public final class Miniature {
                 }
             }
         });
+        // tiny, nothing done with the blocks, on both sides: his client doesn't try it (with these events, and
+        // MultiPlayerGameModeMixin for the right click on a block), the server refuses it anyway, sending the blocks back
+        // as they are
+        UseBlockCallback.EVENT.register((player, level, hand, hit) -> keepsOffBlocks(player) ? InteractionResult.FAIL
+                : InteractionResult.PASS);
+        AttackBlockCallback.EVENT.register((player, level, hand, pos, direction) -> keepsOffBlocks(player) ? InteractionResult.FAIL
+                : InteractionResult.PASS);
+        PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, blockEntity) -> !keepsOffBlocks(player));
+        // the buckets and the lily pads look for their block on their own, as they are used
+        UseItemCallback.EVENT.register((player, level, hand) -> {
+            Item item = player.getItemInHand(hand).getItem();
+            return keepsOffBlocks(player) && (item instanceof BucketItem || item instanceof PlaceOnWaterBlockItem)
+                    ? InteractionResult.FAIL : InteractionResult.PASS;
+        });
+    }
+
+    /**
+     * Whether the player can do nothing with the blocks, being tiny: neither place, break nor use them (see the class).
+     * On both sides.
+     */
+    public static boolean keepsOffBlocks(Player player) {
+        return isShrunk(player) && !player.isSpectator();
     }
 
     /**

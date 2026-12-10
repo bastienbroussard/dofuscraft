@@ -3,6 +3,7 @@ package com.dofuscraft.entity;
 import com.dofuscraft.fight.Fights;
 import com.dofuscraft.registry.DofusEntityRegistry;
 import com.dofuscraft.spell.Element;
+import com.dofuscraft.spell.Poisons;
 import com.dofuscraft.spell.Spell;
 import com.dofuscraft.spell.SpellDamage;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -31,8 +32,8 @@ import org.jetbrains.annotations.Nullable;
 /**
  * What the snappers throw at the players, in a low arc to where their target stood: a player on the move dodges it.
  * <ul>
- * <li>the burning sand of the brown snapper (Sable Brûlant): Fire damage, and again a while later (at the end of the
- * turn of its target in Dofus), the player burning meanwhile;</li>
+ * <li>the burning sand of the brown snapper (Sable Brûlant): Fire damage, and as much again while the player burns
+ * for 3 seconds (at the end of the turn of its target in Dofus);</li>
  * <li>the joke of the kloon snapper (Blag), a ball of cream: Earth damage, then Air damage a second later (the start of
  * the turn of its target) and Fire damage three seconds later (its end).</li>
  * </ul>
@@ -40,8 +41,6 @@ import org.jetbrains.annotations.Nullable;
  */
 public class SnapperProjectileEntity extends ThrowableItemProjectile {
     public static final float GRAVITY = 0.04f;
-    // the burning sand burns again this long after
-    public static final int BURN_DELAY_TICKS = 60;
     // the joke hits of Air then of Fire this long after
     public static final int JOKE_AIR_DELAY_TICKS = 20;
     public static final int JOKE_FIRE_DELAY_TICKS = 60;
@@ -157,23 +156,15 @@ public class SnapperProjectileEntity extends ThrowableItemProjectile {
         }
     }
 
-    /** The burning sand on a player: Fire damage, and again a while later, burning meanwhile. */
+    /**
+     * The burning sand on a player: Fire damage, then its damage again while the player burns (Brûlure, see
+     * Poisons#burningSand), rolled now with the characteristics of the thrower, critical if the hit was.
+     */
     private static void burn(ServerLevel world, @Nullable LivingEntity thrower, Player player) {
-        hit(world, thrower, player, Element.FIRE, Spell.BROWN_SNAPPER_BURNING_SAND, ParticleTypes.FLAME);
-        if (thrower instanceof DofusMobEntity mob) {
-            for (int tick = 10; tick < BURN_DELAY_TICKS; tick += 10) {
-                mob.setDelayedEvent(tick, () -> {
-                    if (player.isAlive()) {
-                        world.sendParticles(ParticleTypes.SMALL_FLAME, player.getX(), player.getY() + 0.8, player.getZ(), 4, 0.25, 0.4, 0.25, 0.01);
-                    }
-                });
-            }
-            mob.setDelayedEvent(BURN_DELAY_TICKS, () -> {
-                if (player.isAlive()) {
-                    hit(world, mob, player, Element.FIRE, Spell.BROWN_SNAPPER_BURNING_SAND, ParticleTypes.FLAME);
-                    world.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.FIRECHARGE_USE, SoundSource.HOSTILE, 0.5f, 1.6f);
-                }
-            });
+        SpellDamage.Hit hit = hit(world, thrower, player, Element.FIRE, Spell.BROWN_SNAPPER_BURNING_SAND, ParticleTypes.FLAME);
+        if (player.isAlive()) {
+            int damage = SpellDamage.roll(thrower, Spell.BROWN_SNAPPER_BURNING_SAND, hit.critical(), player.getRandom());
+            player.addEffect(Poisons.burningSand(damage), thrower);
         }
     }
 
@@ -199,13 +190,14 @@ public class SnapperProjectileEntity extends ThrowableItemProjectile {
     }
 
     /** A hit of the spell, in an element, with the characteristics of the thrower: the player gets into its fight. */
-    private static void hit(ServerLevel world, @Nullable LivingEntity thrower, Player player, Element element, Spell spell,
-                            ParticleOptions particle) {
+    private static SpellDamage.Hit hit(ServerLevel world, @Nullable LivingEntity thrower, Player player, Element element, Spell spell,
+                                       ParticleOptions particle) {
         var source = thrower != null ? world.damageSources().mobAttack(thrower) : world.damageSources().generic();
-        SpellDamage.cast(thrower, player, element, spell.ranks().getFirst(), source, player.getRandom());
+        SpellDamage.Hit hit = SpellDamage.cast(thrower, player, element, spell.ranks().getFirst(), source, player.getRandom());
         world.sendParticles(particle, player.getX(), player.getY() + 1, player.getZ(), 12, 0.3, 0.4, 0.3, 0.05);
         if (thrower instanceof DofusMobEntity mob && player instanceof ServerPlayer serverPlayer && mob.isAlive()) {
             Fights.engage(mob, serverPlayer);
         }
+        return hit;
     }
 }

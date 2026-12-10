@@ -20,6 +20,7 @@ import com.geckolib.animation.RawAnimation;
 import com.geckolib.animation.object.PlayState;
 import com.geckolib.util.GeckoLibUtil;
 import com.mojang.datafixers.util.Pair;
+import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
@@ -64,6 +65,10 @@ public abstract class FieldPlantEntity extends DofusMobEntity implements GeoEnti
 
     /** A cell of Dofus, in blocks, for the ranges and the zones of their spells. */
     protected static final double CELL = 2;
+    // the upward speed of a push or a pull (see knock) at the size of a player, and how far it carries for a horizontal
+    // speed of 1 (airborne then sliding: the same for a tiny player, his gravity shrunk as much)
+    private static final double KNOCK_LIFT = 0.3;
+    private static final double KNOCK_CARRY = 4.8;
     protected static final double WANDER_SPEED = 0.4;
     protected static final int MIN_WANDER_DELAY = 60;
     protected static final int MAX_WANDER_DELAY = 160;
@@ -149,6 +154,13 @@ public abstract class FieldPlantEntity extends DofusMobEntity implements GeoEnti
     protected static BiteBehavior strike(int ticks, int strikeTick, Spell spell, double reach, double knockback,
                                          @Nullable SoundEvent sound, @Nullable SoundEvent voice,
                                          @Nullable BiteBehavior.HitCallback onHit) {
+        return strike(ATTACK_TRIGGER, ticks, strikeTick, spell, reach, knockback, sound, voice, onHit);
+    }
+
+    /** The same with another animation than its attack: the one of this trigger (see addTriggers). */
+    protected static BiteBehavior strike(String trigger, int ticks, int strikeTick, Spell spell, double reach, double knockback,
+                                         @Nullable SoundEvent sound, @Nullable SoundEvent voice,
+                                         @Nullable BiteBehavior.HitCallback onHit) {
         BiteBehavior strike = new BiteBehavior(ticks, strikeTick)
                 .reach(reach, 60)
                 .spell(spell, knockback)
@@ -166,7 +178,7 @@ public abstract class FieldPlantEntity extends DofusMobEntity implements GeoEnti
                     }
                 });
         strike.onStart(entity -> {
-            ((FieldPlantEntity) entity).triggerAnim(ATTACK_CONTROLLER, ATTACK_TRIGGER);
+            ((FieldPlantEntity) entity).triggerAnim(ATTACK_CONTROLLER, trigger);
             if (sound != null) {
                 playSound(entity, sound, 1f, 1f);
             }
@@ -219,6 +231,26 @@ public abstract class FieldPlantEntity extends DofusMobEntity implements GeoEnti
 
     protected static double horizontalDistance(Vec3 a, Vec3 b) {
         return Math.hypot(a.x - b.x, a.z - b.z);
+    }
+
+    /**
+     * Pushes (or pulls, toward it) a player this many blocks along a horizontal direction: thrown up a little, at the
+     * size of the player, then sliding.
+     */
+    protected void knock(Player player, Vec3 direction, double blocks) {
+        Vec3 flat = new Vec3(direction.x, 0, direction.z);
+        if (flat.lengthSqr() < 1.0E-8 || blocks <= 0) {
+            return;
+        }
+        Vec3 speed = flat.normalize().scale(blocks / KNOCK_CARRY);
+        player.setDeltaMovement(speed.x, KNOCK_LIFT * player.getScale(), speed.z);
+        player.needsSync = true;
+        // sent at once to his own client, which moves him: a hit does it too, but a pull may come without damage, and
+        // only a tick later, the server having slowed him down by half meanwhile
+        if (player instanceof ServerPlayer thrown) {
+            thrown.connection.send(new ClientboundSetEntityMotionPacket(thrown));
+            thrown.syncVelocity = false;
+        }
     }
 
     /** Its allies within this radius of it, itself included: the mobs of Dofus. */

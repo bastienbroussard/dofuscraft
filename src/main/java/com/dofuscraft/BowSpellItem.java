@@ -1,5 +1,6 @@
 package com.dofuscraft;
 
+import com.dofuscraft.particle.ParticleScale;
 import com.dofuscraft.particle.SnowstormParticleEffect;
 import com.dofuscraft.spell.ActionPoints;
 import com.dofuscraft.spell.Spell;
@@ -31,7 +32,8 @@ import java.util.function.Supplier;
 /**
  * A Cra spell shot with a bow, used like the vanilla bow: hold to draw it, release to shoot, the further it was drawn
  * the stronger the shot. Needs no arrow, but action points: enough to start drawing, spent when shooting. In the hand it looks like a bow, in the inventory like the icon of the spell
- * (see BowSpellItemRendering on the client, which also plays its effects on the head of the arrow).
+ * (see BowSpellItemRendering on the client, which also plays its effects on the head of the arrow). A tiny shooter
+ * (Miniature#scale) shoots an arrow as small as he is, its effects too.
  */
 public class BowSpellItem extends Item {
     /**
@@ -109,9 +111,12 @@ public class BowSpellItem extends Item {
             world.addFreshEntity(this.shot.shoot(world, user, pull, rank));
             Vec3 at = arrowHead(user);
             Vec3 direction = user.getViewVector(1);
-            for (String effect : this.effects.shot()) {
-                SnowstormParticleEffect.spawnForOthers(serverWorld, effect, at, direction, user);
-            }
+            // as small as the shooter, like his arrow
+            ParticleScale.run(Miniature.scale(user), () -> {
+                for (String effect : this.effects.shot()) {
+                    SnowstormParticleEffect.spawnForOthers(serverWorld, effect, at, direction, user);
+                }
+            });
         } else {
             clientShot.accept(user, this.effects);
         }

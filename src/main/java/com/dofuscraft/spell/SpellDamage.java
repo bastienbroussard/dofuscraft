@@ -87,14 +87,34 @@ public final class SpellDamage {
     /** The damage of a line of a spell to its target, rolled, after its resistances. */
     private static int line(@Nullable LivingEntity caster, LivingEntity target, Element element, Spell.Rank rank, boolean critical,
                             RandomSource random) {
-        int base = critical
-                ? random.nextIntBetweenInclusive(rank.minCriticalDamage(), rank.maxCriticalDamage())
-                : random.nextIntBetweenInclusive(rank.minDamage(), rank.maxDamage());
+        return Mth.floor(resisted(target, element, rawDamage(caster, element, rollBase(rank, critical, random), critical), critical));
+    }
+
+    /**
+     * What damage of an element, its caster's characteristics already counted in, does to the target: its fixed
+     * resistance taken off first, then its resistance in percent, times Dommages subis. Not rounded, never below 0: the
+     * damage over time deals it bit by bit (see DamageOverTime).
+     */
+    public static float resisted(LivingEntity target, Element element, float damage, boolean critical) {
         int fixedResistance = element.getFixedResistance().getValue(target)
                 + (critical ? Characteristic.CRITICAL_RESISTANCE.getValue(target) : 0);
         float resistance = Math.min(100, element.getResistance().getValue(target));
-        float afterFixed = Math.max(0, rawDamage(caster, element, base, critical) - fixedResistance);
-        return Mth.floor(afterFixed * (1 - resistance / 100) * damageTaken(target));
+        float afterFixed = Math.max(0, damage - fixedResistance);
+        return afterFixed * (1 - resistance / 100) * damageTaken(target);
+    }
+
+    /**
+     * A value of a spell (its first rank) rolled for an entity casting it, with its characteristics, before the
+     * resistances: what a state dealing it later keeps (see DamageOverTime).
+     */
+    public static int roll(@Nullable LivingEntity caster, Spell spell, boolean critical, RandomSource random) {
+        return damage(caster, spell.element(), rollBase(spell.ranks().getFirst(), critical, random), critical);
+    }
+
+    private static int rollBase(Spell.Rank rank, boolean critical, RandomSource random) {
+        return critical
+                ? random.nextIntBetweenInclusive(rank.minCriticalDamage(), rank.maxCriticalDamage())
+                : random.nextIntBetweenInclusive(rank.minDamage(), rank.maxDamage());
     }
 
     private static Hit hurt(LivingEntity target, DamageSource source, boolean critical, int damage) {

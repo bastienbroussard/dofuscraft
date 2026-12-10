@@ -14,9 +14,10 @@ Writes:
 - src/client/resources/assets/dofuscraft/geckolib/models/gluwax.geo.json
 - src/client/resources/assets/dofuscraft/textures/entity/mob/gluwax.png
 - src/client/resources/assets/dofuscraft/geckolib/animations/gluwax.animation.json: idle, walk, run, attack (Attrape
-  coton-tige: twirls the swab over its head like a rotor, harpoons it forward and pulls it back) and cast (Badigeonnage
-  de cérumen: flips the swab over and smears its waxy end on the ground in front of itself); see RELEASES for when
-  their spells leave
+  coton-tige: twirls the swab over its head like a rotor, harpoons it forward and pulls it back), cast (Badigeonnage
+  de cérumen: flips the swab over and smears its waxy end on the ground in front of itself) and strike (Coup de
+  coton-tige, not in Dofus: lifts the swab over its head and brings it down in front of itself, waxy end first); see
+  RELEASES for when their spells leave
 - <models folder>/gluwax.bbmodel and .png, to edit it in Blockbench (not overwritten without --force)
 - previews in --preview <folder>
 
@@ -156,7 +157,7 @@ def gluwax():
 
 # --- animations -------------------------------------------------------------------------------------------------------
 
-RELEASES = {"gluwax": {"attack": (0.55, 1.2), "cast": (0.6, 1.3)}}
+RELEASES = {"gluwax": {"attack": (0.55, 1.2), "cast": (0.6, 1.3), "strike": (0.5, 1.0)}}
 
 
 def cotton_bud_catch(model, release, length):
@@ -235,9 +236,46 @@ def smear_wax(model, release, length):
     })
 
 
+def cotton_bud_blow(model, release, length):
+    """Coup de coton-tige, not in Dofus, its gesture the one of the start of its AnimAttaque1: lifts the swab over its
+    head, its waxy end tipped back, leaning back with it, holds it there a moment, then brings it down in front of
+    itself at `release`, waxy end first, at the height of a player at its feet, bounces off and stands it up again."""
+    up, drawn, bounce, hold = 0.3, release - 0.1, release + 0.06, release + 0.22
+    return once(model, length, {
+        "swab": {"rotation": [(0, [0, 0, 0], None), (up, [-35, 0, 0], O), (drawn, [-42, 0, 0], S),
+                              (release, [68, 0, 0], I), (bounce, [58, 0, 0], O), (hold, [62, 0, 0], S),
+                              (length - 0.05, [0, 0, 0], S)],
+                 "position": [(0, [0, 0, 0], None), (up, [-6, 5, 3], O), (drawn, [-6, 5.5, 3.5], S),
+                              (release, [-6, -1, -6], I), (bounce, [-6, -0.5, -5.5], O), (hold, [-6, -0.5, -5.5], S),
+                              (length - 0.05, [0, 0, 0], S)]},
+        "arm_left": {"rotation": keys((0, [0, 0, 0]), (up, [-30, 0, -50]), (drawn, [-35, 0, -55]), (release, [30, 20, 10]),
+                                      (hold, [25, 15, 5]), (length, [0, 0, 0])),
+                     "position": keys((0, [0, 0, 0]), (up, [0, 1, 1]), (release, [0, -1, -3]), (hold, [0, -1, -2.5]),
+                                      (length, [0, 0, 0]))},
+        "arm_right": {"rotation": keys((0, [0, 0, 0]), (up, [-10, 0, 30]), (release, [15, -20, 0]), (length, [0, 0, 0]))},
+        "arm_right_upper": {"rotation": keys((0, [0, 0, 0]), (up, [-20, 0, 25]), (release, [10, 0, -5]),
+                                             (length, [0, 0, 0]))},
+        "body": {"rotation": [(0, [0, 0, 0], None), (up, [-8, -10, 0], O), (drawn, [-10, -12, 0], S),
+                              (release, [16, 8, 0], I), (bounce, [13, 6, 0], O), (hold, [14, 6, 0], S),
+                              (length, [0, 0, 0], S)],
+                 "position": keys((0, [0, 0, 0]), (up, [0, 0.6, 1]), (drawn, [0, 0.8, 1.2]), (release, [0, -0.8, -1.5]),
+                                  (hold, [0, -0.6, -1.2]), (length, [0, 0, 0]))},
+        "head": {"rotation": keys((0, [0, 0, 0]), (up, [-12, 0, 0]), (drawn, [-14, 0, 0]), (release, [12, 0, 0]),
+                                  (hold, [10, 0, 0]), (length, [0, 0, 0]))},
+        "antenna_left": {"rotation": keys((0, [0, 0, 0]), (up, [-30, 0, -10]), (release, [20, 0, 0]), (length, [0, 0, 0]))},
+        "antenna_right": {"rotation": keys((0, [0, 0, 0]), (up, [-30, 0, 10]), (release, [20, 0, 0]), (length, [0, 0, 0]))},
+        "leg_left": {"rotation": keys((0, [0, 0, 0]), (up, [8, 0, 0]), (release, [-20, 0, 0]), (hold, [-18, 0, 0]),
+                                      (length, [0, 0, 0]))},
+        "leg_right": {"rotation": keys((0, [0, 0, 0]), (up, [-6, 0, 0]), (release, [12, 0, 0]), (hold, [10, 0, 0]),
+                                       (length, [0, 0, 0]))},
+        "mouth": {"scale": keys((0, [1, 1, 1]), (up, [1.1, 1.1, 1.2]), (release, [0.85, 0.85, 1.3]), (length, [1, 1, 1]))},
+    })
+
+
 def animations(model):
     attack_release, attack_length = RELEASES["gluwax"]["attack"]
     cast_release, cast_length = RELEASES["gluwax"]["cast"]
+    strike_release, strike_length = RELEASES["gluwax"]["strike"]
     anims = {
         "animation.model.idle": ck.idle(model, extra={
             "swab": {"rotation": swing(3.0, 1.5, axis=2)},
@@ -248,18 +286,21 @@ def animations(model):
                                        still=("arm_left",)),
         "animation.model.attack": cotton_bud_catch(model, attack_release, attack_length),
         "animation.model.cast": smear_wax(model, cast_release, cast_length),
+        "animation.model.strike": cotton_bud_blow(model, strike_release, strike_length),
     }
     shots = [("animation.model.walk", 0.0, "walk"),
              ("animation.model.attack", 0.28, "attack: twirl"),
              ("animation.model.attack", attack_release, "attack: release"),
              ("animation.model.attack", attack_release + 0.3, "attack: pulled back"),
              ("animation.model.cast", cast_release - 0.3, "cast: flipping over"),
-             ("animation.model.cast", cast_release, "cast: release")]
+             ("animation.model.cast", cast_release, "cast: release"),
+             ("animation.model.strike", strike_release - 0.1, "strike: lifted"),
+             ("animation.model.strike", strike_release, "strike: release")]
     return anims, shots
 
 
 def report_swab(model, anims):
-    for key in ("attack", "cast"):
+    for key in ("attack", "cast", "strike"):
         release = RELEASES["gluwax"][key][0]
         x, y, z = ck.tip(model, anims, f"animation.model.{key}", release, ("cotton_wax", "wax"))
         print(f"  swab tip (waxy end) at the {key} release ({release} s): x {x:.2f}, y {y:.2f}, z {z:.2f} blocks "

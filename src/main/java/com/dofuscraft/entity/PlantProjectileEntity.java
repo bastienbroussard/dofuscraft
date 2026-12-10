@@ -39,7 +39,7 @@ import java.util.Optional;
  * dodges it (as the snappers' ones, see SnapperProjectileEntity).
  * <ul>
  * <li>the pollen of the wild sunflower (Poison Sauvage): poisons its target, see Poisons;</li>
- * <li>the petal of the demonic rose (Pétale Empoisonné): Earth damage three times a while later, see Poisons;</li>
+ * <li>the petal of the demonic rose (Pétale Empoisonné): Earth damage little by little for a while, see Poisons;</li>
  * <li>the weed killer of the country guardian (Désherbant), a splash potion: Fire damage around where it breaks, the
  * life it takes healing her (half of it, as the life steals of Dofus).</li>
  * </ul>
@@ -188,7 +188,7 @@ public class PlantProjectileEntity extends ThrowableItemProjectile {
         thrower.engage(player);
     }
 
-    /** Pétale Empoisonné: no damage now, Earth damage three times later, the value rolled now with its characteristics. */
+    /** Pétale Empoisonné: no damage now, Earth damage for a while after, the value rolled now with its characteristics. */
     private static void petal(ServerLevel world, @Nullable FieldPlantEntity thrower, Player player) {
         if (thrower == null) {
             return;

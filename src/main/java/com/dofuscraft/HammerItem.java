@@ -1,6 +1,7 @@
 package com.dofuscraft;
 
 import com.dofuscraft.network.SpellGesturePayload;
+import com.dofuscraft.particle.ParticleScale;
 import com.dofuscraft.particle.ShockwaveParticleEffect;
 import com.dofuscraft.spell.ActionPoints;
 import com.dofuscraft.spell.BombWalls;
@@ -135,12 +136,12 @@ public class HammerItem extends DofusEquipmentItem {
                     player.damageSources().playerAttack(player));
         }
 
-        // the ground cracking and thrown up all around, a wave through the air (its rings in blocks, as wide as the
-        // player is big: they are not particles shrunk around a tiny player)
+        // the ground cracking and thrown up all around, as small as the player (see ParticleScale), a wave through the
+        // air (its rings in blocks, as wide as the player is big: they are not particles shrunk with him)
         BlockState ground = ground(level, middle);
-        level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, ground), middle.x, middle.y + 0.1 * scale, middle.z, 50,
-                radius / 2, 0.05 * scale, radius / 2, 0.25);
-        level.sendParticles(DUST, middle.x, middle.y + 0.2 * scale, middle.z, 20, radius / 2, 0.1 * scale, radius / 2, 0.02);
+        ParticleScale.send(level, scale, new BlockParticleOption(ParticleTypes.BLOCK, ground), middle.x, middle.y + 0.1 * scale, middle.z,
+                50, radius / 2, 0.05 * scale, radius / 2, 0.25);
+        ParticleScale.send(level, scale, DUST, middle.x, middle.y + 0.2 * scale, middle.z, 20, radius / 2, 0.1 * scale, radius / 2, 0.02);
         ShockwaveParticleEffect wave = new ShockwaveParticleEffect(SHOCKWAVE.radius() * scale, SHOCKWAVE.strength(), SHOCKWAVE.duration(),
                 SHOCKWAVE.shake(), SHOCKWAVE.waves(), SHOCKWAVE.interval());
         level.sendParticles(wave, middle.x, middle.y + 0.2 * scale, middle.z, 1, 0, 0, 0, 0);

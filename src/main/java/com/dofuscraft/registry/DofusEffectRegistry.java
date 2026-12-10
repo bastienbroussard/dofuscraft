@@ -2,9 +2,12 @@ package com.dofuscraft.registry;
 
 import com.dofuscraft.Characteristic;
 import com.dofuscraft.DofusCraft;
+import com.dofuscraft.spell.DamageOverTime;
+import com.dofuscraft.spell.Element;
 import com.dofuscraft.spell.Poisons;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
+import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
@@ -27,7 +30,8 @@ import java.util.List;
  * The states of Dofus shown as effects of Minecraft, with their icon (textures/mob_effect, made by
  * tools/textures/points_loss_icons.py). They are all drawn on the screen the same way, not as the icons of Minecraft:
  * a frame each, with what they take off or give and the seconds left (see StatesHud). A new state registered here is
- * drawn that way too. CASTING, not a state of Dofus, is never shown.
+ * drawn that way too. CASTING, not a state of Dofus, is never shown. A state dealing damage over time is a
+ * DamageOverTime.Effect, hurting all the time it lasts.
  */
 public final class DofusEffectRegistry {
     // all of them, in the order they are drawn; first, before the effects added to it
@@ -98,23 +102,24 @@ public final class DofusEffectRegistry {
      */
     public static final Holder<MobEffect> WILD_POISON = register("wild_poison", new WildPoisonEffect());
     /**
-     * Pétale Empoisonné of the demonic rose: Earth damage now and then while it lasts, its amplifier + 1 each time (see
-     * Poisons#POISONED_PETAL_INTERVAL).
+     * Pétale Empoisonné of the demonic rose: Earth damage all the time it lasts, its amplifier + 1 per turn (see
+     * Poisons#poisonedPetal and DamageOverTime).
      */
-    public static final Holder<MobEffect> POISONED_PETAL = register("poisoned_petal", new PoisonedPetalEffect());
+    public static final Holder<MobEffect> POISONED_PETAL = register("poisoned_petal", DamageOverTime.Effect.poisoning(0xCC2E28,
+            Element.EARTH, new DustParticleOptions(Poisons.PETAL_COLOR, 1.2f)));
 
     // the Vilinsekts of the Cache de Kankreblath
-    /** Nuage of the dustmight: -1 range per level. */
+    /** Nuage of the dustmight: -1 range per level, and the dust in the eyes: a fog close around (see DustFog). */
     public static final Holder<MobEffect> RANGE_LOSS = characteristic("range_loss", MobEffectCategory.HARMFUL, 0x7FB0C8, -1,
             Characteristic.RANGE);
     /** Badigeonnage de Cérumen of the gluwax: -10 dodge (Fuite) for 2 levels. */
     public static final Holder<MobEffect> DODGE_LOSS = characteristic("dodge_loss", MobEffectCategory.HARMFUL, 0xD89A3A, -5,
             Characteristic.DODGE);
     /**
-     * Brûlure, of Souffle Brûlant of the pyrasite: Fire damage at the start of each of the next turns of its target
-     * while it lasts, its amplifier + 1 each time (see Poisons#BURN_INTERVAL).
+     * Brûlure, of Souffle Brûlant of the pyrasite and of the burning sand of the brown snapper: Fire damage all the time
+     * it lasts, its amplifier + 1 per turn, its target on fire meanwhile (see Poisons#burn and DamageOverTime).
      */
-    public static final Holder<MobEffect> BURN = register("burn", new BurnEffect());
+    public static final Holder<MobEffect> BURN = register("burn", DamageOverTime.Effect.burning(0xE8642A, Element.FIRE));
 
     /**
      * Casting a spell until it strikes (Pression, Concentration of the Iop): the player walks CASTING_SPEED times as fast
@@ -275,42 +280,6 @@ public final class DofusEffectRegistry {
     private static final class WildPoisonEffect extends MobEffect {
         private WildPoisonEffect() {
             super(MobEffectCategory.HARMFUL, 0x9CB82E);
-        }
-    }
-
-    /** Pétale Empoisonné: its damage now and then, see Poisons. */
-    private static final class PoisonedPetalEffect extends MobEffect {
-        private PoisonedPetalEffect() {
-            super(MobEffectCategory.HARMFUL, 0xCC2E28);
-        }
-
-        @Override
-        public boolean shouldApplyEffectTickThisTick(int duration, int amplifier) {
-            return Poisons.isPetalHit(duration);
-        }
-
-        @Override
-        public boolean applyEffectTick(ServerLevel level, LivingEntity entity, int amplifier) {
-            Poisons.petalHit(level, entity, amplifier + 1);
-            return true;
-        }
-    }
-
-    /** Brûlure: its damage once a turn, see Poisons. */
-    private static final class BurnEffect extends MobEffect {
-        private BurnEffect() {
-            super(MobEffectCategory.HARMFUL, 0xE8642A);
-        }
-
-        @Override
-        public boolean shouldApplyEffectTickThisTick(int duration, int amplifier) {
-            return Poisons.isBurnHit(duration);
-        }
-
-        @Override
-        public boolean applyEffectTick(ServerLevel level, LivingEntity entity, int amplifier) {
-            Poisons.burnHit(level, entity, amplifier + 1);
-            return true;
         }
     }
 

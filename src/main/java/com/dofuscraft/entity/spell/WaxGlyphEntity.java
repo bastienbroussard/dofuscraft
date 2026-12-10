@@ -2,15 +2,20 @@ package com.dofuscraft.entity.spell;
 
 import com.dofuscraft.entity.VilinsektEntity;
 import com.dofuscraft.fight.PointsRemoval;
+import com.dofuscraft.particle.ParticleScale;
 import com.dofuscraft.registry.DofusEffectRegistry;
 import com.dofuscraft.registry.DofusEntityRegistry;
 import com.dofuscraft.spell.Spell;
-import com.dofuscraft.spell.SpellDamage;
 import com.geckolib.animatable.manager.AnimatableManager;
 import com.geckolib.animation.AnimationController;
 import com.geckolib.animation.RawAnimation;
 import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.network.protocol.game.ClientboundSetEntityDataPacket;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -27,11 +32,11 @@ import java.util.List;
 /**
  * The puddle of ear wax of the gluwax (Badigeonnage de Cérumen, its glyph 5285, FX 3066), on 2 cells around where it
  * smeared it, for 2 turns (made by tools/models/vilinsekt_spell_fx.py: spreading, its heart glowing, sinking away). The
- * players in it at the start of each of their turns take 28 to 32 Earth damage, lose 2 movement points and 10 dodge
- * for a turn: here at {@link #FIRST_HIT_TICKS}, then a turn later. Not in Dofus: the wax sticks, slowing the players
- * walking in it. Never saved.
+ * players in it at the start of each of their turns lose 2 movement points and 10 dodge for a turn: here at
+ * {@link #FIRST_HIT_TICKS}, then a turn later. Unlike Dofus, it does no damage (the gluwax hits with its cotton bud),
+ * and the wax sticks, slowing the players walking in it. Never saved.
  */
-public class WaxGlyphEntity extends SpellFxEntity {
+public class WaxGlyphEntity extends SpellFxEntity implements ParticleScale.Sized {
     private static final RawAnimation SPREAD = RawAnimation.begin().thenPlay("animation.model.spawn").thenLoop("animation.model.idle");
     private static final RawAnimation FADE = RawAnimation.begin().thenPlay("animation.model.fade");
     public static final int LIFETIME_TICKS = 2 * Spell.TURN_TICKS;
@@ -42,6 +47,8 @@ public class WaxGlyphEntity extends SpellFxEntity {
     private static final double STICKY = 0.45;
     private static final double HEIGHT = 0.5;
     private static final int WAX_COLOR = 0xD88A2A;
+    // whether the players stick in it, known by their clients, which move them
+    private static final EntityDataAccessor<Boolean> STICKS = SynchedEntityData.defineId(WaxGlyphEntity.class, EntityDataSerializers.BOOLEAN);
 
     // the radius of its model (tools/models/vilinsekt_spell_fx.py) in blocks, at the size 1: its radius is this times its
     // size, known by the clients too (they slow their player down themselves, the server can't)
@@ -49,6 +56,8 @@ public class WaxGlyphEntity extends SpellFxEntity {
 
     @Nullable
     private VilinsektEntity caster;
+    // for how long the players don't stick in it yet, on the server
+    private int looseTicks;
 
     public WaxGlyphEntity(EntityType<?> type, Level level) {
         super(type, level, LIFETIME_TICKS);
@@ -67,16 +76,61 @@ public class WaxGlyphEntity extends SpellFxEntity {
         level.addFreshEntity(glyph);
     }
 
+    /**
+     * The player doesn't stick for that long in the puddles he is in: thrown by an insect, pulled by the cotton bud of
+     * the gluwax that smeared it under him, the wax would stop him at once. His client knows it at once, before his
+     * speed sent next.
+     */
+    public static void letGo(Player player, int ticks) {
+        for (WaxGlyphEntity glyph : player.level().getEntitiesOfClass(WaxGlyphEntity.class, player.getBoundingBox().inflate(1),
+                glyph -> glyph.playersInside().contains(player))) {
+            glyph.looseTicks = ticks;
+            glyph.entityData.set(STICKS, false);
+            List<SynchedEntityData.DataValue<?>> data = glyph.entityData.getNonDefaultValues();
+            if (player instanceof ServerPlayer thrown && data != null) {
+                thrown.connection.send(new ClientboundSetEntityDataPacket(glyph.getId(), data));
+            }
+        }
+    }
+
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(STICKS, true);
+    }
+
+    @Override
+    public void onSyncedDataUpdated(EntityDataAccessor<?> accessor) {
+        super.onSyncedDataUpdated(accessor);
+        if (STICKS.equals(accessor) && !this.entityData.get(STICKS)) {
+            // what it made them stick for their next move forgotten: it would take their throw away
+            for (Player player : this.playersInside()) {
+                player.makeStuckInBlock(Blocks.HONEY_BLOCK.defaultBlockState(), Vec3.ZERO);
+            }
+        }
+    }
+
+    /** Its particles at the size of the insects that smear it. */
+    @Override
+    public float getScale() {
+        return VilinsektEntity.SCALE;
+    }
+
     @Override
     public void tick() {
         super.tick();
         List<Player> inside = this.playersInside();
         // stuck in the wax while they walk in it: on their client, which moves them
-        for (Player player : inside) {
-            player.makeStuckInBlock(Blocks.HONEY_BLOCK.defaultBlockState(), new Vec3(STICKY, 1, STICKY));
+        if (this.entityData.get(STICKS)) {
+            for (Player player : inside) {
+                player.makeStuckInBlock(Blocks.HONEY_BLOCK.defaultBlockState(), new Vec3(STICKY, 1, STICKY));
+            }
         }
         if (!(this.level() instanceof ServerLevel world)) {
             return;
+        }
+        if (this.looseTicks > 0 && --this.looseTicks == 0) {
+            this.entityData.set(STICKS, true);
         }
         if (this.tickCount >= FIRST_HIT_TICKS && (this.tickCount - FIRST_HIT_TICKS) % Spell.TURN_TICKS == 0
                 && this.tickCount < LIFETIME_TICKS - FADE_TICKS) {
@@ -93,7 +147,6 @@ public class WaxGlyphEntity extends SpellFxEntity {
             return;
         }
         for (Player player : inside) {
-            SpellDamage.cast(this.caster, player, Spell.GLUWAX_SMEARWAX, this.damageSources().indirectMagic(this, this.caster));
             Spell.Removal removal = Spell.GLUWAX_SMEARWAX_MP;
             PointsRemoval.takeOff(player, removal, removal.amount(), removal.amount(), this.caster);
             player.addEffect(new MobEffectInstance(DofusEffectRegistry.DODGE_LOSS, Spell.TURN_TICKS, 1), this.caster);

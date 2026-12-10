@@ -24,7 +24,8 @@ import java.util.List;
 
 /**
  * One particle of a {@link SnowstormEffect}. Its velocity is in blocks per second like in Bedrock, and its
- * expressions are evaluated with its own variables on top of the emitter's.
+ * expressions are evaluated with its own variables on top of the emitter's. The blocks of the effect are scale blocks
+ * of the world, the scale of its emitter (see SnowstormEmitter): its size, its speed, its motion are all times it.
  */
 @Environment(EnvType.CLIENT)
 public class SnowstormParticle extends Particle {
@@ -40,6 +41,8 @@ public class SnowstormParticle extends Particle {
 
     private final SnowstormEmitter emitter;
     private final SnowstormEffect effect;
+    // the blocks of the world in a block of the effect
+    private final float scale;
     private final MolangContext context;
     private final double lifetimeSeconds;
     private double ageSeconds = 0;
@@ -67,6 +70,7 @@ public class SnowstormParticle extends Particle {
         super(world, emitter.getX(), emitter.getY(), emitter.getZ());
         this.emitter = emitter;
         this.effect = emitter.effect;
+        this.scale = emitter.getScale();
         this.context = new MolangContext(emitter.context);
         this.hasPhysics = false;
         this.gravity = 0;
@@ -97,6 +101,7 @@ public class SnowstormParticle extends Particle {
         } else {
             this.velocity.set(shapeDirection).mul(this.effect.initialSpeed[0].evaluate(this.context));
         }
+        this.velocity.mul(this.scale);
         if (shapeDirection.lengthSquared() > 0) {
             this.direction.set(shapeDirection);
         }
@@ -146,12 +151,12 @@ public class SnowstormParticle extends Particle {
         SnowstormEffect e = this.effect;
         if (e.parametricPosition != null) {
             // the position is given relative to the emitter
-            SnowstormEmitter.evaluate(e.parametricPosition, this.context, this.vector);
+            SnowstormEmitter.evaluate(e.parametricPosition, this.context, this.vector).mul(this.scale);
             this.setPos(this.emitter.getX() + this.vector.x, this.emitter.getY() + this.vector.y, this.emitter.getZ() + this.vector.z);
             this.velocity.set(this.x - this.xo, this.y - this.yo, this.z - this.zo).div(SECONDS_PER_TICK);
         } else {
             // dv/dt = acceleration - drag * v
-            Vector3d acceleration = SnowstormEmitter.evaluate(e.linearAcceleration, this.context, this.vector);
+            Vector3d acceleration = SnowstormEmitter.evaluate(e.linearAcceleration, this.context, this.vector).mul(this.scale);
             double drag = e.linearDrag.evaluate(this.context);
             this.velocity.add(
                     (acceleration.x - drag * this.velocity.x) * SECONDS_PER_TICK,
@@ -165,7 +170,7 @@ public class SnowstormParticle extends Particle {
             if (this.vector.lengthSquared() > 1e-12) {
                 this.direction.set(this.vector).normalize();
             }
-        } else if (this.velocity.length() > e.minSpeedThreshold) {
+        } else if (this.velocity.length() > e.minSpeedThreshold * this.scale) {
             this.direction.set(this.velocity).normalize();
         }
 
@@ -186,7 +191,7 @@ public class SnowstormParticle extends Particle {
             return;
         }
 
-        double radius = Math.max(e.collisionRadius, 0.01);
+        double radius = Math.max(e.collisionRadius, 0.01) * this.scale;
         AABB box = new AABB(this.x - radius, this.y - radius, this.z - radius, this.x + radius, this.y + radius, this.z + radius);
         Vec3 moved = Entity.collideBoundingBox((Entity) null, new Vec3(dx, dy, dz), box, this.level, List.of());
         this.setPos(this.x + moved.x, this.y + moved.y, this.z + moved.z);
@@ -213,7 +218,7 @@ public class SnowstormParticle extends Particle {
         // collision_drag slows the particle down, in blocks/s per second of contact
         double speed = this.velocity.length();
         if (e.collisionDrag > 0 && speed > 0) {
-            this.velocity.mul(Math.max(0, speed - e.collisionDrag * SECONDS_PER_TICK) / speed);
+            this.velocity.mul(Math.max(0, speed - e.collisionDrag * this.scale * SECONDS_PER_TICK) / speed);
         }
     }
 
@@ -233,11 +238,11 @@ public class SnowstormParticle extends Particle {
         return false;
     }
 
-    /** Which side of the kill plane (relative to the emitter) the particle is on. */
+    /** Which side of the kill plane (relative to the emitter, in blocks of the effect) the particle is on. */
     private double killPlaneValue() {
         double[] plane = this.effect.killPlane;
-        return plane[0] * (this.x - this.emitter.getX()) + plane[1] * (this.y - this.emitter.getY())
-                + plane[2] * (this.z - this.emitter.getZ()) + plane[3];
+        return (plane[0] * (this.x - this.emitter.getX()) + plane[1] * (this.y - this.emitter.getY())
+                + plane[2] * (this.z - this.emitter.getZ())) / this.scale + plane[3];
     }
 
     @Override
@@ -258,8 +263,8 @@ public class SnowstormParticle extends Particle {
         this.applyCurves();
         this.effect.particleRender.evaluate(this.context);
 
-        float sizeX = (float) this.effect.size[0].evaluate(this.context);
-        float sizeY = (float) this.effect.size[1].evaluate(this.context);
+        float sizeX = (float) this.effect.size[0].evaluate(this.context) * this.scale;
+        float sizeY = (float) this.effect.size[1].evaluate(this.context) * this.scale;
         this.updateColor();
         this.updateUvs(renderAge);
         this.effect.texture.resolve(this.uvs[0], this.uvs[1], this.uvs[2], this.uvs[3], this.uvs);

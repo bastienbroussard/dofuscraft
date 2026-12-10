@@ -1,6 +1,7 @@
 package com.dofuscraft.entity.spell;
 
 import com.dofuscraft.Miniature;
+import com.dofuscraft.particle.ParticleScale;
 import com.dofuscraft.particle.SnowstormParticleEffect;
 import com.dofuscraft.spell.Spell;
 import com.dofuscraft.spell.SpellDamage;
@@ -29,9 +30,10 @@ import net.minecraft.world.phys.Vec3;
  * its spell, the characteristics of its shooter included, then does what the spell does besides. Its looks: a streak
  * drawn by SpellArrowEntityRenderer, and Snowstorm effects in snowstorm/spell/cra/, after the projectile and the impact
  * of the spell in Dofus 3. As small as its shooter (Miniature#scale): its box, its streak, its speed and its fall, so
- * that it flies the same arc, smaller.
+ * that it flies the same arc, smaller, how close it brushes past a creature to hit it (see ProjectileUtilMixin), and its
+ * effects, its trail and its impact, made as it ticks (see ParticleScale).
  */
-public abstract class SpellArrowEntity extends ThrowableProjectile {
+public abstract class SpellArrowEntity extends ThrowableProjectile implements ParticleScale.Sized {
     // how many times its normal size it is, sent to the clients with it: they fly it too, and draw it
     private static final EntityDataAccessor<Float> SCALE = SynchedEntityData.defineId(SpellArrowEntity.class, EntityDataSerializers.FLOAT);
     // like a vanilla arrow: blocks per tick when fully drawn (less as drawn less, so it falls sooner and doesn't go as
@@ -73,6 +75,7 @@ public abstract class SpellArrowEntity extends ThrowableProjectile {
     }
 
     /** How many times its normal size it is: the size of its shooter. */
+    @Override
     public float getScale() {
         return this.entityData.get(SCALE);
     }
