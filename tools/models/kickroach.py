@@ -1,55 +1,22 @@
+"""The animations of the kickroach (Kankreblath of Dofus 3, monster 3945, bone 3053), made after the Dofus 3 sprites: its
+model is the one of kickroach_simple.py, which plays them. See RELEASES for when the spells leave. It also holds the
+proportions of its ring, and its ring alone, its diamond hanging under it: the burning glass of Effet Loupe, which
+kickroach_simple.py exports with it.
+
+Its first model, much more detailed, was built here until the commit 720d1ff, where it can still be looked at.
+
+Needs numpy and Pillow.
 """
-The kickroach (Kankreblath of Dofus 3, monster 3945, bone 3053 at 90 %), the boss of the Cache de Kankreblath and the
-chief of the Vilinsekts, made after the Dofus 3 sprites (dofus-tools/monstres/cache_de_kankreblath/kankreblath) in
-the style of the field plants (field_plants.py): one texel per unit, box UV, flat cut out planes for the antennae, the
-claws and the spikes. Built at its Dofus size, a bit bigger than a mob: the game draws it KickroachEntity.SIZE times
-bigger (the entity then shrinks it to an eighth).
-
-A big cockroach standing up: two domed glossy plates, orange on top and red-brown below (the head plate in front, its
-brim over the face; the back plate behind and lower, scratched with an X), a black body ringed with brown under the
-waist, a black face under the brim with white angry eyes and a wide toothy grin over a pink lip, four long thin dark
-arms with knobby elbows and three claws (the upper pair spread out, the lower pair holding the ring), short dark legs,
-two long thin antennae. Around its waist like a hula hoop, a big golden finger ring, tilted, its back higher; set on it
-at its back in a gold bezel, a big white-blue diamond (its shine glows a little).
-
-Bones: kickroach (the root), leg_left/right, body, shell (the back plate), head (its plate, the face), jaw,
-antenna_left/right, arm_left/right and forearm_left/right (the upper arms), arm_low_left/right and
-forearm_low_left/right (the lower arms), ring (its pivot at the middle of the waist: it spins about its own axis) and
-diamond (a child of the ring, its pivot at the middle of the stone, on the rim of the bezel).
-
-Writes:
-- src/client/resources/assets/dofuscraft/geckolib/models/kickroach.geo.json
-- src/client/resources/assets/dofuscraft/textures/entity/mob/kickroach.png and kickroach_glowmask.png (the diamond)
-- src/client/resources/assets/dofuscraft/geckolib/animations/kickroach.animation.json: idle, walk, run, laser,
-  laser_charge, laser_fire and laser_end (Blathération, after its AnimAttaque1: it whirls its ring round its waist and
-  catches it, the diamond in front of it; holds it as it charges; holds it as the beam comes out of it; lets it go),
-  glass, glass_hold and glass_end (Effet Loupe, not in Dofus: it throws its ring in the air, laughs without it, gets it
-  back around its waist), cast (Kankroulahoup: spins its ring like a hula hoop), curse (Sfvc%$*$R ?: swears shaking its
-  fists, curls up, pops back) and spawn (its entrance: its ring falls from above and spins on the ground like a coin,
-  it drops into it, whirls it round its waist and shouts); see RELEASES
-- its ring alone, its diamond hanging under it, the burning glass of Effet Loupe: geckolib/models/spell/
-  burning_glass.geo.json, textures/entity/spell/burning_glass.png and its glowmask, geckolib/animations/spell/
-  burning_glass.animation.json (turning slowly on itself)
-- <models folder>/kickroach.bbmodel and burning_glass.bbmodel, with their .png, to edit them in Blockbench (not
-  overwritten without --force)
-- previews in --preview <folder>
-
-Run with: python tools/models/kickroach.py [--models E:/Desktop/dofuscraft_models] [--preview <folder>] [--no-export]
-[--force]. Needs numpy and Pillow.
-"""
-import argparse
 import copy
 import math
 from pathlib import Path
 
 import numpy as np
-from PIL import Image
 
 import gobball_family as fam
 import model_kit as kit
 import pichons as pc
-import spell_fx
-from gobball_family import CLEAR, I, O, S, cell, noise, rgb
+from gobball_family import I, O, S, rgb
 
 fam.SPRITES = Path("E:/Desktop/dofus-tools/monstres/cache_de_kankreblath")
 NAME = "kickroach"
@@ -89,7 +56,6 @@ BEZEL_Z = (10, 14)  # the bezel at the back of the ring, from the band to its ri
 BEZEL_DIAMETER = 15
 STONE_CENTER = (0, 13.5, 14)  # the middle of the diamond, on the rim of the bezel (before the tilt)
 SHELL_BASE = 15.5  # the bottom of the back plate dome, its brim under it
-HEAD_BASE = 21.5  # the bottom of the head plate dome, its brim under it
 
 
 # --- shapes -------------------------------------------------------------------------------------------------------
@@ -97,26 +63,6 @@ HEAD_BASE = 21.5  # the bottom of the head plate dome, its brim under it
 def _levels(n):
     """The distance of the outer texel of each level from the middle, as in pichons.rounded."""
     return [a - 0.5 if n % 2 == 0 else a - 1 for a in range(1, (n + 1) // 2 + 1)]
-
-
-def dome(model, bone, base, size, material, power=2.2, name="dome", **params):
-    """The upper half of a superellipsoid standing on the plane y = base[1], centered on base in x and z: size (width,
-    height, depth) in whole texels. Made of the boxes reaching its steps, overlapping."""
-    bx, by, bz = base
-    sx, h, sz = size
-    xl, zl = _levels(sx), _levels(sz)
-    top = {}
-    for a in range(len(xl)):
-        for c in range(len(zl)):
-            k = h - 1
-            while k >= 0 and (xl[a] / (sx / 2)) ** power + ((k + 0.5) / h) ** power + (zl[c] / (sz / 2)) ** power > 1:
-                k -= 1
-            top[(a, c)] = k
-    for (a, c), k in top.items():
-        if k < 0 or top.get((a + 1, c), -1) >= k or top.get((a, c + 1), -1) >= k:
-            continue
-        ex, ez = xl[a] + 0.5, zl[c] + 0.5
-        model.cube(bone, (bx - ex, by, bz - ez), (bx + ex, by + k + 1, bz + ez), material, name=name, **params)
 
 
 def disc(diameter, slack=0.3):
@@ -130,15 +76,6 @@ def disc(diameter, slack=0.3):
             boxes.append((a + 0.5, b + 0.5))
             highest = b
     return boxes
-
-
-def slab(model, bone, center, y0, y1, size, material, name, corner=2):
-    """A flat slab with cut corners (a brim): a cross of boxes, its corners cut by `corner` texels."""
-    cx, cz = center
-    sx, sz = size
-    for dx, dz in ((0, corner), (corner / 2, corner / 2), (corner, 0)):
-        model.cube(bone, (cx - sx / 2 + dx, y0, cz - sz / 2 + dz), (cx + sx / 2 - dx, y1, cz + sz / 2 - dz), material,
-                   name=name)
 
 
 def cylinder_z(model, bone, center, z0, z1, diameter, material, name, **params):
@@ -161,121 +98,6 @@ def aim(direction, parent=None):
 
 
 # --- materials ----------------------------------------------------------------------------------------------------
-
-def lit(light, base, dark):
-    def paint(ctx):
-        if ctx.normal[1] > 0.5:
-            return light
-        if ctx.normal[1] < -0.5:
-            return dark
-        return base
-
-    return paint
-
-
-def shell(center, half, top=0.55, spots=(), scratch=None, highlight=None, seed=1):
-    """A plate of the shell, a dome on `center` (its base) with these half sizes: colored by where the texel is on
-    the dome (the slope of the smooth dome there, not of its steps): orange on its top with a glossy patch around
-    `highlight` (x, z, radius), red-brown down its sides; dark holes at `spots` (x, y, z, radius), an X scratched at
-    `scratch` (side, z, y) on the side facing that way."""
-    cx, cy, cz = center
-    ax, ay, az = half
-
-    def paint(ctx):
-        x, y, z = ctx.model
-        n = ctx.normal
-        for sx, sy, sz, r in spots:
-            if abs(x - sx) < r and abs(y - sy) < r and abs(z - sz) < r:
-                return P["hole"]
-        if scratch and abs(n[0]) > 0.5 and np.sign(n[0]) == scratch[0]:
-            u, v = int(math.floor(z - scratch[1])), int(math.floor(y - scratch[2]))
-            if -2 <= u <= 1 and -2 <= v <= 1 and (u == v or u == -v - 1):
-                return P["scratch"]
-        if n[1] < -0.5:
-            return P["shell_deep"]
-        # one color for the tops and the sides of the steps in each band, or they would stripe the dome
-        g = np.array([(x - cx) / ax ** 2, max(0.0, y - cy) / ay ** 2, (z - cz) / az ** 2])
-        slope = g[1] / max(1e-6, np.linalg.norm(g))
-        if slope > top:
-            if n[1] > 0.5 and highlight and math.hypot(x - highlight[0], z - highlight[1]) < highlight[2]:
-                return P["shell_hi"]
-            return P["shell_top"] if noise(*cell(ctx), seed) > 0.04 else P["shell"]
-        if slope > top * 0.5:
-            return P["shell"] if noise(*cell(ctx), seed + 2) > 0.04 else P["dot"]
-        if slope > top * 0.2:
-            return P["shell_mid"]
-        return P["shell_dark"] if noise(*cell(ctx), seed + 1) > 0.05 else P["dot"]
-
-    return paint
-
-
-def brim(ctx):
-    """The brim of a plate: its edge red-orange, dark under it."""
-    if ctx.normal[1] > 0.5:
-        return P["shell_mid"]
-    if ctx.normal[1] < -0.5:
-        return P["shell_deep"]
-    return P["shell_rim"]
-
-
-def body_paint(ctx):
-    """The black body: a bit lighter on its top, brown rings on its belly under the waist."""
-    x, y, z = ctx.model
-    if ctx.normal[1] < -0.5:
-        return P["black_dark"]
-    if y < 11 and ctx.normal[1] < 0.5 and int(math.floor(y)) % 2 == 0:
-        return P["band_light"] if ctx.normal[2] < -0.5 else P["band"]
-    if ctx.normal[1] > 0.5:
-        return P["black_light"]
-    return P["black"] if noise(*cell(ctx), 5) > 0.12 else P["black_dark"]
-
-
-def limb(ctx):
-    """An arm or a leg: dark, lit a little on its front and its left."""
-    if ctx.normal[1] < -0.5:
-        return P["limb_dark"]
-    if ctx.normal[0] < -0.5 or ctx.normal[2] < -0.5:
-        return P["limb_light"]
-    return P["limb"]
-
-
-def grid(rows, colors, along=0, height=1, flip=False):
-    """A flat plane painted from a grid of characters (colors maps them, '.' is clear), its first row at the top
-    (high y: the root of a part hanging down), its first column at the low end of the `along` axis (the high end with
-    flip)."""
-
-    def paint(ctx):
-        c = ctx.cube
-        u = int(math.floor(ctx.local[along] - c.frm[along]))
-        if flip:
-            u = int(math.floor(c.to[along] - ctx.local[along]))
-        v = int(math.floor(c.to[height] - ctx.local[height]))
-        ch = rows[min(v, len(rows) - 1)][min(u, len(rows[0]) - 1)]
-        return CLEAR if ch == "." else colors[ch]
-
-    return paint
-
-
-FACE_COLORS = {"k": P["skin_face"], "W": P["eye"], "w": P["eye_shade"], "T": P["tooth"], "t": P["tooth_shade"],
-               "D": P["mouth"], "R": P["throat"], "P": P["lip"], "p": P["lip_light"]}
-CLAW_COLORS = {"X": P["claw"], "t": P["claw_tip"], "k": P["limb_dark"]}
-ANTENNA_COLORS = {"X": P["limb"], "j": P["limb_light"], "k": P["black_dark"]}
-SPIKE_COLORS = {"X": P["skin_face"], "k": P["black_dark"]}
-
-
-def face_front(rows, x_left, y_top, base):
-    """Features painted on the front faces of a cube: `rows` from y_top down, their first column at x_left (the left
-    of the face seen from the front: the high x), each character a texel (FACE_COLORS); its other faces `base`."""
-
-    def paint(ctx):
-        if ctx.normal[2] < -0.5:
-            row = int(math.floor(y_top - ctx.model[1]))
-            column = int(math.floor(x_left - ctx.model[0]))
-            if 0 <= row < len(rows) and 0 <= column < len(rows[0]):
-                return FACE_COLORS[rows[row][column]]
-        return base(ctx)
-
-    return paint
 
 
 def gold_band(ctx):
@@ -341,66 +163,10 @@ def stone(ctx):
     return P["stone_mid"] if y > -4.5 else P["stone_dark"]
 
 
-def stone_glow(ctx):
-    """What of the diamond glows: its shine and its lighter part, light caught."""
-    color = stone(ctx)
-    return color if color in (P["stone_hi"], P["stone_light"]) else CLEAR
-
-
 # --- the model ----------------------------------------------------------------------------------------------------
 
 REST = {}  # the rest rotations of the bones of the arms and the antennae
 POSE = {}  # the rest directions of the right arms, (upper, forearm) in the frame of the body: "arm", "arm_low"
-
-
-def arm(model, parent, side, name, shoulder, upper, upper_dir, fore_dir=None, fore=None, hand_at=None):
-    """An arm from `shoulder` (+x side, mirrored for the left one): a thin segment `upper` long toward upper_dir, a
-    knob at the elbow, the forearm toward fore_dir `fore` long (or reaching to put its hand at hand_at), a hand and
-    three claws (crossed planes). Built hanging down, its two bones turned at rest."""
-    s = "left" if side < 0 else "right"
-    sx, sy, sz = shoulder[0] * side, shoulder[1], shoulder[2]
-    upper_dir = np.array(upper_dir, dtype=float) * (side, 1, 1)
-    rot_upper = aim(upper_dir)
-    bone = model.bone(f"{name}_{s}", (sx, sy, sz), parent, rotation=rot_upper)
-    REST[bone.name] = rot_upper
-    model.cube(bone, (sx - 1, sy - 1, sz - 1), (sx + 1, sy + 1, sz + 1), limb, name="shoulder")
-    model.cube(bone, (sx - 0.5, sy - upper + 1, sz - 0.5), (sx + 0.5, sy - 1, sz + 0.5), limb, name=bone.name)
-    if hand_at is not None:
-        elbow_at = np.array((sx, sy, sz)) + upper * upper_dir / np.linalg.norm(upper_dir)
-        reach = np.array(hand_at, dtype=float) * (side, 1, 1) - elbow_at
-        fore = int(round(np.linalg.norm(reach) - 1))
-        fore_dir = reach * (side, 1, 1)
-    fore_dir = np.array(fore_dir, dtype=float) * (side, 1, 1)
-    if side > 0:
-        POSE[name] = (tuple(upper_dir), tuple(fore_dir))
-    rot_fore = aim(fore_dir, kit.euler_matrix(*rot_upper))
-    ex, ey, ez = sx, sy - upper, sz
-    forearm = model.bone(("forearm_" if name == "arm" else "forearm_low_") + s, (ex, ey, ez), bone, rotation=rot_fore)
-    REST[forearm.name] = rot_fore
-    model.cube(forearm, (ex - 1, ey - 1, ez - 1), (ex + 1, ey + 1, ez + 1), limb, name="elbow")
-    model.cube(forearm, (ex - 0.5, ey - fore, ez - 0.5), (ex + 0.5, ey - 1, ez + 0.5), limb, name=forearm.name)
-    hy = ey - fore
-    model.cube(forearm, (ex - 1, hy - 2, ez - 1), (ex + 1, hy, ez + 1), limb, name="hand")
-    # three hooked claws across the hand, two seen from the side
-    model.cube(forearm, (ex - 2, hy - 6, ez), (ex + 2, hy - 2, ez),
-               grid(["X..X", "X..X", "X..X", ".tt."], CLAW_COLORS), name="claw")
-    model.cube(forearm, (ex, hy - 6, ez - 1.5), (ex, hy - 2, ez + 1.5), grid([".X.", ".X.", ".X.", ".t."], CLAW_COLORS, 2),
-               name="claw")
-    return bone, forearm
-
-
-def leg(model, root, side):
-    """A short dark leg: a round thigh, a shin, a foot with two claws."""
-    s = "left" if side < 0 else "right"
-    x = side * 3.5
-    bone = model.bone(f"leg_{s}", (x, 8.5, 0.5), root)
-    model.cube(bone, (x - 2.5, 5, -2), (x + 2.5, 8, 3), lit(P["limb_light"], P["limb"], P["limb_dark"]), name="thigh")
-    model.cube(bone, (x - 2, 4, -1.5), (x + 2, 9, 2.5), lit(P["limb_light"], P["limb"], P["limb_dark"]), name="thigh")
-    model.cube(bone, (x - 1, 2, -0.5), (x + 1, 5, 1.5), limb, name="shin")
-    model.cube(bone, (x - 2, 0, -3), (x + 2, 2, 2), lit(P["limb_light"], P["limb"], P["limb_dark"]), name="foot")
-    for dx in (-1.5, 1.5):
-        model.cube(bone, (x + dx - 0.5, 0, -5), (x + dx + 0.5, 1, -3), lit(P["claw_tip"], P["claw"], P["limb_dark"]),
-                   name="toe")
 
 
 def add_ring(model, ring, at=lambda material: material):
@@ -434,79 +200,6 @@ def burning_glass():
     # turned so that the diamond, at the back of the ring, comes under it
     ring = model.bone("ring", STONE_CENTER, root, rotation=(90, 0, 0))
     add_ring(model, ring, at)
-    return model
-
-
-def kickroach():
-    REST.clear()
-    POSE.clear()
-    model = kit.Model(NAME)
-    root = model.bone(NAME, (0, 0, 0))
-    for side in (-1, 1):
-        leg(model, root, side)
-    body = model.bone("body", (0, 8.5, 0), root)
-    pc.rounded(model, body, (0, 15, 0), (12, 14, 11), body_paint, power=2.3, name="body")
-
-    # the ring around the waist, the bezel at its back and the diamond in it
-    ring = model.bone("ring", RING_CENTER, body, rotation=(RING_TILT, 0, 0))
-    add_ring(model, ring)
-
-    # the back plate, behind the head plate and lower, an X scratched on its right
-    shell_bone = model.bone("shell", (0, SHELL_BASE, 3), body)
-    slab(model, shell_bone, (0, 2.5), SHELL_BASE - 1, SHELL_BASE, (17, 13), brim, "shell_brim")
-    dome(model, shell_bone, (0, SHELL_BASE, 2.5), (16, 9, 12),
-         shell((0, SHELL_BASE, 2.5), (8, 9, 6), top=0.7, spots=((-6, 20, 5.5, 0.8),), scratch=(1, 3.5, 19),
-               highlight=(-2, 4, 2.2), seed=3), power=3.0, name="shell")
-
-    # the head: its plate with a brim over the face, the face, the jaw, the antennae
-    head = model.bone("head", (0, 18, -1), body)
-    slab(model, head, (0, -1.5), HEAD_BASE - 1, HEAD_BASE, (17, 15), brim, "head_brim")
-    dome(model, head, (0, HEAD_BASE, -1), (16, 8, 14),
-         shell((0, HEAD_BASE, -1), (8, 8, 7), top=0.62, spots=((-4.5, 26, -6.5, 0.8), (-6.5, 24, -3, 0.7), (5.5, 25.5, 2, 0.6)),
-               highlight=(1, -3, 2.6), seed=7), power=3.0, name="head_plate")
-    black = lit(P["black_light"], P["skin_face"], P["black_dark"])
-    model.cube(head, (-5, 16.5, -7.5), (5, 20.5, -2.5),
-               face_front(["kWWkkkkWWk",
-                           "kkWwkkwWkk",
-                           "kkkkkkkkkk",
-                           "PTTTTTTTTP"], 5, 20.5, black), name="face")
-    # the tips of the upper teeth, just in front of the jaw (they stay when it drops): with the row above, pointed
-    model.cube(head, (-4, 15.5, -7.75), (4, 16.5, -7.75), grid([".T.TT.T."], FACE_COLORS, flip=True), name="teeth")
-    # the inside of the mouth, seen when the jaw drops
-    model.cube(head, (-3.5, 13.5, -6.5), (3.5, 16.5, -3.5), lit(P["throat"], P["mouth"], P["mouth"]), name="throat")
-    jaw = model.bone("jaw", (0, 16.5, -3.5), head)
-    model.cube(jaw, (-4, 13.5, -7.5), (4, 16.5, -3.5),
-               face_front(["DDDDDDDD",
-                           "DtDTTDtD",
-                           "pPPPPPPp"], 4, 16.5, lit(P["mouth"], P["skin_face"], P["black_dark"])), name="jaw")
-    # spikes on its chin and its cheeks
-    model.cube(jaw, (-4, 11.5, -7.5), (4, 13.5, -7.5), grid(["XXXXXXXX", "X.X..X.X"], SPIKE_COLORS), name="chin")
-    for side in (-1, 1):
-        model.cube(head, (side * 5, 15.5, -7), (side * 5, 18.5, -4), grid(["X..", "XX.", "XXX"], SPIKE_COLORS, 2),
-                   rotation=(0, -side * 25, 0), origin=(side * 5, 17, -4), name="cheek_spikes")
-    # the antennae: crossed planes rising from the front of the head plate, leaning back and out a little; a thin
-    # stalk, darker joints, a pointed tip
-    rows = [".X.", ".X.", ".k.", ".X.", ".j.", ".k.", ".X.", ".j.", ".k.", ".X.", ".j.", "XkX"]
-    for side in (-1, 1):
-        s = "left" if side < 0 else "right"
-        base = (side * 2.5, 25.5, -7)
-        rot = (12, 0, -side * 8)
-        antenna = model.bone(f"antenna_{s}", base, head, rotation=rot)
-        REST[antenna.name] = rot
-        bx, by, bz = base
-        model.cube(antenna, (bx - 0.5, by - 1, bz - 0.5), (bx + 0.5, by, bz + 0.5), lit(P["limb"], P["black_dark"], P["black_dark"]),
-                   name="antenna_base")
-        model.cube(antenna, (bx - 1.5, by, bz), (bx + 1.5, by + len(rows), bz), grid(rows, ANTENNA_COLORS), name="antenna")
-        model.cube(antenna, (bx, by, bz - 1.5), (bx, by + len(rows), bz + 1.5), grid(rows, ANTENNA_COLORS, 2),
-                   name="antenna")
-
-    # four arms: the upper pair spread out, claws forward; the lower pair holding the ring at its front
-    tilt = kit.euler_matrix(RING_TILT, 0, 0)
-    grip = tilt @ np.array([9.5 * math.sin(math.radians(50)), RING_HALF_HEIGHT + 1, -9.5 * math.cos(math.radians(50))])
-    grip = grip + RING_CENTER
-    for side in (-1, 1):
-        arm(model, body, side, "arm", (5.5, 19, -1.5), 6, (1, 0.6, 0.15), (0.45, -0.3, -0.85), fore=6)
-        arm(model, body, side, "arm_low", (5.5, 15.5, -2), 4, (1, 0.35, -0.3), hand_at=tuple(grip))
     return model
 
 
@@ -1034,73 +727,3 @@ def bone_at(model, anims, name, t, bone, point):
     p = m @ np.array(point, dtype=float) + o
     # it faces -z, +x on its right
     return p[0] / 16, p[1] / 16, -p[2] / 16
-
-
-def glowmask(model):
-    """The texture with only what glows: the shine and the light part of the diamond."""
-    width, height = model.texture.size
-    image = np.zeros((height, width, 4), dtype=np.uint8)
-    for cube in model.cubes():
-        if cube.params.get("glow"):
-            material, cube.material = cube.material, stone_glow
-            for face in kit.FACES:
-                kit._paint_face(image, cube, face)
-            cube.material = material
-    return Image.fromarray(image, "RGBA")
-
-
-def overview(model, anims, poses, out, scale=7):
-    """One sheet: the front 3/4 view at rest next to the Dofus sprite, then the key poses."""
-    anim_file = kit.animation_json(anims)["animations"]
-    rest = kit.pose_from_animation(anim_file["animation.model.idle"], 0)
-    shots = [kit.render(model, 150, 25, scale, rest)]
-    image = fam.sprite(SPRITE_FOLDER, "1")
-    factor = shots[0].height / image.height
-    image = image.resize((max(1, int(image.width * factor)), shots[0].height), Image.LANCZOS)
-    background = Image.new("RGBA", image.size, (46, 52, 64, 255))
-    background.alpha_composite(image)
-    shots.append(background)
-    labels = ["rest", "Dofus"]
-    for anim, t in poses:
-        shots.append(kit.render(model, 150, 20, scale, kit.pose_from_animation(anim_file[anim], t)))
-        labels.append(f"{anim.split('.')[-1]} {t:.2f}s")
-    kit.sheet(shots, 4, labels=labels).save(Path(out) / f"{NAME}_overview.png")
-
-
-def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--models", default="E:/Desktop/dofuscraft_models")
-    parser.add_argument("--preview")
-    parser.add_argument("--no-export", action="store_true")
-    parser.add_argument("--force", action="store_true")
-    args = parser.parse_args()
-    model = kickroach()
-    anims, poses = animations()
-    height, width, along_x, along_z = bounds(model)
-    shrunk = kit.separate_touching_faces(model)
-    model.texture = kit.pack_box_uv_and_paint(model, 256)
-    mask = glowmask(model)
-    front = (0, STONE_CENTER[1], STONE_CENTER[2] + 4.5)
-    dx, dy, dz = bone_at(model, anims, "laser_fire", 0, "diamond", front)
-    gx, gy, gz = bone_at(model, anims, "glass", RELEASES[NAME]["glass"][0], "diamond", STONE_CENTER)
-    print(f"{NAME}: {len(model.cubes())} cubes, texture {model.texture_size}, {len(shrunk)} faces shrunk, "
-          f"{height:.2f} high, {width:.2f} wide ({along_x:.2f} across, {along_z:.2f} deep), glowmask")
-    print(f"  the front of the diamond as the beam leaves it: x {dx:.2f}, y {dy:.2f}, z {dz:.2f} blocks from the feet "
-          f"(x right, z forward); its middle as the ring is thrown: x {gx:.2f}, y {gy:.2f}, z {gz:.2f}")
-    if args.preview:
-        fam.preview(model, anims, args.preview, NAME, SPRITE_FOLDER, 8, attack_poses=poses)
-        overview(model, anims, poses, args.preview)
-    if args.no_export:
-        return
-    if (Path(args.models) / f"{NAME}.bbmodel").exists() and not args.force:
-        print(f"  {NAME}.bbmodel already exists, maybe edited in Blockbench: nothing written (--force to overwrite)")
-        return
-    box = (max(1.5, width + 0.5), height + 0.5, (0, height / 2, 0))
-    fam.export(model, anims, NAME, args.models, box, (box[0], box[1], height / 2))
-    mask.save(fam.ASSETS / f"textures/entity/mob/{NAME}_glowmask.png")
-    spell_fx.finish(args, burning_glass(), {"animation.model.play": turning(GLASS_TURN)}, GLASS, 128, (3, 3, (0, 0, 0)),
-                    (3, 3, 0))
-
-
-if __name__ == "__main__":
-    main()

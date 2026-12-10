@@ -20,7 +20,6 @@ import com.dofuscraft.render.effect.SpellTelegraph;
 import com.dofuscraft.render.effect.Shockwaves;
 import com.dofuscraft.render.effect.SunbeamRenderer;
 import com.dofuscraft.render.entity.MobLabels;
-import com.dofuscraft.render.entity.model.mob.MobModels;
 import com.dofuscraft.render.hud.FightHud;
 import com.dofuscraft.render.hud.HealthHud;
 import com.dofuscraft.render.hud.PointsHud;
@@ -63,7 +62,6 @@ public class DofusCraftClient implements ClientModInitializer {
 	public void onInitializeClient() {
 		DofusEquipmentRendererRegistry.registerAll();
 		DofusEntityRendererRegistry.registerAll();
-		MobModels.registerCommand();
 		DofusBlockRendererRegistry.registerAll();
 		DofusWoodRendering.registerAll();
 		// spells shot with a bow: their effects on the head of the arrow (their models: assets/dofuscraft/items)

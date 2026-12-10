@@ -1,22 +1,22 @@
 """
-Simple flowers of the fields of Astrub, in the Minecraft style of the gobball and the piwi: few big boxes, a face painted
-flat, box UV, one texel per unit. Same sizes, animations and releases as the detailed ones (field_plants.py), whose
-animations they play with fewer bones.
-- wild_sunflower_simple (Tournesol Sauvage of Dofus 3): one big crown of yellow petals, two planes one behind the other
+Simple flowers of the fields of Astrub, in the Minecraft style of the gobball and the piwi: few big boxes, a face
+painted flat, box UV, one texel per unit. Same sizes, animations and releases as the detailed ones they replaced
+(field_plants.py), whose animations they play with fewer bones.
+- wild_sunflower (Tournesol Sauvage of Dofus 3): one big crown of yellow petals, two planes one behind the other
   cut out in the texture; a brown box for a face, its two goofy eyes sticking out of its sides, its wide smile; two green
   feet, its stalk behind.
-- famished_sunflower_simple (Tournesol Affamé, the boss): a bigger crown, its dry petals brown on top; a big maw full of
+- famished_sunflower (Tournesol Affamé, the boss): a bigger crown, its dry petals brown on top; a big maw full of
   teeth under two white eyes ringed with black; a red rag and a green band tied on its head, a tuft of petals coming out
   of them; toothed leaves for hands; its red pot of a body.
-- demonic_rose_simple (Rose Démoniaque): the red boxes of its bud one over the other, their edges orange, an orange curl
+- demonic_rose (Rose Démoniaque): the red boxes of its bud one over the other, their edges orange, an orange curl
   on top; two white eyes ringed with black; a green collar; pale thorns for claws.
 
 Writes, for each (all of them, or the ones named):
-- src/client/resources/assets/dofuscraft/geckolib/models/<name>_simple.geo.json
-- src/client/resources/assets/dofuscraft/textures/entity/mob/<name>_simple.png
-- src/client/resources/assets/dofuscraft/geckolib/animations/<name>_simple.animation.json: the ones of field_plants.py
+- src/client/resources/assets/dofuscraft/geckolib/models/<name>.geo.json
+- src/client/resources/assets/dofuscraft/textures/entity/mob/<name>.png
+- src/client/resources/assets/dofuscraft/geckolib/animations/<name>.animation.json: the ones of field_plants.py
   (see RELEASES there for when their spells leave)
-- <models folder>/<name>_simple.bbmodel and .png, to edit it in Blockbench (not overwritten without --force)
+- <models folder>/<name>.bbmodel and .png, to edit it in Blockbench (not overwritten without --force)
 - previews in --preview <folder>
 
 Run with: python tools/models/flowers_simple.py [names] [--models E:/Desktop/dofuscraft_models] [--preview <folder>]
@@ -214,7 +214,7 @@ PETALS_BACK = (".........",
 
 def wild_sunflower_simple():
     p = SUNFLOWER
-    model, root = fp.frame("wild_sunflower_simple")
+    model, root = fp.frame("wild_sunflower")
     for name, side in (("leg_left", -1), ("leg_right", 1)):
         bone = model.bone(name, (side * 2, 3, 0), root)
         model.cube(bone, (side * 2 - 1.5, 0, -2), (side * 2 + 1.5, 3, 2), spotted(p, (1, 2)), name="foot")
@@ -262,7 +262,7 @@ RINGED = ("KKKK",  # an eye, its left side (low x) first: K its black ring, W wh
 
 def famished_sunflower_simple():
     p = FAMISHED
-    model, root = fp.frame("famished_sunflower_simple")
+    model, root = fp.frame("famished_sunflower")
     for name, side in (("leg_left", -1), ("leg_right", 1)):
         bone = model.bone(name, (side * 6, 6, 2.5), root)
         model.cube(bone, (side * 4.5, 2, 0.5), (side * 7.5, 7, 4.5), spotted(p, (1, 4)), name="leg")
@@ -362,7 +362,7 @@ def bud(p, low):
 
 def demonic_rose_simple():
     p = ROSE
-    model, root = fp.frame("demonic_rose_simple")
+    model, root = fp.frame("demonic_rose")
     green = soft(p["stem"], p["stem_patch"], p["stem_dark"])
     for name, side in (("leg_left", -1), ("leg_right", 1)):
         x = side * 2

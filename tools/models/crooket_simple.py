@@ -1,17 +1,17 @@
 """
 A simple crooket (Mirgrillon of Dofus 3), in the Minecraft style of the gobball and the piwi: few big boxes, a face
-painted flat on the front of the head, box UV, one texel per unit. Same size, animations and releases as the detailed one
-(crooket.py), whose animations it plays.
+painted flat on the front of the head, box UV, one texel per unit. Same size, animations and releases as the detailed
+one it replaced (crooket.py), whose animations it plays.
 
 What makes it a crooket: a round button for a shield, a yellow cross of thread on it; a long pencil held upright like a
 spear; a blue-green shell and helmet, a pale facet on their tops; a wide grin under angry eyes.
 
 Writes:
-- src/client/resources/assets/dofuscraft/geckolib/models/crooket_simple.geo.json
-- src/client/resources/assets/dofuscraft/textures/entity/mob/crooket_simple.png
-- src/client/resources/assets/dofuscraft/geckolib/animations/crooket_simple.animation.json: idle, walk, run, attack and
+- src/client/resources/assets/dofuscraft/geckolib/models/crooket.geo.json
+- src/client/resources/assets/dofuscraft/textures/entity/mob/crooket.png
+- src/client/resources/assets/dofuscraft/geckolib/animations/crooket.animation.json: idle, walk, run, attack and
   cast (see crooket.RELEASES for when their spells leave)
-- <models folder>/crooket_simple.bbmodel and .png, to edit it in Blockbench (not overwritten without --force)
+- <models folder>/crooket.bbmodel and .png, to edit it in Blockbench (not overwritten without --force)
 - previews in --preview <folder>
 
 Run with: python tools/models/crooket_simple.py [--models E:/Desktop/dofuscraft_models] [--preview <folder>]
@@ -95,7 +95,7 @@ def pencil(p):
 
 def crooket_simple():
     p = PALETTE
-    model, root = fp.frame("crooket_simple")
+    model, root = fp.frame("crooket")
     simple.legs(model, root, p, 2.5, 3, -2, 1)
     body = model.bone("body", (0, 3, 0), root)
     # (narrower than its head, not to come through its face as it turns)
@@ -164,7 +164,7 @@ def main():
              ("animation.model.attack", stab - 0.2, "attack: draws back"),
              ("animation.model.attack", stab, "attack: thrust (release)"),
              ("animation.model.cast", bash - 0.22, "cast: winds up"), ("animation.model.cast", bash, "cast: bash (release)")]
-    sc.run("crooket_simple", crooket_simple, animations, "mirgrillon", 12, shots, texture_width=64,
+    sc.run("crooket", crooket_simple, animations, "mirgrillon", 12, shots, texture_width=64,
            report=detailed.report_pencil)
 
 

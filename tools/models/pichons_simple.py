@@ -1,7 +1,7 @@
 """
 Simple versions of the five snappers (the Pichons of Dofus 3), in the Minecraft style of the gobball and the piwi: few
-big boxes, box UV, one texel per unit. Same size and releases as the detailed ones (pichons.py), whose animations they
-play; only the walk and the run of the white one are its own.
+big boxes, box UV, one texel per unit. Same size and releases as the detailed ones they replaced (pichons.py), whose
+animations they play; only the walk and the run of the white one are its own.
 
 One family: a square body with a thin layer on its back, a bulging box for each eye, its pupil painted around the
 corner, a stub of a tail ending in a flat fin, two flat side fins, two short legs. What tells each of them apart:
@@ -12,7 +12,7 @@ corner, a stub of a tail ending in a flat fin, two flat side fins, two short leg
   glowmask), its underbite with three big teeth;
 - kloon_snapper (Pichon Kloune): its fat yellow lips, a cream mask edged with brown, round fins.
 
-Writes, for each (all of them, or the ones named), with <name> like brown_snapper_simple:
+Writes, for each (all of them, or the ones named), with <name> like brown_snapper:
 - src/client/resources/assets/dofuscraft/geckolib/models/<name>.geo.json
 - src/client/resources/assets/dofuscraft/textures/entity/mob/<name>.png (and <name>_glowmask.png for what glows)
 - src/client/resources/assets/dofuscraft/geckolib/animations/<name>.animation.json: idle, walk, run, swim, attack
@@ -279,7 +279,7 @@ def eyes(model, body, p, rows, hide, y, z):
 
 def fish(name, p, pupil, tail, fin, dorsal=None, dorsal_z=-3, low=6, marks=None, tail_y=2):
     """What the four fish share: the body, its eyes, its tail, its fins and its legs. Their mouths are their own."""
-    model = kit.Model(f"{name}_simple")
+    model = kit.Model(name)
     root = model.bone(model.name, (0, 0, 0))
     body = model.bone("body", (0, 6, 0), root)
     hide = skin(p, low, marks)
@@ -395,7 +395,7 @@ def kloon_snapper():
 
 def white_snapper():
     p = WHITE
-    model = kit.Model("white_snapper_simple")
+    model = kit.Model("white_snapper")
     root = model.bone(model.name, (0, 0, 0))
     body = model.bone("body", (0, 6, 0), root)
     hide = skin(p, 6)
@@ -474,41 +474,30 @@ def animations(name, model):
     return {key: fp.only(model, animation) for key, animation in anims.items()}, poses
 
 
-# for each, where its spell leaves from at the release of its attack: the point of the simple one, of the detailed one
+SPRITE_FOLDERS = {"brown_snapper": "pichon_orange", "blue_snapper": "pichon_bleu", "white_snapper": "pichon_blanc",
+                  "green_snapper": "pichon_vert", "kloon_snapper": "pichon_kloune"}
+
+# for each, where its spell leaves from at the release of its attack
 RELEASE_POINTS = {
-    "brown_snapper": (detailed.SPIT_RELEASE, "mouth", (0, 7, -8), (0, 7, -7)),
-    "blue_snapper": (detailed.THRUST_RELEASE, "mouth", (0, 7, -19), (0, 7, -19)),
-    "white_snapper": (detailed.PUFF_RELEASE, "body", (0, 6, -7), (0, 5, -7)),
-    "green_snapper": (detailed.STRIKE_RELEASE, "lure", (0, 16.5, -12), None),
-    "kloon_snapper": (detailed.SPIT_RELEASE, "mouth", (0, 7, -7), (0, 7, -8)),
+    "brown_snapper": (detailed.SPIT_RELEASE, "mouth", (0, 7, -8)),
+    "blue_snapper": (detailed.THRUST_RELEASE, "mouth", (0, 7, -19)),
+    "white_snapper": (detailed.PUFF_RELEASE, "body", (0, 6, -7)),
+    "green_snapper": (detailed.STRIKE_RELEASE, "lure", (0, 16.5, -12)),
+    "kloon_snapper": (detailed.SPIT_RELEASE, "mouth", (0, 7, -7)),
 }
 
 
 def report(name, model, anims):
-    """Where its attack leaves from, beside the detailed one, and how low it goes in each animation."""
-    time, bone, point, before = RELEASE_POINTS[name]
-    old = detailed.SNAPPERS[name][0]()
-    if before is None:
-        lamp = next(c for c in old.cubes() if c.name == "bulb")
-        before = tuple((np.array(lamp.frm) + np.array(lamp.to)) / 2)
-    old_anims = detailed.animations(name, old)[0]
-    places = []
-    for m, a, at in ((model, anims, point), (old, old_anims, before)):
-        pose = kit.pose_from_animation(kit.animation_json(a)["animations"]["animation.model.attack"], time)
-        matrix, offset = kit.bone_matrices(m, pose)[bone]
-        places.append((matrix @ np.array(at, dtype=float) + offset) / 16)
-    print("  attack leaves from y {:.2f}, {:.2f} forward (blocks); the detailed one y {:.2f}, {:.2f} forward".format(
-        places[0][1], -places[0][2], places[1][1], -places[1][2]))
-    for key, animation in kit.animation_json(anims)["animations"].items():
-        times = np.arange(0, animation["animation_length"] + 0.001, 0.02)
-        low = [min((squirrol.lowest(m, kit.pose_from_animation(animation if m is model else
-                                                               kit.animation_json(old_anims)["animations"][key], t)), t)
-                   for t in times) for m in (model, old)]
-        same = old_anims[key]["length"] == anims[key]["length"] and old_anims[key]["loop"] == anims[key]["loop"]
-        print(f"  {key}: lowest {low[0][0]:+.2f} at {low[0][1]:.2f} s (detailed {low[1][0]:+.2f})"
-              + ("" if same else " LENGTH OR LOOP CHANGED"))
-    if set(old_anims) != set(anims):
-        print("  MISSING ANIMATIONS", set(old_anims) ^ set(anims))
+    """Where its attack leaves from, and how low it goes in each animation."""
+    time, bone, point = RELEASE_POINTS[name]
+    baked = kit.animation_json(anims)["animations"]
+    matrix, offset = kit.bone_matrices(model, kit.pose_from_animation(baked["animation.model.attack"], time))[bone]
+    _, y, z = (matrix @ np.array(point, dtype=float) + offset) / 16
+    print(f"  attack leaves from y {y:.2f}, {-z:.2f} forward (blocks)")
+    for key, animation in baked.items():
+        low, t = min((squirrol.lowest(model, kit.pose_from_animation(animation, t)), t)
+                     for t in np.arange(0, animation["animation_length"] + 0.001, 0.02))
+        print(f"  {key}: lowest {low:+.2f} at {t:.2f} s")
 
 
 def shots(name):
@@ -533,7 +522,7 @@ def main():
     parser.add_argument("--no-export", action="store_true")
     parser.add_argument("--force", action="store_true")
     args = parser.parse_args()
-    names = [n.removesuffix("_simple") for n in args.names] or list(BUILDS)
+    names = args.names or list(BUILDS)
     unknown = [n for n in names if n not in BUILDS]
     if unknown:
         parser.error(f"unknown {unknown}")
@@ -548,7 +537,7 @@ def main():
               f"{len(shrunk)} faces shrunk" + (", glowmask" if mask else ""))
         report(name, model, anims)
         if args.preview:
-            fam.preview(model, anims, args.preview, model.name, detailed.SNAPPERS[name][1], 14, attack_poses=poses)
+            fam.preview(model, anims, args.preview, model.name, SPRITE_FOLDERS[name], 14, attack_poses=poses)
             sc.summary(model, anims, args.preview, model.name, shots(name), 12)
         if args.no_export:
             continue

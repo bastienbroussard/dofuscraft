@@ -1,17 +1,17 @@
 """
-A simpler boar, in the Minecraft style of the gobball and the piwi: the same mob as boar.py (same size, same
-animations, same release times), in about twenty axis-aligned boxes, its face painted flat on its head, one texel per
-unit, box UV.
+A simpler boar, in the Minecraft style of the gobball and the piwi: same size, animations and releases as the detailed
+one it replaced (boar.py), in about twenty axis-aligned boxes, its face painted flat on its head, one texel per unit,
+box UV.
 
 What is kept of the boar: a massive front on tiny legs, a huge low head with a red snout, two big ivory tusks, heavy
 slanting eyebrows, and a crest of dark leaves on its back.
 
 Writes:
-- src/client/resources/assets/dofuscraft/geckolib/models/boar_simple.geo.json
-- src/client/resources/assets/dofuscraft/textures/entity/mob/boar_simple.png
-- src/client/resources/assets/dofuscraft/geckolib/animations/boar_simple.animation.json: idle, walk, run, charge,
+- src/client/resources/assets/dofuscraft/geckolib/models/boar.geo.json
+- src/client/resources/assets/dofuscraft/textures/entity/mob/boar.png
+- src/client/resources/assets/dofuscraft/geckolib/animations/boar.animation.json: idle, walk, run, charge,
   attack and charge_up, the ones of boar.py for the bones it has (RELEASES: when its spells leave, in boar.py)
-- <models folder>/boar_simple.bbmodel and .png, to edit it in Blockbench (not overwritten without --force)
+- <models folder>/boar.bbmodel and .png, to edit it in Blockbench (not overwritten without --force)
 - previews in --preview <folder>
 
 Run with: python tools/models/boar_simple.py [--models E:/Desktop/dofuscraft_models] [--preview <folder>] [--no-export]
@@ -131,7 +131,7 @@ def leaves(p, sides, ends):
 
 def build():
     p = PALETTE
-    model, root = fp.frame("boar_simple")
+    model, root = fp.frame("boar")
     model.offset = boar.SHIFT
     green, ivory = soft(p["leaf"], p["leaf_dark"], 5), soft(p["ivory"], p["ivory_shade"], 3, 0.35)
     for name, (x, z) in boar.LEGS.items():
@@ -183,7 +183,7 @@ def main():
              ("animation.model.charge_up", charge_up, "charge_up: springs up (release)"),
              ("animation.model.charge_up", charge_up + 0.3, "charge_up: bristling"),
              ("animation.model.charge_up", charge_up + 0.6, "charge_up: scrapes the ground")]
-    vil.run("boar_simple", build, animations, "sanglier", 8, shots, texture_width=64, report=boar.report)
+    vil.run("boar", build, animations, "sanglier", 8, shots, texture_width=64, report=boar.report)
 
 
 if __name__ == "__main__":

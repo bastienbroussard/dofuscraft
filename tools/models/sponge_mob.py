@@ -1,29 +1,14 @@
-"""
-Mob l'Éponge of Dofus 3 (Sponge Mob, monster 928, bone 1058), the boss of the snappers, made after its sprites: a
-yellow sponge standing on two little legs, a tall box full of holes, big round eyes, brown ragged shorts, a bucket of
-water in its right hand and a spade in its left one.
+"""The animations of Mob l'Éponge (Sponge Mob of Dofus 3, monster 928, bone 1058), the boss of the snappers, made after
+the Dofus 3 sprites: its model is the one of sponge_mob_simple.py, which plays them.
 
-Writes:
-- src/client/resources/assets/dofuscraft/geckolib/models/sponge_mob.geo.json
-- src/client/resources/assets/dofuscraft/textures/entity/mob/sponge_mob.png
-- src/client/resources/assets/dofuscraft/geckolib/animations/sponge_mob.animation.json: idle, walk, run, swim,
-  attack (Dégraissage: the spade raised, then slammed down in front of it), cast (Rinçage: the spade held up and
-  shaken, the bucket swung, water thrown around), heal (Régénération Spontanée: it squeezes itself and springs up),
-  soak, wring and recover (its Essorage: it swells with water, wrings itself out and stays shrunk, then puffs up), spawn
-  (its entrance: it springs out of the ground, shakes the water off itself and shows off its bucket and spade)
-- <models folder>/sponge_mob.bbmodel and .png, to edit it in Blockbench (not overwritten without --force)
-- previews in --preview <folder>
+Its first model, much more detailed, was built here until the commit 720d1ff, where it can still be looked at.
 
-Run with: python tools/models/sponge_mob.py [--models E:/Desktop/dofuscraft_models] [--preview <folder>]
-[--no-export] [--force]. Needs numpy and Pillow.
+Needs numpy and Pillow.
 """
-import math
 from pathlib import Path
 
 import gobball_family as fam
-import model_kit as kit
-from gobball_family import I, O, S, cell, noise, rgb
-from pichons import eyeball, rounded
+from gobball_family import I, O, S, rgb
 
 fam.SPRITES = Path("E:/Desktop/dofus-tools/monstres/pichons")
 
@@ -42,180 +27,9 @@ P = {
     "eye_shine": rgb("#ffffff"),
 }
 
-# the body, a box of sponge: from its shorts up
-BODY_X, BODY_Z = 6, 4.5
-SHORTS_TOP = 8
-BODY_TOP = 23
 # where its arms leave the body, and its hands
 SHOULDER_Y = 16
-HAND_X = 9.5
 HAND_Y = 10.5
-
-
-# --- materials ----------------------------------------------------------------------------------------------------
-
-def sponge(mouth=None):
-    """The sponge: lit on top, full of holes (a darker pit, its deepest texel in the middle of the bigger ones), a
-    smile on its front (texels of `mouth`, (x, y) in the model)."""
-    smile = set(mouth or ())
-
-    def paint(ctx):
-        x, y, z = cell(ctx)
-        if ctx.face == "north" and (x, y) in smile:
-            return P["mouth"]
-        if ctx.face == "down":
-            return P["sponge_dark"]
-        fine = noise(x, y, z, 11)
-        color = P["sponge_light"] if ctx.face == "up" and fine > 0.3 else P["sponge"]
-        # holes of 2x2 texels on a coarse grid, some of them 1 texel
-        hx, hy, hz = x // 2, y // 2, z // 2
-        if noise(hx, hy, hz, 12) < 0.14:
-            deep = noise(hx, hy, hz, 13) < 0.5
-            corner = (x % 2, y % 2, z % 2)
-            if deep and corner in ((0, 0, 0), (0, 1, 0), (0, 0, 1), (0, 1, 1)) and ctx.face != "up":
-                return P["hole_deep"] if (y % 2 == 1) else P["hole"]
-            return P["hole"] if deep or corner == (0, 0, 0) or corner == (0, 0, 1) else color
-        if fine > 0.9:
-            return P["sponge_shade"]
-        if ctx.face != "up" and y >= BODY_TOP - 1:
-            return P["sponge_light"]
-        return color
-
-    return paint
-
-
-def shorts():
-    """Brown shorts, a dark belt at their top, their legs ragged at the bottom."""
-
-    def paint(ctx):
-        x, y, z = cell(ctx)
-        if ctx.face == "down":
-            return P["shorts_dark"]
-        if ctx.face == "up":
-            return P["belt"]
-        top = int(math.floor(ctx.cube.to[1])) - 1
-        if y == top:
-            return P["belt"]
-        if y == int(math.floor(ctx.cube.frm[1])):
-            return P["shorts_dark"] if noise(x, 0, z, 21) < 0.5 else P["shorts"]
-        return P["shorts_light"] if noise(x, y, z, 22) > 0.75 else P["shorts"]
-
-    return paint
-
-
-def two_tone(light, dark, dark_below=None):
-    """Light, darker on its underside (and below the height `dark_below`)."""
-
-    def paint(ctx):
-        x, y, z = cell(ctx)
-        if ctx.face == "down" or (dark_below is not None and y < dark_below):
-            return P[dark]
-        return P[light] if noise(x, y, z, 31) > 0.15 else P[dark]
-
-    return paint
-
-
-def bucket():
-    """The bucket: orange, its rim darker, water in it."""
-
-    def paint(ctx):
-        x, y, z = cell(ctx)
-        if ctx.face == "up":
-            return P["water_light"] if noise(x, 0, z, 41) > 0.8 else P["water"]
-        if ctx.face == "down":
-            return P["bucket_dark"]
-        top = int(math.floor(ctx.cube.to[1])) - 1
-        if y == top:
-            return P["rim"]
-        if y == int(math.floor(ctx.cube.frm[1])):
-            return P["bucket_dark"]
-        return P["bucket_light"] if ctx.face in ("north", "west") and noise(x, y, z, 42) > 0.6 else P["bucket"]
-
-    return paint
-
-
-def blade():
-    """The blade of the spade: lighter on its top, a ridge down its middle."""
-
-    def paint(ctx):
-        if ctx.face == "down":
-            return P["blade_dark"]
-        if ctx.face == "up":
-            middle = (ctx.cube.frm[0] + ctx.cube.to[0]) / 2
-            return P["blade_dark"] if abs(ctx.model[0] - middle) < 0.5 else P["blade_light"]
-        return P["blade"]
-
-    return paint
-
-
-def solid(name):
-    return lambda ctx: P[name]
-
-
-# --- the model ----------------------------------------------------------------------------------------------------
-
-def cylinder(model, bone, center, y0, y1, diameter, material, name):
-    """A round upright cylinder of whole texels: a cross of boxes reaching its edge."""
-    cx, cz = center
-    r = diameter / 2
-    steps = [(r, r - 1.5), (r - 0.5, r - 0.5), (r - 1.5, r)] if diameter >= 5 else [(r, r - 1), (r - 1, r)]
-    for hx, hz in steps:
-        model.cube(bone, (cx - hx, y0, cz - hz), (cx + hx, y1, cz + hz), material, name=name)
-
-
-def sponge_mob():
-    model = kit.Model("sponge_mob")
-    root = model.bone("sponge_mob", (0, 0, 0))
-    body = model.bone("body", (0, 3, 0), root)
-
-    # legs, under the shorts
-    for bone_name, side in (("leg_left", -1), ("leg_right", 1)):
-        leg = model.bone(bone_name, (side * 2.5, 4, 0), root)
-        model.cube(leg, (side * 2.5 - 1, 0, -1), (side * 2.5 + 1, 4, 1), two_tone("leg", "leg_dark", 1), name=bone_name)
-        # a little foot pointing forward
-        model.cube(leg, (side * 2.5 - 1.5, 0, -2), (side * 2.5 + 1.5, 1, 1), solid("leg_dark"), name="foot")
-
-    model.cube(body, (-BODY_X - 0.5, 3, -BODY_Z - 0.5), (BODY_X + 0.5, SHORTS_TOP, BODY_Z + 0.5), shorts(), name="shorts")
-    # the smile under its eyes, a little crooked
-    smile = [(-2, 12), (-1, 11), (0, 11), (1, 11), (2, 12), (3, 12)]
-    model.cube(body, (-BODY_X, SHORTS_TOP, -BODY_Z), (BODY_X, BODY_TOP, BODY_Z), sponge(smile), name="sponge")
-    # a few lumps on its edges: no sponge is a perfect box
-    for frm, to in (((-BODY_X - 1, 18, -2), (-BODY_X, 21, 1)), ((BODY_X, 10, 0), (BODY_X + 1, 13, 3)),
-                    ((-3, BODY_TOP, -2), (1, BODY_TOP + 1, 2)), ((2, 15, BODY_Z), (5, 19, BODY_Z + 1))):
-        model.cube(body, frm, to, sponge(), name="lump")
-    # a little nose
-    model.cube(body, (-0.5, 13.5, -BODY_Z - 1), (0.5, 14.5, -BODY_Z), sponge(), name="nose")
-
-    # big round eyes on its face, looking a bit aside
-    for side in (1, -1):
-        rounded(model, body, (side * 2.8, 17, -BODY_Z - 0.6), (6, 6, 4), eyeball(P, (0.25 * side, 0.0, -1), pupil=12, iris=26),
-                power=2.2, name="eye")
-
-    # its right arm (+x) holds the bucket, its left one the spade: out of its sides, then down to the hand
-    for bone_name, side in (("arm_right", 1), ("arm_left", -1)):
-        arm = model.bone(bone_name, (side * BODY_X, SHOULDER_Y, 0), body)
-        x0, x1 = sorted((side * BODY_X, side * (HAND_X + 0.5)))
-        model.cube(arm, (x0, SHOULDER_Y - 0.5, -0.5), (x1, SHOULDER_Y + 0.5, 0.5), two_tone("arm", "arm_dark"), name="arm")
-        model.cube(arm, (side * HAND_X - 0.5, HAND_Y, -0.5), (side * HAND_X + 0.5, SHOULDER_Y - 0.5, 0.5),
-                   two_tone("arm", "arm_dark"), name="forearm")
-        rounded(model, arm, (side * HAND_X, HAND_Y - 0.5, 0), (3, 3, 3), two_tone("glove", "glove_dark"), power=2.6,
-                name="hand")
-
-    # the bucket, hanging from the right hand
-    bucket_bone = model.bone("bucket", (HAND_X, HAND_Y - 0.5, 0), model.bones[[b.name for b in model.bones].index("arm_right")])
-    top = HAND_Y - 3
-    cylinder(model, bucket_bone, (HAND_X, 0), top - 5, top, 6, bucket(), "bucket")
-    for x in (HAND_X - 3, HAND_X + 2):
-        model.cube(bucket_bone, (x, top, -0.5), (x + 1, top + 1, 0.5), solid("handle"), name="handle")
-    model.cube(bucket_bone, (HAND_X - 3, top + 1, -0.5), (HAND_X + 3, top + 2, 0.5), solid("handle"), name="handle")
-
-    # the spade, in the left hand: its stick going forward and down, its blade at the end
-    arm_left = model.bones[[b.name for b in model.bones].index("arm_left")]
-    spade = model.bone("spade", (-HAND_X, HAND_Y - 0.5, 0), arm_left, rotation=(-35, 0, 0))
-    model.cube(spade, (-HAND_X - 0.5, HAND_Y - 1, -9), (-HAND_X + 0.5, HAND_Y, 1), two_tone("stick", "stick_dark"),
-               name="stick")
-    model.cube(spade, (-HAND_X - 2.5, HAND_Y - 1.25, -14), (-HAND_X + 2.5, HAND_Y - 0.25, -9), blade(), name="blade")
-    return model
 
 
 # --- animations ---------------------------------------------------------------------------------------------------
@@ -438,14 +252,3 @@ def animations():
              ("animation.model.recover", 0.35), ("animation.model.spawn", 0.1), ("animation.model.spawn", 0.35),
              ("animation.model.spawn", 1.1), ("animation.model.spawn", 1.9)]
     return anims, poses
-
-
-def main():
-    model = sponge_mob()
-    anims, poses = animations()
-    fam.finish(model, anims, "sponge_mob", "mob_l_eponge", 128, 12, (2, 2.2, (0, 0.8, 0)), (2, 2.2, 0.8),
-               attack_poses=poses)
-
-
-if __name__ == "__main__":
-    main()

@@ -1,31 +1,12 @@
-"""
-The crooket (Mirgrillon of Dofus 3, monster 3942, bone 3052, look 80 %), a Vilinsekt of the Cache de Kankreblath,
-made after the Dofus 3 sprites (dofus-tools/monstres/cache_de_kankreblath/mirgrillon) in the style of the field plants
-(field_plants.py): one texel per unit, box UV, restrained colors lit from above.
+"""The animations of the crooket (Mirgrillon of Dofus 3, monster 3942, bone 3052), made after the Dofus 3 sprites: its
+model is the one of crooket_simple.py, which plays them. See RELEASES for when the spells leave. It also holds the
+gait, the idle and the runner run() of the gluwax (gluwax.py).
 
-A black armored beetle: a dark blue-grey plated helmet over its face and a domed shell on its back, each with a pale
-blue-green hexagon on its top, layered plates down its back; a black segmented belly on two short clawed legs; a toothy
-grin and angry cream eyes under the brim; two antennae. Four thin arms: on its left the two of them hold a long pencil
-upright as a spear (orange wood, sharpened at both ends, pale blue bands), on its right the lower one holds a round
-brown sewing button as a shield (four holes, a yellow cross of thread), the upper one raised, its claw open.
+Its first model, much more detailed, was built here until the commit 720d1ff, where it can still be looked at.
 
-It also holds what the gluwax (gluwax.py) shares with it: dome(), limb(), fist(), claw(), the shell and belly paints,
-the gait, the idle and the runner run() with --preview, --no-export, --force and --models.
-
-Writes:
-- src/client/resources/assets/dofuscraft/geckolib/models/crooket.geo.json
-- src/client/resources/assets/dofuscraft/textures/entity/mob/crooket.png
-- src/client/resources/assets/dofuscraft/geckolib/animations/crooket.animation.json: idle, walk, run, attack (Mini
-  empalement: lowers its pencil like a lance, draws it back and thrusts it far forward) and cast (Coup de boutonclier:
-  a bash with its button); see RELEASES for when their spells leave
-- <models folder>/crooket.bbmodel and .png, to edit it in Blockbench (not overwritten without --force)
-- previews in --preview <folder>
-
-Run with: python tools/models/crooket.py [--models E:/Desktop/dofuscraft_models] [--preview <folder>] [--no-export]
-[--force]. Needs numpy and Pillow.
+Needs numpy and Pillow.
 """
 import argparse
-import math
 from pathlib import Path
 
 import numpy as np
@@ -35,232 +16,11 @@ import field_plants as fp
 import gobball_family as fam
 import model_kit as kit
 import pichons as pc
-from gobball_family import CLEAR, I, O, S, rgb
+from gobball_family import I, O, S, rgb
 
 fam.SPRITES = Path("E:/Desktop/dofus-tools/monstres/cache_de_kankreblath")
 
 lit, keys, once, only, swing = fp.lit, fp.keys, fp.once, fp.only, pc.swing
-
-
-# --- shapes the Vilinsekts share --------------------------------------------------------------------------------------
-
-def _levels(n):
-    """The distance of the outer texel of each level from the middle, like pichons.rounded: level a covers a texels on
-    each side."""
-    return [a - 0.5 if n % 2 == 0 else a - 1 for a in range(1, (n + 1) // 2 + 1)]
-
-
-def dome(model, bone, base, size, material, power=2.0, name="dome", **params):
-    """A dome: the upper half of a superellipsoid (power 2 an ellipsoid, higher is boxier), its flat bottom at `base`
-    (the middle of it), size (width, height, depth) in whole texels; made of the centered boxes reaching its steps,
-    overlapping, the widest at the bottom. Its cubes get the params bottom and top, the heights of its bottom and top.
-    Returns the boxes as (from, to)."""
-    w, h, d = size
-    lx, lz = _levels(w), _levels(d)
-
-    def inside(a, b, c):
-        return (abs(lx[a]) / (w / 2)) ** power + ((b + 0.5) / h) ** power + (abs(lz[c]) / (d / 2)) ** power <= 1.0
-
-    top = {}
-    for a in range(len(lx)):
-        for c in range(len(lz)):
-            b = h - 1
-            while b >= 0 and not inside(a, b, c):
-                b -= 1
-            top[(a, c)] = b
-    boxes = []
-    bx, by, bz = base
-    for (a, c), b in top.items():
-        if b < 0 or top.get((a + 1, c), -1) >= b or top.get((a, c + 1), -1) >= b:
-            continue
-        frm = (bx - lx[a] - 0.5, by, bz - lz[c] - 0.5)
-        to = (bx + lx[a] + 0.5, by + b + 1, bz + lz[c] + 0.5)
-        model.cube(bone, frm, to, material, name=name, **{"bottom": by, "top": by + h, **params})
-        boxes.append((frm, to))
-    return boxes
-
-
-def slab(model, bone, center, size, material, power=2.0, name="slab", **params):
-    """A plate with straight sides: a rounded shape in x z (a superellipse, power 2 an ellipse), size (width, height,
-    depth) in whole texels, centered at `center`; the centered boxes reaching the steps of its edge. Its cubes get the
-    params bottom and top."""
-    w, h, d = size
-    lx, lz = _levels(w), _levels(d)
-    top = []
-    for a in lx:
-        c = len(lz) - 1
-        while c >= 0 and (abs(a) / (w / 2)) ** power + (abs(lz[c]) / (d / 2)) ** power > 1.0:
-            c -= 1
-        top.append(c)
-    cx, cy, cz = center
-    for a, c in enumerate(top):
-        if c < 0 or (a + 1 < len(top) and top[a + 1] >= c):
-            continue
-        ex, ez = lx[a] + 0.5, lz[c] + 0.5
-        model.cube(bone, (cx - ex, cy - h / 2, cz - ez), (cx + ex, cy + h / 2, cz + ez), material, name=name,
-                   **{"bottom": cy - h / 2, "top": cy + h / 2, **params})
-
-
-def disc(model, bone, center, diameter, thickness, material, name="disc", **params):
-    """A round flat disc in x y, `thickness` texels thick along z, centered at `center`: the centered boxes reaching
-    the steps of its edge."""
-    levels = _levels(diameter)
-    radius = diameter / 2
-    top = []
-    for a in levels:
-        b = len(levels) - 1
-        while b >= 0 and a * a + levels[b] * levels[b] > radius * radius:
-            b -= 1
-        top.append(b)
-    cx, cy, cz = center
-    for a, b in enumerate(top):
-        if b < 0 or (a + 1 < len(top) and top[a + 1] >= b):
-            continue
-        ex, ey = levels[a] + 0.5, levels[b] + 0.5
-        model.cube(bone, (cx - ex, cy - ey, cz - thickness / 2), (cx + ex, cy + ey, cz + thickness / 2), material,
-                   name=name, **params)
-
-
-def aim(direction):
-    """The rotation (x, 0, z) turning a cube standing along +y to point along `direction`."""
-    u = np.array(direction, dtype=float)
-    u /= np.linalg.norm(u)
-    return math.degrees(math.asin(max(-1.0, min(1.0, u[2])))), 0.0, math.degrees(math.atan2(-u[0], u[1]))
-
-
-def limb(model, bone, points, paint, name="arm", joints=True, thickness=1):
-    """A thin limb through `points`: a stick one texel thick from each point toward the next (its length rounded to
-    whole texels), turned about the point, and a knob at each joint. Returns the last point."""
-    pts = [np.array(p, dtype=float) for p in points]
-    t = thickness / 2
-    for k, (a, b) in enumerate(zip(pts, pts[1:])):
-        length = max(1, int(round(np.linalg.norm(b - a))))
-        rx, ry, rz = aim(b - a)
-        model.cube(bone, (a[0] - t, a[1], a[2] - t), (a[0] + t, a[1] + length, a[2] + t), paint,
-                   rotation=(round(rx, 2), ry, round(rz, 2)), origin=tuple(a), name=name)
-        if joints and 0 < k:
-            model.cube(bone, tuple(a - t), tuple(a + t), paint, name=f"{name}_joint")
-    return pts[-1]
-
-
-def fist(model, bone, center, paint, size=(3, 2, 3), name="hand"):
-    """A claw closed around a shaft: a block around `center`."""
-    c = np.array(center, dtype=float)
-    half = np.array(size) / 2
-    return model.cube(bone, tuple(c - half), tuple(c + half), paint, name=name)
-
-
-def claw(model, bone, wrist, paint, tip_paint, up=(0, 1, 0), spread=30, name="claw"):
-    """An open claw at `wrist`: a little hand and two hooked fingers leaving it along `up`, spread apart."""
-    w = np.array(wrist, dtype=float)
-    model.cube(bone, tuple(w - (1, 0, 1)), tuple(w + (1, 2, 1)), paint, name=f"{name}_hand")
-    rx, ry, rz = aim(up)
-    for side in (-1, 1):
-        base = w + (side * 0.5, 2, 0)
-        model.cube(bone, (base[0] - 0.5, base[1], base[2] - 0.5), (base[0] + 0.5, base[1] + 2, base[2] + 0.5), tip_paint,
-                   rotation=(round(rx, 2), ry, round(rz - side * spread, 2)), origin=tuple(base), name=name)
-
-
-# --- materials the Vilinsekts share -----------------------------------------------------------------------------------
-
-def shell(p, hexagon=None, radius=2.5, dents=(), rim=True, crest=1.6, light_from=0.6):
-    """Armor plates lit from above, on cubes with the params bottom and top (the heights of the plate): lighter on
-    their sides above `light_from` of their height (None: not), a lighter rim along their bottom edge (if rim), darker
-    behind and underneath; the tops of the steps lower than `crest` under the top painted like the sides (the plate
-    reads smooth), a pale hexagonal facet on its top around `hexagon` (x, z), ringed; dark dents at `dents` ((x, y, z)
-    of the model)."""
-
-    def paint(ctx):
-        x, y, z = ctx.model
-        n = ctx.normal
-        params = ctx.cube.params
-        bottom, top = params.get("bottom", y - 1), params.get("top", y + 1)
-        f = (y - bottom) / max(1e-6, top - bottom)
-        if n[1] < -0.5:
-            return p["shell_under"]
-        if n[1] > 0.5:
-            if hexagon is not None:
-                dx, dz = x - hexagon[0], z - hexagon[1]
-                d = max(abs(dz), abs(dx) * 0.866 + abs(dz) * 0.5)
-                if d < radius:
-                    return p["hex_light"] if dx < 0 and dz < 0.5 else p["hex"]
-                if d < radius + 1.1:
-                    return p["hex_rim"]
-            if y > top - crest:
-                return p["shell_top"]
-        for dent in dents:
-            if np.linalg.norm(np.array(dent) - ctx.model) < 0.9:
-                return p["dent"]
-        if params.get("rim", rim) and y < bottom + 1 and n[1] < 0.5:
-            return p["shell_rim"]
-        if light_from is not None and f > light_from and n[2] < 0.5:
-            return p["shell_light"]
-        if n[2] > 0.5:
-            return p["shell_back"]
-        return p["shell"]
-
-    return paint
-
-
-def belly(p, period=3, start=0.0):
-    """A black belly in bands: each band lit on its top row, a dark line under it."""
-
-    def paint(ctx):
-        n = ctx.normal
-        if n[1] < -0.5:
-            return p["body_dark"]
-        if n[1] > 0.5:
-            return p["body_light"]
-        k = int(math.floor(ctx.model[1] - start)) % period
-        if k == period - 1:
-            return p["body_edge"]
-        if k == 0:
-            return p["body_line"]
-        return p["body"]
-
-    return paint
-
-
-def features(base, marks, colors):
-    """`base`, with marks painted on its front faces: marks maps (x, y) of the model, rounded down, to a color name."""
-
-    def paint(ctx):
-        if ctx.normal[2] < -0.5:
-            key = (int(math.floor(ctx.model[0])), int(math.floor(ctx.model[1])))
-            if key in marks:
-                return colors[marks[key]]
-        return base(ctx)
-
-    return paint
-
-
-def mirrored(marks):
-    """Marks given for the left side (x < 0), and their mirror on the right."""
-    return {**marks, **{(-1 - x, y): color for (x, y), color in marks.items()}}
-
-
-def pattern(colors, rows, around):
-    """The front face of a cube drawn by rows from the top (one character per texel, a key of `colors`, . for nothing);
-    its other faces painted by `around`."""
-
-    def paint(ctx):
-        c = ctx.cube
-        if ctx.face == "north":
-            row = int(math.floor(c.to[1] - ctx.local[1]))
-            column = int(math.floor(ctx.local[0] - c.frm[0]))
-            key = rows[min(row, len(rows) - 1)][min(column, len(rows[0]) - 1)]
-            return CLEAR if key == "." else colors[key]
-        return around(ctx)
-
-    return paint
-
-
-def solid(color):
-    return lambda ctx: color
-
-
-def limb_paint(p):
-    return lit(p["limb_light"], p["limb"], p["limb_dark"])
 
 
 # --- the crooket ------------------------------------------------------------------------------------------------------
@@ -285,29 +45,6 @@ CROOKET = {**EYE_FACE, **{
 }}
 
 
-def button(p, center, radius):
-    """A sewing button seen from its front (-z): a raised rim lit on its top left, a groove, the dished middle, four
-    holes; its edge and back plain."""
-    cx, cy = center
-
-    def paint(ctx):
-        x, y = ctx.model[0] - cx, ctx.model[1] - cy
-        r = math.hypot(x, y)
-        if ctx.normal[2] < -0.5:
-            if r > radius - 1.3:
-                return p["button_light"] if (y - x) > radius * 0.9 else p["button_rim"]
-            if r > radius - 2.1:
-                return p["button_groove"]
-            if abs(abs(x) - 2) < 0.5 and abs(abs(y) - 2) < 0.5:
-                return p["hole"]
-            return p["button"]
-        if ctx.normal[2] > 0.5:
-            return p["button_dark"] if r < radius - 1.5 else p["button_groove"]
-        return p["button_rim"] if ctx.normal[1] > -0.3 else p["button_dark"]
-
-    return paint
-
-
 def pencil(p, bands):
     """The shaft of a pencil standing along y: orange wood, a light and a dark texel on each face (its facets), darker
     behind, pale blue bands at the heights `bands`, its cut ends pale."""
@@ -324,78 +61,6 @@ def pencil(p, bands):
         return p["wood_light"] if ctx.i == 0 else p["wood"]
 
     return paint
-
-
-GRIN = ["TTTTTTTT", "DTDTDTDT", "sTTTTTTs"]
-
-
-def crooket():
-    p = CROOKET
-    model = kit.Model("crooket")
-    root = model.bone("crooket", (0, 0, 0))
-    limbs = limb_paint(p)
-    tips = lit(p["claw"], p["limb"], p["limb_dark"])
-    # two short legs ending in clawed feet
-    for bone_name, side in (("leg_left", -1), ("leg_right", 1)):
-        x = side * 2.5
-        bone = model.bone(bone_name, (x, 3, 0), root)
-        model.cube(bone, (x - 1, 1, -1), (x + 1, 3, 1), limbs, name=bone_name)
-        model.cube(bone, (x - 1.5, 0, -2.5), (x + 1.5, 1, 0.5), pattern(
-            {"c": p["claw"], "l": p["limb"]}, ["clc"], lit(p["limb_light"], p["limb"], p["limb_dark"])), name="foot")
-
-    body = model.bone("body", (0, 3, 0), root)
-    pc.rounded(model, body, (0, 5.5, -0.5), (9, 7, 8), belly(p, 3, 2), power=2.3, name="belly")
-    # the plates down its back, and the domed shell over it, a hexagon on its top
-    plates = shell(p, crest=0, light_from=None)
-    slab(model, body, (0, 5, 2), (10, 3, 8), plates, power=2.4, name="plate")
-    slab(model, body, (0, 8, 2), (11, 3, 9), plates, power=2.4, name="plate")
-    dome(model, body, (0, 9.5, 2.5), (12, 8, 10), shell(p, (0, 3.5), 2.0, dents=((-5.5, 12.5, 1.5), (4.5, 11.5, 5))),
-         power=2.8, name="back_shell")
-
-    head = model.bone("head", (0, 9.5, -1.5), body)
-    eyes = mirrored({(-4, 10): "eye", (-3, 10): "eye", (-3, 9): "eye_light", (-2, 9): "eye"})
-    face = lit(p["face_light"], p["face"], p["face_dark"])
-    pc.rounded(model, head, (0, 8.5, -2.5), (8, 6, 6), features(face, eyes, p), power=2.6, name="face")
-    mouth = model.bone("mouth", (0, 7, -5.5), head)
-    model.cube(mouth, (-4, 5.5, -6), (4, 8.5, -5), pattern(
-        {"T": p["tooth"], "t": p["tooth_shadow"], "D": p["mouth"], "s": p["face"]}, GRIN, solid(p["mouth"])),
-        name="grin")
-    helmet = shell(p, (0, -2), 2.0, dents=((-5.5, 13, -3.5),))
-    pc.rounded(model, head, (0, 11, -1), (13, 1, 11), helmet, power=2.6, name="brim", bottom=10.5, top=11.5)
-    dome(model, head, (0, 11.5, -1.5), (11, 5, 9), helmet, power=2.8, name="helmet", rim=False)
-    for bone_name, side in (("antenna_left", -1), ("antenna_right", 1)):
-        base = (side * 1.5, 15.5, -4)
-        bone = model.bone(bone_name, base, head)
-        end = limb(model, bone, [base, (side * 2.5, 19.5, -5.5), (side * 4, 23, -5)], limbs, name=bone_name)
-        model.cube(bone, tuple(end - (0.5, 0.5, 0.5)), tuple(end + (0.5, 0.5, 0.5)), tips, name="antenna_tip")
-
-    # its left: two arms holding the pencil upright
-    arm_left = model.bone("arm_left", (-4.5, 9, -1.5), body)
-    limb(model, arm_left, [(-4.5, 10, -0.5), (-6.5, 13.5, -1), (-8, 12.5, -2.5)], limbs, name="arm")
-    limb(model, arm_left, [(-4, 6.5, -2.5), (-6.5, 5.5, -3.5), (-8, 7.5, -2.5)], limbs, name="arm")
-    fist(model, arm_left, (-8, 12.5, -2.5), tips)
-    fist(model, arm_left, (-8, 7.5, -2.5), tips)
-    stick = model.bone("pencil", (-8.5, 10, -2.5), arm_left)
-    model.cube(stick, (-9.5, 5, -3.5), (-7.5, 28, -1.5), pencil(p, (7, 9, 23, 25)), name="pencil")
-    cut = lit(p["wood_cut"], p["wood_cut"], p["wood_cut_dark"])
-    model.cube(stick, (-9.5, 28, -3.5), (-7.5, 30, -1.5), cut, name="pencil_cut")
-    model.cube(stick, (-9, 30, -3), (-8, 33, -2), cut, name="pencil_point")
-    model.cube(stick, (-9, 2, -3), (-8, 5, -2), lit(p["wood_light"], p["wood"], p["wood_dark"]), name="pencil_end")
-
-    # its right: the lower arm holding the button, the upper one raised, its claw open
-    arm_right = model.bone("arm_right", (4.5, 7, -1.5), body)
-    limb(model, arm_right, [(4, 7, -2), (7, 5.5, -2), (8, 5.5, -3)], limbs, name="arm")
-    fist(model, arm_right, (8, 5.5, -3), tips, size=(2, 2, 2))
-    shield = model.bone("shield", (8, 5.5, -4.5), arm_right, rotation=(0, -35, 0))
-    disc(model, shield, (8, 5.5, -4.5), 11, 2, button(p, (8, 5.5), 5.5), name="button")
-    thread = lit(p["thread_light"], p["thread"], p["thread_dark"])
-    for angle in (45, -45):
-        model.cube(shield, (7.5, 3, -6), (8.5, 8, -5), thread, rotation=(0, 0, angle), origin=(8, 5.5, -5.5),
-                   name="thread")
-    upper = model.bone("arm_right_upper", (4.5, 10, 0.5), body)
-    wrist = limb(model, upper, [(4.5, 10, 0.5), (7.5, 12, 1), (8, 15, 0)], limbs, name="arm")
-    claw(model, upper, wrist, limbs, tips, up=(0.2, 1, -0.3), spread=28)
-    return model
 
 
 # --- animations the Vilinsekts share ----------------------------------------------------------------------------------
@@ -627,11 +292,3 @@ def report_pencil(model, anims):
     x, y, z = tip(model, anims, "animation.model.attack", release, ("pencil_point",))
     print(f"  pencil tip at the attack release ({release} s): x {x:.2f}, y {y:.2f}, z {z:.2f} blocks "
           "(x to its right, y up, z forward, from its feet)")
-
-
-def main():
-    run("crooket", crooket, animations, "mirgrillon", 12, report=report_pencil)
-
-
-if __name__ == "__main__":
-    main()

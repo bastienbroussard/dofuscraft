@@ -16,7 +16,6 @@ import com.dofuscraft.render.entity.SpellArrowEntityRenderer;
 import com.dofuscraft.render.entity.SpellFxRenderer;
 import com.dofuscraft.render.entity.ToothpickRenderer;
 import com.dofuscraft.render.entity.model.mob.DofusMobModel;
-import com.dofuscraft.render.entity.model.mob.MobModels;
 import com.dofuscraft.render.entity.model.mob.GobballEntityModel;
 import com.dofuscraft.render.entity.model.mob.PiwiEntityModel;
 import com.dofuscraft.render.entity.model.mob.RoyalGobballEntityModel;
@@ -64,38 +63,38 @@ public class DofusEntityRendererRegistry {
         EntityRendererRegistry.register(BLACK_GOBBLY, (context) -> new DofusMobRenderer<>(context, new DofusMobModel<>("black_gobbly")));
         EntityRendererRegistry.register(SLOBBER, SlobberEntityRenderer::new);
         EntityRendererRegistry.register(SLOBBER_PUDDLE, SlobberPuddleEntityRenderer::new);
-        EntityRendererRegistry.register(BROWN_SNAPPER, (context) -> new DofusMobRenderer<>(context, MobModels.inTwoVersions("brown_snapper", false)));
-        EntityRendererRegistry.register(BLUE_SNAPPER, (context) -> new DofusMobRenderer<>(context, MobModels.inTwoVersions("blue_snapper", false)));
-        EntityRendererRegistry.register(WHITE_SNAPPER, (context) -> new DofusMobRenderer<>(context, MobModels.inTwoVersions("white_snapper", false)));
+        EntityRendererRegistry.register(BROWN_SNAPPER, (context) -> new DofusMobRenderer<>(context, new DofusMobModel<>("brown_snapper")));
+        EntityRendererRegistry.register(BLUE_SNAPPER, (context) -> new DofusMobRenderer<>(context, new DofusMobModel<>("blue_snapper")));
+        EntityRendererRegistry.register(WHITE_SNAPPER, (context) -> new DofusMobRenderer<>(context, new DofusMobModel<>("white_snapper")));
         // its lure glows in the dark (textures/entity/mob/green_snapper_glowmask.png)
         EntityRendererRegistry.register(GREEN_SNAPPER, (context) -> new DofusMobRenderer<GreenSnapperEntity, EntityRenderState>(context,
-                MobModels.inTwoVersions("green_snapper", false)).withRenderLayer(AutoGlowingGeoLayer::new));
-        EntityRendererRegistry.register(KLOON_SNAPPER, (context) -> new DofusMobRenderer<>(context, MobModels.inTwoVersions("kloon_snapper", false)));
-        EntityRendererRegistry.register(SPONGE_MOB, (context) -> new DofusMobRenderer<>(context, MobModels.inTwoVersions("sponge_mob", false)));
-        EntityRendererRegistry.register(WILD_SUNFLOWER, (context) -> new DofusMobRenderer<>(context, MobModels.inTwoVersions("wild_sunflower", false)));
-        EntityRendererRegistry.register(DEMONIC_ROSE, (context) -> new DofusMobRenderer<>(context, MobModels.inTwoVersions("demonic_rose", false)));
-        EntityRendererRegistry.register(EVIL_DANDELION, (context) -> new DofusMobRenderer<>(context, MobModels.inTwoVersions("evil_dandelion", false)));
-        EntityRendererRegistry.register(SCARECRO, (context) -> new DofusMobRenderer<>(context, MobModels.inTwoVersions("scarecro", false)));
-        EntityRendererRegistry.register(COUNTRY_GUARDIAN, (context) -> new DofusMobRenderer<>(context, MobModels.inTwoVersions("country_guardian", false)));
-        EntityRendererRegistry.register(FAMISHED_SUNFLOWER, (context) -> new DofusMobRenderer<>(context, MobModels.inTwoVersions("famished_sunflower", false)));
+                new DofusMobModel<>("green_snapper")).withRenderLayer(AutoGlowingGeoLayer::new));
+        EntityRendererRegistry.register(KLOON_SNAPPER, (context) -> new DofusMobRenderer<>(context, new DofusMobModel<>("kloon_snapper")));
+        EntityRendererRegistry.register(SPONGE_MOB, (context) -> new DofusMobRenderer<>(context, new DofusMobModel<>("sponge_mob")));
+        EntityRendererRegistry.register(WILD_SUNFLOWER, (context) -> new DofusMobRenderer<>(context, new DofusMobModel<>("wild_sunflower")));
+        EntityRendererRegistry.register(DEMONIC_ROSE, (context) -> new DofusMobRenderer<>(context, new DofusMobModel<>("demonic_rose")));
+        EntityRendererRegistry.register(EVIL_DANDELION, (context) -> new DofusMobRenderer<>(context, new DofusMobModel<>("evil_dandelion")));
+        EntityRendererRegistry.register(SCARECRO, (context) -> new DofusMobRenderer<>(context, new DofusMobModel<>("scarecro")));
+        EntityRendererRegistry.register(COUNTRY_GUARDIAN, (context) -> new DofusMobRenderer<>(context, new DofusMobModel<>("country_guardian")));
+        EntityRendererRegistry.register(FAMISHED_SUNFLOWER, (context) -> new DofusMobRenderer<>(context, new DofusMobModel<>("famished_sunflower")));
         // the Vilinsekts, drawn at their scale by GeckoLib (an eighth of their models in the world)
-        EntityRendererRegistry.register(ROARCHER, (context) -> new DofusMobRenderer<>(context, MobModels.inTwoVersions("roarcher", false)));
+        EntityRendererRegistry.register(ROARCHER, (context) -> new DofusMobRenderer<>(context, new DofusMobModel<>("roarcher")));
         // the flame of its match glows in the dark (textures/entity/mob/pyrasite_glowmask.png)
         EntityRendererRegistry.register(PYRASITE, (context) -> new DofusMobRenderer<PyrasiteEntity, EntityRenderState>(context,
-                MobModels.inTwoVersions("pyrasite", false)).withRenderLayer(AutoGlowingGeoLayer::new));
-        EntityRendererRegistry.register(CROOKET, (context) -> new DofusMobRenderer<>(context, MobModels.inTwoVersions("crooket", false)));
-        EntityRendererRegistry.register(SACARID, (context) -> new DofusMobRenderer<>(context, MobModels.inTwoVersions("sacarid", false)));
-        EntityRendererRegistry.register(GLUWAX, (context) -> new DofusMobRenderer<>(context, MobModels.inTwoVersions("gluwax", false)));
-        EntityRendererRegistry.register(DUSTMIGHT, (context) -> new DofusMobRenderer<>(context, MobModels.inTwoVersions("dustmight", false)));
+                new DofusMobModel<>("pyrasite")).withRenderLayer(AutoGlowingGeoLayer::new));
+        EntityRendererRegistry.register(CROOKET, (context) -> new DofusMobRenderer<>(context, new DofusMobModel<>("crooket")));
+        EntityRendererRegistry.register(SACARID, (context) -> new DofusMobRenderer<>(context, new DofusMobModel<>("sacarid")));
+        EntityRendererRegistry.register(GLUWAX, (context) -> new DofusMobRenderer<>(context, new DofusMobModel<>("gluwax")));
+        EntityRendererRegistry.register(DUSTMIGHT, (context) -> new DofusMobRenderer<>(context, new DofusMobModel<>("dustmight")));
         EntityRendererRegistry.register(KICKROACH, KickroachRenderer::new);
         EntityRendererRegistry.register(TOOTHPICK, ToothpickRenderer::new);
-        // the animals of the forest, their simple models shown first (see MobModels)
-        EntityRendererRegistry.register(PRESPIC, (context) -> new DofusMobRenderer<>(context, MobModels.inTwoVersions("prespic", true)));
-        EntityRendererRegistry.register(BOAR, (context) -> new DofusMobRenderer<>(context, MobModels.inTwoVersions("boar", true)));
+        // the animals of the forest
+        EntityRendererRegistry.register(PRESPIC, (context) -> new DofusMobRenderer<>(context, new DofusMobModel<>("prespic")));
+        EntityRendererRegistry.register(BOAR, (context) -> new DofusMobRenderer<>(context, new DofusMobModel<>("boar")));
         // its eyes glow in the dark (textures/entity/mob/miliboowolf_glowmask.png)
         EntityRendererRegistry.register(MILIBOOWOLF, (context) -> new DofusMobRenderer<MiliboowolfEntity, EntityRenderState>(context,
-                MobModels.inTwoVersions("miliboowolf", true)).withRenderLayer(AutoGlowingGeoLayer::new));
-        EntityRendererRegistry.register(SQUIRROL, (context) -> new DofusMobRenderer<>(context, MobModels.inTwoVersions("squirrol", true)));
+                new DofusMobModel<>("miliboowolf")).withRenderLayer(AutoGlowingGeoLayer::new));
+        EntityRendererRegistry.register(SQUIRROL, (context) -> new DofusMobRenderer<>(context, new DofusMobModel<>("squirrol")));
         EntityRendererRegistry.register(PRESPIC_QUILL, (context) -> new ForestProjectileRenderer(context, "prespic_quill", true));
         EntityRendererRegistry.register(ACORN, (context) -> new ForestProjectileRenderer(context, "acorn", false));
         // the sand and the cream they throw, drawn as the items they are (see SnapperProjectileEntity#getDefaultItem)

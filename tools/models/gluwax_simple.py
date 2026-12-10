@@ -1,17 +1,17 @@
 """
-A simple gluwax (Céglumen of Dofus 3), in the Minecraft style of the gobball and the piwi: few big boxes, a face painted
-flat on the front of its head, box UV, one texel per unit. Same size, animations and releases as the detailed one
-(gluwax.py), whose animations it plays with fewer bones.
+A simple gluwax (Céglumen of Dofus 3), in the Minecraft style of the gobball and the piwi: few big boxes, a face
+painted flat on the front of its head, box UV, one texel per unit. Same size, animations and releases as the detailed
+one it replaced (gluwax.py), whose animations it plays with fewer bones.
 
 What makes it a gluwax: the giant cotton swab it holds upright, its top covered with yellow wax; a big dark belly under a
 brown shell, a small pink ring for a mouth under its helmet, grumpy half-closed eyes.
 
 Writes:
-- src/client/resources/assets/dofuscraft/geckolib/models/gluwax_simple.geo.json
-- src/client/resources/assets/dofuscraft/textures/entity/mob/gluwax_simple.png
-- src/client/resources/assets/dofuscraft/geckolib/animations/gluwax_simple.animation.json: idle, walk, run, attack, cast
+- src/client/resources/assets/dofuscraft/geckolib/models/gluwax.geo.json
+- src/client/resources/assets/dofuscraft/textures/entity/mob/gluwax.png
+- src/client/resources/assets/dofuscraft/geckolib/animations/gluwax.animation.json: idle, walk, run, attack, cast
   and strike (see gluwax.RELEASES for when their spells leave)
-- <models folder>/gluwax_simple.bbmodel and .png, to edit it in Blockbench (not overwritten without --force)
+- <models folder>/gluwax.bbmodel and .png, to edit it in Blockbench (not overwritten without --force)
 - previews in --preview <folder>
 
 Run with: python tools/models/gluwax_simple.py [--models E:/Desktop/dofuscraft_models] [--preview <folder>]
@@ -121,7 +121,7 @@ def cotton(p, wax=None):
 
 def gluwax_simple():
     p = GLUWAX
-    model, root = fp.frame("gluwax_simple")
+    model, root = fp.frame("gluwax")
     limb = fp.lit(p["limb_light"], p["limb"], p["limb_dark"])
     for bone_name, side in (("leg_left", -1), ("leg_right", 1)):
         bone = model.bone(bone_name, (side * 4, 3, -0.5), root)
@@ -211,7 +211,7 @@ def report(model, anims):
 
 
 def main():
-    ck.run("gluwax_simple", gluwax_simple, animations, "ceglumen", 9, texture_width=64, report=report)
+    ck.run("gluwax", gluwax_simple, animations, "ceglumen", 9, texture_width=64, report=report)
 
 
 if __name__ == "__main__":

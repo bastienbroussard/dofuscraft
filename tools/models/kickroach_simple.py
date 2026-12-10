@@ -1,8 +1,8 @@
 """
-A simple kickroach (Kankreblath of Dofus 3, the boss of the Cache de Kankreblath), in the Minecraft style of the gobball
-and the piwi: few big boxes, a face painted flat on the front of the head, box UV, one texel per unit. Same size,
-animations and releases as the detailed one (kickroach.py), whose animations it plays: it has the same bones, its arms
-posed the same way.
+A simple kickroach (Kankreblath of Dofus 3, the boss of the Cache de Kankreblath), in the Minecraft style of the
+gobball and the piwi: few big boxes, a face painted flat on the front of the head, box UV, one texel per unit. Same
+size, animations and releases as the detailed one it replaced (kickroach.py), whose animations it plays: it has the
+same bones, its arms posed the same way.
 
 What makes it the Kankreblath: the big golden ring round its waist, tilted, its back up, a huge diamond behind it; its
 orange and red shell in two plates, the head one with a brim low over a black face, its slanting white eyes and its wide
@@ -13,12 +13,12 @@ The ring is eight boxes round an octagon, its bezel and its diamond are crosses 
 laser comes out of it.
 
 Writes:
-- src/client/resources/assets/dofuscraft/geckolib/models/kickroach_simple.geo.json
-- src/client/resources/assets/dofuscraft/textures/entity/mob/kickroach_simple.png and kickroach_simple_glowmask.png (the
+- src/client/resources/assets/dofuscraft/geckolib/models/kickroach.geo.json
+- src/client/resources/assets/dofuscraft/textures/entity/mob/kickroach.png and kickroach_glowmask.png (the
   light part of the diamond)
-- src/client/resources/assets/dofuscraft/geckolib/animations/kickroach_simple.animation.json: idle, walk, run, laser,
+- src/client/resources/assets/dofuscraft/geckolib/animations/kickroach.animation.json: idle, walk, run, laser,
   laser_charge, laser_fire, laser_end, glass, glass_hold, glass_end, cast, curse and spawn (see kickroach.RELEASES)
-- <models folder>/kickroach_simple.bbmodel and .png, to edit it in Blockbench (not overwritten without --force)
+- <models folder>/kickroach.bbmodel and .png, to edit it in Blockbench (not overwritten without --force)
 - previews in --preview <folder>
 
 Run with: python tools/models/kickroach_simple.py [--models E:/Desktop/dofuscraft_models] [--preview <folder>]
@@ -34,6 +34,7 @@ import gobball_family as fam
 import kickroach as detailed
 import model_kit as kit
 import sacarid as sc
+import spell_fx
 from gobball_family import CLEAR, S, cell, noise, rgb
 
 P = dict(detailed.P, **{
@@ -234,7 +235,7 @@ def add_ring(model, parent):
 def kickroach_simple():
     detailed.REST.clear()
     detailed.POSE.clear()
-    model = kit.Model("kickroach_simple")
+    model = kit.Model("kickroach")
     # its root named like the one of the detailed kickroach, which its animations scale
     root = model.bone(detailed.NAME, (0, 0, 0))
     for bone_name, side in (("leg_left", -1), ("leg_right", 1)):
@@ -339,6 +340,8 @@ def main():
     box = (max(1.5, width + 0.5), height + 0.5, (0, height / 2, 0))
     fam.export(model, anims, model.name, args.models, box, (box[0], box[1], height / 2))
     mask.save(fam.ASSETS / f"textures/entity/mob/{model.name}_glowmask.png")
+    spell_fx.finish(args, detailed.burning_glass(), {"animation.model.play": detailed.turning(detailed.GLASS_TURN)},
+                    detailed.GLASS, 128, (3, 3, (0, 0, 0)), (3, 3, 0))
 
 
 if __name__ == "__main__":

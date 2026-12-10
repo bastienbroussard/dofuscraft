@@ -1,7 +1,7 @@
 """
 A simple roarcher (Cafarcher of Dofus 3), in the Minecraft style of the gobball and the piwi: few big boxes, a face
-painted flat on the front of the head, box UV, one texel per unit. Same size, animations and releases as the detailed one
-(roarcher.py), whose animations it plays with fewer bones.
+painted flat on the front of the head, box UV, one texel per unit. Same size, animations and releases as the detailed
+one it replaced (roarcher.py), whose animations it plays with fewer bones.
 
 What makes it a roarcher: a flat dark red helmet over a black face with two sly white eyes, a cream scarf across its
 body, its big bow (a bent paperclip, a cream band for its string), a toothpick like a spear and a bundle of others on its
@@ -11,11 +11,11 @@ This file also holds what the simple Vilinsekts share: their shells, their anten
 that aims at what the hand of the detailed one holds (follow()).
 
 Writes:
-- src/client/resources/assets/dofuscraft/geckolib/models/roarcher_simple.geo.json
-- src/client/resources/assets/dofuscraft/textures/entity/mob/roarcher_simple.png
-- src/client/resources/assets/dofuscraft/geckolib/animations/roarcher_simple.animation.json: idle, walk, run, attack and
+- src/client/resources/assets/dofuscraft/geckolib/models/roarcher.geo.json
+- src/client/resources/assets/dofuscraft/textures/entity/mob/roarcher.png
+- src/client/resources/assets/dofuscraft/geckolib/animations/roarcher.animation.json: idle, walk, run, attack and
   cast (see roarcher.RELEASES for when their spells leave)
-- <models folder>/roarcher_simple.bbmodel and .png, to edit it in Blockbench (not overwritten without --force)
+- <models folder>/roarcher.bbmodel and .png, to edit it in Blockbench (not overwritten without --force)
 - previews in --preview <folder>
 
 Run with: python tools/models/roarcher_simple.py [--models E:/Desktop/dofuscraft_models] [--preview <folder>]
@@ -200,7 +200,7 @@ def toothpick(p, axis=1):
 
 def roarcher_simple():
     p = PALETTE
-    model, root = fp.frame("roarcher_simple")
+    model, root = fp.frame("roarcher")
     body = model.bone("body", (0, 4, 0.5), root)
     legs(model, body, p, 2.5, 4, -2, 1)
     model.cube(body, (-5, 3, -4), (5, 9, 2), scarf(p, chitin(p)), inflate=-0.05, name="body")
@@ -288,7 +288,7 @@ def main():
              ("animation.model.cast", 0.34, "cast: nocked"), ("animation.model.cast", shot, "cast: drawn (release)"),
              ("animation.model.cast", shot + 0.32, "cast: to the bundle"),
              ("animation.model.cast", shot + 0.44, "cast: a new one"), ("animation.model.cast", shot + 0.58, "cast: over")]
-    sc.run("roarcher_simple", roarcher_simple, animations, "cafarcher", 12, shots, texture_width=64, report=report)
+    sc.run("roarcher", roarcher_simple, animations, "cafarcher", 12, shots, texture_width=64, report=report)
 
 
 if __name__ == "__main__":

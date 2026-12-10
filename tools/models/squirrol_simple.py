@@ -1,17 +1,17 @@
 """
 A simple squirrol (Écurouille of Dofus 3), in the Minecraft style of the gobball and the piwi: few big boxes, a face
-painted flat on the front of the head, box UV, one texel per unit. Same size, animations and releases as the detailed one
-(squirrol.py), whose animations it plays with fewer bones.
+painted flat on the front of the head, box UV, one texel per unit. Same size, animations and releases as the detailed
+one it replaced (squirrol.py), whose animations it plays with fewer bones.
 
 What makes it a squirrol: a big square tail as tall as it on an upright stalk, a spiral painted on its sides; a big head
 with sly eyes; two tall ears. Its acorn is a bone of its own, hidden (scaled to 0) but in its attack.
 
 Writes:
-- src/client/resources/assets/dofuscraft/geckolib/models/squirrol_simple.geo.json
-- src/client/resources/assets/dofuscraft/textures/entity/mob/squirrol_simple.png
-- src/client/resources/assets/dofuscraft/geckolib/animations/squirrol_simple.animation.json: idle, walk, run, attack
+- src/client/resources/assets/dofuscraft/geckolib/models/squirrol.geo.json
+- src/client/resources/assets/dofuscraft/textures/entity/mob/squirrol.png
+- src/client/resources/assets/dofuscraft/geckolib/animations/squirrol.animation.json: idle, walk, run, attack
   and gust (see squirrol.RELEASES for when their spells leave)
-- <models folder>/squirrol_simple.bbmodel and .png, to edit it in Blockbench (not overwritten without --force)
+- <models folder>/squirrol.bbmodel and .png, to edit it in Blockbench (not overwritten without --force)
 - previews in --preview <folder>
 
 Run with: python tools/models/squirrol_simple.py [--models E:/Desktop/dofuscraft_models] [--preview <folder>]
@@ -117,7 +117,7 @@ def ear(p):
 
 def squirrol_simple():
     p = SQUIRROL
-    model, root = fp.frame("squirrol_simple")
+    model, root = fp.frame("squirrol")
     whole = model.bone("whole", (0, 7, 0), root)
     stalk = fur(p, 99, 99)
     for bone_name, side in (("leg_left", -1), ("leg_right", 1)):
@@ -192,7 +192,7 @@ def main():
              ("animation.model.attack", 0.2, "attack: toss"), ("animation.model.attack", attack, "attack: hit (release)"),
              ("animation.model.attack", attack + 0.25, "attack: hang"), ("animation.model.gust", 0.25, "gust: tall"),
              ("animation.model.gust", gust, "gust: whip (release)"), ("animation.model.gust", gust + 0.22, "gust: landing")]
-    sc.run("squirrol_simple", squirrol_simple, animations, "ecurouille", 12, shots, texture_width=64, report=report)
+    sc.run("squirrol", squirrol_simple, animations, "ecurouille", 12, shots, texture_width=64, report=report)
 
 
 if __name__ == "__main__":

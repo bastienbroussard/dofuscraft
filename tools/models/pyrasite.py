@@ -1,22 +1,11 @@
-"""
-The pyrasite (Pyrasite of Dofus 3, bone 3047, 80 %), a Vilinsekt of the Cache de Kankreblath, made after the Dofus 3
-sprites (dofus-tools/monstres/cache_de_kankreblath/pyrasite) with what roarcher.py shares: a pill bug standing up,
-grey-beige shell plates on its back under a grey helmet, a dark segmented belly, a pink mouth full of big teeth, two
-long antennae, four thin arms; its upper arms carry a big matchstick over its head like a club, its red head on its
-left.
+"""The animations of the pyrasite (Pyrasite of Dofus 3, bone 3047), made after its Dofus 3 sprites
+(dofus-tools/monstres/cache_de_kankreblath/pyrasite) with what roarcher.py shares. The flame of its match is the bone
+"flame", scaled 0 but in the attack, from the strike to the end of the blow.
 
-Writes (with fam.export, like field_plants.py):
-- src/client/resources/assets/dofuscraft/geckolib/models/pyrasite.geo.json
-- src/client/resources/assets/dofuscraft/textures/entity/mob/pyrasite.png, and pyrasite_glowmask.png (the flame)
-- src/client/resources/assets/dofuscraft/geckolib/animations/pyrasite.animation.json: idle, walk, run (little hops),
-  attack (Souffle brûlant: strikes the match head on the ground, raises the lit match, holds it in front of its mouth
-  and blows the flame forward) and cast (Cri de l'insecte ardent: rears up and screams, shaking); see RELEASES. The
-  flame is the bone "flame", its cubes glowing, scaled 0 but in the attack, from the strike to the end of the blow.
-- <models folder>/pyrasite.bbmodel and .png, to edit it in Blockbench (not overwritten without --force)
-- previews in --preview <folder>
+Its model is the one of pyrasite_simple.py. The first one, much more detailed, stays here without being exported:
+the hands of its arms tell the simple one where to aim in its animations. See the commit 720d1ff to look at it in game.
 
-Run with: python tools/models/pyrasite.py [--models E:/Desktop/dofuscraft_models] [--preview <folder>] [--no-export]
-[--force]. Needs numpy and Pillow.
+Needs numpy and Pillow.
 """
 import math
 
@@ -27,7 +16,7 @@ import model_kit as kit
 import pichons as pc
 import roarcher as rc
 from gobball_family import CLEAR, I, O, S, cell, noise, rgb
-from roarcher import at, chain, dome, ease, hidden, keys, lit, once, only, reach, rod, solid
+from roarcher import at, chain, dome, ease, hidden, only, reach, rod, solid
 
 PILL = {
     "chitin_light": rgb("#4d4336"), "chitin": rgb("#332b22"), "chitin_dark": rgb("#1f1a15"),
@@ -422,19 +411,3 @@ def release_points(model, anims):
     hx, hy, hz = MATCH_HEAD
     return {"attack: the flame (head of the match)": rc.world(mats, "flame", MATCH_HEAD),
             "attack: the tip of the blown flame": rc.world(mats, "flame_jet", (hx, hy - 2 + FLAME_LENGTH, hz))}
-
-
-def main():
-    attack_release = RELEASES["pyrasite"]["attack"][0]
-    cast_release = RELEASES["pyrasite"]["cast"][0]
-    rc.run("pyrasite", pyrasite, pyrasite_animations, "pyrasite", release_points, [
-        ("animation.model.walk", 0.125, 210),
-        ("animation.model.attack", 0.18, 230), ("animation.model.attack", 0.34, 230),
-        ("animation.model.attack", 0.58, 230), ("animation.model.attack", attack_release - 0.08, 230),
-        ("animation.model.attack", attack_release + 0.1, 250), ("animation.model.attack", attack_release + 0.1, 130),
-        ("animation.model.cast", cast_release, 200),
-    ])
-
-
-if __name__ == "__main__":
-    main()

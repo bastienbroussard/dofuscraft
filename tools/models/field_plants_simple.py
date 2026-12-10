@@ -1,7 +1,8 @@
 """
 Three plants of the fields of Astrub (Plantes des champs of Dofus 3) in the simple, Minecraft style of the gobball and
 the piwi: few big boxes, a face painted flat on the front of the head, box UV, one texel per unit. Same sizes,
-animations and releases as the detailed ones (field_plants.py), whose animations they play with fewer bones.
+animations and releases as the detailed ones they replaced (field_plants.py), whose animations they play with fewer
+bones.
 - evil_dandelion (Pissenlit Diabolique): one huge cream box of a head, a layer one texel thick on each of its faces,
   covered with stars, two tall white eyes ringed with black; a tiny green body on two feet;
 - scarecro (Épouvanteur): a box of cloth with a red target on one pole, a head with red rings for eyes, a fan of straw
@@ -10,11 +11,11 @@ animations and releases as the detailed ones (field_plants.py), whose animations
   falling on its forehead), big white eyes frowning, its teeth, a small body with a belt of leaves.
 
 Writes, for each (all of them, or the ones named):
-- src/client/resources/assets/dofuscraft/geckolib/models/<name>_simple.geo.json
-- src/client/resources/assets/dofuscraft/textures/entity/mob/<name>_simple.png
-- src/client/resources/assets/dofuscraft/geckolib/animations/<name>_simple.animation.json: idle, walk, run, attack and
+- src/client/resources/assets/dofuscraft/geckolib/models/<name>.geo.json
+- src/client/resources/assets/dofuscraft/textures/entity/mob/<name>.png
+- src/client/resources/assets/dofuscraft/geckolib/animations/<name>.animation.json: idle, walk, run, attack and
   cast (see field_plants.RELEASES for when their spells leave)
-- <models folder>/<name>_simple.bbmodel and .png, to edit it in Blockbench (not overwritten without --force)
+- <models folder>/<name>.bbmodel and .png, to edit it in Blockbench (not overwritten without --force)
 - previews in --preview <folder>
 
 Run with: python tools/models/field_plants_simple.py [names] [--models E:/Desktop/dofuscraft_models]
@@ -156,7 +157,7 @@ DANDELION_FACE = ("..........",
 
 def evil_dandelion():
     p = DANDELION
-    model, root = fp.frame("evil_dandelion_simple")
+    model, root = fp.frame("evil_dandelion")
     green = patches(p, ("green", "green_dark"), (1,), seed=5, amount=0)
     for bone_name, side in (("leg_left", -1), ("leg_right", 1)):
         bone = model.bone(bone_name, (side * 2, 3, 0), root)
@@ -236,7 +237,7 @@ def robe(p, cloth):
 
 def scarecro():
     p = SCARECRO
-    model, root = fp.frame("scarecro_simple")
+    model, root = fp.frame("scarecro")
     # the whole of it hops on its pole: the body, its pivot at the foot of the pole
     body = model.bone("body", (0, 0, 0), root)
     wood = patches(p, ("wood", "wood_dark"), (2,), seed=5)
@@ -290,7 +291,7 @@ GUARDIAN_FACE = ("GgGGgBBgGGgG",
 
 def country_guardian():
     p = GUARDIAN
-    model, root = fp.frame("country_guardian_simple")
+    model, root = fp.frame("country_guardian")
     skin = patches(p, ("skin_light", "skin", "skin_shade"), (13, 8), seed=4, amount=0.2)
     brown = patches(p, ("brown", "brown_dark"), (1,), seed=6, amount=0.15)
     hand = lambda ctx: p["skin_light"] if ctx.model[1] < 4.5 else brown(ctx)
@@ -423,7 +424,7 @@ def main():
     if unknown:
         parser.error(f"unknown {unknown}")
     for plant in args.names or PLANTS:
-        name = f"{plant}_simple"
+        name = plant
         build, sprite_folder, shots = PLANTS[plant]
         model = build()
         anims, poses = animations(plant, model)

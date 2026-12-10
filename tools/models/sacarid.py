@@ -1,27 +1,11 @@
-"""
-The sacarid (Sakarien of Dofus 3, monster 3943, bone 3062, look 80 %), a Vilinsekt of the Cache de Kankreblath, made
-after the Dofus 3 sprites (dofus-tools/monstres/cache_de_kankreblath/sakarien) in the style of the field plants
-(field_plants.py): one texel per unit, box UV, flat planes with cut out textures for the thin parts.
+"""The animations of the sacarid (Sakarien of Dofus 3, monster 3943, bone 3062), made after the Dofus 3 sprites: its
+model is the one of sacarid_simple.py, which plays them. See RELEASES for when the spells leave. It also holds what
+the scripts of the mobs share: run() with --preview, --no-export, --force and --models, the summary() preview sheet,
+pattern() and impact().
 
-A big gorilla-like dung beetle: a mossy olive-green carapace over its back, ragged moss hanging from its rim and green
-plates down its back, a little helmet on its dark head (small angry eyes, a toothy grin, two antennae), a brown
-segmented belly on two short clawed legs; four arms: the lower two thin sticks ending in huge dark fists resting on
-their knuckles, the upper two raised, ending in clawed hands.
+Its first model, much more detailed, was built here until the commit 720d1ff, where it can still be looked at.
 
-It also holds what the Vilinsekts share (dustmight.py imports it): the mob runner run() with --preview, --no-export,
---force and --models, the summary() preview sheet, pattern(), rod() and impact().
-
-Writes:
-- src/client/resources/assets/dofuscraft/geckolib/models/sacarid.geo.json
-- src/client/resources/assets/dofuscraft/textures/entity/mob/sacarid.png
-- src/client/resources/assets/dofuscraft/geckolib/animations/sacarid.animation.json: idle, walk, run, attack (Frappe
-  circulaire: jumps and slams both fists into the ground) and summon (Invocation de Poupoussière: crouches, shakes,
-  thrusts a fist to the ground in front); see RELEASES for when their spells leave
-- <models folder>/sacarid.bbmodel and .png, to edit it in Blockbench (not overwritten without --force)
-- previews in --preview <folder>
-
-Run with: python tools/models/sacarid.py [--models E:/Desktop/dofuscraft_models] [--preview <folder>] [--no-export]
-[--force]. Needs numpy and Pillow.
+Needs numpy and Pillow.
 """
 import argparse
 import math
@@ -34,7 +18,7 @@ import field_plants as fp
 import gobball_family as fam
 import model_kit as kit
 import pichons as pc
-from gobball_family import CLEAR, I, O, S, cell, noise, rgb
+from gobball_family import CLEAR, I, O, S
 
 fam.SPRITES = Path("E:/Desktop/dofus-tools/monstres/cache_de_kankreblath")
 
@@ -42,19 +26,6 @@ lit, keys, once, only, swing = fp.lit, fp.keys, fp.once, fp.only, pc.swing
 
 
 # --- shapes and materials the Vilinsekts share ----------------------------------------------------------------------
-
-def rod(model, bone, a, b, thickness, paint, name="rod", **params):
-    """A stick `thickness` texels thick from the point a toward the point b (its length rounded to whole texels): a
-    cube hanging down from a, turned about a to point at b."""
-    a, b = np.array(a, dtype=float), np.array(b, dtype=float)
-    d = b - a
-    n = d / np.linalg.norm(d)
-    length = max(1, int(round(np.linalg.norm(d))))
-    rx = math.degrees(math.asin(-n[2]))
-    rz = math.degrees(math.atan2(n[0], -n[1]))
-    t = thickness / 2
-    return model.cube(bone, (a[0] - t, a[1] - length, a[2] - t), (a[0] + t, a[1], a[2] + t), paint,
-                      rotation=(round(rx, 2), 0, round(rz, 2)), origin=tuple(a), name=name, **params)
 
 
 def pattern(colors, rows, around):
@@ -71,216 +42,6 @@ def pattern(colors, rows, around):
         return around(ctx)
 
     return paint
-
-
-def features(base, marks, colors):
-    """`base`, with marks painted on its front faces: marks maps (x, y) of the model, rounded down, to a key of
-    `colors`."""
-
-    def paint(ctx):
-        if ctx.normal[2] < -0.5:
-            key = (int(math.floor(ctx.model[0])), int(math.floor(ctx.model[1])))
-            if key in marks:
-                return colors[marks[key]]
-        return base(ctx)
-
-    return paint
-
-
-# --- palette ------------------------------------------------------------------------------------------------------
-
-SACARID = {
-    "shell_hi": rgb("#88a61e"), "shell_light": rgb("#66820e"), "shell": rgb("#4c6209"), "shell_shade": rgb("#394a07"),
-    "shell_dark": rgb("#232d05"), "spot": rgb("#1a2205"),
-    "moss_light": rgb("#485c10"), "moss": rgb("#35460b"), "moss_dark": rgb("#202b05"),
-    "body_light": rgb("#6e5a4a"), "body": rgb("#4e4034"), "body_dark": rgb("#30271f"),
-    "fist_light": rgb("#6a5648"), "fist": rgb("#4a3c33"), "fist_dark": rgb("#2c231d"), "pore": rgb("#1e1814"),
-    "face_light": rgb("#4a3c32"), "face": rgb("#2e2620"), "face_dark": rgb("#1c1712"),
-    "eye": rgb("#fff4d6"), "pupil": rgb("#1a120c"),
-    "tooth": rgb("#fff4d6"), "mouth": rgb("#140c08"),
-    "antenna_light": rgb("#7a6656"), "antenna": rgb("#56463a"), "knob": rgb("#2a201a"),
-    "claw_light": rgb("#7a6454"), "claw": rgb("#4a3a30"), "claw_dark": rgb("#2a201a"),
-}
-
-
-# --- materials ----------------------------------------------------------------------------------------------------
-
-def carapace(p, top=(0, 0), hi=3.5, plates=None, back=3, seed=3):
-    """The green shell: a pale hexagon of `hi` texels around `top` (x, z) on its top, the rest of its top lit, dark
-    hexagonal spots on its sides, plates three texels high on its back (z beyond `back`) below the height `plates`,
-    dark below. Cube params: light_from, the height from which its sides are lit; hood, the height below which its
-    front is dark (the hollow of the carapace, its head under it)."""
-
-    def paint(ctx):
-        x, y, z = cell(ctx)
-        n = ctx.normal
-        if n[1] < -0.5:
-            return p["shell_dark"]
-        if n[1] > 0.5:
-            dx, dz = abs(ctx.model[0] - top[0]), abs(ctx.model[2] - top[1])
-            if dz <= hi * 0.87 and dx + dz * 0.58 <= hi:
-                return p["shell_hi"] if dz <= hi * 0.5 and dx + dz * 0.58 <= hi * 0.6 else p["shell_light"]
-            return p["shell"] if noise(x // 2, y // 2, z // 2, seed + 4) > 0.3 else p["shell_light"]
-        if n[2] < -0.5 and y < ctx.cube.params.get("hood", -99):
-            return p["shell_dark"] if noise(x, y, z, seed + 3) > 0.2 else p["shell_shade"]
-        if plates is not None and y < plates and ctx.model[2] > back:
-            return (p["shell_shade"], p["shell"], p["shell_light"])[(y - plates) % 3]
-        if noise(x // 2, y // 2, z // 2, seed) < 0.05 and noise(x, y, z, seed + 1) < 0.6:
-            return p["spot"]
-        patch = noise(x // 2, y // 2, z // 2, seed + 2)
-        if y >= ctx.cube.params.get("light_from", 99):
-            return p["shell"] if patch > 0.25 else p["shell_light"]
-        return p["shell_shade"] if patch > 0.35 else p["shell"]
-
-    return paint
-
-
-def belly(p, back=3):
-    """The segmented belly: brown bands in front, green plates on its back (z beyond `back`)."""
-
-    def paint(ctx):
-        x, y, z = cell(ctx)
-        if ctx.normal[1] < -0.5:
-            return p["body_dark"]
-        if ctx.model[2] > back and ctx.normal[1] <= 0.5:
-            return (p["shell_shade"], p["shell"], p["shell_light"])[y % 3]
-        return (p["body_dark"], p["body"], p["body_light"])[y % 3]
-
-    return paint
-
-
-def fist(p, bottom=0, seed=11):
-    """A huge fist: lit on top, dark below, a few dark pores, its knuckles (fingers one texel wide) on its front, the
-    two rows above `bottom`."""
-
-    def paint(ctx):
-        x, y, z = cell(ctx)
-        if ctx.normal[1] < -0.5:
-            return p["fist_dark"]
-        if ctx.normal[2] < -0.5 and y < bottom + 2:
-            return p["fist_light"] if x % 2 == 0 else p["fist"]
-        if ctx.normal[1] > 0.5:
-            return p["fist_light"]
-        if noise(x, y, z, seed) < 0.035:
-            return p["pore"]
-        return p["fist"] if noise(x // 2, y // 2, z // 2, seed + 1) > 0.2 else p["fist_dark"]
-
-    return paint
-
-
-def fringe(p, seed=5):
-    """Ragged moss hanging from the top of a flat plane (vertical, flat in x or in z): each column of its own length."""
-
-    def paint(ctx):
-        c = ctx.cube
-        across = 2 if abs(c.to[0] - c.frm[0]) < 1e-6 else 0
-        a = int(math.floor(ctx.local[across] - c.frm[across]))
-        height = c.to[1] - c.frm[1]
-        depth = c.to[1] - ctx.local[1]
-        length = 1 + noise(a, 0, 0, seed) * (height - 1)
-        if noise(a // 2, 1, 0, seed + 1) < 0.25:
-            length = min(length, 1.5)
-        if depth > length:
-            return CLEAR
-        if depth < 1:
-            return p["moss_dark"]
-        return p["moss_light"] if (a + int(depth)) % 3 == 0 else p["moss"] if a % 2 else p["moss_dark"]
-
-    return paint
-
-
-def claw(p):
-    """A hooked claw: dark, its top lit, its tip lighter."""
-
-    def paint(ctx):
-        if ctx.cube.params.get("t1", 0) > 0.99:
-            return p["claw_light"] if ctx.normal[1] > -0.5 else p["claw"]
-        if ctx.normal[1] > 0.5:
-            return p["claw_light"]
-        return p["claw"] if ctx.normal[1] > -0.5 else p["claw_dark"]
-
-    return paint
-
-
-# --- the sacarid --------------------------------------------------------------------------------------------------
-
-def sacarid():
-    p = SACARID
-    model, root = fp.frame("sacarid")
-    brown = lit(p["body_light"], p["body"], p["body_dark"], p["body_dark"], 0.15, 4)
-    dark = lit(p["fist"], p["fist_dark"], p["pore"])
-    hooks = claw(p)
-    # two short legs under its belly, banded thighs, two hooked toes on each foot
-    for bone_name, side in (("leg_left", -1), ("leg_right", 1)):
-        x = side * 3
-        bone = model.bone(bone_name, (x, 7, 3.5), root)
-        model.cube(bone, (x - 1.5, 4, 2), (x + 1.5, 8, 5), belly(p, back=99), name=bone_name)
-        model.cube(bone, (x - 1, 1, 2.5), (x + 1, 4, 4.5), brown, name="shin")
-        model.cube(bone, (x - 1.5, 0, 2), (x + 1.5, 1, 5), dark, name="foot")
-        for dx in (-1, 1):
-            model.cube(bone, (x + dx - 0.5, 0, 0), (x + dx + 0.5, 1, 2), hooks, name="toe")
-            model.cube(bone, (x + dx - 0.5, 1, 0), (x + dx + 0.5, 2, 1), hooks, name="toe_tip", t1=1)
-    body = model.bone("body", (0, 7, 3), root)
-    pc.rounded(model, body, (0, 9, 3), (10, 8, 10), belly(p), power=2.2, name="belly")
-    # the carapace: a dome over its back, its front dark over its head, its rim flared, plates down its back, moss
-    # hanging from the rim
-    pc.rounded(model, body, (0, 16.5, 3), (12, 13, 14), carapace(p, top=(0, 3), hi=3.2, plates=16, back=4),
-               power=2.0, name="shell", light_from=20, hood=18)
-    pc.rounded(model, body, (0, 11, 4), (14, 2, 14), carapace(p, top=(0, 4), hi=0, plates=12, back=4), power=2.6,
-               name="rim", hood=12)
-    moss = fringe(p)
-    for frm, to, rot, origin in (((-7, 5, -1), (-7, 10, 9), (0, 0, -12), (-7, 10, 4)),
-                                 ((7, 5, -1), (7, 10, 9), (0, 0, 12), (7, 10, 4)),
-                                 ((-6, 4, 11), (6, 10, 11), (-12, 0, 0), (0, 10, 11))):
-        model.cube(body, frm, to, moss, rotation=rot, origin=origin, name="moss")
-    # its head thrust forward under the carapace: dark, small angry eyes, a toothy grin, a little helmet with a brim
-    head = model.bone("head", (0, 12, -3), body)
-    face = lit(p["face_light"], p["face"], p["face_dark"])
-    eyes = {}
-    for side in (1, -1):
-        for x, y, color in ((1, 12, "eye"), (2, 12, "pupil"), (2, 13, "eye"), (3, 13, "eye")):
-            eyes[(x if side == 1 else -1 - x, y)] = color
-    pc.rounded(model, head, (0, 12, -7), (8, 6, 6), features(face, eyes, p), power=3, name="face")
-    mouth = model.bone("mouth", (0, 10.5, -10), head)
-    model.cube(mouth, (-3.5, 9.5, -10.5), (3.5, 11.5, -9.5),
-               pattern({"T": p["tooth"], "D": p["mouth"]}, ["TDTDTDT", "DDDDDDD"], face), name="mouth")
-    helmet = carapace(p, top=(0, -6), hi=2.6, seed=8)
-    pc.rounded(model, head, (0, 16.5, -6), (10, 5, 9), helmet, power=2.3, name="helmet", light_from=17)
-    pc.rounded(model, head, (0, 14.5, -6), (12, 1, 10), helmet, power=2.6, name="brim")
-    stalk = lit(p["antenna_light"], p["antenna"], p["knob"])
-    for bone_name, side in (("antenna_left", -1), ("antenna_right", 1)):
-        start = (side * 1.5, 18.5, -6)
-        bone = model.bone(bone_name, start, head)
-        model.cube(bone, (start[0] - 1, 18, -7), (start[0] + 1, 19, -5), solid(p["knob"]), name="knob")
-        end = fam.chain(model, bone, start, [(1, 3, 1, (20, 0, -side * 15), 0), (1, 3, 1, (-5, 0, -side * 5), 0)],
-                        stalk, bone_name)
-        model.cube(bone, tuple(np.round(end, 3) - 0.5), tuple(np.round(end, 3) + 0.5), solid(p["knob"]), name="tip")
-    # the lower arms: thin sticks from under the rim to huge fists resting on their knuckles, a thumb inside
-    for bone_name, side in (("arm_left", -1), ("arm_right", 1)):
-        shoulder = (side * 5, 12, -1)
-        bone = model.bone(bone_name, shoulder, body)
-        model.cube(bone, (shoulder[0] - 1, 11, -2), (shoulder[0] + 1, 13, 0), dark, name="joint")
-        rod(model, bone, shoulder, (side * 8, 8.5, -4), 2, brown, name="stick")
-        pc.rounded(model, bone, (side * 8, 4.5, -4.5), (6, 9, 7), fist(p), power=2.5, name="fist")
-        model.cube(bone, (side * 5 - 1, 3, -7.5), (side * 5 + 1, 6, -5.5), fist(p, bottom=-9), name="thumb")
-    # the upper arms: raised, thin sticks up to clawed hands, three hooked claws curling out of each
-    for bone_name, side in (("claw_left", -1), ("claw_right", 1)):
-        shoulder = (side * 5.5, 18, 4)
-        bone = model.bone(bone_name, shoulder, body)
-        wrist = (side * 9, 21, 3.5)
-        rod(model, bone, wrist, shoulder, 2, brown, name="stick")
-        hand = model.bone(bone_name.replace("claw", "hand"), wrist, bone, rotation=(0, 0, -side * 30))
-        hx = side * 9
-        pc.rounded(model, hand, (hx, 24, 3.5), (6, 6, 5), fist(p, bottom=-9, seed=13), power=2.5, name="hand")
-        for dx, dz in ((-1.5, 0), (0, -1.5), (1.5, 0)):
-            fam.chain(model, hand, (hx + dx, 26.5, 3.5 + dz),
-                      [(1, 2, 1, (dz * 10, 0, -dx * 12), 0), (1, 2, 1, (dz * 35, 0, -dx * 30 - side * 50), 0),
-                       (1, 1, 1, (dz * 60, 0, -dx * 45 - side * 110), 0)], hooks, "claw")
-    return model
-
-
-def solid(color):
-    return lambda ctx: color
 
 
 # --- animations ---------------------------------------------------------------------------------------------------
@@ -517,20 +278,3 @@ def report_fists(model, anims):
         print(f"  attack: {bone} fist lands at x {x:+.2f}, y {y:+.2f}, z {z:+.2f} blocks from the feet")
     x, y, z = impact(model, anims, "animation.model.summon", RELEASES["summon"][0], "arm_right", "fist")
     print(f"  summon: right fist lands at x {x:+.2f}, y {y:+.2f}, z {z:+.2f} blocks from the feet")
-
-
-def main():
-    attack_release = RELEASES["attack"][0]
-    summon_release = RELEASES["summon"][0]
-    shots = [("animation.model.walk", 0.0, "walk"), ("animation.model.run", 0.25, "run"),
-             ("animation.model.attack", attack_release - 0.35, "attack: crouch"),
-             ("animation.model.attack", attack_release - 0.17, "attack: jump"),
-             ("animation.model.attack", attack_release, "attack: slam (release)"),
-             ("animation.model.summon", 0.4, "summon: charging"),
-             ("animation.model.summon", summon_release - 0.12, "summon: fist up"),
-             ("animation.model.summon", summon_release, "summon: thrust (release)")]
-    run("sacarid", sacarid, animations, "sakarien", 8, shots, report=report_fists)
-
-
-if __name__ == "__main__":
-    main()

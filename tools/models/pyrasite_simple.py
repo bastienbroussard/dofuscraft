@@ -1,19 +1,19 @@
 """
-A simple pyrasite (Pyrasite of Dofus 3), in the Minecraft style of the gobball and the piwi: few big boxes, box UV, one
-texel per unit. Same size, animations and releases as the detailed one (pyrasite.py), whose animations it plays with fewer
-bones.
+A simple pyrasite (Pyrasite of Dofus 3), in the Minecraft style of the gobball and the piwi: few big boxes, box UV,
+one texel per unit. Same size, animations and releases as the detailed one it replaced (pyrasite.py), whose animations
+it plays with fewer bones.
 
 What makes it a pyrasite: a huge match carried over it, its red head on its left; a grey-beige shell; no eyes, only a wide
 pink mouth full of teeth under its helmet, its jaw a box of its own. The flame of the match is the bone "flame", glowing,
 hidden (scaled to 0) but in its attack, as in the detailed one.
 
 Writes:
-- src/client/resources/assets/dofuscraft/geckolib/models/pyrasite_simple.geo.json
-- src/client/resources/assets/dofuscraft/textures/entity/mob/pyrasite_simple.png, and pyrasite_simple_glowmask.png (the
+- src/client/resources/assets/dofuscraft/geckolib/models/pyrasite.geo.json
+- src/client/resources/assets/dofuscraft/textures/entity/mob/pyrasite.png, and pyrasite_glowmask.png (the
   flame)
-- src/client/resources/assets/dofuscraft/geckolib/animations/pyrasite_simple.animation.json: idle, walk, run, attack and
+- src/client/resources/assets/dofuscraft/geckolib/animations/pyrasite.animation.json: idle, walk, run, attack and
   cast (see pyrasite.RELEASES for when their spells leave)
-- <models folder>/pyrasite_simple.bbmodel and .png, to edit it in Blockbench (not overwritten without --force)
+- <models folder>/pyrasite.bbmodel and .png, to edit it in Blockbench (not overwritten without --force)
 - previews in --preview <folder>
 
 Run with: python tools/models/pyrasite_simple.py [--models E:/Desktop/dofuscraft_models] [--preview <folder>]
@@ -96,7 +96,7 @@ def ember(p):
 
 def pyrasite_simple():
     p = PALETTE
-    model, root = fp.frame("pyrasite_simple")
+    model, root = fp.frame("pyrasite")
     body = model.bone("body", (0, 3.5, 0), root)
     simple.legs(model, body, p, 2.5, 4, -2, 1)
     model.cube(body, (-5, 3, -5), (5, 11, 2), simple.chitin(p), inflate=-0.05, name="belly")
@@ -167,7 +167,7 @@ def main():
              ("animation.model.attack", 0.18, "attack: swings"), ("animation.model.attack", 0.34, "attack: strikes"),
              ("animation.model.attack", 0.58, "attack: lit"), ("animation.model.attack", blow - 0.08, "attack: breathes in"),
              ("animation.model.attack", blow + 0.1, "attack: blows"), ("animation.model.cast", cry, "cast (release)")]
-    sc.run("pyrasite_simple", pyrasite_simple, animations, "pyrasite", 12, shots, texture_width=64, report=report)
+    sc.run("pyrasite", pyrasite_simple, animations, "pyrasite", 12, shots, texture_width=64, report=report)
 
 
 if __name__ == "__main__":

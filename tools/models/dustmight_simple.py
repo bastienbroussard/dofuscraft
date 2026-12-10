@@ -1,18 +1,18 @@
 """
-A simple dustmight (Poupoussière of Dofus 3), in the Minecraft style of the gobball and the piwi: few big boxes, a face
-painted flat on its front, box UV, one texel per unit. Same size, animations and releases as the detailed one
-(dustmight.py), whose animations it plays with fewer bones.
+A simple dustmight (Poupoussière of Dofus 3), in the Minecraft style of the gobball and the piwi: few big boxes, a
+face painted flat on its front, box UV, one texel per unit. Same size, animations and releases as the detailed one it
+replaced (dustmight.py), whose animations it plays with fewer bones.
 
 What makes it a dustmight: a box of grey dust with a layer one texel thick on its faces, like the wool of the gobball, two
 huge eyes ringed with yellow in a dark mask, its mouth wide open on its red tongue, a few stray hairs. Its green twin, one
 box, hides inside it until its attack.
 
 Writes:
-- src/client/resources/assets/dofuscraft/geckolib/models/dustmight_simple.geo.json
-- src/client/resources/assets/dofuscraft/textures/entity/mob/dustmight_simple.png
-- src/client/resources/assets/dofuscraft/geckolib/animations/dustmight_simple.animation.json: idle, walk, run, attack
+- src/client/resources/assets/dofuscraft/geckolib/models/dustmight.geo.json
+- src/client/resources/assets/dofuscraft/textures/entity/mob/dustmight.png
+- src/client/resources/assets/dofuscraft/geckolib/animations/dustmight.animation.json: idle, walk, run, attack
   and spawn (see dustmight.RELEASES for when its cloud bursts)
-- <models folder>/dustmight_simple.bbmodel and .png, to edit it in Blockbench (not overwritten without --force)
+- <models folder>/dustmight.bbmodel and .png, to edit it in Blockbench (not overwritten without --force)
 - previews in --preview <folder>
 
 Run with: python tools/models/dustmight_simple.py [--models E:/Desktop/dofuscraft_models] [--preview <folder>]
@@ -126,7 +126,7 @@ def hairs(p, rows):
 
 def dustmight_simple():
     p = DUST
-    model, root = fp.frame("dustmight_simple")
+    model, root = fp.frame("dustmight")
     body = model.bone("body", (0, 0, 0), root)
     fluff = model.bone("fluff", (0, 1, 0), body)
     grey = dust(p)
@@ -189,7 +189,7 @@ def main():
              ("animation.model.attack", release, "attack: burst (release)"),
              ("animation.model.attack", release + 0.45, "attack: grey again"),
              ("animation.model.spawn", 0.12, "spawn"), ("animation.model.spawn", 0.37, "spawn: landing")]
-    vil.run("dustmight_simple", dustmight_simple, animations, "poupoussiere", 16, shots, texture_width=64,
+    vil.run("dustmight", dustmight_simple, animations, "poupoussiere", 16, shots, texture_width=64,
             report=report)
 
 

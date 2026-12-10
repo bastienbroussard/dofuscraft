@@ -1,18 +1,18 @@
 """
 A simple Mob l'Éponge (Sponge Mob of Dofus 3, the boss of the snappers), in the Minecraft style of the gobball and the
-piwi: few big boxes, box UV, one texel per unit. Same size, animations and releases as the detailed one (sponge_mob.py),
-whose animations it plays: it has the same bones.
+piwi: few big boxes, box UV, one texel per unit. Same size, animations and releases as the detailed one it replaced
+(sponge_mob.py), whose animations it plays: it has the same bones.
 
 What makes it the Sponge Mob: one tall box of yellow sponge with a few big holes painted on it, two big bulging eyes low
 on its front, its tiny blue pupils looking at each other, over a sulky little mouth; ragged brown shorts; a bucket of
 water in its right hand, a spade in its left one.
 
 Writes:
-- src/client/resources/assets/dofuscraft/geckolib/models/sponge_mob_simple.geo.json
-- src/client/resources/assets/dofuscraft/textures/entity/mob/sponge_mob_simple.png
-- src/client/resources/assets/dofuscraft/geckolib/animations/sponge_mob_simple.animation.json: idle, walk, run, swim,
+- src/client/resources/assets/dofuscraft/geckolib/models/sponge_mob.geo.json
+- src/client/resources/assets/dofuscraft/textures/entity/mob/sponge_mob.png
+- src/client/resources/assets/dofuscraft/geckolib/animations/sponge_mob.animation.json: idle, walk, run, swim,
   attack, cast, heal, soak, wring, recover and spawn (see sponge_mob.py for when its spells leave)
-- <models folder>/sponge_mob_simple.bbmodel and .png, to edit it in Blockbench (not overwritten without --force)
+- <models folder>/sponge_mob.bbmodel and .png, to edit it in Blockbench (not overwritten without --force)
 - previews in --preview <folder>
 
 Run with: python tools/models/sponge_mob_simple.py [--models E:/Desktop/dofuscraft_models] [--preview <folder>]
@@ -143,7 +143,7 @@ def blade(ctx):
 # --- the model ----------------------------------------------------------------------------------------------------
 
 def sponge_mob_simple():
-    model = kit.Model("sponge_mob_simple")
+    model = kit.Model("sponge_mob")
     # its root named like the one of the detailed sponge, which its entrance moves
     root = model.bone("sponge_mob", (0, 0, 0))
     body = model.bone("body", (0, 3, 0), root)
@@ -227,7 +227,7 @@ def lowest(model, pose):
 def main():
     shots = [("animation.model.walk", 0.0, "walk"), ("animation.model.run", 0.0, "run"), ("animation.model.swim", 0.5, "swim")] \
             + [(name, t, f"{name.split('.')[-1]} {t:.2f}") for name, t in detailed.animations()[1]]
-    sc.run("sponge_mob_simple", sponge_mob_simple, animations, "mob_l_eponge", 8, shots, texture_width=64, report=report)
+    sc.run("sponge_mob", sponge_mob_simple, animations, "mob_l_eponge", 8, shots, texture_width=64, report=report)
 
 
 if __name__ == "__main__":

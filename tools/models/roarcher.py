@@ -1,42 +1,23 @@
+"""The animations of the roarcher (Cafarcher of Dofus 3, bone 3048), made after its Dofus 3 sprites
+(dofus-tools/monstres/cache_de_kankreblath), and what the scripts of the Vilinsekts share: rods, arms of two bones that
+reach a point (inverse kinematics, solved for each keyframe), weapons placed by a point and a direction.
+
+Its model is the one of roarcher_simple.py. The first one, much more detailed, stays here without being exported:
+the hands of its arms tell the simple one where to aim in its animations. See the commit 720d1ff to look at it in game.
+
+Needs numpy and Pillow.
 """
-The Vilinsekts of the Cache de Kankreblath (Dofus 3 dungeon 88, race 135), insects armed with attic junk, made after
-the Dofus 3 sprites (dofus-tools/monstres/cache_de_kankreblath), in the style of the field plants (field_plants.py):
-one texel per unit, box UV, thin rods (cubes with a negative inflate) for the legs, the arms, the antennae, the wire
-and the toothpicks.
-
-- roarcher (Cafarcher, bone 3048, 80 %): a cockroach archer, dark brown, a dark red helmet and wing cases, white slit
-  eyes under the helmet, a cream belt around its waist; four thin arms: the left ones hold its bow (a bent paperclip,
-  a cream band for its string), the right ones a toothpick like a spear; a quiver of toothpicks on its back.
-
-This file also holds what the Vilinsekts share (pyrasite.py imports it): rods, domes, arms of two bones that reach a
-point (inverse kinematics, solved for each keyframe), weapons placed by a point and a direction, previews, main().
-
-Writes (with fam.export, like field_plants.py):
-- src/client/resources/assets/dofuscraft/geckolib/models/roarcher.geo.json
-- src/client/resources/assets/dofuscraft/textures/entity/mob/roarcher.png
-- src/client/resources/assets/dofuscraft/geckolib/animations/roarcher.animation.json: idle, walk, run (little hops,
-  like in Dofus), attack (Coup de cure-dent, a stab with its toothpick) and cast (Tir de cure-dent: the toothpick in
-  its hands nocked, drawn and loosed, then a new one pulled out of the quiver); see RELEASES. The nocked toothpick is the bone "arrow", scaled 0 out of the
-  cast between the nocking and the release (the entity shoots its own toothpick then).
-- <models folder>/roarcher.bbmodel and .png, to edit it in Blockbench (not overwritten without --force)
-- previews in --preview <folder>
-
-Run with: python tools/models/roarcher.py [--models E:/Desktop/dofuscraft_models] [--preview <folder>] [--no-export]
-[--force]. Needs numpy and Pillow.
-"""
-import argparse
 import math
 from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
-from PIL import Image
 
 import field_plants as fp
 import gobball_family as fam
 import model_kit as kit
 import pichons as pc
-from gobball_family import CLEAR, I, O, S, cell, noise, rgb
+from gobball_family import I, O, S, cell, noise, rgb
 
 fam.SPRITES = Path("E:/Desktop/dofus-tools/monstres/cache_de_kankreblath")
 
@@ -441,29 +422,6 @@ def placed_in_world(model, anim, bone, pivot, axis_rest, frames, up_rest=None):
     return placed(pivot, axis_rest, converted, up_rest)
 
 
-def bounds(model, hidden_bones=()):
-    """The size of the model at rest, in blocks, (height, width), without the bones only shown in spells."""
-    hidden_ = {b.name for b in model.bones if b.name in hidden_bones}
-    grown = True
-    while grown:
-        grown = False
-        for b in model.bones:
-            if b.parent and b.parent.name in hidden_ and b.name not in hidden_:
-                hidden_.add(b.name)
-                grown = True
-    points = []
-    for cube in model.cubes():
-        if cube.bone.name in hidden_:
-            continue
-        rot = kit.euler_matrix(*cube.rotation)
-        origin = np.array(cube.origin)
-        for corner in np.array(np.meshgrid(*zip(cube.frm, cube.to))).T.reshape(-1, 3):
-            points.append(rot @ (corner - origin) + origin)
-    points = np.array(points)
-    size = points.max(0) - points.min(0)
-    return points.max(0)[1] / 16, max(size[0], size[2]) / 16
-
-
 def ease(frames):
     """The frames with an easing added at their end: none for the first, in and out for the others."""
     return [tuple(f) + (None if k == 0 else S,) for k, f in enumerate(frames)]
@@ -493,7 +451,6 @@ BOW_HALF = 8.0  # from the grip to the knots
 ARROW_LENGTH = 20
 SPEAR_PIVOT = (9.5, 9.5, -2.5)
 SPEAR_LENGTH = 22
-QUIVER_TOP = (6.4, 20.0, 6.3)
 # the first toothpick of the quiver (foot, top): the one pulled out of it after a shot
 QUIVER_PICK = ((2.6, 3, 5.6), (7.5, 25, 6.5))
 
@@ -809,75 +766,3 @@ def release_points(model, anims):
 def blocks(point):
     x, y, z = point
     return f"({x / 16:+.3f}, {y / 16:+.3f}, {-z / 16:+.3f})"
-
-
-def final_sheet(model, anims, out, name, sprite_folder, scale, poses):
-    """One picture: the model from the front three quarters (both sides) next to the Dofus sprite, and its key
-    poses, labeled."""
-    anim_file = kit.animation_json(anims)["animations"]
-    rest = kit.pose_from_animation(anim_file["animation.model.idle"], 0)
-    images = [kit.render(model, 210, 22, scale, rest), kit.render(model, 150, 22, scale, rest)]
-    labels = ["front 3/4 (its left)", "front 3/4 (its right)"]
-    ref = fam.sprite(sprite_folder, "1")
-    factor = images[0].height / ref.height
-    ref = ref.resize((max(1, int(ref.width * factor)), images[0].height), Image.LANCZOS)
-    background = Image.new("RGBA", ref.size, (46, 52, 64, 255))
-    background.alpha_composite(ref)
-    images.append(background)
-    labels.append("Dofus AnimStatique")
-    images.append(kit.render(model, 35, 20, scale, rest))
-    labels.append("back")
-    for anim, t, azimuth in poses:
-        images.append(kit.render(model, azimuth, 15, scale, kit.pose_from_animation(anim_file[anim], t)))
-        labels.append(f"{anim.split('.')[-1]} {t:.2f}s")
-    kit.sheet(images, 4, labels=labels).save(Path(out) / f"{name}_final.png")
-
-
-def run(name, build, make_animations, sprite_folder, points=None, sheet_poses=(), preview_scale=12):
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--models", default="E:/Desktop/dofuscraft_models")
-    parser.add_argument("--preview")
-    parser.add_argument("--no-export", action="store_true")
-    parser.add_argument("--force", action="store_true")
-    args = parser.parse_args()
-    model = build()
-    anims, poses = make_animations(model)
-    height, width = bounds(model, ONLY_IN_SPELLS)
-    shrunk = kit.separate_touching_faces(model)
-    model.texture = kit.pack_box_uv_and_paint(model, 128)
-    mask = pc.glowmask(model)
-    print(f"{name}: {len(model.cubes())} cubes, texture {model.texture_size}, {len(shrunk)} faces shrunk, "
-          f"{height:.2f} high, {width:.2f} wide" + (", glowmask" if mask else ""))
-    if points:
-        for label, point in points(model, anims).items():
-            print(f"  {label}: {blocks(point)} blocks (x right, y up, z forward)")
-    if args.preview:
-        fam.preview(model, anims, args.preview, name, sprite_folder, preview_scale, attack_poses=poses)
-        final_sheet(model, anims, args.preview, name, sprite_folder, preview_scale, sheet_poses)
-    if args.no_export:
-        return
-    if (Path(args.models) / f"{name}.bbmodel").exists() and not args.force:
-        print(f"  {name}.bbmodel already exists, maybe edited in Blockbench: nothing written (--force to overwrite)")
-        return
-    box = (max(1.5, width + 0.5), height + 0.5, (0, height / 2, 0))
-    fam.export(model, anims, name, args.models, box, (box[0], box[1], height / 2))
-    glowmask = fam.ASSETS / f"textures/entity/mob/{name}_glowmask.png"
-    if mask:
-        mask.save(glowmask)
-
-
-def main():
-    attack_release = RELEASES["roarcher"]["attack"][0]
-    cast_release = RELEASES["roarcher"]["cast"][0]
-    run("roarcher", roarcher, roarcher_animations, "cafarcher", release_points, [
-        ("animation.model.walk", 0.125, 210),
-        ("animation.model.attack", attack_release - 0.14, 230), ("animation.model.attack", attack_release, 230),
-        ("animation.model.cast", 0.14, 230), ("animation.model.cast", 0.26, 230), ("animation.model.cast", 0.34, 230),
-        ("animation.model.cast", cast_release, 230), ("animation.model.cast", cast_release, 120),
-        ("animation.model.cast", cast_release + 0.32, 120), ("animation.model.cast", cast_release + 0.44, 120),
-        ("animation.model.cast", cast_release + 0.58, 230), ("animation.model.cast", cast_release + 0.74, 230),
-    ])
-
-
-if __name__ == "__main__":
-    main()

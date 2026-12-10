@@ -1,17 +1,17 @@
 """
-A simple sacarid (Sakarien of Dofus 3), in the Minecraft style of the gobball and the piwi: few big boxes, a face painted
-flat on the front of its head, box UV, one texel per unit. Same size, animations and releases as the detailed one
-(sacarid.py), whose animations it plays with fewer bones.
+A simple sacarid (Sakarien of Dofus 3), in the Minecraft style of the gobball and the piwi: few big boxes, a face
+painted flat on the front of its head, box UV, one texel per unit. Same size, animations and releases as the detailed
+one it replaced (sacarid.py), whose animations it plays with fewer bones.
 
 What makes it a sacarid: four arms with huge brown fists, two resting on the ground and two raised with their claws out, a
 mossy green shell like a hood over its head, a toothy grin under its helmet; the rest of its body is small.
 
 Writes:
-- src/client/resources/assets/dofuscraft/geckolib/models/sacarid_simple.geo.json
-- src/client/resources/assets/dofuscraft/textures/entity/mob/sacarid_simple.png
-- src/client/resources/assets/dofuscraft/geckolib/animations/sacarid_simple.animation.json: idle, walk, run, attack and
+- src/client/resources/assets/dofuscraft/geckolib/models/sacarid.geo.json
+- src/client/resources/assets/dofuscraft/textures/entity/mob/sacarid.png
+- src/client/resources/assets/dofuscraft/geckolib/animations/sacarid.animation.json: idle, walk, run, attack and
   summon (see sacarid.RELEASES for when their spells leave)
-- <models folder>/sacarid_simple.bbmodel and .png, to edit it in Blockbench (not overwritten without --force)
+- <models folder>/sacarid.bbmodel and .png, to edit it in Blockbench (not overwritten without --force)
 - previews in --preview <folder>
 
 Run with: python tools/models/sacarid_simple.py [--models E:/Desktop/dofuscraft_models] [--preview <folder>]
@@ -114,7 +114,7 @@ def claw(p):
 
 def sacarid_simple():
     p = SACARID
-    model, root = fp.frame("sacarid_simple")
+    model, root = fp.frame("sacarid")
     brown = fp.lit(p["body"], p["stick"], p["stick_dark"])
     for bone_name, side in (("leg_left", -1), ("leg_right", 1)):
         bone = model.bone(bone_name, (side * 3, 7, 3.5), root)
@@ -201,7 +201,7 @@ def main():
              ("animation.model.summon", 0.4, "summon: charging"),
              ("animation.model.summon", summon - 0.12, "summon: fist up"),
              ("animation.model.summon", summon, "summon: thrust (release)")]
-    detailed.run("sacarid_simple", sacarid_simple, animations, "sakarien", 8, shots, texture_width=128,
+    detailed.run("sacarid", sacarid_simple, animations, "sakarien", 8, shots, texture_width=128,
                  report=report)
 
 
