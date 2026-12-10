@@ -1,7 +1,7 @@
 package com.dofuscraft.render.entity;
 
 import com.dofuscraft.entity.KickroachEntity;
-import com.dofuscraft.render.entity.model.mob.DofusMobModel;
+import com.dofuscraft.render.entity.model.mob.MobModels;
 import com.geckolib.renderer.layer.builtin.AutoGlowingGeoLayer;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -17,7 +17,7 @@ public class KickroachRenderer extends DofusMobRenderer<KickroachEntity, EntityR
     private static final int ENTRANCE_DELAY = 3;
 
     public KickroachRenderer(EntityRendererProvider.Context context) {
-        super(context, new DofusMobModel<>("kickroach"));
+        super(context, MobModels.inTwoVersions("kickroach", false));
         this.withScale(KickroachEntity.SIZE);
         this.withRenderLayer(AutoGlowingGeoLayer::new);
     }

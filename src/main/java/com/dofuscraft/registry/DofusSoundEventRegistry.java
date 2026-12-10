@@ -181,6 +181,43 @@ public class DofusSoundEventRegistry {
     public static SoundEvent KICKROACH_RING_THROW;
     public static SoundEvent KICKROACH_RING_CATCH;
     public static SoundEvent KICKROACH_LAUGH;
+    // the animals of the forest of Astrub
+    public static SoundEvent FOREST_MOB_HURT;
+    public static SoundEvent FOREST_MOB_DEATH;
+    public static SoundEvent PRESPIC_STEP;
+    public static SoundEvent PRESPIC_MOCKERY;
+    public static SoundEvent PRESPIC_MOCKERY_VOICE;
+    public static SoundEvent PRESPIC_MOCKERY_IMPACT;
+    public static SoundEvent PRESPIC_HIDE;
+    public static SoundEvent PRESPIC_HIDE_VOICE;
+    public static SoundEvent PRESPIC_HURT_VOICE;
+    public static SoundEvent PRESPIC_DEATH_VOICE;
+    public static SoundEvent BOAR_STEP;
+    public static SoundEvent BOAR_RUN;
+    public static SoundEvent BOAR_TUSKS;
+    public static SoundEvent BOAR_TUSKS_IMPACT;
+    public static SoundEvent BOAR_ATTACK_VOICE;
+    public static SoundEvent BOAR_CHARGE;
+    public static SoundEvent BOAR_HURT_VOICE;
+    public static SoundEvent BOAR_DEATH_VOICE;
+    public static SoundEvent BOAR_DEATH;
+    public static SoundEvent MILIBOOWOLF_STEP;
+    public static SoundEvent MILIBOOWOLF_POUND;
+    public static SoundEvent MILIBOOWOLF_POUND_VOICE;
+    public static SoundEvent MILIBOOWOLF_HOWL;
+    public static SoundEvent MILIBOOWOLF_HOWL_VOICE;
+    public static SoundEvent MILIBOOWOLF_SCENT;
+    public static SoundEvent MILIBOOWOLF_HURT_VOICE;
+    public static SoundEvent MILIBOOWOLF_DEATH_VOICE;
+    public static SoundEvent SQUIRROL_STEP;
+    public static SoundEvent SQUIRROL_ACORN;
+    public static SoundEvent SQUIRROL_ACORN_VOICE;
+    public static SoundEvent SQUIRROL_ACORN_IMPACT;
+    public static SoundEvent SQUIRROL_GUST;
+    public static SoundEvent SQUIRROL_GUST_VOICE;
+    public static SoundEvent SQUIRROL_HURT_VOICE;
+    public static SoundEvent SQUIRROL_DEATH_VOICE;
+    public static SoundEvent SQUIRROL_DEATH;
 
     public static void registerAll() {
         PIWI_ATTACK = register("piwi_attack");
@@ -346,6 +383,42 @@ public class DofusSoundEventRegistry {
         KICKROACH_RING_THROW = register("kickroach_ring_throw");
         KICKROACH_RING_CATCH = register("kickroach_ring_catch");
         KICKROACH_LAUGH = register("kickroach_laugh");
+        FOREST_MOB_HURT = register("forest_mob_hurt");
+        FOREST_MOB_DEATH = register("forest_mob_death");
+        PRESPIC_STEP = register("prespic_step");
+        PRESPIC_MOCKERY = register("prespic_mockery");
+        PRESPIC_MOCKERY_VOICE = register("prespic_mockery_voice");
+        PRESPIC_MOCKERY_IMPACT = register("prespic_mockery_impact");
+        PRESPIC_HIDE = register("prespic_hide");
+        PRESPIC_HIDE_VOICE = register("prespic_hide_voice");
+        PRESPIC_HURT_VOICE = register("prespic_hurt_voice");
+        PRESPIC_DEATH_VOICE = register("prespic_death_voice");
+        BOAR_STEP = register("boar_step");
+        BOAR_RUN = register("boar_run");
+        BOAR_TUSKS = register("boar_tusks");
+        BOAR_TUSKS_IMPACT = register("boar_tusks_impact");
+        BOAR_ATTACK_VOICE = register("boar_attack_voice");
+        BOAR_CHARGE = register("boar_charge");
+        BOAR_HURT_VOICE = register("boar_hurt_voice");
+        BOAR_DEATH_VOICE = register("boar_death_voice");
+        BOAR_DEATH = register("boar_death");
+        MILIBOOWOLF_STEP = register("miliboowolf_step");
+        MILIBOOWOLF_POUND = register("miliboowolf_pound");
+        MILIBOOWOLF_POUND_VOICE = register("miliboowolf_pound_voice");
+        MILIBOOWOLF_HOWL = register("miliboowolf_howl");
+        MILIBOOWOLF_HOWL_VOICE = register("miliboowolf_howl_voice");
+        MILIBOOWOLF_SCENT = register("miliboowolf_scent");
+        MILIBOOWOLF_HURT_VOICE = register("miliboowolf_hurt_voice");
+        MILIBOOWOLF_DEATH_VOICE = register("miliboowolf_death_voice");
+        SQUIRROL_STEP = register("squirrol_step");
+        SQUIRROL_ACORN = register("squirrol_acorn");
+        SQUIRROL_ACORN_VOICE = register("squirrol_acorn_voice");
+        SQUIRROL_ACORN_IMPACT = register("squirrol_acorn_impact");
+        SQUIRROL_GUST = register("squirrol_gust");
+        SQUIRROL_GUST_VOICE = register("squirrol_gust_voice");
+        SQUIRROL_HURT_VOICE = register("squirrol_hurt_voice");
+        SQUIRROL_DEATH_VOICE = register("squirrol_death_voice");
+        SQUIRROL_DEATH = register("squirrol_death");
     }
 
     private static SoundEvent register(String name) {

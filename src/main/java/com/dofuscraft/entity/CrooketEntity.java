@@ -5,6 +5,7 @@ import com.dofuscraft.entity.ai.brain.behavior.CastAtTargetBehavior;
 import com.dofuscraft.entity.ai.brain.behavior.ChaseBehavior;
 import com.dofuscraft.registry.DofusSoundEventRegistry;
 import com.dofuscraft.spell.ActionPoints;
+import com.dofuscraft.spell.PushDamage;
 import com.dofuscraft.spell.Spell;
 import com.mojang.datafixers.util.Pair;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -151,6 +152,7 @@ public class CrooketEntity extends VilinsektEntity {
         }
         this.hit(player, Spell.CROOKET_BUTTONSHIELD_BLOW);
         this.knock(player, player.position().subtract(this.position()), PUSH);
+        PushDamage.thrown(player, this, 1);
         ServerLevel world = this.serverLevel();
         if (world != null) {
             world.sendParticles(ParticleTypes.SMALL_FLAME, player.getX(), player.getY() + player.getBbHeight() * 0.5,

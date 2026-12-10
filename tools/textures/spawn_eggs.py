@@ -3,7 +3,9 @@ The spawn eggs of the mobs of Dofus, in the creative tab of the spawn eggs (see 
 of the vanilla ones of 26.x, in the colors of its mob (taken from its texture), with what tells it apart, like the
 vanilla eggs show their mob: the wool, face and horns of a gobball (the crown of the royal one, the war paint of the
 chief), the beak and tuft of a piwi, the eyes and fin of a snapper, the flower of a field plant, the shell, antennae
-and weapon of a Vilinsekt (a toothpick, a match, a pencil, fists, a cotton bud; the dust bunny its eyes).
+and weapon of a Vilinsekt (a toothpick, a match, a pencil, fists, a cotton bud; the dust bunny its eyes), the quills of
+the Prespic, the crest of leaves, tusks and red snout of the Sanglier, the long ears, glowing eyes and fangs of the
+Milimulou, the spiral tail and sly eyes of the Écurouille.
 
 Writes, in src/client/resources/assets/dofuscraft:
 - textures/item/spawn_egg/<mob>_spawn_egg.png (16 x 16);
@@ -70,6 +72,13 @@ class Egg:
             self.px[x, y] = color
             if mirror:
                 self.px[15 - x, y] = color
+
+    def stamp(self, rows, colors, top=0):
+        """Rows of 16 characters from this height, each one of these colors ("." what is under)."""
+        for y, row in enumerate(rows, top):
+            for x, char in enumerate(row):
+                if char != ".":
+                    self.px[x, y] = rgb(colors[char])
 
     def image(self):
         img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
@@ -348,6 +357,101 @@ def kickroach():
     return e
 
 
+# --- the mobs of the forest of Astrub: a face, and what stands above it ------------------------------------------------
+
+def prespic():
+    e = Egg()
+    e.fill(rgb("#C8641C"))
+    # quills in tufts (L their tip, O, B their root) falling on the snub face f F, its eyes W K and its black nose
+    e.stamp([
+        ".......O........",
+        "....L..LO..O....",
+        "....LO.LLO.LO...",
+        "..L.LLBLLOBLO.O.",
+        "..LLLLBLLOBLOOO.",
+        "...LLOBLLOBOOO..",
+        ".L.BLBBBLBBBOB.O",
+        "..LLBLLBBLLBBOO.",
+        "..LLLLLOLLLOLOO.",
+        "...LLOLLLLOLOO..",
+        "...BLBBLLBBLBB..",
+        "...BWWKffKWWB...",
+        "...FFWKffKWFF...",
+        "....FffKKffF....",
+    ], {"L": "#FC9C34", "O": "#E87C20", "B": "#984A10", "f": "#DCC48C", "F": "#A88A54", "W": "#FCF4E4", "K": "#24180F"})
+    return e
+
+
+def boar():
+    e = Egg()
+    e.fill(rgb("#7C5A30"))
+    # the crest of leaves l g G, the brows K over the eyes Y, the tusks W w, the snout R r
+    e.stamp([
+        ".......g........",
+        "......gG.g......",
+        ".....gGGgl......",
+        "...b.gGlGgg.b...",
+        "...bblGGlGlbb...",
+        "....b.gGGl.b....",
+        "......lGgl......",
+        "..W.KK.gl.KK.W..",
+        "..WWYKK..KKYWW..",
+        ".WWW.Y.bb.Y.WWW.",
+        ".WWWw.RRRR.wWWW.",
+        ".wWWw.KRRK.wWWw.",
+        "..www.rrrr.www..",
+    ], {"l": "#2A2818", "g": "#4C4428", "G": "#6C6038", "b": "#4C3218", "K": "#24180F", "Y": "#FCECC4", "W": "#F8F2E6",
+        "w": "#CDBE9E", "R": "#D8542C", "r": "#94301A"})
+    return e
+
+
+def miliboowolf():
+    e = Egg()
+    e.fill(rgb("#8C4620"))
+    # the long ears e E in the fur h m d, the pale mask f, the glowing eyes W in their dark rings K, the fangs
+    e.stamp([
+        "...e........e...",
+        "...ee......ee...",
+        "...eEe....eEe...",
+        "...eEemddmeEe...",
+        "..h.eEmmmmEe.h..",
+        "..hmeEmffmEemh..",
+        ".hdKWKffffKWKdh.",
+        "...KWWKffKWWK...",
+        "..hmKKfKKfKKmh..",
+        "...mfffKKfffm...",
+        "...hffffffffh...",
+        "..cmKWKKKKWKmc..",
+        "..cdKWKWWKWKdc..",
+        "....dmKKKKmd....",
+    ], {"e": "#E8D094", "E": "#A88450", "h": "#A85A2C", "m": "#8C4620", "d": "#5C2A10", "f": "#DCC48C", "K": "#24140C",
+        "W": "#FFFFFF", "c": "#D8C08C"})
+    return e
+
+
+def squirrol():
+    e = Egg()
+    e.fill(rgb("#EC8828"))
+    # the tail t T behind it, rolled in a spiral s S, the ears e i, the sly eyes W under their lids K
+    e.stamp([
+        "..tttttt........",
+        ".tttttttTT....e.",
+        "ttttSSStTTT..ee.",
+        "tttSSSSStTTTeie.",
+        "ttSesssSSTTeiie.",
+        "ttSeeSsSSTTeie..",
+        "tTSeieSSSTeeie..",
+        ".TTeiieTTT.ee...",
+        "..TTeieT........",
+        "....KK....KK....",
+        "....WKK..KKW....",
+        ".....WK..KW.....",
+        ".......KK.......",
+    ], {"t": "#FCA038", "T": "#CC6C18", "s": "#863A0E", "S": "#B45418", "e": "#FCAC50", "i": "#7C340C", "K": "#2C160A",
+        "W": "#FFFFFF"})
+    return e
+
+
 # the mobs, in the order of the creative tab: by family
 EGGS = {
     "red_piwi": lambda: piwi("#C80808"),
@@ -381,6 +485,10 @@ EGGS = {
     "dustmight": dustmight,
     "gluwax": gluwax,
     "kickroach": kickroach,
+    "prespic": prespic,
+    "boar": boar,
+    "miliboowolf": miliboowolf,
+    "squirrol": squirrol,
 }
 
 

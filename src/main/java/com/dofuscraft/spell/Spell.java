@@ -328,6 +328,26 @@ public record Spell(Element element, List<Rank> ranks, @Nullable Removal removal
     /** Its burn on the one it catches, each of the next 2 turns (see Poisons#burn). Costs nothing. */
     public static final Spell KICKROACH_SUNBURN = mob(Element.FIRE, 0, 11, 16, 16, 23, 10);
 
+    // the animals of the forest of Astrub (monsters 103, 104, 159, 4823, level 22 to 30), see ForestMobEntity
+    /** Moquerie, spell 203 (the prespic): a flaming quill flung by its tail, up to 8 cells, -1 action point for a turn. */
+    public static final Spell PRESPIC_MOCKERY = new Spell(Element.FIRE, List.of(new Rank(1, 1, 4, 21, 26, 31, 39, 10)),
+            new Removal(Characteristic.ACTION_POINTS, 1, TURN_TICKS));
+    /** Cache-cache, spell 10228: out of sight for a while, every 3 turns. */
+    public static final Spell PRESPIC_HIDE_AND_SEEK = mob(Element.NEUTRAL, 2, 0, 0, 0, 0, 0);
+    /** Perce-vessie, spell 10229 (the boar): its tusks, pushing back 4 cells with push damage (see PushDamage). */
+    public static final Spell BOAR_BLADDER_BURSTER = mob(Element.NEUTRAL, 4, 9, 12, 13, 18, 10);
+    /** Charge Forcée, spell 10230: 4 movement points more for a turn, 6 on a critical hit, here spent charging. */
+    public static final Spell BOAR_FORCED_CHARGE = mob(Element.NEUTRAL, 2, 0, 0, 0, 0, 10);
+    /** Déboyautage, spell 10226 (the miliboowolf): its fist pounding the ground in front of it, 1 cell around. */
+    public static final Spell MILIBOOWOLF_GUTTING = mob(Element.EARTH, 4, 21, 30, 31, 45, 10);
+    /** Flair, spell 3378: its allies around it 1 action point and 1 movement point more for 2 turns, 3 on a critical hit. */
+    public static final Spell MILIBOOWOLF_SCENT = mob(Element.NEUTRAL, 4, 0, 0, 0, 0, 5);
+    /** Taie de Gland, spell 8569 (the squirrol): an acorn batted up to 4 cells away, -1 movement point for a turn. */
+    public static final Spell SQUIRROL_ACORN = new Spell(Element.NEUTRAL, List.of(new Rank(1, 1, 3, 11, 16, 16, 24, 15)),
+            new Removal(Characteristic.MOVEMENT_POINTS, 1, TURN_TICKS));
+    /** Rafale Venteuse, spell 8570: a crescent of wind over 2 cells in a line, -10 heals for 2 turns (-15). */
+    public static final Spell SQUIRROL_GUST = mob(Element.AIR, 3, 21, 28, 31, 42, 15);
+
     // the weapons of Dofus 3, a single rank each: their critical hits add their critical bonus (criticalHitBonus) to
     // each line, their critical chance is the one of the weapon (criticalHitProbability)
     /**

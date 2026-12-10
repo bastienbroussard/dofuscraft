@@ -3,6 +3,7 @@ package com.dofuscraft;
 import com.dofuscraft.particle.ParticleScale;
 import com.dofuscraft.particle.SnowstormParticleEffect;
 import com.dofuscraft.spell.ActionPoints;
+import com.dofuscraft.spell.PushDamage;
 import com.dofuscraft.spell.Spell;
 import com.dofuscraft.spell.SpellTooltip;
 import net.minecraft.server.level.ServerLevel;
@@ -26,6 +27,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.function.BiConsumer;
+import java.util.List;
 import java.util.Optional;
 import java.util.function.Supplier;
 
@@ -73,6 +75,8 @@ public class BowSpellItem extends Item {
     private final Supplier<SoundEvent> shootSound;
     private final Spell spell;
     private final Effects effects;
+    // how many cells it pushes back, for its tooltip (see PushDamage)
+    private int pushedCells;
 
     public BowSpellItem(Item.Properties settings, Shot shot, Supplier<SoundEvent> drawSound, Supplier<SoundEvent> shootSound, Spell spell, Effects effects) {
         super(settings.stacksTo(1));
@@ -81,6 +85,12 @@ public class BowSpellItem extends Item {
         this.shootSound = shootSound;
         this.spell = spell;
         this.effects = effects;
+    }
+
+    /** It pushes back that many cells in Dofus: its tooltip tells its push damage. */
+    public BowSpellItem pushes(int cells) {
+        this.pushedCells = cells;
+        return this;
     }
 
     public Effects getEffects() {
@@ -144,7 +154,8 @@ public class BowSpellItem extends Item {
 
     @Override
     public Optional<TooltipComponent> getTooltipImage(ItemStack stack) {
-        return SpellTooltip.of(this.spell, this.spell.rank(stack));
+        return SpellTooltip.of(this.spell, this.spell.rank(stack),
+                this.pushedCells > 0 ? List.of(PushDamage.detail(this.pushedCells)) : List.of());
     }
 
     @Override

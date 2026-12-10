@@ -15,6 +15,8 @@ the resistance to spells) at half its size.
 - The Vilinsekts of the Cache de Kankreblath: the range (Nuage of the dustmight) and the dodge (the wax of the gluwax)
   taken off, their icons of Dofus 3 (range.png, dodge.png) with a red arrow down; the burn of Souffle Brûlant (the
   pyrasite), the icon of the Fire element (fire.png).
+- The mobs of the forest of Astrub: the heals taken off by Rafale Venteuse of the squirrol (heals.png with a red arrow
+  down), the action points given by Flair of the miliboowolf (a green arrow up).
 
 Writes textures/mob_effect/<effect>.png, 18 x 18 like the vanilla ones.
 
@@ -48,6 +50,8 @@ ICONS = {
     "range_loss": ("range", LOSS),
     "dodge_loss": ("dodge", LOSS),
     "burn": ("fire", None),
+    "heals_loss": ("heals", LOSS),
+    "action_points_boost": ("action_points", GAIN),
 }
 # the arrow in the bottom right corner: o its outline, x its color
 DOWN_ARROW = [

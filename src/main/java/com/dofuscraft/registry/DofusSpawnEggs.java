@@ -56,6 +56,10 @@ public final class DofusSpawnEggs {
         egg("dustmight", DUSTMIGHT);
         egg("gluwax", GLUWAX);
         egg("kickroach", KICKROACH);
+        egg("prespic", PRESPIC);
+        egg("boar", BOAR);
+        egg("miliboowolf", MILIBOOWOLF);
+        egg("squirrol", SQUIRROL);
         CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.SPAWN_EGGS).register(entries -> EGGS.forEach(entries::accept));
     }
 

@@ -4,6 +4,7 @@
     "#dofuscraft:damage_over_time",
     "dofuscraft:laser",
     "dofuscraft:fire_wall",
+    "dofuscraft:push",
     "dofuscraft:burning_glass"
   ]
 }

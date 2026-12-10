@@ -62,9 +62,11 @@ public final class CharacteristicsPanel {
     private static final int EXPERIENCE_HEIGHT = 2;
     private static final int EXPERIENCE_SECTIONS = 10;
     // the main characteristics in their column of blocks, a button to buy each at their right, the others beside them,
-    // the last row of the others shared by the reductions and the parries, in cells of an icon and a value
+    // the last rows of the others shared by the summons and the heals, then by the reductions and the parries, in cells
+    // of an icon and a value
     private static final Characteristic[] MAIN = {VITALITY, STRENGTH, INTELLIGENCE, CHANCE, AGILITY, WISDOM};
-    private static final Characteristic[] OTHERS = {ACTION_POINTS, MOVEMENT_POINTS, CRITICAL, POWER, SUMMON};
+    private static final Characteristic[] OTHERS = {ACTION_POINTS, MOVEMENT_POINTS, CRITICAL, POWER};
+    private static final Characteristic[] SHARED = {SUMMON, HEALS};
     private static final Characteristic[] REMOVAL = {AP_REDUCTION, MP_REDUCTION, AP_PARRY, MP_PARRY};
     private static final int BLOCKS_Y = 21;
     private static final int BLOCKS_WIDTH = 40;
@@ -72,14 +74,16 @@ public final class CharacteristicsPanel {
     private static final int BUTTON = 7;
     private static final int BUTTON_X = PADDING + BLOCKS_WIDTH + 1;
     private static final int OTHERS_X = BUTTON_X + BUTTON + 2;
+    private static final int SHARED_CELL = 40;
     private static final int REMOVAL_CELL = 20;
     // under the blocks, the capital, and under the "+" a button to take back all the points bought and give back
     // their capital, with the icon of the one of Dofus 3
     public static final int RESET_Y = BLOCKS_Y + MAIN.length * ROW + 2;
     private static final Identifier RESET_ICON = Identifier.fromNamespaceAndPath(DofusCraft.MOD_ID, "textures/gui/reset.png");
     private static final int RESET_TEXTURE = 28;
-    // a row per element (and the critical hits), with like in Dofus a column for its fixed damage, one for its fixed
-    // resistance, one for its resistance in percent: none for the critical hits
+    // a row per element (and the critical hits, and the pushes), with like in Dofus a column for its fixed damage, one for its fixed
+    // resistance, one for its resistance in percent: none for the critical
+    // hits and the pushes
     private static final Characteristic[][] TABLE = {
             {NEUTRAL_DAMAGE, NEUTRAL_FIXED_RESISTANCE, NEUTRAL_RESISTANCE},
             {EARTH_DAMAGE, EARTH_FIXED_RESISTANCE, EARTH_RESISTANCE},
@@ -87,15 +91,16 @@ public final class CharacteristicsPanel {
             {WATER_DAMAGE, WATER_FIXED_RESISTANCE, WATER_RESISTANCE},
             {AIR_DAMAGE, AIR_FIXED_RESISTANCE, AIR_RESISTANCE},
             {CRITICAL_DAMAGE, CRITICAL_RESISTANCE, null},
+            {PUSH_DAMAGE, PUSH_RESISTANCE, null},
     };
     private static final String[] COLUMNS = {"damage", "resistance", "percent_resistance"};
     // the middle of each column from the left of the window, their names and values centered on it
     private static final int[] COLUMN_X = {69, 95, 121};
     private static final int COLUMN_WIDTH = 26;
-    private static final int TABLE_HEADER_Y = BLOCKS_Y + 6 * ROW + 4;
-    private static final int TABLE_LINE_Y = TABLE_HEADER_Y + 10;
-    private static final int TABLE_Y = TABLE_LINE_Y + 3;
-    private static final int TABLE_ROW = 10;
+    private static final int TABLE_HEADER_Y = BLOCKS_Y + 6 * ROW + 3;
+    private static final int TABLE_LINE_Y = TABLE_HEADER_Y + 8;
+    private static final int TABLE_Y = TABLE_LINE_Y + 2;
+    private static final int TABLE_ROW = 9;
     // points bought by a click with shift
     private static final int SHIFT_POINTS = 10;
 
@@ -169,7 +174,18 @@ public final class CharacteristicsPanel {
                 tooltip = tooltip(OTHERS[row], player);
             }
         }
-        int removalY = top + BLOCKS_Y + OTHERS.length * ROW + 1;
+        int sharedY = top + BLOCKS_Y + OTHERS.length * ROW + 1;
+        for (int cell = 0; cell < SHARED.length; cell++) {
+            int x = left + OTHERS_X + cell * SHARED_CELL;
+            icon(graphics, SHARED[cell], x, sharedY);
+            int value = SHARED[cell].getValue(player);
+            SmallText.drawRight(graphics, font, String.valueOf(value), Math.min(x + SHARED_CELL - 4, left + WIDTH - PADDING), sharedY + 1,
+                    valueColor(value));
+            if (inside(mouseX, mouseY, x, sharedY - 1, SHARED_CELL, ROW)) {
+                tooltip = tooltip(SHARED[cell], player);
+            }
+        }
+        int removalY = sharedY + ROW;
         for (int cell = 0; cell < REMOVAL.length; cell++) {
             int x = left + OTHERS_X + cell * REMOVAL_CELL;
             icon(graphics, REMOVAL[cell], x, removalY);
@@ -321,7 +337,7 @@ public final class CharacteristicsPanel {
             case FIRE_DAMAGE -> Component.translatable("dofuscraft.element.fire");
             case WATER_DAMAGE -> Component.translatable("dofuscraft.element.water");
             case AIR_DAMAGE -> Component.translatable("dofuscraft.element.air");
-            case ACTION_POINTS, MOVEMENT_POINTS, CRITICAL_DAMAGE -> Component.translatable("dofuscraft.characteristics.short." + characteristic.getName());
+            case ACTION_POINTS, MOVEMENT_POINTS, CRITICAL_DAMAGE, PUSH_DAMAGE -> Component.translatable("dofuscraft.characteristics.short." + characteristic.getName());
             default -> Component.translatable(characteristic.getTranslationKey());
         };
     }

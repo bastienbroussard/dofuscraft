@@ -1,0 +1,364 @@
+{
+	"format_version": "1.12.0",
+	"minecraft:geometry": [
+		{
+			"description": {
+				"identifier": "geometry.unknown",
+				"texture_width": 64,
+				"texture_height": 128,
+				"visible_bounds_width": 1.5,
+				"visible_bounds_height": 1.6,
+				"visible_bounds_offset": [
+					0,
+					0.5,
+					0
+				]
+			},
+			"bones": [
+				{
+					"name": "blue_snapper_simple",
+					"pivot": [
+						0,
+						0,
+						0
+					]
+				},
+				{
+					"name": "body",
+					"parent": "blue_snapper_simple",
+					"pivot": [
+						0,
+						6,
+						0
+					],
+					"cubes": [
+						{
+							"origin": [
+								-5,
+								3,
+								-4
+							],
+							"size": [
+								10,
+								10,
+								10
+							],
+							"uv": [
+								22,
+								0
+							]
+						},
+						{
+							"origin": [
+								-4,
+								13,
+								-3
+							],
+							"size": [
+								8,
+								1,
+								8
+							],
+							"inflate": -0.01,
+							"uv": [
+								18,
+								40
+							]
+						},
+						{
+							"origin": [
+								3,
+								7,
+								-5
+							],
+							"size": [
+								4,
+								5,
+								5
+							],
+							"uv": [
+								32,
+								21
+							]
+						},
+						{
+							"origin": [
+								-7,
+								7,
+								-5
+							],
+							"size": [
+								4,
+								5,
+								5
+							],
+							"uv": [
+								0,
+								40
+							]
+						}
+					]
+				},
+				{
+					"name": "dorsal",
+					"parent": "body",
+					"pivot": [
+						0,
+						13,
+						0
+					],
+					"cubes": [
+						{
+							"origin": [
+								0,
+								13,
+								-4
+							],
+							"size": [
+								0,
+								10,
+								11
+							],
+							"uv": [
+								0,
+								0
+							]
+						}
+					]
+				},
+				{
+					"name": "fin_left",
+					"parent": "body",
+					"pivot": [
+						5,
+						6,
+						1
+					],
+					"cubes": [
+						{
+							"origin": [
+								5,
+								3,
+								1
+							],
+							"size": [
+								0,
+								6,
+								5
+							],
+							"pivot": [
+								5,
+								3,
+								1
+							],
+							"rotation": [
+								0,
+								50,
+								0
+							],
+							"uv": [
+								12,
+								21
+							]
+						}
+					]
+				},
+				{
+					"name": "fin_right",
+					"parent": "body",
+					"pivot": [
+						-5,
+						6,
+						1
+					],
+					"cubes": [
+						{
+							"origin": [
+								-5,
+								3,
+								1
+							],
+							"size": [
+								0,
+								6,
+								5
+							],
+							"pivot": [
+								-5,
+								3,
+								1
+							],
+							"rotation": [
+								0,
+								-50,
+								0
+							],
+							"uv": [
+								22,
+								21
+							]
+						}
+					]
+				},
+				{
+					"name": "tail",
+					"parent": "body",
+					"pivot": [
+						0,
+						8,
+						5
+					],
+					"cubes": [
+						{
+							"origin": [
+								-2,
+								6,
+								5
+							],
+							"size": [
+								4,
+								4,
+								3
+							],
+							"uv": [
+								34,
+								50
+							]
+						},
+						{
+							"origin": [
+								0,
+								2,
+								7
+							],
+							"size": [
+								0,
+								13,
+								6
+							],
+							"uv": [
+								0,
+								21
+							]
+						}
+					]
+				},
+				{
+					"name": "leg_left",
+					"parent": "body",
+					"pivot": [
+						2.5,
+						4,
+						0.5
+					],
+					"cubes": [
+						{
+							"origin": [
+								1,
+								0,
+								-1
+							],
+							"size": [
+								3,
+								4,
+								3
+							],
+							"uv": [
+								48,
+								50
+							]
+						}
+					]
+				},
+				{
+					"name": "leg_right",
+					"parent": "body",
+					"pivot": [
+						-2.5,
+						4,
+						0.5
+					],
+					"cubes": [
+						{
+							"origin": [
+								-4,
+								0,
+								-1
+							],
+							"size": [
+								3,
+								4,
+								3
+							],
+							"uv": [
+								0,
+								59
+							]
+						}
+					]
+				},
+				{
+					"name": "mouth",
+					"parent": "body",
+					"pivot": [
+						0,
+						7,
+						-4
+					],
+					"cubes": [
+						{
+							"origin": [
+								-2,
+								5,
+								-7
+							],
+							"size": [
+								4,
+								4,
+								4
+							],
+							"uv": [
+								18,
+								50
+							]
+						},
+						{
+							"origin": [
+								-1,
+								6,
+								-14
+							],
+							"size": [
+								2,
+								2,
+								7
+							],
+							"inflate": -0.01,
+							"uv": [
+								0,
+								50
+							]
+						},
+						{
+							"origin": [
+								-0.5,
+								6.5,
+								-19
+							],
+							"size": [
+								1,
+								1,
+								5
+							],
+							"inflate": -0.01,
+							"uv": [
+								12,
+								59
+							]
+						}
+					]
+				}
+			]
+		}
+	]
+}

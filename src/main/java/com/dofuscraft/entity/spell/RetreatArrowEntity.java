@@ -4,6 +4,7 @@ import com.dofuscraft.particle.ShockwaveParticleEffect;
 import com.dofuscraft.particle.SnowstormParticleEffect;
 import com.dofuscraft.registry.DofusEntityRegistry;
 import com.dofuscraft.registry.DofusSoundEventRegistry;
+import com.dofuscraft.spell.PushDamage;
 import com.dofuscraft.spell.Spell;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
@@ -24,6 +25,8 @@ public class RetreatArrowEntity extends SpellArrowEntity {
     // how hard the bow was drawn: about 3 blocks
     private static final double PUSH = 1.1;
     private static final double PUSH_UP = 0.3;
+    // the cells it pushes back in Dofus, for its push damage (see PushDamage)
+    public static final int CELLS = 2;
     private static final ShockwaveParticleEffect IMPACT_SHOCKWAVE = new ShockwaveParticleEffect(1.6f, 0.6f, 8, 0.2f, 1, 0);
     // what bursts where it lands, all blown the way it flew (Dofus 3 impact 8183): a flash, glowing rings, wind
     // crescents, streaks of wind, and green orbs with a few leaves
@@ -73,6 +76,7 @@ public class RetreatArrowEntity extends SpellArrowEntity {
         if (strength > 0) {
             victim.setDeltaMovement(push.x * PUSH * strength, Math.max(victim.getDeltaMovement().y, PUSH_UP * strength), push.z * PUSH * strength);
             victim.needsSync = true;
+            PushDamage.thrown(victim, this.getOwner() instanceof LivingEntity caster ? caster : null, CELLS * strength / this.getScale());
         }
         // wind streaming off it while it slides back
         SnowstormParticleEffect.spawn(world, "retreat_arrow_push", victim.position(), victim, push.lengthSqr() > 0 ? push : direction);

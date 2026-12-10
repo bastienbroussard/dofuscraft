@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "dofuscraft:item/spawn_egg/squirrol_spawn_egg"
+  }
+}

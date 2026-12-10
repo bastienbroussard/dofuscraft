@@ -960,5 +960,250 @@
     "sounds": [
       "dofuscraft:vilinsekt/kickroach/laugh"
     ]
+  },
+  "forest_mob_hurt": {
+    "sounds": [
+      "dofuscraft:forest/hurt_1",
+      "dofuscraft:forest/hurt_2",
+      "dofuscraft:forest/hurt_3",
+      "dofuscraft:forest/hurt_4"
+    ]
+  },
+  "forest_mob_death": {
+    "sounds": [
+      "dofuscraft:forest/death"
+    ]
+  },
+  "prespic_step": {
+    "sounds": [
+      "dofuscraft:forest/prespic/step_1",
+      "dofuscraft:forest/prespic/step_2",
+      "dofuscraft:forest/prespic/step_3",
+      "dofuscraft:forest/prespic/step_4",
+      "dofuscraft:forest/prespic/step_5",
+      "dofuscraft:forest/prespic/step_6"
+    ]
+  },
+  "prespic_mockery": {
+    "sounds": [
+      "dofuscraft:forest/prespic/mockery"
+    ]
+  },
+  "prespic_mockery_voice": {
+    "sounds": [
+      "dofuscraft:forest/prespic/voice/mockery_1",
+      "dofuscraft:forest/prespic/voice/mockery_2",
+      "dofuscraft:forest/prespic/voice/mockery_3"
+    ]
+  },
+  "prespic_mockery_impact": {
+    "sounds": [
+      "dofuscraft:forest/prespic/mockery_impact"
+    ]
+  },
+  "prespic_hide": {
+    "sounds": [
+      "dofuscraft:forest/prespic/hide"
+    ]
+  },
+  "prespic_hide_voice": {
+    "sounds": [
+      "dofuscraft:forest/prespic/voice/hide_1",
+      "dofuscraft:forest/prespic/voice/hide_2",
+      "dofuscraft:forest/prespic/voice/hide_3"
+    ]
+  },
+  "prespic_hurt_voice": {
+    "sounds": [
+      "dofuscraft:forest/prespic/voice/hurt_1",
+      "dofuscraft:forest/prespic/voice/hurt_2",
+      "dofuscraft:forest/prespic/voice/hurt_3"
+    ]
+  },
+  "prespic_death_voice": {
+    "sounds": [
+      "dofuscraft:forest/prespic/voice/death_1",
+      "dofuscraft:forest/prespic/voice/death_2",
+      "dofuscraft:forest/prespic/voice/death_3"
+    ]
+  },
+  "boar_step": {
+    "sounds": [
+      "dofuscraft:forest/boar/step_1",
+      "dofuscraft:forest/boar/step_2",
+      "dofuscraft:forest/boar/step_3",
+      "dofuscraft:forest/boar/step_4",
+      "dofuscraft:forest/boar/step_5",
+      "dofuscraft:forest/boar/step_6",
+      "dofuscraft:forest/boar/step_7",
+      "dofuscraft:forest/boar/step_8",
+      "dofuscraft:forest/boar/step_9"
+    ]
+  },
+  "boar_run": {
+    "sounds": [
+      "dofuscraft:forest/boar/run_1",
+      "dofuscraft:forest/boar/run_2",
+      "dofuscraft:forest/boar/run_3",
+      "dofuscraft:forest/boar/run_4",
+      "dofuscraft:forest/boar/run_5",
+      "dofuscraft:forest/boar/run_6",
+      "dofuscraft:forest/boar/run_7",
+      "dofuscraft:forest/boar/run_8",
+      "dofuscraft:forest/boar/run_9"
+    ]
+  },
+  "boar_tusks": {
+    "sounds": [
+      "dofuscraft:forest/boar/tusks"
+    ]
+  },
+  "boar_tusks_impact": {
+    "sounds": [
+      "dofuscraft:forest/boar/tusks_impact"
+    ]
+  },
+  "boar_attack_voice": {
+    "sounds": [
+      "dofuscraft:forest/boar/voice/attack_1",
+      "dofuscraft:forest/boar/voice/attack_2",
+      "dofuscraft:forest/boar/voice/attack_3"
+    ]
+  },
+  "boar_charge": {
+    "sounds": [
+      "dofuscraft:forest/boar/charge"
+    ]
+  },
+  "boar_hurt_voice": {
+    "sounds": [
+      "dofuscraft:forest/boar/voice/hurt_1",
+      "dofuscraft:forest/boar/voice/hurt_2",
+      "dofuscraft:forest/boar/voice/hurt_3"
+    ]
+  },
+  "boar_death_voice": {
+    "sounds": [
+      "dofuscraft:forest/boar/voice/death_1",
+      "dofuscraft:forest/boar/voice/death_2",
+      "dofuscraft:forest/boar/voice/death_3"
+    ]
+  },
+  "boar_death": {
+    "sounds": [
+      "dofuscraft:forest/boar/death_1",
+      "dofuscraft:forest/boar/death_2",
+      "dofuscraft:forest/boar/death_3",
+      "dofuscraft:forest/boar/death_4"
+    ]
+  },
+  "miliboowolf_step": {
+    "sounds": [
+      "dofuscraft:forest/miliboowolf/step_1",
+      "dofuscraft:forest/miliboowolf/step_2",
+      "dofuscraft:forest/miliboowolf/step_3",
+      "dofuscraft:forest/miliboowolf/step_4"
+    ]
+  },
+  "miliboowolf_pound": {
+    "sounds": [
+      "dofuscraft:forest/miliboowolf/pound"
+    ]
+  },
+  "miliboowolf_pound_voice": {
+    "sounds": [
+      "dofuscraft:forest/miliboowolf/voice/pound_1",
+      "dofuscraft:forest/miliboowolf/voice/pound_2",
+      "dofuscraft:forest/miliboowolf/voice/pound_3"
+    ]
+  },
+  "miliboowolf_howl": {
+    "sounds": [
+      "dofuscraft:forest/miliboowolf/howl"
+    ]
+  },
+  "miliboowolf_howl_voice": {
+    "sounds": [
+      "dofuscraft:forest/miliboowolf/voice/howl_1",
+      "dofuscraft:forest/miliboowolf/voice/howl_2",
+      "dofuscraft:forest/miliboowolf/voice/howl_3"
+    ]
+  },
+  "miliboowolf_scent": {
+    "sounds": [
+      "dofuscraft:forest/miliboowolf/scent"
+    ]
+  },
+  "miliboowolf_hurt_voice": {
+    "sounds": [
+      "dofuscraft:forest/miliboowolf/voice/hurt_1",
+      "dofuscraft:forest/miliboowolf/voice/hurt_2",
+      "dofuscraft:forest/miliboowolf/voice/hurt_3"
+    ]
+  },
+  "miliboowolf_death_voice": {
+    "sounds": [
+      "dofuscraft:forest/miliboowolf/voice/death_1",
+      "dofuscraft:forest/miliboowolf/voice/death_2",
+      "dofuscraft:forest/miliboowolf/voice/death_3"
+    ]
+  },
+  "squirrol_step": {
+    "sounds": [
+      "dofuscraft:forest/squirrol/step_1",
+      "dofuscraft:forest/squirrol/step_2",
+      "dofuscraft:forest/squirrol/step_3",
+      "dofuscraft:forest/squirrol/step_4",
+      "dofuscraft:forest/squirrol/step_5",
+      "dofuscraft:forest/squirrol/step_6"
+    ]
+  },
+  "squirrol_acorn": {
+    "sounds": [
+      "dofuscraft:forest/squirrol/acorn"
+    ]
+  },
+  "squirrol_acorn_voice": {
+    "sounds": [
+      "dofuscraft:forest/squirrol/voice/acorn_1",
+      "dofuscraft:forest/squirrol/voice/acorn_2",
+      "dofuscraft:forest/squirrol/voice/acorn_3"
+    ]
+  },
+  "squirrol_acorn_impact": {
+    "sounds": [
+      "dofuscraft:forest/squirrol/acorn_impact"
+    ]
+  },
+  "squirrol_gust": {
+    "sounds": [
+      "dofuscraft:forest/squirrol/gust"
+    ]
+  },
+  "squirrol_gust_voice": {
+    "sounds": [
+      "dofuscraft:forest/squirrol/voice/gust_1",
+      "dofuscraft:forest/squirrol/voice/gust_2",
+      "dofuscraft:forest/squirrol/voice/gust_3"
+    ]
+  },
+  "squirrol_hurt_voice": {
+    "sounds": [
+      "dofuscraft:forest/squirrol/voice/hurt_1",
+      "dofuscraft:forest/squirrol/voice/hurt_2",
+      "dofuscraft:forest/squirrol/voice/hurt_3"
+    ]
+  },
+  "squirrol_death_voice": {
+    "sounds": [
+      "dofuscraft:forest/squirrol/voice/death_1",
+      "dofuscraft:forest/squirrol/voice/death_2",
+      "dofuscraft:forest/squirrol/voice/death_3"
+    ]
+  },
+  "squirrol_death": {
+    "sounds": [
+      "dofuscraft:forest/squirrol/death"
+    ]
   }
 }

@@ -378,7 +378,7 @@ public abstract class FieldPlantEntity extends DofusMobEntity implements GeoEnti
             if (!animationState.isMoving()) {
                 return animationState.setAndContinue(IDLE_ANIM);
             }
-            return animationState.setAndContinue(this.entityData.get(STATE) == EntityState.IDLING ? WALK_ANIM : RUN_ANIM);
+            return animationState.setAndContinue(this.entityData.get(STATE) == EntityState.IDLING ? WALK_ANIM : this.runAnimation());
         }).setSoundKeyframeHandler(event -> {
             // the steps of animation.model.walk and animation.model.run; the other sounds are played by the server
             String sound = event.keyframeData().getSound();
@@ -397,6 +397,11 @@ public abstract class FieldPlantEntity extends DofusMobEntity implements GeoEnti
                 .triggerableAnim(CAST_TRIGGER, CAST_ANIM);
         this.addTriggers(attackController);
         controllers.add(movementController, attackController);
+    }
+
+    /** How it runs, fighting: another one while it charges for some. */
+    protected RawAnimation runAnimation() {
+        return RUN_ANIM;
     }
 
     /** More animations its attack controller can play, triggered by the server. */

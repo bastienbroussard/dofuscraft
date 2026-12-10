@@ -65,6 +65,7 @@ public class GreenSnapperEntity extends SnapperEntity {
         BiteBehavior repulsion = new BiteBehavior(STRIKE_TICKS, STRIKE_TICK)
                 .reach(STRIKE_REACH, STRIKE_HALF_ANGLE)
                 .spell(Spell.GREEN_SNAPPER_REPULSION, STRIKE_KNOCKBACK)
+                .pushes(1)
                 .onBite((entity, struck) -> {
                     if (struck) {
                         playSound(entity, DofusSoundEventRegistry.SNAPPER_HURT, 0.8f, 1.1f);

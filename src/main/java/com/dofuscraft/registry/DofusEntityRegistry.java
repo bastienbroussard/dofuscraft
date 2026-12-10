@@ -3,6 +3,7 @@ package com.dofuscraft.registry;
 import com.dofuscraft.DofusCraft;
 import com.dofuscraft.entity.BlackGobballEntity;
 import com.dofuscraft.entity.BlueSnapperEntity;
+import com.dofuscraft.entity.BoarEntity;
 import com.dofuscraft.entity.BrownSnapperEntity;
 import com.dofuscraft.entity.CountryGuardianEntity;
 import com.dofuscraft.entity.CrooketEntity;
@@ -16,6 +17,7 @@ import com.dofuscraft.entity.ToothpickEntity;
 import com.dofuscraft.entity.DemonicRoseEntity;
 import com.dofuscraft.entity.EvilDandelionEntity;
 import com.dofuscraft.entity.FamishedSunflowerEntity;
+import com.dofuscraft.entity.ForestProjectileEntity;
 import com.dofuscraft.entity.GobballEntity;
 import com.dofuscraft.entity.GobballRockEntity;
 import com.dofuscraft.entity.GobballWarChiefEntity;
@@ -23,19 +25,23 @@ import com.dofuscraft.entity.GobblyEntity;
 import com.dofuscraft.entity.GreenSnapperEntity;
 import com.dofuscraft.entity.GroundShockwaveEntity;
 import com.dofuscraft.entity.KloonSnapperEntity;
+import com.dofuscraft.entity.MiliboowolfEntity;
 import com.dofuscraft.entity.PiwiEntity;
 import com.dofuscraft.entity.PlantProjectileEntity;
+import com.dofuscraft.entity.PrespicEntity;
 import com.dofuscraft.entity.RoyalGobballEntity;
 import com.dofuscraft.entity.ScarecroEntity;
 import com.dofuscraft.entity.SlobberEntity;
 import com.dofuscraft.entity.SlobberPuddleEntity;
 import com.dofuscraft.entity.SnapperProjectileEntity;
 import com.dofuscraft.entity.SpongeMobEntity;
+import com.dofuscraft.entity.SquirrolEntity;
 import com.dofuscraft.entity.WaveletEntity;
 import com.dofuscraft.entity.WhiteSnapperEntity;
 import com.dofuscraft.entity.WildSunflowerEntity;
 import com.dofuscraft.entity.spell.BurningGlassEntity;
 import com.dofuscraft.entity.spell.ConcentrationFistsEntity;
+import com.dofuscraft.entity.spell.ForestSpellFxEntity;
 import com.dofuscraft.entity.spell.VilinsektSpellFxEntity;
 import com.dofuscraft.entity.spell.WaxGlyphEntity;
 import com.dofuscraft.entity.spell.HandEntity;
@@ -141,6 +147,11 @@ public class DofusEntityRegistry {
     public static final EntityType<DustmightEntity> DUSTMIGHT = register("dustmight", 0.85f, 0.65f, DustmightEntity::new, MobCategory.MONSTER);
     public static final EntityType<KickroachEntity> KICKROACH = register("kickroach", 1.6f * KickroachEntity.SIZE, 2.2f * KickroachEntity.SIZE,
             KickroachEntity::new, MobCategory.MONSTER);
+    // the animals of the forest of Astrub, level 22 to 30 (see ForestMobEntity)
+    public static final EntityType<PrespicEntity> PRESPIC = register("prespic", 0.75f, 0.9f, PrespicEntity::new, MobCategory.MONSTER);
+    public static final EntityType<BoarEntity> BOAR = register("boar", 1.1f, 1.15f, BoarEntity::new, MobCategory.MONSTER);
+    public static final EntityType<MiliboowolfEntity> MILIBOOWOLF = register("miliboowolf", 1.2f, 2f, MiliboowolfEntity::new, MobCategory.MONSTER);
+    public static final EntityType<SquirrolEntity> SQUIRROL = register("squirrol", 0.6f, 0.8f, SquirrolEntity::new, MobCategory.MONSTER);
     // the burning sand of the brown snapper and the joke of the kloon one, flown by the clients from the packet spawning
     // them with no update (see ProjectileArc#launch)
     public static final EntityType<SnapperProjectileEntity> BURNING_SAND = snapperProjectile("burning_sand");
@@ -201,6 +212,28 @@ public class DofusEntityRegistry {
                     .noUpdateInterval()
                     .noSave()
                     .build(key("toothpick")));
+    // the effects of their spells (see ForestSpellFxEntity)
+    public static final EntityType<ForestSpellFxEntity> MOCKERY_BURST = spellFx("mockery_burst",
+            (type, level) -> new ForestSpellFxEntity(type, level, ForestSpellFxEntity.MOCKERY_BURST_LIFETIME_TICKS));
+    public static final EntityType<ForestSpellFxEntity> HIDE_BURST = spellFx("hide_burst",
+            (type, level) -> new ForestSpellFxEntity(type, level, ForestSpellFxEntity.HIDE_BURST_LIFETIME_TICKS));
+    public static final EntityType<ForestSpellFxEntity> TUSK_BLOW = spellFx("tusk_blow",
+            (type, level) -> new ForestSpellFxEntity(type, level, ForestSpellFxEntity.TUSK_BLOW_LIFETIME_TICKS));
+    public static final EntityType<ForestSpellFxEntity> RAGE_RING = spellFx("rage_ring",
+            (type, level) -> new ForestSpellFxEntity(type, level, ForestSpellFxEntity.RAGE_RING_LIFETIME_TICKS));
+    public static final EntityType<ForestSpellFxEntity> POUND_QUAKE = spellFx("pound_quake",
+            (type, level) -> new ForestSpellFxEntity(type, level, ForestSpellFxEntity.POUND_QUAKE_LIFETIME_TICKS));
+    public static final EntityType<ForestSpellFxEntity> HOWL_BREATH = spellFx("howl_breath",
+            (type, level) -> new ForestSpellFxEntity(type, level, ForestSpellFxEntity.HOWL_BREATH_LIFETIME_TICKS));
+    public static final EntityType<ForestSpellFxEntity> SCENT_GHOST = spellFx("scent_ghost",
+            (type, level) -> new ForestSpellFxEntity(type, level, ForestSpellFxEntity.SCENT_GHOST_LIFETIME_TICKS));
+    public static final EntityType<ForestSpellFxEntity> ACORN_IMPACT = spellFx("acorn_impact",
+            (type, level) -> new ForestSpellFxEntity(type, level, ForestSpellFxEntity.ACORN_IMPACT_LIFETIME_TICKS));
+    public static final EntityType<ForestSpellFxEntity> GUST_CRESCENT = spellFx("gust_crescent",
+            (type, level) -> new ForestSpellFxEntity(type, level, ForestSpellFxEntity.GUST_CRESCENT_LIFETIME_TICKS));
+    // the quill of the prespic and the acorn of the squirrol, flown the same way (see ForestProjectileEntity)
+    public static final EntityType<ForestProjectileEntity> PRESPIC_QUILL = forestProjectile("prespic_quill", 0.2f);
+    public static final EntityType<ForestProjectileEntity> ACORN = forestProjectile("acorn", 0.3f);
     // a bomb of the Rogue: a creature of his, never saved, its place sent every tick (pushed by his spells)
     public static final EntityType<BombEntity> ROGUE_BOMB = Registry.register(BuiltInRegistries.ENTITY_TYPE,
             Identifier.fromNamespaceAndPath(DofusCraft.MOD_ID, "rogue_bomb"),
@@ -270,6 +303,10 @@ public class DofusEntityRegistry {
         FabricDefaultAttributeRegistry.register(GLUWAX, GluwaxEntity.createAttributes());
         FabricDefaultAttributeRegistry.register(DUSTMIGHT, DustmightEntity.createAttributes());
         FabricDefaultAttributeRegistry.register(KICKROACH, KickroachEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(PRESPIC, PrespicEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(BOAR, BoarEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(MILIBOOWOLF, MiliboowolfEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(SQUIRROL, SquirrolEntity.createAttributes());
     }
 
     private static <E extends Entity> EntityType<E> register(
@@ -278,6 +315,17 @@ public class DofusEntityRegistry {
                 Identifier.fromNamespaceAndPath(DofusCraft.MOD_ID, name),
                 EntityType.Builder.of(entityType, spawnGroup)
                         .sized(width, height)
+                        .build(key(name)));
+    }
+
+    private static EntityType<ForestProjectileEntity> forestProjectile(String name, float size) {
+        return Registry.register(BuiltInRegistries.ENTITY_TYPE,
+                Identifier.fromNamespaceAndPath(DofusCraft.MOD_ID, name),
+                EntityType.Builder.<ForestProjectileEntity>of(ForestProjectileEntity::new, MobCategory.MISC)
+                        .sized(size, size)
+                        .clientTrackingRange(4)
+                        .noUpdateInterval()
+                        .noSave()
                         .build(key(name)));
     }
 

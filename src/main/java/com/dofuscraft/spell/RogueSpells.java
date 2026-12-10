@@ -481,6 +481,7 @@ public final class RogueSpells {
 
     public static List<Component> pulsarDetails(Spell.Rank rank) {
         return List.of(Component.translatable("dofuscraft.spell.pulsar.zone", PULSAR_RADIUS, PULSAR_PUSH).withStyle(ChatFormatting.GRAY),
+                PushDamage.detail(PULSAR_PUSH),
                 spinDetail());
     }
 
@@ -546,6 +547,7 @@ public final class RogueSpells {
 
     public static List<Component> kickDetails(Spell.Rank rank) {
         return List.of(Component.translatable("dofuscraft.spell.kick.push", KICK_REACH).withStyle(ChatFormatting.GRAY),
+                PushDamage.detail(1),
                 Component.translatable("dofuscraft.spell.kick.shield", (int) (KICK_SHIELD_PER_LEVEL * 100), KICK_SHIELD_TICKS / 20)
                         .withStyle(ChatFormatting.GRAY),
                 spinDetail());
@@ -816,10 +818,26 @@ public final class RogueSpells {
         walled.forEach(PUSHES::remove);
     }
 
-    // a creature pushed, a tick: until the end of its push, a block in its way or a wall of fire it gets into
+    /** Whether one of his spells is pushing the creature about that way. */
+    static boolean isPushedAlong(LivingEntity creature, Vec3 direction) {
+        Push push = PUSHES.get(creature);
+        return push != null && push.direction.dot(direction) > 0.5;
+    }
+
+    // a creature pushed, a tick: until the end of its push, a block or another creature in its way, hurting it (a block
+    // of the Rogue is a cell, see PushDamage), or a wall of fire it gets into
     private static void slide(LivingEntity creature, Push push) {
         double step = Math.min(push.speed, push.left);
+        Vec3 before = creature.position();
         boolean blocked = !move(creature, push.direction.scale(step));
+        Vec3 moved = creature.position().subtract(before);
+        LivingEntity obstacle = PushDamage.creatureAhead(creature, push.caster, push.direction, moved);
+        if (blocked || obstacle != null) {
+            PUSHES.remove(creature);
+            double left = push.left - Math.max(0, moved.dot(push.direction));
+            PushDamage.collide(creature, obstacle, push.caster, push.direction, left / Miniature.scale(push.caster));
+            return;
+        }
         push.left -= step;
         boolean burnt = false;
         if (creature.level() instanceof ServerLevel level && IopSpells.isEnemy(push.caster, creature)) {
@@ -834,7 +852,7 @@ public final class RogueSpells {
                 }
             }
         }
-        if (blocked || burnt || push.left <= 1e-4) {
+        if (burnt || push.left <= 1e-4) {
             PUSHES.remove(creature);
         }
     }

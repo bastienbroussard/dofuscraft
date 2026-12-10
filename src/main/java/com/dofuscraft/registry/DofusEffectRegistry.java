@@ -121,6 +121,14 @@ public final class DofusEffectRegistry {
      */
     public static final Holder<MobEffect> BURN = register("burn", DamageOverTime.Effect.burning(0xE8642A, Element.FIRE));
 
+    // the animals of the forest of Astrub
+    /** Rafale Venteuse of the squirrol: -10 heals, -15 on a critical hit (2 or 3 levels). */
+    public static final Holder<MobEffect> HEALS_LOSS = characteristic("heals_loss", MobEffectCategory.HARMFUL, 0xE0566E, -5,
+            Characteristic.HEALS);
+    /** Flair of the miliboowolf, to the mobs around it: an action point per level, with one movement point. */
+    public static final Holder<MobEffect> ACTION_POINTS_BOOST = characteristic("action_points_boost", MobEffectCategory.BENEFICIAL,
+            0x3FA2F2, 1, Characteristic.ACTION_POINTS);
+
     /**
      * Casting a spell until it strikes (Pression, Concentration of the Iop): the player walks CASTING_SPEED times as fast
      * meanwhile, like drawing a bow (see LocalPlayerMixin), not a state: never shown. See casting.

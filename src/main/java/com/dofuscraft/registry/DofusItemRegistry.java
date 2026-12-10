@@ -127,7 +127,8 @@ public class DofusItemRegistry {
     public static final Item SPELLITEM_RETREAT_ARROW = register("retreat_arrow", settings -> new BowSpellItem(settings, RetreatArrowEntity::shoot,
             () -> DofusSoundEventRegistry.RETREAT_ARROW_DRAW, () -> DofusSoundEventRegistry.RETREAT_ARROW_SHOOT, Spell.RETREAT_ARROW,
             new BowSpellItem.Effects("retreat_arrow_drawing",
-                    "retreat_arrow_shot_burst", "retreat_arrow_shot_wind", "retreat_arrow_shot_sparks")));
+                    "retreat_arrow_shot_burst", "retreat_arrow_shot_wind", "retreat_arrow_shot_sparks"))
+            .pushes(RetreatArrowEntity.CELLS));
     // lime energy instead (Dofus 3: AnimAttaque911)
     public static final Item SPELLITEM_LASHING_ARROW = register("lashing_arrow", settings -> new BowSpellItem(settings, LashingArrowEntity::shoot,
             () -> DofusSoundEventRegistry.LASHING_ARROW_DRAW, () -> DofusSoundEventRegistry.LASHING_ARROW_SHOOT, Spell.LASHING_ARROW,
@@ -191,6 +192,15 @@ public class DofusItemRegistry {
     public static final Item SUNFLOWER_SEED = register("sunflower_seed", Item::new);
     public static final Item WILD_GRASS = register("wild_grass", Item::new);
     public static final Item MAGIC_FAMISHED_SUNFLOWER_PETAL = register("magic_famished_sunflower_petal", Item::new);
+    // the drops of the animals of the forest of Astrub, items of Dofus 3 too (textures: tools/textures/forest_drops.py)
+    public static final Item PRESPIC_SPIKE = register("prespic_spike", Item::new);
+    public static final Item DARIT_HAIR = register("darit_hair", Item::new);
+    public static final Item BOAR_TUSK = register("boar_tusk", Item::new);
+    public static final Item BOAR_FABRIC = register("boar_fabric", Item::new);
+    public static final Item MILIBOOWOLF_HAIR = register("miliboowolf_hair", Item::new);
+    public static final Item MILIBOOWOLF_SCALP = register("miliboowolf_scalp", Item::new);
+    public static final Item HAZELNUT = register("hazelnut", Item::new);
+    public static final Item SQUIRROL_FABRIC = register("squirrol_fabric", Item::new);
 
     // the gobball set of Dofus 3 (Panoplie du Bouftou, level 20, item set 1), its 8 items with the effects of Dofus (the
     // pods of the belt do nothing yet)
@@ -279,6 +289,14 @@ public class DofusItemRegistry {
             entries.accept(SUNFLOWER_SEED);
             entries.accept(WILD_GRASS);
             entries.accept(MAGIC_FAMISHED_SUNFLOWER_PETAL);
+            entries.accept(PRESPIC_SPIKE);
+            entries.accept(DARIT_HAIR);
+            entries.accept(BOAR_TUSK);
+            entries.accept(BOAR_FABRIC);
+            entries.accept(MILIBOOWOLF_HAIR);
+            entries.accept(MILIBOOWOLF_SCALP);
+            entries.accept(HAZELNUT);
+            entries.accept(SQUIRROL_FABRIC);
         });
         CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.COMBAT).register(entries -> {
             for (DofusEquipmentItem item : GOBBALL_SET.getItems()) {

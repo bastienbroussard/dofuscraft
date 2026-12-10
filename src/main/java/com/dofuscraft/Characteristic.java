@@ -46,7 +46,10 @@ public enum Characteristic {
     AIR_FIXED_RESISTANCE("air_fixed_resistance"),
     // taken off the damage of the critical hits, with the fixed resistance of their element
     CRITICAL_RESISTANCE("critical_resistance"),
-    // given by equipment, without effect for now
+    // what a creature pushed into an obstacle takes more, from the one pushing it, and less, from its own (see PushDamage)
+    PUSH_DAMAGE("push_damage"),
+    PUSH_RESISTANCE("push_resistance"),
+    // given by equipment, without effect for now; the heals are for the healing spells to come
     RANGE("range"),
     INITIATIVE("initiative"),
     DODGE("dodge"),

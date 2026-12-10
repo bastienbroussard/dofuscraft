@@ -6,6 +6,7 @@ import com.dofuscraft.entity.ai.MemoryCell;
 import com.dofuscraft.fight.MovementPoints;
 import com.dofuscraft.spell.ActionPoints;
 import com.dofuscraft.spell.Spell;
+import com.dofuscraft.spell.PushDamage;
 import com.dofuscraft.spell.SpellDamage;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
@@ -37,6 +38,8 @@ public class BiteBehavior extends Behavior {
     // its lines of damage, the first giving its cost and its critical chance
     private List<Spell> spells = List.of(Spell.GOBBALL_BITE);
     private double knockback = 0.4;
+    // how many cells the spell pushes back in Dofus, hurting what it throws against an obstacle: none for most
+    private double pushCells = 0;
     private BiConsumer<DofusMobEntity, Boolean> onBiteCallback;
     private HitCallback onHitCallback;
 
@@ -86,6 +89,12 @@ public class BiteBehavior extends Behavior {
     /** Called when the mouth snaps shut, with whether it bit its target. */
     public BiteBehavior onBite(BiConsumer<DofusMobEntity, Boolean> callback) {
         this.onBiteCallback = callback;
+        return this;
+    }
+
+    /** The spell pushes back that many cells in Dofus: what it throws against an obstacle is hurt, see PushDamage. */
+    public BiteBehavior pushes(double cells) {
+        this.pushCells = cells;
         return this;
     }
 
@@ -164,6 +173,7 @@ public class BiteBehavior extends Behavior {
         if (strength > 0) {
             target.setDeltaMovement(away.x * strength, Math.max(target.getDeltaMovement().y, 0.2 * strength), away.z * strength);
             target.needsSync = true;
+            PushDamage.thrown(target, entity, this.pushCells);
         }
         if (this.onHitCallback != null) {
             this.onHitCallback.accept(entity, target, hit);
