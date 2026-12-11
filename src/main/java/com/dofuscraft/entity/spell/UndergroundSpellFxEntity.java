@@ -14,9 +14,10 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The effects of the spells of the mobs of the undergrounds and of the sewers of Astrub (see UndergroundMobEntity), after
- * those of Dofus 3, made by tools/models/undergrounds_spell_fx.py and sewers_spell_fx.py: each plays its animation once,
- * then is gone. Some follow a creature meanwhile.
+ * The effects of the spells of the mobs of the undergrounds and of the sewers of Astrub (see UndergroundMobEntity) and of
+ * those of Incarnam and the crypt of Kardorim (see IncarnamMobEntity), after those of Dofus 3, made by
+ * tools/models/undergrounds_spell_fx.py, sewers_spell_fx.py, incarnam_spell_fx.py and crypt_spell_fx.py: each plays its
+ * animation once, then is gone. Some follow a creature meanwhile.
  */
 public class UndergroundSpellFxEntity extends SpellFxEntity {
     private static final RawAnimation PLAY = RawAnimation.begin().thenPlay("animation.model.play");
@@ -59,34 +60,89 @@ public class UndergroundSpellFxEntity extends SpellFxEntity {
     public static final int BURNING_COLUMN_TICKS = 40;
     // the tiny arachnee: Mandibules Toxiques around it
     public static final int FIRE_WHIRL_TICKS = 18;
+    // the mobs of Incarnam. The living fires: Brûlure légère off them; their death, the one of the cats
+    public static final int LIGHT_BURN_TICKS = 10;
+    public static final int FIRE_SWIRL_TICKS = 22;
+    // the tigrimas: Lancer de Feu Vif where it lands, Reconstitution Céleste around it
+    public static final int HIGH_HEAT_BURST_TICKS = 16;
+    public static final int CELESTIAL_RECOVERY_TICKS = 27;
+    // the chakrobat: Souffle Céleste ahead of it, its glyph; the ronronchon: Ron-Ron under its target, Écrasement
+    public static final int CELESTIAL_BREATH_TICKS = 24;
+    public static final int SPIRIT_GLYPH_TICKS = 240;
+    public static final int PURR_COLUMN_TICKS = 15;
+    public static final int BELLY_SMASH_TICKS = 14;
+    // the aminite: Coup de Piléus on what it hits, its death
+    public static final int CAP_SMASH_TICKS = 10;
+    public static final int SPORE_BURST_TICKS = 14;
+    // the gloots: Glougloutte on what it hits, Plouf, Splotch, their death
+    public static final int TONGUE_IMPACT_TICKS = 6;
+    public static final int WATER_SPLASH_TICKS = 16;
+    public static final int SPLOTCH_TICKS = 13;
+    public static final int WATER_SPOUT_TICKS = 34;
+    // the misty plants: Racine Barbelée under its target and around the sunflower, Empoisonnement of the rose
+    public static final int BARBED_ROOT_TICKS = 26;
+    public static final int SUNFLOWER_RING_TICKS = 12;
+    public static final int POISON_DRIP_TICKS = 24;
+    // the ethereal gobbalator: Fureur du Bouftou and Morsure du Bouftou on what it hits
+    public static final int FURY_IMPACT_TICKS = 16;
+    public static final int GOBBALL_BITE_TICKS = 18;
+    // the chafers: their slash, Souffle Spectral where it lands; the scout: Flèche de Feu on what it hits, Flèches Critiques
+    // on itself; the pikeman: Empalement, Euphorie malsaine under it and on its group; the sergeant: Frénésie
+    public static final int CHAFER_SLASH_TICKS = 6;
+    public static final int SPECTRAL_BURST_TICKS = 25;
+    public static final int FIRE_ARROW_BURST_TICKS = 19;
+    public static final int CRITICAL_ARROWS_TICKS = 30;
+    public static final int PIKE_THRUST_TICKS = 10;
+    public static final int EUPHORIA_TICKS = 16;
+    public static final int FRENZY_BLADES_TICKS = 8;
+    // the kardorib: Embrochement; Kardorim: Casse-crâne, Craquement d'Os around him and under his group, his bones, Appel
+    // de Kardorib, his death
+    public static final int SKEWERING_TICKS = 25;
+    public static final int HEAD_CRACKER_TICKS = 10;
+    public static final int BONE_AURA_TICKS = 28;
+    public static final int BONE_CRACKING_TICKS = 22;
+    public static final int BONE_SPIKE_TICKS = 24;
+    public static final int KARDORIB_CALL_TICKS = 14;
+    public static final int SKULL_GHOST_TICKS = 26;
 
     public UndergroundSpellFxEntity(EntityType<?> type, Level level, int lifetimeTicks) {
         super(type, level, lifetimeTicks);
     }
 
-    /** Plays this effect at this spot, turned this way (its front, -z of its model, facing it). */
-    public static void play(ServerLevel level, EntityType<UndergroundSpellFxEntity> type, Vec3 at, float yaw) {
-        play(level, type, at, yaw, null);
+    /** Plays this effect at this spot, turned this way (its front, -z of its model, facing it); null if it can't. */
+    @Nullable
+    public static UndergroundSpellFxEntity play(ServerLevel level, EntityType<UndergroundSpellFxEntity> type, Vec3 at, float yaw) {
+        return play(level, type, at, yaw, 1, null);
     }
 
     /** Plays this effect on this creature, that high over its feet, going along with it, turned this way. */
     public static void playOn(ServerLevel level, EntityType<UndergroundSpellFxEntity> type, LivingEntity creature, double height, float yaw) {
-        play(level, type, creature.position().add(0, height, 0), yaw, creature);
+        playOn(level, type, creature, height, yaw, 1);
     }
 
-    private static void play(ServerLevel level, EntityType<UndergroundSpellFxEntity> type, Vec3 at, float yaw, @Nullable LivingEntity followed) {
+    /** The same, that many times its size. */
+    public static void playOn(ServerLevel level, EntityType<UndergroundSpellFxEntity> type, LivingEntity creature, double height, float yaw,
+                              float size) {
+        play(level, type, creature.position().add(0, height, 0), yaw, size, creature);
+    }
+
+    @Nullable
+    private static UndergroundSpellFxEntity play(ServerLevel level, EntityType<UndergroundSpellFxEntity> type, Vec3 at, float yaw, float size,
+                                                 @Nullable LivingEntity followed) {
         // made by its type, with its lifetime (see DofusEntityRegistry)
         UndergroundSpellFxEntity fx = type.create(level, EntitySpawnReason.TRIGGERED);
         if (fx == null) {
-            return;
+            return null;
         }
         fx.setPos(at);
         fx.setYRot(yaw);
+        fx.setSize(size);
         if (followed != null) {
             fx.entityData.set(FOLLOWED, followed.getId() + 1);
             fx.entityData.set(HEIGHT, (float) (at.y - followed.getY()));
         }
         level.addFreshEntity(fx);
+        return fx;
     }
 
     @Override

@@ -421,6 +421,92 @@ public record Spell(Element element, List<Rank> ranks, @Nullable Removal removal
     /** Mandibules Toxiques, spell 10220 (the tiny arachnee): in contact, healing it half its damage, -5 dodge for a turn. */
     public static final Spell TINY_ARACHNEE_WHIRL = mob(Element.FIRE, 3, 12, 14, 14, 17, 10);
 
+    // the mobs of Incarnam (level 1 to 12), see IncarnamMobEntity
+    /**
+     * Brûlure légère, spells 5852 to 5855 (the living fires): a lick of flame, in contact, each of them in its element.
+     */
+    public static final Spell HIGH_HEAT_LIGHT_BURN = mob(Element.EARTH, 2, 6, 10, 6, 10, 0);
+    public static final Spell BONFIRE_LIGHT_BURN = mob(Element.AIR, 2, 6, 10, 6, 10, 0);
+    public static final Spell FIREBRAIN_LIGHT_BURN = mob(Element.FIRE, 2, 6, 10, 6, 10, 0);
+    public static final Spell WILL_O_THE_WISP_LIGHT_BURN = mob(Element.WATER, 2, 6, 10, 6, 10, 0);
+    /** Morsure (the little gobball). */
+    public static final Spell LITTLE_GOBBALL_BITE = mob(Element.EARTH, 3, 2, 4, 4, 6, 5);
+    /** Mâchouillage (the young white gobbly), with Bavouille, WHITE_GOBBLY_SLOBBER. */
+    public static final Spell YOUNG_WHITE_GOBBLY_CHOMPION = mob(Element.AIR, 3, 19, 26, 28, 39, 10);
+    /** Mordillement (the young black gobbly), with Crachouille, BLACK_GOBBLY_SLOBBER. */
+    public static final Spell YOUNG_BLACK_GOBBLY_NIBBLING = mob(Element.WATER, 3, 19, 26, 28, 39, 10);
+    /** Morsure du Bouftou (the ethereal gobbalator), the one of the gobball. */
+    public static final Spell ETHEREAL_GOBBALATOR_BITE = mob(Element.FIRE, 3, 21, 30, 31, 45, 10);
+    /** Fureur du Bouftou: here a charge straight at its target, every 2 turns. */
+    public static final Spell ETHEREAL_GOBBALATOR_RAGE = mob(Element.EARTH, 4, 16, 25, 26, 40, 0);
+    /** Béco du Tofu (the chimeric tofu): it leaps beak first. */
+    public static final Spell CHIMERIC_TOFU_KISS = mob(Element.AIR, 4, 13, 18, 19, 27, 10);
+    /** Herbe Sauvage (the frightened dandelion), the one of the evil dandelion: -2 movement points for a turn. */
+    public static final Spell FRIGHTENED_DANDELION_SAVAGE_GRASS = new Spell(Element.FIRE, List.of(new Rank(1, 1, 3, 21, 30, 31, 45, 10)),
+            new Removal(Characteristic.MOVEMENT_POINTS, 2, TURN_TICKS));
+    /** Effleurement (the fragile rose): -1 action point, and FRAGILE_ROSE_LIGHT_TOUCH_MP, for a turn. */
+    public static final Spell FRAGILE_ROSE_LIGHT_TOUCH = new Spell(Element.NEUTRAL, List.of(new Rank(1, 1, 4, 11, 14, 16, 21, 10)),
+            new Removal(Characteristic.ACTION_POINTS, 1, TURN_TICKS));
+    public static final Removal FRAGILE_ROSE_LIGHT_TOUCH_MP = new Removal(Characteristic.MOVEMENT_POINTS, 1, TURN_TICKS);
+    /** Racine Barbelée (the small sunflower). */
+    public static final Spell SMALL_SUNFLOWER_BARBED_ROOT = mob(Element.EARTH, 3, 15, 20, 22, 30, 10);
+    /** Glougloutte (the petit gloot): its body over 2 cells, pushing back a cell with push damage (see PushDamage). */
+    public static final Spell LIL_GLOOT_GLOOGLOOT = mob(Element.WATER, 3, 6, 10, 6, 10, 0);
+    /** Plouf (the plikplok): all around it, once a turn. */
+    public static final Spell PLIPLOP_SPLASH = mob(Element.WATER, 3, 6, 10, 6, 10, 0);
+    /** Splotch (the grand splatch): up to 3 cells, -1 movement point for a turn. */
+    public static final Spell SPLATCH_FOUNTAIN_SPLOTCH = new Spell(Element.WATER, List.of(new Rank(1, 1, 3, 6, 10, 6, 10, 0)),
+            new Removal(Characteristic.MOVEMENT_POINTS, 1, TURN_TICKS));
+    /** Souffle Céleste (the chakrobat): its claws. */
+    public static final Spell ACROCAT_CELESTIAL_BREATH = mob(Element.EARTH, 2, 4, 5, 4, 5, 0);
+    /** Particules Spirituelles, its glyph (spell 5869): this much each turn spent in it. */
+    public static final Spell ACROCAT_SPIRITUAL_PARTICLES = mob(Element.WATER, 2, 16, 20, 16, 20, 0);
+    /** Lancer de Feu Vif (the tigrimas): up to 3 cells, once a turn. */
+    public static final Spell TIGRIMAS_HIGH_HEAT_LAUNCHER = mob(Element.NEUTRAL, 4, 17, 23, 17, 23, 0);
+    /** Reconstitution Céleste: all its life back, every 15 turns. */
+    public static final Spell TIGRIMAS_CELESTIAL_RECOVERY = mob(Element.NEUTRAL, 5, 0, 0, 0, 0, 0);
+    /** Écrasement (the ronronchon): its belly on who stands in front of it, once a turn, -1 action point for a turn. */
+    public static final Spell PURRSNIKIT_SMASH = new Spell(Element.NEUTRAL, List.of(new Rank(1, 1, 4, 16, 20, 16, 20, 0)),
+            new Removal(Characteristic.ACTION_POINTS, 1, TURN_TICKS));
+    /** Ron-Ron: up to 2 cells, under its target. */
+    public static final Spell PURRSNIKIT_RON_RON = mob(Element.NEUTRAL, 3, 11, 20, 11, 20, 0);
+    /** Invocation de Feu de Joie: a bonfire at its side, every 5 turns, not in the first one. */
+    public static final Spell PURRSNIKIT_BONFIRE_SUMMONING = mob(Element.NEUTRAL, 2, 0, 0, 0, 0, 0);
+    /** Coup de Piléus (the aminite): -1 action point for a turn, 2 damage more each time for 5 turns. */
+    public static final Spell AMINITA_CAP_SMASH = new Spell(Element.NEUTRAL, List.of(new Rank(1, 1, 4, 11, 20, 11, 20, 0)),
+            new Removal(Characteristic.ACTION_POINTS, 1, TURN_TICKS));
+    /** Spore Tensia: 7 damage less from each hit for a turn, every 7 turns. */
+    public static final Spell AMINITA_TENSIA_SPORE = mob(Element.NEUTRAL, 3, 0, 0, 0, 0, 0);
+
+    // the chafers of the crypt of Kardorim, see ChaferEntity
+    /** Petit coup du Chafer (the novice, the sneak, the sergeant): their blade, in contact. */
+    public static final Spell CHAFER_SLICE = mob(Element.EARTH, 4, 21, 25, 21, 25, 0);
+    /** Souffle Spectral (the novice, the sneak): from 2 to 3 cells, every other turn. */
+    public static final Spell CHAFER_SPECTRAL_BREATH = mob(Element.NEUTRAL, 3, 16, 20, 16, 20, 0);
+    /** Camouflage (the sneak): out of sight for a turn, every 3 turns. */
+    public static final Spell CHAFER_SNEAK_CAMOUFLAGE = mob(Element.NEUTRAL, 2, 0, 0, 0, 0, 0);
+    /** Flèche de Feu (the scout): up to 6 cells, its target burning for half a turn (CHAFER_SCOUT_FIRE_ARROW_BURN). */
+    public static final Spell CHAFER_SCOUT_FIRE_ARROW = mob(Element.FIRE, 4, 8, 12, 11, 15, 10);
+    public static final Spell CHAFER_SCOUT_FIRE_ARROW_BURN = mob(Element.FIRE, 0, 5, 5, 7, 7, 10);
+    /** Flèches Critiques: 40 % more critical hits for 2 turns, every 5 turns. */
+    public static final Spell CHAFER_SCOUT_CRITICAL_ARROWS = mob(Element.NEUTRAL, 2, 0, 0, 0, 0, 0);
+    /** Empalement (the pikeman): all who stand in the 2 cells in front of it. */
+    public static final Spell CHAFER_PIKEMAN_IMPALEMENT = mob(Element.AIR, 5, 21, 30, 21, 30, 0);
+    /** Euphorie malsaine: 10 damage more for its group for a turn, every 3 turns. */
+    public static final Spell CHAFER_PIKEMAN_UNHEALTHY_EUPHORIA = mob(Element.NEUTRAL, 3, 0, 0, 0, 0, 0);
+    /** Frénésie (the sergeant): 50 Power more for its group for 2 turns, every 3 turns. */
+    public static final Spell CHAFER_SERGEANT_FRENZY = mob(Element.NEUTRAL, 5, 0, 0, 0, 0, 0);
+    /** Embrochement, spell 5904 (the kardorib): in contact, pushing back 2 cells with push damage. */
+    public static final Spell KARDORIB_SKEWERING = mob(Element.NEUTRAL, 4, 21, 25, 21, 25, 0);
+    /** Casse-crâne (Kardorim): his sword. */
+    public static final Spell KARDORIM_HEAD_CRACKER = mob(Element.NEUTRAL, 3, 34, 38, 34, 38, 0);
+    /** Craquement d'Os: a movement point more for him and his group, every 3 turns, not in the first one. */
+    public static final Spell KARDORIM_BONE_CRACKING = mob(Element.NEUTRAL, 4, 0, 0, 0, 0, 0);
+    /** Appel de Kardorib: every 6 turns. */
+    public static final Spell KARDORIM_KARDORIB_CALL = mob(Element.NEUTRAL, 3, 0, 0, 0, 0, 0);
+    /** Sillon d'Os, not in Dofus: each of the bones springing out of the ground, the ones of his mechanic too. */
+    public static final Spell KARDORIM_BONE_FURROW = mob(Element.EARTH, 4, 18, 24, 18, 24, 0);
+
     // the weapons of Dofus 3, a single rank each: their critical hits add their critical bonus (criticalHitBonus) to
     // each line, their critical chance is the one of the weapon (criticalHitProbability)
     /**

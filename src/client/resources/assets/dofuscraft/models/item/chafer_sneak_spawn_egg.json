@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "dofuscraft:item/spawn_egg/chafer_sneak_spawn_egg"
+  }
+}

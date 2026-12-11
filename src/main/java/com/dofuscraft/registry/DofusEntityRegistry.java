@@ -57,6 +57,29 @@ import com.dofuscraft.entity.MobProjectileEntity;
 import com.dofuscraft.entity.SewerArachneeEntity;
 import com.dofuscraft.entity.SickArachneeEntity;
 import com.dofuscraft.entity.SickTofuEntity;
+import com.dofuscraft.entity.AcrocatEntity;
+import com.dofuscraft.entity.AminitaEntity;
+import com.dofuscraft.entity.ChaferNoviceEntity;
+import com.dofuscraft.entity.ChaferPikemanEntity;
+import com.dofuscraft.entity.ChaferScoutEntity;
+import com.dofuscraft.entity.ChaferSergeantEntity;
+import com.dofuscraft.entity.ChaferSneakEntity;
+import com.dofuscraft.entity.ChimericTofuEntity;
+import com.dofuscraft.entity.CloudGobblyEntity;
+import com.dofuscraft.entity.EtherealGobbalatorEntity;
+import com.dofuscraft.entity.FragileRoseEntity;
+import com.dofuscraft.entity.FrightenedDandelionEntity;
+import com.dofuscraft.entity.IncarnamFireEntity;
+import com.dofuscraft.entity.KardoribEntity;
+import com.dofuscraft.entity.KardorimEntity;
+import com.dofuscraft.entity.KardorimSkullEntity;
+import com.dofuscraft.entity.LilGlootEntity;
+import com.dofuscraft.entity.LittleGobballEntity;
+import com.dofuscraft.entity.PliplopEntity;
+import com.dofuscraft.entity.PurrsnikitEntity;
+import com.dofuscraft.entity.SmallSunflowerEntity;
+import com.dofuscraft.entity.SplatchFountainEntity;
+import com.dofuscraft.entity.TigrimasEntity;
 import com.dofuscraft.entity.StrubianKoleratEntity;
 import com.dofuscraft.entity.StrubianMiliratEntity;
 import com.dofuscraft.entity.StrubianRaemanEntity;
@@ -180,6 +203,34 @@ public class DofusEntityRegistry {
     public static final EntityType<StrubianKoleratEntity> STRUBIAN_KOLERAT = register("strubian_kolerat", 0.8f, 1.2f, StrubianKoleratEntity::new, MobCategory.MONSTER);
     public static final EntityType<SewerArachneeEntity> SEWER_ARACHNEE = register("sewer_arachnee", 1.0f, 1.0f, SewerArachneeEntity::new, MobCategory.MONSTER);
     public static final EntityType<TinyArachneeEntity> TINY_ARACHNEE = register("tiny_arachnee", 0.6f, 0.6f, TinyArachneeEntity::new, MobCategory.MONSTER);
+    // the mobs of Incarnam, level 1 to 12 (see IncarnamMobEntity), Kardorim and what he summons
+    public static final EntityType<IncarnamFireEntity> HIGH_HEAT = fire("high_heat", 0.6f, 0.8f);
+    public static final EntityType<IncarnamFireEntity> BONFIRE = fire("bonfire", 0.6f, 1.0f);
+    public static final EntityType<IncarnamFireEntity> FIREBRAIN = fire("firebrain", 0.6f, 1.1f);
+    public static final EntityType<IncarnamFireEntity> WILL_O_THE_WISP = fire("will_o_the_wisp", 0.6f, 1.0f);
+    public static final EntityType<LittleGobballEntity> LITTLE_GOBBALL = register("little_gobball", 0.9f, 1.0f, LittleGobballEntity::new, MobCategory.MONSTER);
+    public static final EntityType<CloudGobblyEntity> YOUNG_WHITE_GOBBLY = register("young_white_gobbly", 0.65f, 0.75f, CloudGobblyEntity::new, MobCategory.MONSTER);
+    public static final EntityType<CloudGobblyEntity> YOUNG_BLACK_GOBBLY = register("young_black_gobbly", 0.65f, 0.75f, CloudGobblyEntity::new, MobCategory.MONSTER);
+    public static final EntityType<EtherealGobbalatorEntity> ETHEREAL_GOBBALATOR = register("ethereal_gobbalator", 1.2f, 1.35f, EtherealGobbalatorEntity::new, MobCategory.MONSTER);
+    public static final EntityType<ChimericTofuEntity> CHIMERIC_TOFU = register("chimeric_tofu", 0.7f, 0.8f, ChimericTofuEntity::new, MobCategory.MONSTER);
+    public static final EntityType<FrightenedDandelionEntity> FRIGHTENED_DANDELION = register("frightened_dandelion", 0.65f, 1.0f, FrightenedDandelionEntity::new, MobCategory.MONSTER);
+    public static final EntityType<FragileRoseEntity> FRAGILE_ROSE = register("fragile_rose", 0.7f, 1.0f, FragileRoseEntity::new, MobCategory.MONSTER);
+    public static final EntityType<SmallSunflowerEntity> SMALL_SUNFLOWER = register("small_sunflower", 0.75f, 1.3f, SmallSunflowerEntity::new, MobCategory.MONSTER);
+    public static final EntityType<LilGlootEntity> LIL_GLOOT = register("lil_gloot", 0.7f, 0.55f, LilGlootEntity::new, MobCategory.MONSTER);
+    public static final EntityType<PliplopEntity> PLIPLOP = register("pliplop", 0.9f, 0.8f, PliplopEntity::new, MobCategory.MONSTER);
+    public static final EntityType<SplatchFountainEntity> SPLATCH_FOUNTAIN = register("splatch_fountain", 1.1f, 1.5f, SplatchFountainEntity::new, MobCategory.MONSTER);
+    public static final EntityType<AcrocatEntity> ACROCAT = register("acrocat", 0.7f, 1.9f, AcrocatEntity::new, MobCategory.MONSTER);
+    public static final EntityType<TigrimasEntity> TIGRIMAS = register("tigrimas", 0.9f, 1.6f, TigrimasEntity::new, MobCategory.MONSTER);
+    public static final EntityType<PurrsnikitEntity> PURRSNIKIT = register("purrsnikit", 1.4f, 1.7f, PurrsnikitEntity::new, MobCategory.MONSTER);
+    public static final EntityType<AminitaEntity> AMINITA = register("aminita", 0.9f, 1.3f, AminitaEntity::new, MobCategory.MONSTER);
+    public static final EntityType<ChaferNoviceEntity> CHAFER_NOVICE = register("chafer_novice", 0.7f, 1.8f, ChaferNoviceEntity::new, MobCategory.MONSTER);
+    public static final EntityType<ChaferSneakEntity> CHAFER_SNEAK = register("chafer_sneak", 0.7f, 1.8f, ChaferSneakEntity::new, MobCategory.MONSTER);
+    public static final EntityType<ChaferScoutEntity> CHAFER_SCOUT = register("chafer_scout", 0.7f, 1.8f, ChaferScoutEntity::new, MobCategory.MONSTER);
+    public static final EntityType<ChaferPikemanEntity> CHAFER_PIKEMAN = register("chafer_pikeman", 0.8f, 1.7f, ChaferPikemanEntity::new, MobCategory.MONSTER);
+    public static final EntityType<ChaferSergeantEntity> CHAFER_SERGEANT = register("chafer_sergeant", 0.8f, 1.9f, ChaferSergeantEntity::new, MobCategory.MONSTER);
+    public static final EntityType<KardoribEntity> KARDORIB = register("kardorib", 1.2f, 1.3f, KardoribEntity::new, MobCategory.MONSTER);
+    public static final EntityType<KardorimEntity> KARDORIM = register("kardorim", 1.4f, 2.6f, KardorimEntity::new, MobCategory.MONSTER);
+    public static final EntityType<KardorimSkullEntity> KARDORIM_SKULL = register("kardorim_skull", 0.9f, 0.9f, KardorimSkullEntity::new, MobCategory.MONSTER);
     // the burning sand of the brown snapper and the joke of the kloon one, flown by the clients from the packet spawning
     // them with no update (see ProjectileArc#launch)
     public static final EntityType<SnapperProjectileEntity> BURNING_SAND = snapperProjectile("burning_sand");
@@ -278,6 +329,10 @@ public class DofusEntityRegistry {
     public static final EntityType<UndergroundProjectileEntity> DUST_GUST = mobProjectile("dust_gust", 0.5f, UndergroundProjectileEntity.straight(24));
     public static final EntityType<LanceEntity> MILIRAT_LANCE = mobProjectile("milirat_lance", 0.3f, LanceEntity::new);
     public static final EntityType<UndergroundProjectileEntity> BROOD_FIREBALL = mobProjectile("brood_fireball", 0.45f, UndergroundProjectileEntity::lobbed);
+    // the mobs of Incarnam: what they throw, straight ones as far as their spells go
+    public static final EntityType<UndergroundProjectileEntity> HIGH_HEAT_BALL = mobProjectile("high_heat_ball", 0.4f, UndergroundProjectileEntity::lobbed);
+    public static final EntityType<UndergroundProjectileEntity> SPECTRAL_BREATH = mobProjectile("spectral_breath", 0.4f, UndergroundProjectileEntity.straight(24));
+    public static final EntityType<UndergroundProjectileEntity> CHAFER_ARROW = mobProjectile("chafer_arrow", 0.25f, UndergroundProjectileEntity.straight(24));
     // where their spells are about to strike, and the effects of those
     public static final EntityType<ZoneMarkEntity> ZONE_MARK = spellFx("zone_mark", ZoneMarkEntity::new, Integer.MAX_VALUE);
     public static final EntityType<UndergroundSpellFxEntity> BEAK_SNAP = undergroundFx("beak_snap", UndergroundSpellFxEntity.BEAK_SNAP_TICKS, false);
@@ -304,6 +359,43 @@ public class DofusEntityRegistry {
     public static final EntityType<UndergroundSpellFxEntity> HYPNOSIS_RINGS = undergroundFx("hypnosis_rings", UndergroundSpellFxEntity.HYPNOSIS_RINGS_TICKS, false);
     public static final EntityType<UndergroundSpellFxEntity> BURNING_COLUMN = undergroundFx("burning_column", UndergroundSpellFxEntity.BURNING_COLUMN_TICKS, false);
     public static final EntityType<UndergroundSpellFxEntity> FIRE_WHIRL = undergroundFx("fire_whirl", UndergroundSpellFxEntity.FIRE_WHIRL_TICKS, false);
+    // those of the mobs of Incarnam
+    public static final EntityType<UndergroundSpellFxEntity> LIGHT_BURN = undergroundFx("light_burn", UndergroundSpellFxEntity.LIGHT_BURN_TICKS, false);
+    public static final EntityType<UndergroundSpellFxEntity> FIRE_SWIRL = undergroundFx("fire_swirl", UndergroundSpellFxEntity.FIRE_SWIRL_TICKS, false);
+    public static final EntityType<UndergroundSpellFxEntity> FIRE_SWIRL_LIME = undergroundFx("fire_swirl_lime", UndergroundSpellFxEntity.FIRE_SWIRL_TICKS, false);
+    public static final EntityType<UndergroundSpellFxEntity> HIGH_HEAT_BURST = undergroundFx("high_heat_burst", UndergroundSpellFxEntity.HIGH_HEAT_BURST_TICKS, false);
+    public static final EntityType<UndergroundSpellFxEntity> CELESTIAL_RECOVERY = undergroundFx("celestial_recovery", UndergroundSpellFxEntity.CELESTIAL_RECOVERY_TICKS, true);
+    public static final EntityType<UndergroundSpellFxEntity> CELESTIAL_BREATH = undergroundFx("celestial_breath", UndergroundSpellFxEntity.CELESTIAL_BREATH_TICKS, false);
+    public static final EntityType<UndergroundSpellFxEntity> SPIRIT_GLYPH = undergroundFx("spirit_glyph", UndergroundSpellFxEntity.SPIRIT_GLYPH_TICKS, false);
+    public static final EntityType<UndergroundSpellFxEntity> PURR_COLUMN = undergroundFx("purr_column", UndergroundSpellFxEntity.PURR_COLUMN_TICKS, false);
+    public static final EntityType<UndergroundSpellFxEntity> BELLY_SMASH = undergroundFx("belly_smash", UndergroundSpellFxEntity.BELLY_SMASH_TICKS, false);
+    public static final EntityType<UndergroundSpellFxEntity> CAP_SMASH = undergroundFx("cap_smash", UndergroundSpellFxEntity.CAP_SMASH_TICKS, false);
+    public static final EntityType<UndergroundSpellFxEntity> SPORE_BURST = undergroundFx("spore_burst", UndergroundSpellFxEntity.SPORE_BURST_TICKS, false);
+    public static final EntityType<UndergroundSpellFxEntity> TONGUE_IMPACT = undergroundFx("tongue_impact", UndergroundSpellFxEntity.TONGUE_IMPACT_TICKS, false);
+    public static final EntityType<UndergroundSpellFxEntity> WATER_SPLASH = undergroundFx("water_splash", UndergroundSpellFxEntity.WATER_SPLASH_TICKS, false);
+    public static final EntityType<UndergroundSpellFxEntity> SPLOTCH = undergroundFx("splotch", UndergroundSpellFxEntity.SPLOTCH_TICKS, false);
+    public static final EntityType<UndergroundSpellFxEntity> WATER_SPOUT = undergroundFx("water_spout", UndergroundSpellFxEntity.WATER_SPOUT_TICKS, false);
+    public static final EntityType<UndergroundSpellFxEntity> BARBED_ROOT = undergroundFx("barbed_root", UndergroundSpellFxEntity.BARBED_ROOT_TICKS, false);
+    public static final EntityType<UndergroundSpellFxEntity> SUNFLOWER_RING = undergroundFx("sunflower_ring", UndergroundSpellFxEntity.SUNFLOWER_RING_TICKS, false);
+    public static final EntityType<UndergroundSpellFxEntity> POISON_DRIP = undergroundFx("poison_drip", UndergroundSpellFxEntity.POISON_DRIP_TICKS, false);
+    public static final EntityType<UndergroundSpellFxEntity> FURY_IMPACT = undergroundFx("fury_impact", UndergroundSpellFxEntity.FURY_IMPACT_TICKS, false);
+    public static final EntityType<UndergroundSpellFxEntity> GOBBALL_BITE = undergroundFx("gobball_bite", UndergroundSpellFxEntity.GOBBALL_BITE_TICKS, false);
+    public static final EntityType<UndergroundSpellFxEntity> CHAFER_SLASH = undergroundFx("chafer_slash", UndergroundSpellFxEntity.CHAFER_SLASH_TICKS, false);
+    public static final EntityType<UndergroundSpellFxEntity> SERGEANT_SLASH = undergroundFx("sergeant_slash", UndergroundSpellFxEntity.CHAFER_SLASH_TICKS, false);
+    public static final EntityType<UndergroundSpellFxEntity> SPECTRAL_BURST = undergroundFx("spectral_burst", UndergroundSpellFxEntity.SPECTRAL_BURST_TICKS, false);
+    public static final EntityType<UndergroundSpellFxEntity> FIRE_ARROW_BURST = undergroundFx("fire_arrow_burst", UndergroundSpellFxEntity.FIRE_ARROW_BURST_TICKS, false);
+    public static final EntityType<UndergroundSpellFxEntity> CRITICAL_ARROWS = undergroundFx("critical_arrows", UndergroundSpellFxEntity.CRITICAL_ARROWS_TICKS, true);
+    public static final EntityType<UndergroundSpellFxEntity> PIKE_THRUST = undergroundFx("pike_thrust", UndergroundSpellFxEntity.PIKE_THRUST_TICKS, false);
+    public static final EntityType<UndergroundSpellFxEntity> EUPHORIA = undergroundFx("euphoria", UndergroundSpellFxEntity.EUPHORIA_TICKS, true);
+    public static final EntityType<UndergroundSpellFxEntity> EUPHORIA_WAVE = undergroundFx("euphoria_wave", UndergroundSpellFxEntity.EUPHORIA_TICKS, false);
+    public static final EntityType<UndergroundSpellFxEntity> FRENZY_BLADES = undergroundFx("frenzy_blades", UndergroundSpellFxEntity.FRENZY_BLADES_TICKS, false);
+    public static final EntityType<UndergroundSpellFxEntity> SKEWERING = undergroundFx("skewering", UndergroundSpellFxEntity.SKEWERING_TICKS, false);
+    public static final EntityType<UndergroundSpellFxEntity> HEAD_CRACKER = undergroundFx("head_cracker", UndergroundSpellFxEntity.HEAD_CRACKER_TICKS, false);
+    public static final EntityType<UndergroundSpellFxEntity> BONE_AURA = undergroundFx("bone_aura", UndergroundSpellFxEntity.BONE_AURA_TICKS, false);
+    public static final EntityType<UndergroundSpellFxEntity> BONE_CRACKING = undergroundFx("bone_cracking", UndergroundSpellFxEntity.BONE_CRACKING_TICKS, true);
+    public static final EntityType<UndergroundSpellFxEntity> BONE_SPIKE = undergroundFx("bone_spike", UndergroundSpellFxEntity.BONE_SPIKE_TICKS, false);
+    public static final EntityType<UndergroundSpellFxEntity> KARDORIB_CALL = undergroundFx("kardorib_call", UndergroundSpellFxEntity.KARDORIB_CALL_TICKS, false);
+    public static final EntityType<UndergroundSpellFxEntity> SKULL_GHOST = undergroundFx("skull_ghost", UndergroundSpellFxEntity.SKULL_GHOST_TICKS, false);
     // a bomb of the Rogue: a creature of his, never saved, its place sent every tick (pushed by his spells)
     public static final EntityType<BombEntity> ROGUE_BOMB = Registry.register(BuiltInRegistries.ENTITY_TYPE,
             Identifier.fromNamespaceAndPath(DofusCraft.MOD_ID, "rogue_bomb"),
@@ -387,6 +479,33 @@ public class DofusEntityRegistry {
         FabricDefaultAttributeRegistry.register(STRUBIAN_KOLERAT, StrubianKoleratEntity.createAttributes());
         FabricDefaultAttributeRegistry.register(SEWER_ARACHNEE, SewerArachneeEntity.createAttributes());
         FabricDefaultAttributeRegistry.register(TINY_ARACHNEE, TinyArachneeEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(HIGH_HEAT, IncarnamFireEntity.createAttributes(IncarnamFireEntity.Kind.HIGH_HEAT));
+        FabricDefaultAttributeRegistry.register(BONFIRE, IncarnamFireEntity.createAttributes(IncarnamFireEntity.Kind.BONFIRE));
+        FabricDefaultAttributeRegistry.register(FIREBRAIN, IncarnamFireEntity.createAttributes(IncarnamFireEntity.Kind.FIREBRAIN));
+        FabricDefaultAttributeRegistry.register(WILL_O_THE_WISP, IncarnamFireEntity.createAttributes(IncarnamFireEntity.Kind.WILL_O_THE_WISP));
+        FabricDefaultAttributeRegistry.register(LITTLE_GOBBALL, LittleGobballEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(YOUNG_WHITE_GOBBLY, CloudGobblyEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(YOUNG_BLACK_GOBBLY, CloudGobblyEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(ETHEREAL_GOBBALATOR, EtherealGobbalatorEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(CHIMERIC_TOFU, ChimericTofuEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(FRIGHTENED_DANDELION, FrightenedDandelionEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(FRAGILE_ROSE, FragileRoseEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(SMALL_SUNFLOWER, SmallSunflowerEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(LIL_GLOOT, LilGlootEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(PLIPLOP, PliplopEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(SPLATCH_FOUNTAIN, SplatchFountainEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(ACROCAT, AcrocatEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(TIGRIMAS, TigrimasEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(PURRSNIKIT, PurrsnikitEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(AMINITA, AminitaEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(CHAFER_NOVICE, ChaferNoviceEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(CHAFER_SNEAK, ChaferSneakEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(CHAFER_SCOUT, ChaferScoutEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(CHAFER_PIKEMAN, ChaferPikemanEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(CHAFER_SERGEANT, ChaferSergeantEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(KARDORIB, KardoribEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(KARDORIM, KardorimEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(KARDORIM_SKULL, KardorimSkullEntity.createAttributes());
     }
 
     private static <E extends Entity> EntityType<E> register(
@@ -395,6 +514,16 @@ public class DofusEntityRegistry {
                 Identifier.fromNamespaceAndPath(DofusCraft.MOD_ID, name),
                 EntityType.Builder.of(entityType, spawnGroup)
                         .sized(width, height)
+                        .build(key(name)));
+    }
+
+    // a living fire of Incarnam: no fire nor lava hurts it
+    private static EntityType<IncarnamFireEntity> fire(String name, float width, float height) {
+        return Registry.register(BuiltInRegistries.ENTITY_TYPE,
+                Identifier.fromNamespaceAndPath(DofusCraft.MOD_ID, name),
+                EntityType.Builder.<IncarnamFireEntity>of(IncarnamFireEntity::new, MobCategory.MONSTER)
+                        .sized(width, height)
+                        .fireImmune()
                         .build(key(name)));
     }
 

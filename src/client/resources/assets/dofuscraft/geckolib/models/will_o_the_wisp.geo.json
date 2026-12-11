@@ -1,0 +1,188 @@
+{
+	"format_version": "1.12.0",
+	"minecraft:geometry": [
+		{
+			"description": {
+				"identifier": "geometry.unknown",
+				"texture_width": 64,
+				"texture_height": 64,
+				"visible_bounds_width": 1.5,
+				"visible_bounds_height": 1.625,
+				"visible_bounds_offset": [
+					0,
+					0.5625,
+					0
+				]
+			},
+			"bones": [
+				{
+					"name": "will_o_the_wisp",
+					"pivot": [
+						0,
+						0,
+						0
+					]
+				},
+				{
+					"name": "fire",
+					"parent": "will_o_the_wisp",
+					"pivot": [
+						0,
+						2,
+						0
+					],
+					"cubes": [
+						{
+							"origin": [
+								-5,
+								2,
+								-5
+							],
+							"size": [
+								10,
+								9,
+								10
+							],
+							"uv": [
+								0,
+								0
+							]
+						}
+					]
+				},
+				{
+					"name": "crown",
+					"parent": "fire",
+					"pivot": [
+						0.5,
+						10,
+						0
+					],
+					"cubes": [
+						{
+							"origin": [
+								-3,
+								10,
+								-3
+							],
+							"size": [
+								7,
+								4,
+								6
+							],
+							"uv": [
+								0,
+								19
+							]
+						}
+					]
+				},
+				{
+					"name": "tip",
+					"parent": "crown",
+					"pivot": [
+						2.5,
+						13,
+						0
+					],
+					"rotation": [
+						0,
+						0,
+						14
+					],
+					"cubes": [
+						{
+							"origin": [
+								1,
+								13,
+								-1
+							],
+							"size": [
+								3,
+								4,
+								2
+							],
+							"inflate": -0.01,
+							"uv": [
+								26,
+								19
+							]
+						},
+						{
+							"origin": [
+								-2,
+								16,
+								-1
+							],
+							"size": [
+								5,
+								2,
+								2
+							],
+							"inflate": -0.01,
+							"uv": [
+								36,
+								19
+							]
+						}
+					]
+				},
+				{
+					"name": "wisp_1",
+					"parent": "fire",
+					"pivot": [
+						0,
+						6,
+						0
+					],
+					"cubes": [
+						{
+							"origin": [
+								-1,
+								5,
+								-1
+							],
+							"size": [
+								2,
+								2,
+								2
+							],
+							"inflate": -0.01,
+							"uv": [
+								50,
+								19
+							]
+						}
+					]
+				},
+				{
+					"name": "wisp_2",
+					"parent": "fire",
+					"pivot": [
+						0,
+						6,
+						0
+					],
+					"cubes": [
+						{
+							"origin": [
+								-1,
+								5,
+								-1
+							],
+							"size": [
+								2,
+								2,
+								2
+							],
+							"uv": [
+								0,
+								29
+							]
+						}
+					]
+				}
+			]
+		}
+	]
+}

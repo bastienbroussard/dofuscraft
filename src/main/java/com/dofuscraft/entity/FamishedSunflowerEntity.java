@@ -33,7 +33,6 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -77,6 +76,8 @@ public class FamishedSunflowerEntity extends FieldPlantEntity {
     private static final double BITE_KNOCKBACK = 0.5;
     // its damage up for 2 turns after each bite
     private static final int DAMAGE_BOOST_TICKS = 2 * Spell.TURN_TICKS;
+    private static final int DAMAGE_BOOST = 10;
+    private static final int CRITICAL_DAMAGE_BOOST = 15;
 
     // its brambles stay grown that long, the ones of its star a little less (there are many)
     private static final int BRAMBLE_TICKS = 80;
@@ -227,7 +228,8 @@ public class FamishedSunflowerEntity extends FieldPlantEntity {
             this.heal(damage / 2f);
             world.sendParticles(ParticleTypes.HEART, this.getX(), this.getY() + this.getBbHeight() + 0.3, this.getZ(), 3, 0.4, 0.1, 0.4, 0);
         }
-        this.addEffect(new MobEffectInstance(DofusEffectRegistry.DAMAGE_BOOST, DAMAGE_BOOST_TICKS, critical ? 2 : 1), this);
+        this.addEffect(new MobEffectInstance(DofusEffectRegistry.DAMAGE_BOOST, DAMAGE_BOOST_TICKS,
+                (critical ? CRITICAL_DAMAGE_BOOST : DAMAGE_BOOST) - 1), this);
     }
 
     // --- its brambles ---------------------------------------------------------------------------------------------

@@ -1,9 +1,31 @@
 package com.dofuscraft;
 
+import com.dofuscraft.entity.AcrocatEntity;
+import com.dofuscraft.entity.AminitaEntity;
 import com.dofuscraft.entity.ArachmutatedEntity;
+import com.dofuscraft.entity.ChaferNoviceEntity;
+import com.dofuscraft.entity.ChaferPikemanEntity;
+import com.dofuscraft.entity.ChaferScoutEntity;
+import com.dofuscraft.entity.ChaferSergeantEntity;
+import com.dofuscraft.entity.ChaferSneakEntity;
+import com.dofuscraft.entity.CloudGobblyEntity;
+import com.dofuscraft.entity.EtherealGobbalatorEntity;
+import com.dofuscraft.entity.FragileRoseEntity;
+import com.dofuscraft.entity.FrightenedDandelionEntity;
 import com.dofuscraft.entity.GreenSnapperEntity;
+import com.dofuscraft.entity.IncarnamFireEntity;
+import com.dofuscraft.entity.KardoribEntity;
+import com.dofuscraft.entity.KardorimEntity;
+import com.dofuscraft.entity.KardorimSkullEntity;
+import com.dofuscraft.entity.LilGlootEntity;
+import com.dofuscraft.entity.LittleGobballEntity;
 import com.dofuscraft.entity.MiliboowolfEntity;
+import com.dofuscraft.entity.PliplopEntity;
+import com.dofuscraft.entity.PurrsnikitEntity;
 import com.dofuscraft.entity.PyrasiteEntity;
+import com.dofuscraft.entity.SmallSunflowerEntity;
+import com.dofuscraft.entity.SplatchFountainEntity;
+import com.dofuscraft.entity.TigrimasEntity;
 import com.dofuscraft.render.entity.BombRenderer;
 import com.dofuscraft.render.entity.ConcentrationFistsRenderer;
 import com.dofuscraft.render.entity.DofusMobRenderer;
@@ -183,6 +205,106 @@ public class DofusEntityRendererRegistry {
         EntityRendererRegistry.register(HYPNOSIS_RINGS, (context) -> new SpellFxRenderer<>(context, "hypnosis_rings", 3.5f, true));
         EntityRendererRegistry.register(BURNING_COLUMN, (context) -> new SpellFxRenderer<>(context, "burning_column", 3.5f, true));
         EntityRendererRegistry.register(FIRE_WHIRL, (context) -> new SpellFxRenderer<>(context, "fire_whirl", 2f, true));
+        // the mobs of Incarnam, the glow of their flames or of their eyes in their glowmask, the effects of their spells and
+        // what they throw (tools/models/incarnam_*.py, kardorim.py)
+        EntityRendererRegistry.register(HIGH_HEAT, (context) -> new DofusMobRenderer<IncarnamFireEntity, EntityRenderState>(context,
+                new DofusMobModel<>("high_heat")).withRenderLayer(AutoGlowingGeoLayer::new));
+        EntityRendererRegistry.register(BONFIRE, (context) -> new DofusMobRenderer<IncarnamFireEntity, EntityRenderState>(context,
+                new DofusMobModel<>("bonfire")).withRenderLayer(AutoGlowingGeoLayer::new));
+        EntityRendererRegistry.register(FIREBRAIN, (context) -> new DofusMobRenderer<IncarnamFireEntity, EntityRenderState>(context,
+                new DofusMobModel<>("firebrain")).withRenderLayer(AutoGlowingGeoLayer::new));
+        EntityRendererRegistry.register(WILL_O_THE_WISP, (context) -> new DofusMobRenderer<IncarnamFireEntity, EntityRenderState>(context,
+                new DofusMobModel<>("will_o_the_wisp")).withRenderLayer(AutoGlowingGeoLayer::new));
+        EntityRendererRegistry.register(LITTLE_GOBBALL, (context) -> new DofusMobRenderer<LittleGobballEntity, EntityRenderState>(context,
+                new DofusMobModel<>("little_gobball")).withRenderLayer(AutoGlowingGeoLayer::new));
+        EntityRendererRegistry.register(YOUNG_WHITE_GOBBLY, (context) -> new DofusMobRenderer<CloudGobblyEntity, EntityRenderState>(context,
+                new DofusMobModel<>("young_white_gobbly")).withRenderLayer(AutoGlowingGeoLayer::new));
+        EntityRendererRegistry.register(YOUNG_BLACK_GOBBLY, (context) -> new DofusMobRenderer<CloudGobblyEntity, EntityRenderState>(context,
+                new DofusMobModel<>("young_black_gobbly")).withRenderLayer(AutoGlowingGeoLayer::new));
+        EntityRendererRegistry.register(ETHEREAL_GOBBALATOR, (context) -> new DofusMobRenderer<EtherealGobbalatorEntity, EntityRenderState>(context,
+                new DofusMobModel<>("ethereal_gobbalator")).withRenderLayer(AutoGlowingGeoLayer::new));
+        EntityRendererRegistry.register(CHIMERIC_TOFU, (context) -> new DofusMobRenderer<>(context, new DofusMobModel<>("chimeric_tofu")));
+        EntityRendererRegistry.register(FRIGHTENED_DANDELION, (context) -> new DofusMobRenderer<FrightenedDandelionEntity, EntityRenderState>(context,
+                new DofusMobModel<>("frightened_dandelion")).withRenderLayer(AutoGlowingGeoLayer::new));
+        EntityRendererRegistry.register(FRAGILE_ROSE, (context) -> new DofusMobRenderer<FragileRoseEntity, EntityRenderState>(context,
+                new DofusMobModel<>("fragile_rose")).withRenderLayer(AutoGlowingGeoLayer::new));
+        EntityRendererRegistry.register(SMALL_SUNFLOWER, (context) -> new DofusMobRenderer<SmallSunflowerEntity, EntityRenderState>(context,
+                new DofusMobModel<>("small_sunflower")).withRenderLayer(AutoGlowingGeoLayer::new));
+        EntityRendererRegistry.register(LIL_GLOOT, (context) -> new DofusMobRenderer<LilGlootEntity, EntityRenderState>(context,
+                new DofusMobModel<>("lil_gloot")).translucent());
+        EntityRendererRegistry.register(PLIPLOP, (context) -> new DofusMobRenderer<PliplopEntity, EntityRenderState>(context,
+                new DofusMobModel<>("pliplop")).translucent());
+        EntityRendererRegistry.register(SPLATCH_FOUNTAIN, (context) -> new DofusMobRenderer<SplatchFountainEntity, EntityRenderState>(context,
+                new DofusMobModel<>("splatch_fountain")).translucent());
+        EntityRendererRegistry.register(ACROCAT, (context) -> new DofusMobRenderer<AcrocatEntity, EntityRenderState>(context,
+                new DofusMobModel<>("acrocat")).withRenderLayer(AutoGlowingGeoLayer::new));
+        EntityRendererRegistry.register(TIGRIMAS, (context) -> new DofusMobRenderer<TigrimasEntity, EntityRenderState>(context,
+                new DofusMobModel<>("tigrimas")).withRenderLayer(AutoGlowingGeoLayer::new));
+        EntityRendererRegistry.register(PURRSNIKIT, (context) -> new DofusMobRenderer<PurrsnikitEntity, EntityRenderState>(context,
+                new DofusMobModel<>("purrsnikit")).withRenderLayer(AutoGlowingGeoLayer::new));
+        EntityRendererRegistry.register(AMINITA, (context) -> new DofusMobRenderer<AminitaEntity, EntityRenderState>(context,
+                new DofusMobModel<>("aminita")).withRenderLayer(AutoGlowingGeoLayer::new));
+        EntityRendererRegistry.register(CHAFER_NOVICE, (context) -> new DofusMobRenderer<ChaferNoviceEntity, EntityRenderState>(context,
+                new DofusMobModel<>("chafer_novice")).withRenderLayer(AutoGlowingGeoLayer::new));
+        EntityRendererRegistry.register(CHAFER_SNEAK, (context) -> new DofusMobRenderer<ChaferSneakEntity, EntityRenderState>(context,
+                new DofusMobModel<>("chafer_sneak")).translucent().withRenderLayer(AutoGlowingGeoLayer::new));
+        EntityRendererRegistry.register(CHAFER_SCOUT, (context) -> new DofusMobRenderer<ChaferScoutEntity, EntityRenderState>(context,
+                new DofusMobModel<>("chafer_scout")).withRenderLayer(AutoGlowingGeoLayer::new));
+        EntityRendererRegistry.register(CHAFER_PIKEMAN, (context) -> new DofusMobRenderer<ChaferPikemanEntity, EntityRenderState>(context,
+                new DofusMobModel<>("chafer_pikeman")).withRenderLayer(AutoGlowingGeoLayer::new));
+        EntityRendererRegistry.register(CHAFER_SERGEANT, (context) -> new DofusMobRenderer<ChaferSergeantEntity, EntityRenderState>(context,
+                new DofusMobModel<>("chafer_sergeant")).withRenderLayer(AutoGlowingGeoLayer::new));
+        EntityRendererRegistry.register(KARDORIB, (context) -> new DofusMobRenderer<KardoribEntity, EntityRenderState>(context,
+                new DofusMobModel<>("kardorib")).withRenderLayer(AutoGlowingGeoLayer::new));
+        EntityRendererRegistry.register(KARDORIM_SKULL, (context) -> new DofusMobRenderer<KardorimSkullEntity, EntityRenderState>(context,
+                new DofusMobModel<>("kardorim_skull")).withRenderLayer(AutoGlowingGeoLayer::new));
+        EntityRendererRegistry.register(LIGHT_BURN, (context) -> new SpellFxRenderer<>(context, "light_burn", 2.1f, true));
+        EntityRendererRegistry.register(FIRE_SWIRL, (context) -> new SpellFxRenderer<>(context, "fire_swirl", 1.9f, true));
+        EntityRendererRegistry.register(FIRE_SWIRL_LIME, (context) -> new SpellFxRenderer<>(context, "fire_swirl_lime", 1.9f, true));
+        EntityRendererRegistry.register(HIGH_HEAT_BURST, (context) -> new SpellFxRenderer<>(context, "high_heat_burst", 2.3f, true));
+        EntityRendererRegistry.register(CELESTIAL_RECOVERY, (context) -> new SpellFxRenderer<>(context, "celestial_recovery", 4.8f, true));
+        EntityRendererRegistry.register(CELESTIAL_BREATH, (context) -> new SpellFxRenderer<>(context, "celestial_breath", 3.3f, true));
+        EntityRendererRegistry.register(SPIRIT_GLYPH, (context) -> new SpellFxRenderer<>(context, "spirit_glyph", 3.8f, true));
+        EntityRendererRegistry.register(PURR_COLUMN, (context) -> new SpellFxRenderer<>(context, "purr_column", 2.7f, true));
+        EntityRendererRegistry.register(BELLY_SMASH, (context) -> new SpellFxRenderer<>(context, "belly_smash", 3.1f, true));
+        EntityRendererRegistry.register(CAP_SMASH, (context) -> new SpellFxRenderer<>(context, "cap_smash", 1.9f, true));
+        EntityRendererRegistry.register(SPORE_BURST, (context) -> new SpellFxRenderer<>(context, "spore_burst", 2.7f, true));
+        EntityRendererRegistry.register(TONGUE_IMPACT, (context) -> new SpellFxRenderer<>(context, "tongue_impact", 1.6f, true));
+        EntityRendererRegistry.register(WATER_SPLASH, (context) -> new SpellFxRenderer<>(context, "water_splash", 3.3f, true));
+        EntityRendererRegistry.register(SPLOTCH, (context) -> new SpellFxRenderer<>(context, "splotch", 2.4f, true));
+        EntityRendererRegistry.register(WATER_SPOUT, (context) -> new SpellFxRenderer<>(context, "water_spout", 3.1f, true));
+        EntityRendererRegistry.register(BARBED_ROOT, (context) -> new SpellFxRenderer<>(context, "barbed_root", 2.7f, true));
+        EntityRendererRegistry.register(SUNFLOWER_RING, (context) -> new SpellFxRenderer<>(context, "sunflower_ring", 2.4f, true));
+        EntityRendererRegistry.register(POISON_DRIP, (context) -> new SpellFxRenderer<>(context, "poison_drip", 3.9f, true));
+        EntityRendererRegistry.register(FURY_IMPACT, (context) -> new SpellFxRenderer<>(context, "fury_impact", 2.9f, true));
+        EntityRendererRegistry.register(GOBBALL_BITE, (context) -> new SpellFxRenderer<>(context, "gobball_bite", 2.4f, true));
+        EntityRendererRegistry.register(CHAFER_SLASH, (context) -> new SpellFxRenderer<>(context, "chafer_slash", 1.6f, true));
+        EntityRendererRegistry.register(SERGEANT_SLASH, (context) -> new SpellFxRenderer<>(context, "sergeant_slash", 1.6f, true));
+        EntityRendererRegistry.register(SPECTRAL_BURST, (context) -> new SpellFxRenderer<>(context, "spectral_burst", 2.1f, true));
+        EntityRendererRegistry.register(FIRE_ARROW_BURST, (context) -> new SpellFxRenderer<>(context, "fire_arrow_burst", 2.6f, true));
+        EntityRendererRegistry.register(CRITICAL_ARROWS, (context) -> new SpellFxRenderer<>(context, "critical_arrows", 4f, true));
+        EntityRendererRegistry.register(PIKE_THRUST, (context) -> new SpellFxRenderer<>(context, "pike_thrust", 4.1f, true));
+        EntityRendererRegistry.register(EUPHORIA, (context) -> new SpellFxRenderer<>(context, "euphoria", 3.5f, true));
+        EntityRendererRegistry.register(EUPHORIA_WAVE, (context) -> new SpellFxRenderer<>(context, "euphoria_wave", 3.7f, true));
+        EntityRendererRegistry.register(FRENZY_BLADES, (context) -> new SpellFxRenderer<>(context, "frenzy_blades", 1.8f, true));
+        EntityRendererRegistry.register(SKEWERING, (context) -> new SpellFxRenderer<>(context, "skewering", 3.4f, true));
+        EntityRendererRegistry.register(HEAD_CRACKER, (context) -> new SpellFxRenderer<>(context, "head_cracker", 4.2f, true));
+        EntityRendererRegistry.register(BONE_AURA, (context) -> new SpellFxRenderer<>(context, "bone_aura", 4.1f, true));
+        EntityRendererRegistry.register(BONE_CRACKING, (context) -> new SpellFxRenderer<>(context, "bone_cracking", 1.9f, true));
+        EntityRendererRegistry.register(BONE_SPIKE, (context) -> new SpellFxRenderer<>(context, "bone_spike", 2.1f, true));
+        EntityRendererRegistry.register(KARDORIB_CALL, (context) -> new SpellFxRenderer<>(context, "kardorib_call", 7.9f, true));
+        EntityRendererRegistry.register(SKULL_GHOST, (context) -> new SpellFxRenderer<>(context, "skull_ghost", 4.4f, true));
+        EntityRendererRegistry.register(HIGH_HEAT_BALL, (context) -> new MobProjectileRenderer<>(context, "high_heat_ball", true));
+        EntityRendererRegistry.register(SPECTRAL_BREATH, (context) -> new MobProjectileRenderer<>(context, "spectral_breath", true));
+        EntityRendererRegistry.register(CHAFER_ARROW, (context) -> new MobProjectileRenderer<>(context, "chafer_arrow", true));
+        // he burns away where he stands: he doesn't fall over
+        EntityRendererRegistry.register(KARDORIM, (context) -> new DofusMobRenderer<KardorimEntity, EntityRenderState>(context,
+                new DofusMobModel<>("kardorim")) {
+            @Override
+            protected float getDeathMaxRotation(GeoRenderState renderState) {
+                return 0;
+            }
+        }.withRenderLayer(AutoGlowingGeoLayer::new));
         // the zones their spells are about to strike, drawn by ZoneMarkRenderer
         EntityRendererRegistry.register(ZONE_MARK, NoopRenderer::new);
         // the ring of the Kankreblath in the air, made by tools/models/kickroach.py: its light drawn by SunbeamRenderer

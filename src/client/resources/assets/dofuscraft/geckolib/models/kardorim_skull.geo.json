@@ -1,0 +1,213 @@
+{
+	"format_version": "1.12.0",
+	"minecraft:geometry": [
+		{
+			"description": {
+				"identifier": "geometry.unknown",
+				"texture_width": 64,
+				"texture_height": 64,
+				"visible_bounds_width": 2.5,
+				"visible_bounds_height": 2,
+				"visible_bounds_offset": [
+					0,
+					0.75,
+					0
+				]
+			},
+			"bones": [
+				{
+					"name": "kardorim_skull",
+					"pivot": [
+						0,
+						0,
+						0
+					]
+				},
+				{
+					"name": "skull",
+					"parent": "kardorim_skull",
+					"pivot": [
+						0,
+						0,
+						0
+					]
+				},
+				{
+					"name": "head",
+					"parent": "skull",
+					"pivot": [
+						0,
+						3,
+						4
+					],
+					"cubes": [
+						{
+							"origin": [
+								-6,
+								3,
+								-6
+							],
+							"size": [
+								12,
+								7,
+								11
+							],
+							"uv": [
+								0,
+								20
+							]
+						},
+						{
+							"origin": [
+								-7,
+								9,
+								-7
+							],
+							"size": [
+								14,
+								7,
+								13
+							],
+							"uv": [
+								0,
+								0
+							]
+						},
+						{
+							"origin": [
+								-12,
+								10,
+								-4
+							],
+							"size": [
+								6,
+								4,
+								4
+							],
+							"pivot": [
+								-6,
+								12,
+								-2
+							],
+							"rotation": [
+								0,
+								-12,
+								16
+							],
+							"uv": [
+								38,
+								38
+							]
+						},
+						{
+							"origin": [
+								-13,
+								12,
+								-4.5
+							],
+							"size": [
+								3,
+								7,
+								3
+							],
+							"pivot": [
+								-11.5,
+								15.5,
+								-3
+							],
+							"rotation": [
+								0,
+								0,
+								8
+							],
+							"uv": [
+								46,
+								20
+							]
+						},
+						{
+							"origin": [
+								6,
+								10,
+								-4
+							],
+							"size": [
+								6,
+								4,
+								4
+							],
+							"pivot": [
+								6,
+								12,
+								-2
+							],
+							"rotation": [
+								0,
+								12,
+								-16
+							],
+							"uv": [
+								38,
+								38
+							]
+						},
+						{
+							"origin": [
+								10,
+								12,
+								-4.5
+							],
+							"size": [
+								3,
+								7,
+								3
+							],
+							"pivot": [
+								11.5,
+								15.5,
+								-3
+							],
+							"rotation": [
+								0,
+								0,
+								-8
+							],
+							"uv": [
+								46,
+								20
+							]
+						}
+					]
+				},
+				{
+					"name": "jaw",
+					"parent": "head",
+					"pivot": [
+						0,
+						3,
+						4
+					],
+					"cubes": [
+						{
+							"origin": [
+								-5,
+								0,
+								-6
+							],
+							"size": [
+								10,
+								3,
+								9
+							],
+							"inflate": -0.01,
+							"uv": [
+								0,
+								38
+							]
+						}
+					]
+				}
+			]
+		}
+	]
+}

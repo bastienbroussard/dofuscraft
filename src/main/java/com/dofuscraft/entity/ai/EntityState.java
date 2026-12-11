@@ -35,5 +35,11 @@ public enum EntityState {
     // its entrance as it appears (a boss), see DofusMobEntity#spawnState
     ENTERING,
     // spinning on itself, hitting all around it
-    SPINNING
+    SPINNING,
+    // calling another mob at its side
+    SUMMONING,
+    // the head of Kardorim lost (see KardorimEntity): falling to pieces, a heap of bones, then back on his feet
+    COLLAPSING,
+    SCATTERED,
+    RISING
 }

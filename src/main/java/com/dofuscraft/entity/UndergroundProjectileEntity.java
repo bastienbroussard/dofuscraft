@@ -80,6 +80,10 @@ public class UndergroundProjectileEntity extends MobProjectileEntity {
             particle = new DustParticleOptions(DUST_COLOR, 1.1f);
         } else if (this.getType() == DofusEntityRegistry.BROOD_FIREBALL) {
             particle = this.random.nextInt(3) == 0 ? ParticleTypes.SMOKE : ParticleTypes.SMALL_FLAME;
+        } else if (this.getType() == DofusEntityRegistry.CHAFER_ARROW) {
+            particle = this.tickCount % 2 == 0 ? ParticleTypes.SMALL_FLAME : null;
+        } else if (this.getType() == DofusEntityRegistry.SPECTRAL_BREATH) {
+            particle = this.tickCount % 3 == 0 ? ParticleTypes.SOUL : null;
         }
         if (particle != null) {
             this.level().addParticle(particle, this.getRandomX(0.4), this.getRandomY(), this.getRandomZ(0.4), 0, 0, 0);

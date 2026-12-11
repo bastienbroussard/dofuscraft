@@ -6,8 +6,10 @@ import com.dofuscraft.entity.ai.EntityState;
 import com.dofuscraft.entity.ai.brain.behavior.BiteBehavior;
 import com.dofuscraft.entity.ai.brain.behavior.CastAtTargetBehavior;
 import com.dofuscraft.entity.ai.brain.behavior.FindTargetBehavior;
+import com.dofuscraft.entity.spell.PlantSpellFxEntity;
 import com.dofuscraft.fight.Fights;
 import com.dofuscraft.fight.PointsRemoval;
+import com.dofuscraft.registry.DofusEntityRegistry;
 import com.dofuscraft.registry.DofusSoundEventRegistry;
 import com.dofuscraft.spell.ActionPoints;
 import com.dofuscraft.spell.PushDamage;
@@ -21,6 +23,9 @@ import com.geckolib.animation.RawAnimation;
 import com.geckolib.animation.object.PlayState;
 import com.geckolib.util.GeckoLibUtil;
 import com.mojang.datafixers.util.Pair;
+import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -35,6 +40,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -76,6 +82,10 @@ public abstract class FieldPlantEntity extends DofusMobEntity implements GeoEnti
     protected static final int MAX_WANDER_DELAY = 160;
     // the spells cast again only a few turns later in Dofus (relance), and the ones cast once per turn
     protected static final int ONCE_A_TURN_TICKS = Spell.TURN_TICKS;
+    // the grass of the dandelions, the one of Incarnam too (see savageGrass): on the players this close; the light of their
+    // flash, white to pale gold in Dofus
+    private static final double SAVAGE_GRASS_RADIUS = 1.3;
+    private static final int FLASH_COLOR = 0xFFF3B0;
     // where its mouth is, in blocks in front of its feet and above the ground (see mouth)
     protected double mouthDistance = 0.4;
     protected double mouthHeight = 0.7;
@@ -283,6 +293,53 @@ public abstract class FieldPlantEntity extends DofusMobEntity implements GeoEnti
                 mob -> mob.isAlive() && mob.distanceTo(this) <= radius);
     }
 
+    /** Its poisoned petal just hit this player: what else it does to them (see PlantProjectileEntity). */
+    void poisoned(Player player) {
+    }
+
+    /**
+     * Herbe Sauvage, this spell, of the dandelions: a flash of light around it, with its voice, and the grass sprouts
+     * there, bursting out PlantSpellFxEntity#SAVAGE_GRASS_SHOT_TICKS later on the players still in it.
+     */
+    protected void savageGrass(Spell spell, Vec3 at, SoundEvent voice) {
+        ServerLevel world = this.serverLevel();
+        if (world == null) {
+            return;
+        }
+        playSound(this, voice, 0.8f, 1f);
+        // its flash: a glow on its puffball, a ring of light spreading from it
+        double y = this.getY() + this.getBbHeight() * 0.65;
+        world.sendParticles(new DustParticleOptions(FLASH_COLOR, 1.6f), this.getX(), y, this.getZ(), 12, 0.35, 0.35, 0.35, 0);
+        for (int k = 0; k < 16; k++) {
+            double angle = Math.PI * 2 * k / 16;
+            world.sendParticles(ParticleTypes.END_ROD, this.getX(), y, this.getZ(), 0, Math.cos(angle), 0, Math.sin(angle), 0.12);
+        }
+        PlantSpellFxEntity.play(world, DofusEntityRegistry.SAVAGE_GRASS, at, this.random.nextFloat() * 360);
+        world.playSound(null, at.x, at.y, at.z, DofusSoundEventRegistry.EVIL_DANDELION_SAVAGE_GRASS, SoundSource.HOSTILE, 1f, 1f);
+        this.setDelayedEvent(PlantSpellFxEntity.SAVAGE_GRASS_SHOT_TICKS, () -> {
+            if (!this.isAlive()) {
+                return;
+            }
+            world.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.SHORT_GRASS.defaultBlockState()), at.x, at.y + 0.3,
+                    at.z, 16, SAVAGE_GRASS_RADIUS / 2, 0.15, SAVAGE_GRASS_RADIUS / 2, 0.1);
+            for (Player player : this.playersAround(at, SAVAGE_GRASS_RADIUS)) {
+                this.savageGrassHit(world, spell, player);
+            }
+        });
+    }
+
+    /** Fire damage, its movement points taken off for a turn, one more on a critical hit: the player gets into its fight. */
+    private void savageGrassHit(ServerLevel world, Spell spell, Player player) {
+        SpellDamage.Hit hit = SpellDamage.cast(this, player, spell, this.damageSources().mobAttack(this));
+        Spell.Removal removal = spell.removal();
+        if (removal != null) {
+            int amount = removal.amount() + (hit.critical() ? 1 : 0);
+            PointsRemoval.takeOff(player, new Spell.Removal(removal.points(), amount, removal.ticks()), this);
+        }
+        world.sendParticles(ParticleTypes.FLAME, player.getX(), player.getY() + 0.6, player.getZ(), 10, 0.3, 0.3, 0.3, 0.02);
+        this.engage(player);
+    }
+
     /**
      * Hits a player with a spell, with its characteristics: the damage of the spell in its element, and the points it
      * takes off; the player gets into its fight. Returns the hit.
@@ -324,7 +381,8 @@ public abstract class FieldPlantEntity extends DofusMobEntity implements GeoEnti
 
         EntityState state = this.entityData.get(STATE);
         if (state == EntityState.ATTACKING || state == EntityState.CASTING || state == EntityState.STOMPING
-                || state == EntityState.PREPARING_CHARGE || state == EntityState.SPINNING) {
+                || state == EntityState.PREPARING_CHARGE || state == EntityState.SPINNING || state == EntityState.SPITTING
+                || state == EntityState.SUMMONING) {
             // the whole body faces where it casts, the client would otherwise turn it slowly behind the head
             this.setYBodyRot(this.getYRot());
             this.setYHeadRot(this.getYRot());
@@ -393,16 +451,17 @@ public abstract class FieldPlantEntity extends DofusMobEntity implements GeoEnti
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         var movementController = new AnimationController<>("movement", ANIMATION_TRANSITION_TICKS, animationState -> {
-            boolean entering = this.entityData.get(STATE) == EntityState.ENTERING;
-            // from its first frame at once, out of sight: not from where it stands at rest
-            animationState.controller().setTransitionTicks(entering ? 0 : ANIMATION_TRANSITION_TICKS);
-            if (entering) {
-                return animationState.setAndContinue(SPAWN_ANIM);
+            EntityState state = this.entityData.get(STATE);
+            // its entrance from its first frame at once, out of sight: not from where it stands at rest
+            animationState.controller().setTransitionTicks(state == EntityState.ENTERING ? 0 : ANIMATION_TRANSITION_TICKS);
+            RawAnimation animation = this.stateAnimation(state);
+            if (animation != null) {
+                return animationState.setAndContinue(animation);
             }
             if (!animationState.isMoving()) {
                 return animationState.setAndContinue(IDLE_ANIM);
             }
-            return animationState.setAndContinue(this.entityData.get(STATE) == EntityState.IDLING ? WALK_ANIM : this.runAnimation());
+            return animationState.setAndContinue(state == EntityState.IDLING ? WALK_ANIM : this.runAnimation());
         }).setSoundKeyframeHandler(event -> {
             // the steps of animation.model.walk and animation.model.run; the other sounds are played by the server
             String sound = event.keyframeData().getSound();
@@ -421,6 +480,12 @@ public abstract class FieldPlantEntity extends DofusMobEntity implements GeoEnti
                 .triggerableAnim(CAST_TRIGGER, CAST_ANIM);
         this.addTriggers(attackController);
         controllers.add(movementController, attackController);
+    }
+
+    /** What its whole body does as long as it is in this state, moving or not: its entrance. Null for its moves. */
+    @Nullable
+    protected RawAnimation stateAnimation(EntityState state) {
+        return state == EntityState.ENTERING ? SPAWN_ANIM : null;
     }
 
     /** How it runs, fighting: another one while it charges for some. */

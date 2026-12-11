@@ -12,6 +12,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.TemplateRotationArgument;
@@ -26,6 +27,7 @@ import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.level.saveddata.SavedData;
@@ -87,6 +89,19 @@ public final class Dungeons extends SavedData {
         ServerLifecycleEvents.END_DATA_PACK_RELOAD.register((server, resources, success) -> PLANS.clear());
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> PLANS.clear());
         CommandRegistrationCallback.EVENT.register((dispatcher, context, selection) -> registerCommand(dispatcher));
+        // the doors made of a block of Minecraft (the bars of the Crypte de Kardorim) hold as well as those of the mod
+        PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, blockEntity) ->
+                player.isCreative() || !(level instanceof ServerLevel world) || !isClosedDoor(world, pos, state));
+    }
+
+    private static boolean isClosedDoor(ServerLevel level, BlockPos pos, BlockState state) {
+        for (Dungeon dungeon : get(level).dungeons) {
+            DungeonPlan plan = plan(level.getServer(), dungeon.plan);
+            if (plan != null && state.is(plan.seal()) && dungeon.isInDoor(plan, pos)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**

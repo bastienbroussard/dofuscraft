@@ -11,8 +11,8 @@ import com.dofuscraft.entity.ai.MemoryCell;
 import com.dofuscraft.fight.Fight;
 import com.dofuscraft.fight.Fights;
 import com.dofuscraft.fight.MovementPoints;
-import com.dofuscraft.registry.DofusAttributeRegistry;
 import com.dofuscraft.network.DamageNumberPayload;
+import com.dofuscraft.registry.DofusAttributeRegistry;
 import com.dofuscraft.registry.DofusTrackedDataHandlerRegistry;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -43,7 +43,6 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.Consumer;
 
 /**
  * A mob of Dofus: its AI is a brain going from a behavior to the next (see DofusEntityBrain), and it has the
@@ -415,6 +414,11 @@ public abstract class DofusMobEntity extends PathfinderMob {
         }
     }
 
+    /** Whether winning against it gives the experience of its grade. */
+    protected boolean givesExperience() {
+        return true;
+    }
+
     /**
      * Like in Dofus, the experience of its grade goes to the players who won: the ones of its fight as it dies, shared
      * by the formulas of Dofus for a group (see PlayerLevel). None out of a fight. It leaves its fight.
@@ -428,7 +432,7 @@ public abstract class DofusMobEntity extends PathfinderMob {
             return;
         }
         Fights.leave(this);
-        if (this.grade > 0 && !winners.isEmpty()) {
+        if (this.grade > 0 && !winners.isEmpty() && this.givesExperience()) {
             MobGrade grade = this.getGrades().get(this.grade - 1);
             PlayerLevel.winFight(winners, grade.level(), grade.experience());
         }

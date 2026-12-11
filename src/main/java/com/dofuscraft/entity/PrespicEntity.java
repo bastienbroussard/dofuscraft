@@ -11,9 +11,6 @@ import com.dofuscraft.spell.Spell;
 import com.geckolib.animation.AnimationController;
 import com.geckolib.animation.RawAnimation;
 import com.mojang.datafixers.util.Pair;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.BlockParticleOption;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.damagesource.DamageSource;
@@ -22,9 +19,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.RenderShape;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -73,8 +67,7 @@ public class PrespicEntity extends ForestMobEntity {
     private static final double HIDDEN_MIN_DISTANCE = 8;
     private static final double HIDDEN_MAX_DISTANCE = 11;
 
-    // how long it stays out of sight, 0 when it isn't
-    private int hiddenTicks;
+    private final Concealment concealment = new Concealment(this);
 
     public PrespicEntity(EntityType<? extends PrespicEntity> entityType, Level world) {
         super(entityType, world);
@@ -145,50 +138,16 @@ public class PrespicEntity extends ForestMobEntity {
     // --- Cache-cache ------------------------------------------------------------------------------------------------
 
     private void hide() {
-        this.hiddenTicks = HIDDEN_TICKS;
-        this.setInvisible(true);
+        this.concealment.hide(HIDDEN_TICKS);
         this.playEffect(DofusEntityRegistry.HIDE_BURST, this.position().add(0, HIDE_HEIGHT, 0));
         playSound(this, DofusSoundEventRegistry.PRESPIC_HIDE_VOICE, 0.8f, 1f);
-    }
-
-    private void reveal() {
-        if (this.hiddenTicks <= 0) {
-            return;
-        }
-        this.hiddenTicks = 0;
-        this.setInvisible(false);
-        if (this.level() instanceof ServerLevel world) {
-            world.sendParticles(ParticleTypes.POOF, this.getX(), this.getY() + this.getBbHeight() / 2, this.getZ(), 10, 0.3, 0.3, 0.3, 0.02);
-        }
     }
 
     @Override
     public void tick() {
         super.tick();
-        if (!(this.level() instanceof ServerLevel world)) {
-            return;
-        }
-        if (this.hiddenTicks <= 0) {
-            // saved hidden: the time left isn't
-            if (this.isInvisible()) {
-                this.setInvisible(false);
-            }
-            return;
-        }
-        if (--this.hiddenTicks == 0 || !this.isAlive()) {
-            this.hiddenTicks = 1;
-            this.reveal();
-            return;
-        }
-        // an effect gained or lost meanwhile shows it again (LivingEntity#updateInvisibilityStatus)
-        this.setInvisible(true);
-        Vec3 moved = this.position().subtract(this.xo, this.yo, this.zo);
-        if (this.tickCount % 3 == 0 && this.onGround() && moved.horizontalDistance() > 0.03) {
-            BlockState ground = world.getBlockState(BlockPos.containing(this.getX(), this.getY() - 0.2, this.getZ()));
-            if (ground.getRenderShape() != RenderShape.INVISIBLE) {
-                world.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, ground), this.getX(), this.getY() + 0.1, this.getZ(), 4, 0.15, 0.02,
-                        0.15, 0.05);
-            }
+        if (this.level() instanceof ServerLevel world) {
+            this.concealment.tick(world);
         }
     }
 
@@ -196,7 +155,7 @@ public class PrespicEntity extends ForestMobEntity {
     public boolean hurtServer(ServerLevel world, DamageSource source, float amount) {
         boolean hurt = super.hurtServer(world, source, amount);
         if (hurt) {
-            this.reveal();
+            this.concealment.reveal();
         }
         return hurt;
     }

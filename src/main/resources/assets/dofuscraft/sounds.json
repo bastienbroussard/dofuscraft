@@ -1629,5 +1629,914 @@
         "pitch": 1.4
       }
     ]
+  },
+  "living_fire_attack": {
+    "sounds": [
+      "dofuscraft:incarnam/living_fire/attack"
+    ]
+  },
+  "living_fire_attack_voice": {
+    "sounds": [
+      "dofuscraft:incarnam/living_fire/voice/attack_1",
+      "dofuscraft:incarnam/living_fire/voice/attack_2",
+      "dofuscraft:incarnam/living_fire/voice/attack_3"
+    ]
+  },
+  "living_fire_walk": {
+    "sounds": [
+      "dofuscraft:incarnam/living_fire/walk_1",
+      "dofuscraft:incarnam/living_fire/walk_2",
+      "dofuscraft:incarnam/living_fire/walk_3",
+      "dofuscraft:incarnam/living_fire/walk_4"
+    ]
+  },
+  "living_fire_run": {
+    "sounds": [
+      "dofuscraft:incarnam/living_fire/run_1",
+      "dofuscraft:incarnam/living_fire/run_2",
+      "dofuscraft:incarnam/living_fire/run_3",
+      "dofuscraft:incarnam/living_fire/run_4"
+    ]
+  },
+  "living_fire_ambient": {
+    "sounds": [
+      "dofuscraft:incarnam/living_fire/ambient_1",
+      "dofuscraft:incarnam/living_fire/ambient_2",
+      "dofuscraft:incarnam/living_fire/ambient_3",
+      "dofuscraft:incarnam/living_fire/ambient_4"
+    ]
+  },
+  "living_fire_hurt": {
+    "sounds": [
+      "dofuscraft:incarnam/living_fire/hurt_1",
+      "dofuscraft:incarnam/living_fire/hurt_2",
+      "dofuscraft:incarnam/living_fire/hurt_3"
+    ]
+  },
+  "living_fire_hurt_voice": {
+    "sounds": [
+      "dofuscraft:incarnam/living_fire/voice/hurt_1",
+      "dofuscraft:incarnam/living_fire/voice/hurt_2",
+      "dofuscraft:incarnam/living_fire/voice/hurt_3"
+    ]
+  },
+  "living_fire_death": {
+    "sounds": [
+      "dofuscraft:incarnam/living_fire/death"
+    ]
+  },
+  "living_fire_death_voice": {
+    "sounds": [
+      "dofuscraft:incarnam/living_fire/voice/death_1",
+      "dofuscraft:incarnam/living_fire/voice/death_2",
+      "dofuscraft:incarnam/living_fire/voice/death_3"
+    ]
+  },
+  "firebrain_attack": {
+    "sounds": [
+      "dofuscraft:incarnam/firebrain/attack"
+    ]
+  },
+  "firebrain_walk": {
+    "sounds": [
+      "dofuscraft:incarnam/firebrain/walk_1",
+      "dofuscraft:incarnam/firebrain/walk_2",
+      "dofuscraft:incarnam/firebrain/walk_3",
+      "dofuscraft:incarnam/firebrain/walk_4"
+    ]
+  },
+  "firebrain_run": {
+    "sounds": [
+      "dofuscraft:incarnam/firebrain/run_1",
+      "dofuscraft:incarnam/firebrain/run_2",
+      "dofuscraft:incarnam/firebrain/run_3",
+      "dofuscraft:incarnam/firebrain/run_4"
+    ]
+  },
+  "firebrain_hurt": {
+    "sounds": [
+      "dofuscraft:incarnam/firebrain/hurt_1",
+      "dofuscraft:incarnam/firebrain/hurt_2",
+      "dofuscraft:incarnam/firebrain/hurt_3"
+    ]
+  },
+  "firebrain_death": {
+    "sounds": [
+      "dofuscraft:incarnam/firebrain/death"
+    ]
+  },
+  "chimeric_tofu_ambient": {
+    "sounds": [
+      "dofuscraft:incarnam/chimeric_tofu/ambient"
+    ]
+  },
+  "aminita_step": {
+    "sounds": [
+      "dofuscraft:incarnam/aminita/step_1",
+      "dofuscraft:incarnam/aminita/step_2",
+      "dofuscraft:incarnam/aminita/step_3",
+      "dofuscraft:incarnam/aminita/step_4"
+    ]
+  },
+  "aminita_smash": {
+    "sounds": [
+      "dofuscraft:incarnam/aminita/smash"
+    ]
+  },
+  "aminita_spore": {
+    "sounds": [
+      "dofuscraft:incarnam/aminita/spore"
+    ]
+  },
+  "aminita_attack_voice": {
+    "sounds": [
+      "dofuscraft:incarnam/aminita/voice/attack_1",
+      "dofuscraft:incarnam/aminita/voice/attack_2",
+      "dofuscraft:incarnam/aminita/voice/attack_3"
+    ]
+  },
+  "aminita_hurt": {
+    "sounds": [
+      "dofuscraft:incarnam/aminita/hurt_1",
+      "dofuscraft:incarnam/aminita/hurt_2",
+      "dofuscraft:incarnam/aminita/hurt_3"
+    ]
+  },
+  "aminita_hurt_voice": {
+    "sounds": [
+      "dofuscraft:incarnam/aminita/voice/hurt_1",
+      "dofuscraft:incarnam/aminita/voice/hurt_2",
+      "dofuscraft:incarnam/aminita/voice/hurt_3"
+    ]
+  },
+  "aminita_death": {
+    "sounds": [
+      "dofuscraft:incarnam/aminita/death"
+    ]
+  },
+  "aminita_death_voice": {
+    "sounds": [
+      "dofuscraft:incarnam/aminita/voice/death_1",
+      "dofuscraft:incarnam/aminita/voice/death_2",
+      "dofuscraft:incarnam/aminita/voice/death_3"
+    ]
+  },
+  "lil_gloot_walk": {
+    "sounds": [
+      "dofuscraft:incarnam/lil_gloot/walk_1",
+      "dofuscraft:incarnam/lil_gloot/walk_2",
+      "dofuscraft:incarnam/lil_gloot/walk_3",
+      "dofuscraft:incarnam/lil_gloot/walk_4"
+    ]
+  },
+  "lil_gloot_run": {
+    "sounds": [
+      "dofuscraft:incarnam/lil_gloot/run_1",
+      "dofuscraft:incarnam/lil_gloot/run_2",
+      "dofuscraft:incarnam/lil_gloot/run_3",
+      "dofuscraft:incarnam/lil_gloot/run_4"
+    ]
+  },
+  "lil_gloot_attack": {
+    "sounds": [
+      "dofuscraft:incarnam/lil_gloot/attack"
+    ]
+  },
+  "lil_gloot_ambient": {
+    "sounds": [
+      "dofuscraft:incarnam/lil_gloot/ambient"
+    ]
+  },
+  "lil_gloot_hurt": {
+    "sounds": [
+      "dofuscraft:incarnam/lil_gloot/hurt_1",
+      "dofuscraft:incarnam/lil_gloot/hurt_2",
+      "dofuscraft:incarnam/lil_gloot/hurt_3"
+    ]
+  },
+  "lil_gloot_death": {
+    "sounds": [
+      "dofuscraft:incarnam/lil_gloot/death"
+    ]
+  },
+  "pliplop_walk": {
+    "sounds": [
+      "dofuscraft:incarnam/pliplop/walk_1",
+      "dofuscraft:incarnam/pliplop/walk_2",
+      "dofuscraft:incarnam/pliplop/walk_3",
+      "dofuscraft:incarnam/pliplop/walk_4"
+    ]
+  },
+  "pliplop_run": {
+    "sounds": [
+      "dofuscraft:incarnam/pliplop/run_1",
+      "dofuscraft:incarnam/pliplop/run_2",
+      "dofuscraft:incarnam/pliplop/run_3",
+      "dofuscraft:incarnam/pliplop/run_4"
+    ]
+  },
+  "pliplop_attack": {
+    "sounds": [
+      "dofuscraft:incarnam/pliplop/attack"
+    ]
+  },
+  "pliplop_ambient": {
+    "sounds": [
+      "dofuscraft:incarnam/pliplop/ambient"
+    ]
+  },
+  "pliplop_hurt": {
+    "sounds": [
+      "dofuscraft:incarnam/pliplop/hurt_1",
+      "dofuscraft:incarnam/pliplop/hurt_2",
+      "dofuscraft:incarnam/pliplop/hurt_3"
+    ]
+  },
+  "pliplop_death": {
+    "sounds": [
+      "dofuscraft:incarnam/pliplop/death"
+    ]
+  },
+  "splatch_fountain_walk": {
+    "sounds": [
+      "dofuscraft:incarnam/splatch_fountain/walk_1",
+      "dofuscraft:incarnam/splatch_fountain/walk_2",
+      "dofuscraft:incarnam/splatch_fountain/walk_3",
+      "dofuscraft:incarnam/splatch_fountain/walk_4"
+    ]
+  },
+  "splatch_fountain_run": {
+    "sounds": [
+      "dofuscraft:incarnam/splatch_fountain/run_1",
+      "dofuscraft:incarnam/splatch_fountain/run_2",
+      "dofuscraft:incarnam/splatch_fountain/run_3",
+      "dofuscraft:incarnam/splatch_fountain/run_4"
+    ]
+  },
+  "splatch_fountain_attack": {
+    "sounds": [
+      "dofuscraft:incarnam/splatch_fountain/attack"
+    ]
+  },
+  "splatch_fountain_ambient": {
+    "sounds": [
+      "dofuscraft:incarnam/splatch_fountain/ambient"
+    ]
+  },
+  "splatch_fountain_hurt": {
+    "sounds": [
+      "dofuscraft:incarnam/splatch_fountain/hurt_1",
+      "dofuscraft:incarnam/splatch_fountain/hurt_2",
+      "dofuscraft:incarnam/splatch_fountain/hurt_3"
+    ]
+  },
+  "splatch_fountain_death": {
+    "sounds": [
+      "dofuscraft:incarnam/splatch_fountain/death"
+    ]
+  },
+  "acrocat_walk": {
+    "sounds": [
+      "dofuscraft:incarnam/acrocat/walk_1",
+      "dofuscraft:incarnam/acrocat/walk_2",
+      "dofuscraft:incarnam/acrocat/walk_3",
+      "dofuscraft:incarnam/acrocat/walk_4"
+    ]
+  },
+  "acrocat_run": {
+    "sounds": [
+      "dofuscraft:incarnam/acrocat/run_1",
+      "dofuscraft:incarnam/acrocat/run_2",
+      "dofuscraft:incarnam/acrocat/run_3",
+      "dofuscraft:incarnam/acrocat/run_4"
+    ]
+  },
+  "acrocat_breath": {
+    "sounds": [
+      "dofuscraft:incarnam/acrocat/breath"
+    ]
+  },
+  "acrocat_particles": {
+    "sounds": [
+      "dofuscraft:incarnam/acrocat/particles"
+    ]
+  },
+  "acrocat_ambient": {
+    "sounds": [
+      "dofuscraft:incarnam/acrocat/ambient"
+    ]
+  },
+  "acrocat_hurt": {
+    "sounds": [
+      "dofuscraft:incarnam/acrocat/hurt_1",
+      "dofuscraft:incarnam/acrocat/hurt_2",
+      "dofuscraft:incarnam/acrocat/hurt_3"
+    ]
+  },
+  "acrocat_death": {
+    "sounds": [
+      "dofuscraft:incarnam/acrocat/death"
+    ]
+  },
+  "chapardam_attack_voice": {
+    "sounds": [
+      "dofuscraft:incarnam/chapardam/voice/attack_1",
+      "dofuscraft:incarnam/chapardam/voice/attack_2",
+      "dofuscraft:incarnam/chapardam/voice/attack_3",
+      "dofuscraft:incarnam/chapardam/voice/attack_4"
+    ]
+  },
+  "chapardam_hurt_voice": {
+    "sounds": [
+      "dofuscraft:incarnam/chapardam/voice/hurt_1",
+      "dofuscraft:incarnam/chapardam/voice/hurt_2",
+      "dofuscraft:incarnam/chapardam/voice/hurt_3",
+      "dofuscraft:incarnam/chapardam/voice/hurt_4",
+      "dofuscraft:incarnam/chapardam/voice/hurt_5",
+      "dofuscraft:incarnam/chapardam/voice/hurt_6"
+    ]
+  },
+  "chapardam_death_voice": {
+    "sounds": [
+      "dofuscraft:incarnam/chapardam/voice/death_1",
+      "dofuscraft:incarnam/chapardam/voice/death_2",
+      "dofuscraft:incarnam/chapardam/voice/death_3",
+      "dofuscraft:incarnam/chapardam/voice/death_4"
+    ]
+  },
+  "tigrimas_walk": {
+    "sounds": [
+      "dofuscraft:incarnam/tigrimas/walk_1",
+      "dofuscraft:incarnam/tigrimas/walk_2",
+      "dofuscraft:incarnam/tigrimas/walk_3",
+      "dofuscraft:incarnam/tigrimas/walk_4"
+    ]
+  },
+  "tigrimas_run": {
+    "sounds": [
+      "dofuscraft:incarnam/tigrimas/run_1",
+      "dofuscraft:incarnam/tigrimas/run_2",
+      "dofuscraft:incarnam/tigrimas/run_3",
+      "dofuscraft:incarnam/tigrimas/run_4"
+    ]
+  },
+  "tigrimas_launch": {
+    "sounds": [
+      "dofuscraft:incarnam/tigrimas/launch"
+    ]
+  },
+  "tigrimas_recovery": {
+    "sounds": [
+      "dofuscraft:incarnam/tigrimas/recovery"
+    ]
+  },
+  "tigrimas_ambient": {
+    "sounds": [
+      "dofuscraft:incarnam/tigrimas/ambient"
+    ]
+  },
+  "tigrimas_hurt": {
+    "sounds": [
+      "dofuscraft:incarnam/tigrimas/hurt_1",
+      "dofuscraft:incarnam/tigrimas/hurt_2",
+      "dofuscraft:incarnam/tigrimas/hurt_3"
+    ]
+  },
+  "tigrimas_death": {
+    "sounds": [
+      "dofuscraft:incarnam/tigrimas/death"
+    ]
+  },
+  "purrsnikit_step": {
+    "sounds": [
+      "dofuscraft:incarnam/purrsnikit/step_1",
+      "dofuscraft:incarnam/purrsnikit/step_2",
+      "dofuscraft:incarnam/purrsnikit/step_3",
+      "dofuscraft:incarnam/purrsnikit/step_4"
+    ]
+  },
+  "purrsnikit_summon": {
+    "sounds": [
+      "dofuscraft:incarnam/purrsnikit/summon"
+    ]
+  },
+  "purrsnikit_smash": {
+    "sounds": [
+      "dofuscraft:incarnam/purrsnikit/smash"
+    ]
+  },
+  "purrsnikit_smash_voice": {
+    "sounds": [
+      "dofuscraft:incarnam/purrsnikit/voice/smash_1",
+      "dofuscraft:incarnam/purrsnikit/voice/smash_2"
+    ]
+  },
+  "purrsnikit_purr": {
+    "sounds": [
+      "dofuscraft:incarnam/purrsnikit/purr_1",
+      "dofuscraft:incarnam/purrsnikit/purr_2",
+      "dofuscraft:incarnam/purrsnikit/purr_3"
+    ]
+  },
+  "purrsnikit_ambient": {
+    "sounds": [
+      "dofuscraft:incarnam/purrsnikit/ambient"
+    ]
+  },
+  "purrsnikit_ambient_voice": {
+    "sounds": [
+      "dofuscraft:incarnam/purrsnikit/voice/ambient_1",
+      "dofuscraft:incarnam/purrsnikit/voice/ambient_2",
+      "dofuscraft:incarnam/purrsnikit/voice/ambient_3"
+    ]
+  },
+  "purrsnikit_hurt": {
+    "sounds": [
+      "dofuscraft:incarnam/purrsnikit/hurt_1",
+      "dofuscraft:incarnam/purrsnikit/hurt_2",
+      "dofuscraft:incarnam/purrsnikit/hurt_3"
+    ]
+  },
+  "purrsnikit_hurt_voice": {
+    "sounds": [
+      "dofuscraft:incarnam/purrsnikit/voice/hurt_1",
+      "dofuscraft:incarnam/purrsnikit/voice/hurt_2",
+      "dofuscraft:incarnam/purrsnikit/voice/hurt_3"
+    ]
+  },
+  "purrsnikit_death": {
+    "sounds": [
+      "dofuscraft:incarnam/purrsnikit/death"
+    ]
+  },
+  "purrsnikit_death_voice": {
+    "sounds": [
+      "dofuscraft:incarnam/purrsnikit/voice/death_1",
+      "dofuscraft:incarnam/purrsnikit/voice/death_2",
+      "dofuscraft:incarnam/purrsnikit/voice/death_3"
+    ]
+  },
+  "chafer_step": {
+    "sounds": [
+      "dofuscraft:incarnam/chafer/step_1",
+      "dofuscraft:incarnam/chafer/step_2",
+      "dofuscraft:incarnam/chafer/step_3",
+      "dofuscraft:incarnam/chafer/step_4"
+    ]
+  },
+  "chafer_slice": {
+    "sounds": [
+      "dofuscraft:incarnam/chafer/slice"
+    ]
+  },
+  "chafer_breath": {
+    "sounds": [
+      "dofuscraft:incarnam/chafer/breath"
+    ]
+  },
+  "chafer_attack_voice": {
+    "sounds": [
+      "dofuscraft:incarnam/chafer/voice/attack_1",
+      "dofuscraft:incarnam/chafer/voice/attack_2",
+      "dofuscraft:incarnam/chafer/voice/attack_3",
+      "dofuscraft:incarnam/chafer/voice/attack_4",
+      "dofuscraft:incarnam/chafer/voice/attack_5"
+    ]
+  },
+  "chafer_ambient": {
+    "sounds": [
+      "dofuscraft:incarnam/chafer/ambient"
+    ]
+  },
+  "chafer_hurt": {
+    "sounds": [
+      "dofuscraft:incarnam/chafer/hurt_1",
+      "dofuscraft:incarnam/chafer/hurt_2",
+      "dofuscraft:incarnam/chafer/hurt_3"
+    ]
+  },
+  "chafer_hurt_voice": {
+    "sounds": [
+      "dofuscraft:incarnam/chafer/voice/hurt_1",
+      "dofuscraft:incarnam/chafer/voice/hurt_2",
+      "dofuscraft:incarnam/chafer/voice/hurt_3"
+    ]
+  },
+  "chafer_death": {
+    "sounds": [
+      "dofuscraft:incarnam/chafer/death"
+    ]
+  },
+  "chafer_death_voice": {
+    "sounds": [
+      "dofuscraft:incarnam/chafer/voice/death_1",
+      "dofuscraft:incarnam/chafer/voice/death_2"
+    ]
+  },
+  "chafer_shout_voice": {
+    "sounds": [
+      "dofuscraft:incarnam/chafer/voice/shout_1",
+      "dofuscraft:incarnam/chafer/voice/shout_2"
+    ]
+  },
+  "chafer_scout_shot": {
+    "sounds": [
+      "dofuscraft:incarnam/chafer/scout/shot"
+    ]
+  },
+  "chafer_scout_focus": {
+    "sounds": [
+      "dofuscraft:incarnam/chafer/scout/focus"
+    ]
+  },
+  "chafer_scout_death": {
+    "sounds": [
+      "dofuscraft:incarnam/chafer/scout/death"
+    ]
+  },
+  "chafer_pikeman_step": {
+    "sounds": [
+      "dofuscraft:incarnam/chafer/pikeman/step_1",
+      "dofuscraft:incarnam/chafer/pikeman/step_2",
+      "dofuscraft:incarnam/chafer/pikeman/step_3",
+      "dofuscraft:incarnam/chafer/pikeman/step_4"
+    ]
+  },
+  "chafer_pikeman_thrust": {
+    "sounds": [
+      "dofuscraft:incarnam/chafer/pikeman/thrust"
+    ]
+  },
+  "chafer_pikeman_euphoria": {
+    "sounds": [
+      "dofuscraft:incarnam/chafer/pikeman/euphoria"
+    ]
+  },
+  "chafer_pikeman_hurt": {
+    "sounds": [
+      "dofuscraft:incarnam/chafer/pikeman/hurt_1",
+      "dofuscraft:incarnam/chafer/pikeman/hurt_2",
+      "dofuscraft:incarnam/chafer/pikeman/hurt_3"
+    ]
+  },
+  "chafer_pikeman_death": {
+    "sounds": [
+      "dofuscraft:incarnam/chafer/pikeman/death"
+    ]
+  },
+  "chafer_sergeant_slice": {
+    "sounds": [
+      "dofuscraft:incarnam/chafer/sergeant/slice"
+    ]
+  },
+  "chafer_sergeant_frenzy": {
+    "sounds": [
+      "dofuscraft:incarnam/chafer/sergeant/frenzy"
+    ]
+  },
+  "chafer_sergeant_death": {
+    "sounds": [
+      "dofuscraft:incarnam/chafer/sergeant/death"
+    ]
+  },
+  "kardorib_step": {
+    "sounds": [
+      "dofuscraft:incarnam/kardorib/step_1",
+      "dofuscraft:incarnam/kardorib/step_2",
+      "dofuscraft:incarnam/kardorib/step_3",
+      "dofuscraft:incarnam/kardorib/step_4"
+    ]
+  },
+  "kardorib_run": {
+    "sounds": [
+      "dofuscraft:incarnam/kardorib/run_1",
+      "dofuscraft:incarnam/kardorib/run_2",
+      "dofuscraft:incarnam/kardorib/run_3",
+      "dofuscraft:incarnam/kardorib/run_4"
+    ]
+  },
+  "kardorib_skewer": {
+    "sounds": [
+      "dofuscraft:incarnam/kardorib/skewer"
+    ]
+  },
+  "kardorib_skewer_voice": {
+    "sounds": [
+      "dofuscraft:incarnam/kardorib/voice/skewer_1",
+      "dofuscraft:incarnam/kardorib/voice/skewer_2",
+      "dofuscraft:incarnam/kardorib/voice/skewer_3"
+    ]
+  },
+  "kardorib_roar": {
+    "sounds": [
+      "dofuscraft:incarnam/kardorib/roar"
+    ]
+  },
+  "kardorib_roar_voice": {
+    "sounds": [
+      "dofuscraft:incarnam/kardorib/voice/roar_1",
+      "dofuscraft:incarnam/kardorib/voice/roar_2",
+      "dofuscraft:incarnam/kardorib/voice/roar_3"
+    ]
+  },
+  "kardorib_hurt": {
+    "sounds": [
+      "dofuscraft:incarnam/kardorib/hurt_1",
+      "dofuscraft:incarnam/kardorib/hurt_2",
+      "dofuscraft:incarnam/kardorib/hurt_3"
+    ]
+  },
+  "kardorib_hurt_voice": {
+    "sounds": [
+      "dofuscraft:incarnam/kardorib/voice/hurt_1",
+      "dofuscraft:incarnam/kardorib/voice/hurt_2",
+      "dofuscraft:incarnam/kardorib/voice/hurt_3"
+    ]
+  },
+  "kardorib_death": {
+    "sounds": [
+      "dofuscraft:incarnam/kardorib/death"
+    ]
+  },
+  "kardorib_death_voice": {
+    "sounds": [
+      "dofuscraft:incarnam/kardorib/voice/death_1",
+      "dofuscraft:incarnam/kardorib/voice/death_2",
+      "dofuscraft:incarnam/kardorib/voice/death_3"
+    ]
+  },
+  "kardorim_step": {
+    "sounds": [
+      "dofuscraft:incarnam/kardorim/step_1",
+      "dofuscraft:incarnam/kardorim/step_2",
+      "dofuscraft:incarnam/kardorim/step_3",
+      "dofuscraft:incarnam/kardorim/step_4"
+    ]
+  },
+  "kardorim_smash": {
+    "sounds": [
+      "dofuscraft:incarnam/kardorim/smash"
+    ]
+  },
+  "kardorim_smash_voice": {
+    "sounds": [
+      "dofuscraft:incarnam/kardorim/voice/smash_1",
+      "dofuscraft:incarnam/kardorim/voice/smash_2",
+      "dofuscraft:incarnam/kardorim/voice/smash_3"
+    ]
+  },
+  "kardorim_crack": {
+    "sounds": [
+      "dofuscraft:incarnam/kardorim/crack"
+    ]
+  },
+  "kardorim_crack_voice": {
+    "sounds": [
+      "dofuscraft:incarnam/kardorim/voice/crack_1",
+      "dofuscraft:incarnam/kardorim/voice/crack_2",
+      "dofuscraft:incarnam/kardorim/voice/crack_3"
+    ]
+  },
+  "kardorim_call": {
+    "sounds": [
+      "dofuscraft:incarnam/kardorim/call"
+    ]
+  },
+  "kardorim_call_voice": {
+    "sounds": [
+      "dofuscraft:incarnam/kardorim/voice/call_1",
+      "dofuscraft:incarnam/kardorim/voice/call_2",
+      "dofuscraft:incarnam/kardorim/voice/call_3"
+    ]
+  },
+  "kardorim_twirl": {
+    "sounds": [
+      "dofuscraft:incarnam/kardorim/twirl"
+    ]
+  },
+  "kardorim_hurt_voice": {
+    "sounds": [
+      "dofuscraft:incarnam/kardorim/voice/hurt_1",
+      "dofuscraft:incarnam/kardorim/voice/hurt_2",
+      "dofuscraft:incarnam/kardorim/voice/hurt_3"
+    ]
+  },
+  "kardorim_death": {
+    "sounds": [
+      "dofuscraft:incarnam/kardorim/death"
+    ]
+  },
+  "kardorim_death_voice": {
+    "sounds": [
+      "dofuscraft:incarnam/kardorim/voice/death"
+    ]
+  },
+  "incarnam_light_burn": {
+    "sounds": [
+      "dofuscraft:incarnam/spell/light_burn"
+    ]
+  },
+  "incarnam_spirit_glyph": {
+    "sounds": [
+      "dofuscraft:incarnam/spell/spirit_glyph"
+    ]
+  },
+  "incarnam_purr_column": {
+    "sounds": [
+      "dofuscraft:incarnam/spell/purr_column"
+    ]
+  },
+  "incarnam_spectral_burst": {
+    "sounds": [
+      "dofuscraft:incarnam/spell/spectral_burst"
+    ]
+  },
+  "incarnam_gobball_fury_impact": {
+    "sounds": [
+      "dofuscraft:incarnam/spell/gobball_fury_impact"
+    ]
+  },
+  "incarnam_gobball_bite_impact": {
+    "sounds": [
+      "dofuscraft:incarnam/spell/gobball_bite_impact"
+    ]
+  },
+  "incarnam_barbed_root": {
+    "sounds": [
+      "dofuscraft:incarnam/spell/barbed_root"
+    ]
+  },
+  "incarnam_poison_drip": {
+    "sounds": [
+      "dofuscraft:incarnam/spell/poison_drip"
+    ]
+  },
+  "incarnam_fire_arrow_impact": {
+    "sounds": [
+      "dofuscraft:incarnam/spell/fire_arrow_impact"
+    ]
+  },
+  "incarnam_critical_arrows": {
+    "sounds": [
+      "dofuscraft:incarnam/spell/critical_arrows"
+    ]
+  },
+  "incarnam_bone_cracking": {
+    "sounds": [
+      "dofuscraft:incarnam/spell/bone_cracking_1",
+      "dofuscraft:incarnam/spell/bone_cracking_2",
+      "dofuscraft:incarnam/spell/bone_cracking_3",
+      "dofuscraft:incarnam/spell/bone_cracking_4"
+    ]
+  },
+  "incarnam_skewering": {
+    "sounds": [
+      "dofuscraft:incarnam/spell/skewering"
+    ]
+  },
+  "frightened_dandelion_grass": {
+    "sounds": [
+      "dofuscraft:incarnam/misty_plants/frightened_dandelion/grass_1",
+      "dofuscraft:incarnam/misty_plants/frightened_dandelion/grass_2"
+    ]
+  },
+  "frightened_dandelion_grass_voice": {
+    "sounds": [
+      "dofuscraft:incarnam/misty_plants/frightened_dandelion/voice/grass_1",
+      "dofuscraft:incarnam/misty_plants/frightened_dandelion/voice/grass_2",
+      "dofuscraft:incarnam/misty_plants/frightened_dandelion/voice/grass_3"
+    ]
+  },
+  "frightened_dandelion_hurt_voice": {
+    "sounds": [
+      "dofuscraft:incarnam/misty_plants/frightened_dandelion/voice/hurt_1",
+      "dofuscraft:incarnam/misty_plants/frightened_dandelion/voice/hurt_2",
+      "dofuscraft:incarnam/misty_plants/frightened_dandelion/voice/hurt_3"
+    ]
+  },
+  "frightened_dandelion_death": {
+    "sounds": [
+      "dofuscraft:incarnam/misty_plants/frightened_dandelion/death"
+    ]
+  },
+  "frightened_dandelion_death_voice": {
+    "sounds": [
+      "dofuscraft:incarnam/misty_plants/frightened_dandelion/voice/death_1",
+      "dofuscraft:incarnam/misty_plants/frightened_dandelion/voice/death_2",
+      "dofuscraft:incarnam/misty_plants/frightened_dandelion/voice/death_3"
+    ]
+  },
+  "fragile_rose_touch": {
+    "sounds": [
+      "dofuscraft:incarnam/misty_plants/fragile_rose/touch"
+    ]
+  },
+  "fragile_rose_petal": {
+    "sounds": [
+      "dofuscraft:incarnam/misty_plants/frightened_dandelion/grass_1",
+      "dofuscraft:incarnam/misty_plants/frightened_dandelion/grass_2"
+    ]
+  },
+  "fragile_rose_attack_voice": {
+    "sounds": [
+      "dofuscraft:incarnam/misty_plants/fragile_rose/voice/attack_1",
+      "dofuscraft:incarnam/misty_plants/fragile_rose/voice/attack_2",
+      "dofuscraft:incarnam/misty_plants/fragile_rose/voice/attack_3",
+      "dofuscraft:incarnam/misty_plants/fragile_rose/voice/attack_4"
+    ]
+  },
+  "fragile_rose_hurt_voice": {
+    "sounds": [
+      "dofuscraft:incarnam/misty_plants/fragile_rose/voice/hurt_1",
+      "dofuscraft:incarnam/misty_plants/fragile_rose/voice/hurt_2",
+      "dofuscraft:incarnam/misty_plants/fragile_rose/voice/hurt_3"
+    ]
+  },
+  "fragile_rose_death": {
+    "sounds": [
+      "dofuscraft:incarnam/misty_plants/fragile_rose/death"
+    ]
+  },
+  "fragile_rose_death_voice": {
+    "sounds": [
+      "dofuscraft:incarnam/misty_plants/fragile_rose/voice/death_1",
+      "dofuscraft:incarnam/misty_plants/fragile_rose/voice/death_2"
+    ]
+  },
+  "small_sunflower_root": {
+    "sounds": [
+      "dofuscraft:incarnam/misty_plants/small_sunflower/root"
+    ]
+  },
+  "small_sunflower_root_voice": {
+    "sounds": [
+      "dofuscraft:incarnam/misty_plants/small_sunflower/voice/root_1",
+      "dofuscraft:incarnam/misty_plants/small_sunflower/voice/root_2",
+      "dofuscraft:incarnam/misty_plants/small_sunflower/voice/root_3"
+    ]
+  },
+  "small_sunflower_poison": {
+    "sounds": [
+      "dofuscraft:incarnam/misty_plants/small_sunflower/root"
+    ]
+  },
+  "small_sunflower_poison_voice": {
+    "sounds": [
+      "dofuscraft:incarnam/misty_plants/small_sunflower/voice/root_1",
+      "dofuscraft:incarnam/misty_plants/small_sunflower/voice/root_2",
+      "dofuscraft:incarnam/misty_plants/small_sunflower/voice/root_3"
+    ]
+  },
+  "small_sunflower_hurt_voice": {
+    "sounds": [
+      "dofuscraft:incarnam/misty_plants/small_sunflower/voice/hurt_1",
+      "dofuscraft:incarnam/misty_plants/small_sunflower/voice/hurt_2",
+      "dofuscraft:incarnam/misty_plants/small_sunflower/voice/hurt_3"
+    ]
+  },
+  "small_sunflower_death": {
+    "sounds": [
+      "dofuscraft:incarnam/misty_plants/small_sunflower/death"
+    ]
+  },
+  "small_sunflower_death_voice": {
+    "sounds": [
+      "dofuscraft:incarnam/misty_plants/small_sunflower/voice/death_1",
+      "dofuscraft:incarnam/misty_plants/small_sunflower/voice/death_2",
+      "dofuscraft:incarnam/misty_plants/small_sunflower/voice/death_3"
+    ]
+  },
+  "misty_plant_step": {
+    "sounds": [
+      "dofuscraft:incarnam/misty_plants/step_1",
+      "dofuscraft:incarnam/misty_plants/step_2",
+      "dofuscraft:incarnam/misty_plants/step_3"
+    ]
+  },
+  "misty_plant_run": {
+    "sounds": [
+      "dofuscraft:incarnam/misty_plants/run_1",
+      "dofuscraft:incarnam/misty_plants/run_2"
+    ]
+  },
+  "misty_plant_hurt": {
+    "sounds": [
+      "dofuscraft:incarnam/misty_plants/hurt_1",
+      "dofuscraft:incarnam/misty_plants/hurt_2",
+      "dofuscraft:incarnam/misty_plants/hurt_3"
+    ]
+  },
+  "small_sunflower_run": {
+    "sounds": [
+      "dofuscraft:incarnam/misty_plants/small_sunflower/run_1",
+      "dofuscraft:incarnam/misty_plants/small_sunflower/run_2"
+    ]
+  },
+  "small_sunflower_hurt": {
+    "sounds": [
+      "dofuscraft:incarnam/misty_plants/small_sunflower/hurt_1",
+      "dofuscraft:incarnam/misty_plants/small_sunflower/hurt_2",
+      "dofuscraft:incarnam/misty_plants/small_sunflower/hurt_3"
+    ]
   }
 }

@@ -39,6 +39,8 @@ public final class Poisons {
     public static final int ACID_COLOR = 0xB4C83C;
     /** Sable Brûlant: its second hit, dealt over 3 seconds (till the end of the turn in Dofus). */
     public static final int BURNING_SAND_TICKS = 60;
+    /** Flèche de Feu of the chafer scout: its second hit, dealt over half a turn after the first. */
+    public static final int FIRE_ARROW_TICKS = Spell.TURN_TICKS / 2;
 
     private Poisons() {
     }
@@ -91,5 +93,10 @@ public final class Poisons {
     /** The burn of Sable Brûlant, doing this much damage in all, before the resistances of its target. */
     public static MobEffectInstance burningSand(int damage) {
         return DamageOverTime.state(DofusEffectRegistry.BURN, BURNING_SAND_TICKS, damage);
+    }
+
+    /** The burn of Flèche de Feu, doing this much damage in all, before the resistances of its target. */
+    public static MobEffectInstance fireArrow(int damage) {
+        return DamageOverTime.state(DofusEffectRegistry.BURN, FIRE_ARROW_TICKS, damage);
     }
 }

@@ -70,6 +70,32 @@ public final class DofusSpawnEggs {
         egg("strubian_kolerat", STRUBIAN_KOLERAT);
         egg("sewer_arachnee", SEWER_ARACHNEE);
         egg("tiny_arachnee", TINY_ARACHNEE);
+        egg("high_heat", HIGH_HEAT);
+        egg("bonfire", BONFIRE);
+        egg("firebrain", FIREBRAIN);
+        egg("will_o_the_wisp", WILL_O_THE_WISP);
+        egg("little_gobball", LITTLE_GOBBALL);
+        egg("young_white_gobbly", YOUNG_WHITE_GOBBLY);
+        egg("young_black_gobbly", YOUNG_BLACK_GOBBLY);
+        egg("ethereal_gobbalator", ETHEREAL_GOBBALATOR);
+        egg("chimeric_tofu", CHIMERIC_TOFU);
+        egg("frightened_dandelion", FRIGHTENED_DANDELION);
+        egg("fragile_rose", FRAGILE_ROSE);
+        egg("small_sunflower", SMALL_SUNFLOWER);
+        egg("lil_gloot", LIL_GLOOT);
+        egg("pliplop", PLIPLOP);
+        egg("splatch_fountain", SPLATCH_FOUNTAIN);
+        egg("acrocat", ACROCAT);
+        egg("tigrimas", TIGRIMAS);
+        egg("purrsnikit", PURRSNIKIT);
+        egg("aminita", AMINITA);
+        egg("chafer_novice", CHAFER_NOVICE);
+        egg("chafer_sneak", CHAFER_SNEAK);
+        egg("chafer_scout", CHAFER_SCOUT);
+        egg("chafer_pikeman", CHAFER_PIKEMAN);
+        egg("chafer_sergeant", CHAFER_SERGEANT);
+        egg("kardorib", KARDORIB);
+        egg("kardorim", KARDORIM);
         CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.SPAWN_EGGS).register(entries -> EGGS.forEach(entries::accept));
     }
 

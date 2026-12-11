@@ -1,0 +1,505 @@
+{
+	"format_version": "1.12.0",
+	"minecraft:geometry": [
+		{
+			"description": {
+				"identifier": "geometry.unknown",
+				"texture_width": 128,
+				"texture_height": 256,
+				"visible_bounds_width": 3,
+				"visible_bounds_height": 3,
+				"visible_bounds_offset": [
+					0,
+					0,
+					0
+				]
+			},
+			"bones": [
+				{
+					"name": "root",
+					"pivot": [
+						0,
+						0,
+						0
+					]
+				},
+				{
+					"name": "burst",
+					"parent": "root",
+					"pivot": [
+						0,
+						0,
+						0
+					],
+					"cubes": [
+						{
+							"origin": [
+								-13,
+								-13,
+								0
+							],
+							"size": [
+								26,
+								26,
+								0
+							],
+							"pivot": [
+								0,
+								0,
+								0
+							],
+							"rotation": [
+								0,
+								0,
+								10
+							],
+							"uv": [
+								76,
+								122
+							]
+						},
+						{
+							"origin": [
+								-13,
+								-13,
+								0
+							],
+							"size": [
+								26,
+								26,
+								0
+							],
+							"pivot": [
+								0,
+								0,
+								0
+							],
+							"rotation": [
+								0,
+								-80,
+								-25
+							],
+							"uv": [
+								0,
+								160
+							]
+						}
+					]
+				},
+				{
+					"name": "burst_open",
+					"parent": "root",
+					"pivot": [
+						0,
+						0,
+						0
+					],
+					"cubes": [
+						{
+							"origin": [
+								-19,
+								-19,
+								0
+							],
+							"size": [
+								38,
+								38,
+								0
+							],
+							"pivot": [
+								0,
+								0,
+								0
+							],
+							"rotation": [
+								0,
+								0,
+								10
+							],
+							"uv": [
+								0,
+								84
+							]
+						},
+						{
+							"origin": [
+								-19,
+								-19,
+								0
+							],
+							"size": [
+								38,
+								38,
+								0
+							],
+							"pivot": [
+								0,
+								0,
+								0
+							],
+							"rotation": [
+								0,
+								-80,
+								-25
+							],
+							"uv": [
+								0,
+								122
+							]
+						}
+					]
+				},
+				{
+					"name": "burst_thin",
+					"parent": "root",
+					"pivot": [
+						0,
+						0,
+						0
+					],
+					"cubes": [
+						{
+							"origin": [
+								-21,
+								-21,
+								0
+							],
+							"size": [
+								42,
+								42,
+								0
+							],
+							"pivot": [
+								0,
+								0,
+								0
+							],
+							"rotation": [
+								0,
+								0,
+								10
+							],
+							"uv": [
+								0,
+								0
+							]
+						},
+						{
+							"origin": [
+								-21,
+								-21,
+								0
+							],
+							"size": [
+								42,
+								42,
+								0
+							],
+							"pivot": [
+								0,
+								0,
+								0
+							],
+							"rotation": [
+								0,
+								-80,
+								-25
+							],
+							"uv": [
+								0,
+								42
+							]
+						}
+					]
+				},
+				{
+					"name": "shard_way_0",
+					"parent": "root",
+					"pivot": [
+						2.2,
+						11.3,
+						-6.1
+					],
+					"rotation": [
+						30,
+						-20,
+						0
+					]
+				},
+				{
+					"name": "shard_0",
+					"parent": "shard_way_0",
+					"pivot": [
+						2.2,
+						11.3,
+						-6.1
+					],
+					"cubes": [
+						{
+							"origin": [
+								1.7,
+								8.8,
+								-7.1
+							],
+							"size": [
+								1,
+								5,
+								2
+							],
+							"uv": [
+								52,
+								160
+							]
+						}
+					]
+				},
+				{
+					"name": "shard_way_1",
+					"parent": "root",
+					"pivot": [
+						11.1,
+						5.5,
+						4
+					],
+					"rotation": [
+						65,
+						-110,
+						0
+					]
+				},
+				{
+					"name": "shard_1",
+					"parent": "shard_way_1",
+					"pivot": [
+						11.1,
+						5.5,
+						4
+					],
+					"cubes": [
+						{
+							"origin": [
+								10.6,
+								3,
+								3
+							],
+							"size": [
+								1,
+								5,
+								2
+							],
+							"uv": [
+								58,
+								160
+							]
+						}
+					]
+				},
+				{
+					"name": "shard_way_2",
+					"parent": "root",
+					"pivot": [
+						-2.9,
+						10,
+						7.9
+					],
+					"rotation": [
+						40,
+						-200,
+						0
+					]
+				},
+				{
+					"name": "shard_2",
+					"parent": "shard_way_2",
+					"pivot": [
+						-2.9,
+						10,
+						7.9
+					],
+					"cubes": [
+						{
+							"origin": [
+								-3.4,
+								7.5,
+								6.9
+							],
+							"size": [
+								1,
+								5,
+								2
+							],
+							"uv": [
+								64,
+								160
+							]
+						}
+					]
+				},
+				{
+					"name": "shard_way_3",
+					"parent": "root",
+					"pivot": [
+						-12.4,
+						2.3,
+						-3.3
+					],
+					"rotation": [
+						80,
+						-285,
+						0
+					]
+				},
+				{
+					"name": "shard_3",
+					"parent": "shard_way_3",
+					"pivot": [
+						-12.4,
+						2.3,
+						-3.3
+					],
+					"cubes": [
+						{
+							"origin": [
+								-12.9,
+								-0.2,
+								-4.3
+							],
+							"size": [
+								1,
+								5,
+								2
+							],
+							"uv": [
+								70,
+								160
+							]
+						}
+					]
+				},
+				{
+					"name": "shard_way_4",
+					"parent": "root",
+					"pivot": [
+						-5.3,
+						-7.5,
+						-9.2
+					],
+					"rotation": [
+						125,
+						-330,
+						0
+					]
+				},
+				{
+					"name": "shard_4",
+					"parent": "shard_way_4",
+					"pivot": [
+						-5.3,
+						-7.5,
+						-9.2
+					],
+					"cubes": [
+						{
+							"origin": [
+								-5.8,
+								-10,
+								-10.2
+							],
+							"size": [
+								1,
+								5,
+								2
+							],
+							"uv": [
+								76,
+								160
+							]
+						}
+					]
+				},
+				{
+					"name": "shard_way_5",
+					"parent": "root",
+					"pivot": [
+						5,
+						-8.4,
+						8.6
+					],
+					"rotation": [
+						130,
+						-150,
+						0
+					]
+				},
+				{
+					"name": "shard_5",
+					"parent": "shard_way_5",
+					"pivot": [
+						5,
+						-8.4,
+						8.6
+					],
+					"cubes": [
+						{
+							"origin": [
+								4.5,
+								-10.9,
+								7.6
+							],
+							"size": [
+								1,
+								5,
+								2
+							],
+							"uv": [
+								82,
+								160
+							]
+						}
+					]
+				},
+				{
+					"name": "shard_way_6",
+					"parent": "root",
+					"pivot": [
+						10.9,
+						-3.4,
+						-6.3
+					],
+					"rotation": [
+						105,
+						-60,
+						0
+					]
+				},
+				{
+					"name": "shard_6",
+					"parent": "shard_way_6",
+					"pivot": [
+						10.9,
+						-3.4,
+						-6.3
+					],
+					"cubes": [
+						{
+							"origin": [
+								10.4,
+								-5.9,
+								-7.3
+							],
+							"size": [
+								1,
+								5,
+								2
+							],
+							"uv": [
+								88,
+								160
+							]
+						}
+					]
+				}
+			]
+		}
+	]
+}

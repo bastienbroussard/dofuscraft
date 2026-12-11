@@ -92,8 +92,8 @@ public final class DofusEffectRegistry {
     /** Fuyez ! Pauvres fous ! of the scarecro: -40 Power, -60 on a critical hit (2 or 3 levels). */
     public static final Holder<MobEffect> POWER_LOSS = characteristic("power_loss", MobEffectCategory.HARMFUL, 0xC89A2A, -20,
             Characteristic.POWER);
-    /** Goinfrage of the famished sunflower: +10 damage in every element, +15 on a critical hit (2 or 3 levels). */
-    public static final Holder<MobEffect> DAMAGE_BOOST = characteristic("damage_boost", MobEffectCategory.BENEFICIAL, 0xE05A2A, 5,
+    /** Goinfrage of the famished sunflower, Coup de Piléus of the aminita...: a point of damage more per level, in every element. */
+    public static final Holder<MobEffect> DAMAGE_BOOST = characteristic("damage_boost", MobEffectCategory.BENEFICIAL, 0xE05A2A, 1,
             Characteristic.NEUTRAL_DAMAGE, Characteristic.EARTH_DAMAGE, Characteristic.FIRE_DAMAGE, Characteristic.WATER_DAMAGE,
             Characteristic.AIR_DAMAGE);
     /**
@@ -142,6 +142,15 @@ public final class DofusEffectRegistry {
     /** Roblochon ancestral of the raeman: -30 to the four characteristics, -35 on a critical hit (6 or 7 levels). */
     public static final Holder<MobEffect> WEAKENED = characteristic("weakened", MobEffectCategory.HARMFUL, 0xE0B070, -5,
             Characteristic.STRENGTH, Characteristic.INTELLIGENCE, Characteristic.CHANCE, Characteristic.AGILITY);
+
+    // the mobs of Incarnam
+    /** Flèches Critiques of the chafer scout: +10 % critical hits per level. */
+    public static final Holder<MobEffect> CRITICAL_BOOST = characteristic("critical_boost", MobEffectCategory.BENEFICIAL, 0xF0C040, 10,
+            Characteristic.CRITICAL);
+    /** Spore Tensia of the aminita: each hit does a point of damage less per level, in every element. */
+    public static final Holder<MobEffect> FIXED_RESISTANCE_BOOST = characteristic("fixed_resistance_boost", MobEffectCategory.BENEFICIAL,
+            0xB8C4D0, 1, Characteristic.NEUTRAL_FIXED_RESISTANCE, Characteristic.EARTH_FIXED_RESISTANCE,
+            Characteristic.FIRE_FIXED_RESISTANCE, Characteristic.WATER_FIXED_RESISTANCE, Characteristic.AIR_FIXED_RESISTANCE);
 
     // the Xélor (see XelorSpells)
     /** Téléfrag: it swapped its place with another creature by a spell of a Xélor, his other spells do more to it. */

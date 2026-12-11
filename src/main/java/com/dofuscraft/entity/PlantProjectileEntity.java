@@ -10,7 +10,6 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
@@ -196,6 +195,7 @@ public class PlantProjectileEntity extends ThrowableItemProjectile {
         boolean critical = thrower.rollCritical(Spell.DEMONIC_ROSE_POISONED_PETAL);
         player.addEffect(Poisons.poisonedPetal(thrower.rollValue(Spell.DEMONIC_ROSE_POISONED_PETAL, critical)), thrower);
         thrower.engage(player);
+        thrower.poisoned(player);
     }
 
     /** Désherbant: Fire damage to the players around where it breaks, the thrower healed by half of it. */

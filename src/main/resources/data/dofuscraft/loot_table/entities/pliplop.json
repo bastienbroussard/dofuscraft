@@ -1,0 +1,60 @@
+{
+  "type": "minecraft:entity",
+  "pools": [
+    {
+      "condition": {
+        "type": "minecraft:all_of",
+        "terms": [
+          {
+            "type": "minecraft:killed_by_player"
+          },
+          {
+            "type": "minecraft:random_chance_with_enchanted_bonus",
+            "enchanted_chance": {
+              "type": "minecraft:linear",
+              "base": 0.708,
+              "per_level_above_first": 0.118
+            },
+            "enchantment": "minecraft:looting",
+            "unenchanted_chance": 0.59
+          }
+        ]
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "dofuscraft:gloot_skin"
+        }
+      ],
+      "rolls": 1
+    },
+    {
+      "condition": {
+        "type": "minecraft:all_of",
+        "terms": [
+          {
+            "type": "minecraft:killed_by_player"
+          },
+          {
+            "type": "minecraft:random_chance_with_enchanted_bonus",
+            "enchanted_chance": {
+              "type": "minecraft:linear",
+              "base": 0.708,
+              "per_level_above_first": 0.118
+            },
+            "enchantment": "minecraft:looting",
+            "unenchanted_chance": 0.59
+          }
+        ]
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "dofuscraft:drinking_water"
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "dofuscraft:entities/pliplop"
+}

@@ -31,7 +31,8 @@ import java.util.function.BiConsumer;
  * they summon. Peaceful like every mob, they fight the players who attack them or one of their zone. They use the brain
  * of the plants of the fields (FieldPlantEntity); their animations are made by tools/models/&lt;id&gt;.py (arachnees.py for
  * the spiders), each with the moment its spell goes off (RELEASES), and the effects of their spells by
- * undergrounds_spell_fx.py and sewers_spell_fx.py (see UndergroundSpellFxEntity). A cell of Dofus is 2 blocks (CELL). The
+ * undergrounds_spell_fx.py and sewers_spell_fx.py (see UndergroundSpellFxEntity). The mobs of Incarnam too
+ * (IncarnamMobEntity). A cell of Dofus is 2 blocks (CELL). The
  * spells striking a zone show it on the ground first (see ZoneMarkEntity).
  */
 public abstract class UndergroundMobEntity extends FieldPlantEntity {
@@ -194,6 +195,16 @@ public abstract class UndergroundMobEntity extends FieldPlantEntity {
         world.addFreshEntity(summoned);
         Fights.join(summoned, this);
         return summoned;
+    }
+
+    /** The mob that summoned it, null if none did. */
+    @Nullable
+    protected LivingEntity summoner() {
+        return this.summoner;
+    }
+
+    protected boolean isSummoned() {
+        return this.summoner != null;
     }
 
     @Override

@@ -2,8 +2,10 @@ package com.dofuscraft.entity.ai.brain.behavior;
 
 import com.dofuscraft.entity.DofusMobEntity;
 import com.dofuscraft.entity.ai.Behavior;
+import com.dofuscraft.entity.ai.navigation.FinePathNavigation;
 import com.dofuscraft.fight.MovementPoints;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.function.BiPredicate;
@@ -17,6 +19,10 @@ import java.util.function.BiPredicate;
 public class ChaseBehavior extends Behavior {
     // the path to a moving target is worked out again this often
     private static final int REPATH_INTERVAL = 5;
+    // a path ends up to a block away from its target: this close (between their boxes), it goes straight at it, without
+    // walking into it
+    private static final double STRAIGHT_GAP = 1.5;
+    private static final double STAND_GAP = 0.3;
 
     private double speed = 1;
     private double reach = 0.5;
@@ -61,9 +67,17 @@ public class ChaseBehavior extends Behavior {
             return;
         }
         entity.getLookControl().setLookAt(target);
-        if (--this.repathCooldown <= 0 || entity.getNavigation().isDone()) {
+        PathNavigation navigation = entity.getNavigation();
+        if (navigation.isDone() && !(navigation instanceof FinePathNavigation) && gap(entity, target) <= STRAIGHT_GAP
+                && Math.abs(target.getY() - entity.getY()) < 1) {
+            if (gap(entity, target) > STAND_GAP) {
+                entity.getMoveControl().setWantedPosition(target.getX(), target.getY(), target.getZ(), MovementPoints.gait(this.speed));
+            }
+            return;
+        }
+        if (--this.repathCooldown <= 0 || navigation.isDone()) {
             this.repathCooldown = REPATH_INTERVAL;
-            entity.getNavigation().moveTo(target, MovementPoints.gait(this.speed));
+            navigation.moveTo(target, MovementPoints.gait(this.speed));
         }
     }
 

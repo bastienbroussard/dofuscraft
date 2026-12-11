@@ -1,0 +1,374 @@
+{
+	"format_version": "1.12.0",
+	"minecraft:geometry": [
+		{
+			"description": {
+				"identifier": "geometry.unknown",
+				"texture_width": 64,
+				"texture_height": 64,
+				"visible_bounds_width": 1.58,
+				"visible_bounds_height": 1.76,
+				"visible_bounds_offset": [
+					0,
+					0.53,
+					0
+				]
+			},
+			"bones": [
+				{
+					"name": "fragile_rose",
+					"pivot": [
+						0,
+						0,
+						0
+					]
+				},
+				{
+					"name": "plant",
+					"parent": "fragile_rose",
+					"pivot": [
+						0,
+						0,
+						0
+					]
+				},
+				{
+					"name": "leg_left",
+					"parent": "plant",
+					"pivot": [
+						1.5,
+						2.5,
+						0
+					],
+					"cubes": [
+						{
+							"origin": [
+								0.5,
+								0,
+								-2
+							],
+							"size": [
+								2,
+								2,
+								3
+							],
+							"inflate": -0.01,
+							"uv": [
+								0,
+								29
+							]
+						}
+					]
+				},
+				{
+					"name": "leg_right",
+					"parent": "plant",
+					"pivot": [
+						-1.5,
+						2.5,
+						0
+					],
+					"cubes": [
+						{
+							"origin": [
+								-2.5,
+								0,
+								-2
+							],
+							"size": [
+								2,
+								2,
+								3
+							],
+							"inflate": -0.01,
+							"uv": [
+								10,
+								29
+							]
+						}
+					]
+				},
+				{
+					"name": "body",
+					"parent": "plant",
+					"pivot": [
+						0,
+						2.5,
+						0
+					]
+				},
+				{
+					"name": "stem",
+					"parent": "body",
+					"pivot": [
+						0,
+						1,
+						0
+					],
+					"cubes": [
+						{
+							"origin": [
+								-1,
+								1,
+								-1
+							],
+							"size": [
+								2,
+								7,
+								2
+							],
+							"uv": [
+								56,
+								18
+							]
+						},
+						{
+							"origin": [
+								-3,
+								3,
+								0
+							],
+							"size": [
+								6,
+								3,
+								0
+							],
+							"uv": [
+								40,
+								34
+							]
+						}
+					]
+				},
+				{
+					"name": "head",
+					"parent": "body",
+					"pivot": [
+						0,
+						7,
+						0
+					],
+					"cubes": [
+						{
+							"origin": [
+								-6,
+								7,
+								-4.5
+							],
+							"size": [
+								12,
+								9,
+								9
+							],
+							"uv": [
+								0,
+								0
+							]
+						}
+					]
+				},
+				{
+					"name": "rosette",
+					"parent": "head",
+					"pivot": [
+						0,
+						12,
+						0
+					],
+					"cubes": [
+						{
+							"origin": [
+								-5,
+								11,
+								-4
+							],
+							"size": [
+								10,
+								3,
+								8
+							],
+							"uv": [
+								0,
+								18
+							]
+						},
+						{
+							"origin": [
+								-2.5,
+								13,
+								-2.5
+							],
+							"size": [
+								5,
+								4,
+								5
+							],
+							"pivot": [
+								0,
+								13,
+								0
+							],
+							"rotation": [
+								0,
+								-45,
+								0
+							],
+							"uv": [
+								36,
+								18
+							]
+						}
+					]
+				},
+				{
+					"name": "petal_front_left",
+					"parent": "head",
+					"pivot": [
+						4.25,
+						7.5,
+						-3.25
+					],
+					"cubes": [
+						{
+							"origin": [
+								1.25,
+								7.5,
+								-7.25
+							],
+							"size": [
+								6,
+								0,
+								4
+							],
+							"pivot": [
+								4.25,
+								7.5,
+								-3.25
+							],
+							"rotation": [
+								36,
+								-45,
+								0
+							],
+							"uv": [
+								20,
+								29
+							]
+						}
+					]
+				},
+				{
+					"name": "petal_front_right",
+					"parent": "head",
+					"pivot": [
+						-4.25,
+						7.5,
+						-3.25
+					],
+					"cubes": [
+						{
+							"origin": [
+								-7.25,
+								7.5,
+								-7.25
+							],
+							"size": [
+								6,
+								0,
+								4
+							],
+							"pivot": [
+								-4.25,
+								7.5,
+								-3.25
+							],
+							"rotation": [
+								36,
+								45,
+								0
+							],
+							"uv": [
+								40,
+								29
+							]
+						}
+					]
+				},
+				{
+					"name": "petal_back_left",
+					"parent": "head",
+					"pivot": [
+						4.25,
+						7.5,
+						3.25
+					],
+					"cubes": [
+						{
+							"origin": [
+								1.25,
+								7.5,
+								-0.75
+							],
+							"size": [
+								6,
+								0,
+								4
+							],
+							"pivot": [
+								4.25,
+								7.5,
+								3.25
+							],
+							"rotation": [
+								36,
+								-135,
+								0
+							],
+							"uv": [
+								0,
+								34
+							]
+						}
+					]
+				},
+				{
+					"name": "petal_back_right",
+					"parent": "head",
+					"pivot": [
+						-4.25,
+						7.5,
+						3.25
+					],
+					"cubes": [
+						{
+							"origin": [
+								-7.25,
+								7.5,
+								-0.75
+							],
+							"size": [
+								6,
+								0,
+								4
+							],
+							"pivot": [
+								-4.25,
+								7.5,
+								3.25
+							],
+							"rotation": [
+								36,
+								135,
+								0
+							],
+							"uv": [
+								20,
+								34
+							]
+						}
+					]
+				}
+			]
+		}
+	]
+}

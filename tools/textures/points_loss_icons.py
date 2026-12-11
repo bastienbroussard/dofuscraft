@@ -21,6 +21,8 @@ the resistance to spells) at half its size.
   red arrow going away to the side), drawn by hand the acid of Rejet Acide of the Araknosé (a yellow-green drop and
   its puddle) and the four characteristics taken off at once by Roblochon ancestral of the Ramane (the four small, the red
   arrow in the middle).
+- The mobs of Incarnam: the critical hits given by Flèches Critiques of the chafer scout (critical.png with a green arrow
+  up) and the damage taken off each hit by Spore Tensia of the aminita (damage.png with a green arrow down).
 - The Xélor, drawn by hand: the gear of the Téléfrag (the icon of its state in Dofus 3) and the hourglass of
   Pétrification with a green arrow down, its cost less.
 
@@ -59,6 +61,8 @@ ICONS = {
     "heals_loss": ("heals", LOSS),
     "action_points_boost": ("action_points", GAIN),
     "range_theft": ("range", STOLEN),
+    "critical_boost": ("critical", GAIN),
+    "fixed_resistance_boost": ("damage", CHEAPER),
 }
 # the arrow in the bottom right corner: o its outline, x its color
 DOWN_ARROW = [

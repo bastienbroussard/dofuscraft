@@ -59,8 +59,8 @@ import java.util.UUID;
  * mobs go away, its entrance opens.
  * <p>
  * The doors are blocks of the seal of the dungeon ({@link DofusBlockRegistry#SAND_SEAL},
- * {@link DofusBlockRegistry#BRAMBLE_SEAL}: see {@link DungeonPlan#seal}) filling the doorways, rising from the ground
- * to close them, crumbling from the top to open them. The plan of the dungeon (its rooms, their doors and their mobs) is in its
+ * {@link DofusBlockRegistry#BRAMBLE_SEAL}, or a block of Minecraft: see {@link DungeonPlan#seal}) filling the doorways,
+ * rising from the ground to close them, crumbling from the top to open them. The plan of the dungeon (its rooms, their doors and their mobs) is in its
  * {@link DungeonPlan}, turned and moved as its templates were. Saved with the world, see {@link Dungeons}.
  */
 public final class Dungeon {
@@ -232,6 +232,15 @@ public final class Dungeon {
 
     private static boolean isEntrance(int door) {
         return door % 2 == 0;
+    }
+
+    /** Whether this place is in one of its doors. */
+    boolean isInDoor(DungeonPlan plan, BlockPos pos) {
+        if (!this.worldBounds(plan).isInside(pos)) {
+            return false;
+        }
+        BlockPos local = this.toLocal(plan, pos);
+        return plan.rooms().stream().anyMatch(room -> room.entrance().contains(local) || room.exit().contains(local));
     }
 
     /** The entrance of a room is open while it waits for players, its exit once its mobs are dead. */
@@ -659,7 +668,8 @@ public final class Dungeon {
                 for (ServerPlayer player : level.getEntitiesOfClass(ServerPlayer.class, new AABB(pos))) {
                     player.teleportTo(entry.getX() + 0.5, entry.getY(), entry.getZ() + 0.5);
                 }
-                level.setBlock(pos, seal, Block.UPDATE_ALL);
+                // the bars of some joined to each other and to the wall
+                level.setBlock(pos, Block.updateFromNeighbourShapes(seal, level, pos), Block.UPDATE_ALL);
                 if (effects) {
                     crumble(level, plan, ground(plan), pos);
                 }

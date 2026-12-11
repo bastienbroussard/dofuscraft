@@ -228,6 +228,21 @@ public class DofusItemRegistry {
     public static final Item STRUBIAN_SICKRAT_MANE = register("strubian_sickrat_mane", Item::new);
     public static final Item ACORN = register("acorn", Item::new);
     public static final Item SEWER_ARACHNEE_LEG = register("sewer_arachnee_leg", Item::new);
+    // the drops of the mobs of Incarnam, items of Dofus 3 too (textures: tools/textures/incarnam_drops.py)
+    public static final Item INTERNAL_FIRE = register("internal_fire", Item::new);
+    public static final Item ETERNAL_ASHES = register("eternal_ashes", Item::new);
+    public static final Item CELESTIAL_WOOL = register("celestial_wool", Item::new);
+    public static final Item GOBBALL_SLOBBER = register("gobball_slobber", Item::new);
+    public static final Item CHIMERIC_FEATHER = register("chimeric_feather", Item::new);
+    public static final Item TRANSLUCENT_PETAL = register("translucent_petal", Item::new);
+    public static final Item MAGICAL_CURE = register("magical_cure", Item::new);
+    public static final Item GLOOT_SKIN = register("gloot_skin", Item::new);
+    public static final Item DRINKING_WATER = register("drinking_water", Item::new);
+    public static final Item SPIRITABBY_TAIL = register("spiritabby_tail", Item::new);
+    public static final Item AMINITA_VOLVA = register("aminita_volva", Item::new);
+    public static final Item CHAFER_BONE = register("chafer_bone", Item::new);
+    public static final Item INCARNAM_RELIC = register("incarnam_relic", Item::new);
+    public static final Item KARDORIMS_SKULL = register("kardorims_skull", Item::new);
 
     // the gobball set of Dofus 3 (Panoplie du Bouftou, level 20, item set 1), its 8 items with the effects of Dofus (the
     // pods of the belt do nothing yet)
@@ -337,6 +352,20 @@ public class DofusItemRegistry {
             entries.accept(STRUBIAN_SICKRAT_MANE);
             entries.accept(ACORN);
             entries.accept(SEWER_ARACHNEE_LEG);
+            entries.accept(INTERNAL_FIRE);
+            entries.accept(ETERNAL_ASHES);
+            entries.accept(CELESTIAL_WOOL);
+            entries.accept(GOBBALL_SLOBBER);
+            entries.accept(CHIMERIC_FEATHER);
+            entries.accept(TRANSLUCENT_PETAL);
+            entries.accept(MAGICAL_CURE);
+            entries.accept(GLOOT_SKIN);
+            entries.accept(DRINKING_WATER);
+            entries.accept(SPIRITABBY_TAIL);
+            entries.accept(AMINITA_VOLVA);
+            entries.accept(CHAFER_BONE);
+            entries.accept(INCARNAM_RELIC);
+            entries.accept(KARDORIMS_SKULL);
         });
         CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.COMBAT).register(entries -> {
             for (DofusEquipmentItem item : GOBBALL_SET.getItems()) {
