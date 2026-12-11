@@ -2,14 +2,12 @@ package com.dofuscraft.render.entity;
 
 import com.dofuscraft.entity.BombEntity;
 import com.dofuscraft.entity.DofusMobEntity;
-import com.dofuscraft.registry.DofusEffectRegistry;
+import com.dofuscraft.render.hud.StatesHud;
 import com.dofuscraft.render.hud.WorldProjection;
-import com.dofuscraft.spell.XelorSpells;
+import com.dofuscraft.spell.CreatureStates;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.Hud;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.FormattedCharSequence;
@@ -34,9 +32,10 @@ import java.util.WeakHashMap;
 /**
  * The name and health of the Dofus mobs above them (and of the bombs of the Rogue, with their Combo), on the HUD: a bar with the number of health points on it. Shown
  * for the mob looked at (like Cobblemon does for its Pokémon), for a moment after, and for the ones just hurt, to
- * follow a fight, and as long as it is Téléfrag, the cog of this state next to its bar: the spells of the Xélor do more to
- * it then (see XelorSpells). Not for the bosses: their health is in a bar at the top of the screen, see
- * DofusMobEntity#isBoss.
+ * follow a fight, and as long as a state of Dofus lasts on it: the icons of its states are in a row above its name (see
+ * CreatureStates), in the order it got them, each in a small tile like the ones of the player, red for the ones which harm
+ * it and green for the ones which help it, emptying with the time left (StatesHud). The bosses only have these icons:
+ * their name and health are in a bar at the top of the screen, see DofusMobEntity#isBoss.
  */
 public final class MobLabels {
     // looked at from this far, in blocks, through nothing solid
@@ -62,9 +61,12 @@ public final class MobLabels {
     private static final int BAR_TOP = 0;
     private static final int BAR_BOTTOM = 10;
     private static final int NAME_Y = -11;
-    // the icon of a state next to the bar, this big
-    private static final int STATE = 12;
-    private static final int STATE_GAP = 3;
+    // the tiles of the states, this big, in a row above the name
+    private static final int STATE_SIZE = 16;
+    private static final int STATE_GAP = 1;
+    private static final int STATES_Y = NAME_Y - 2 - STATE_SIZE;
+    // of a boss, without a name nor a bar under them
+    private static final int BOSS_STATES_Y = BAR_BOTTOM - STATE_SIZE;
 
     private static final int TEXT = 0xFFFFFFFF;
     private static final int FRAME = 0x99000000;
@@ -91,11 +93,11 @@ public final class MobLabels {
         Entity camera = client.getCameraEntity();
         LivingEntity lookedAt = findLookedAt(camera);
         for (Entity entity : client.level.entitiesForRendering()) {
-            // a boss has its bar at the top of the screen instead
-            if (!(entity instanceof LivingEntity mob) || !isLabeled(mob)) {
+            if (!(entity instanceof LivingEntity mob) || !isLabeled(mob) && !isBoss(mob)) {
                 continue;
             }
-            int show = mob == lookedAt || isTelefragInSight(mob, camera) ? LINGER_TICKS : isHurtInSight(mob, camera) ? HURT_TICKS : 0;
+            int show = mob == lookedAt || hasStatesInSight(mob, camera) ? LINGER_TICKS
+                    : isHurtInSight(mob, camera) && isLabeled(mob) ? HURT_TICKS : 0;
             State state = STATES.get(mob);
             if (state == null) {
                 if (show == 0) {
@@ -134,6 +136,10 @@ public final class MobLabels {
         return entity instanceof DofusMobEntity mob && !mob.isBoss() || entity instanceof BombEntity;
     }
 
+    private static boolean isBoss(LivingEntity entity) {
+        return entity instanceof DofusMobEntity mob && mob.isBoss();
+    }
+
     // a mob with its level, like in Dofus; a bomb with its Combo
     private static Component labelOf(LivingEntity entity) {
         if (entity instanceof DofusMobEntity mob && mob.getDofusLevel() > 0) {
@@ -158,8 +164,8 @@ public final class MobLabels {
         return text.toString();
     }
 
-    private static boolean isTelefragInSight(LivingEntity mob, Entity camera) {
-        return XelorSpells.isTelefrag(mob) && isInSight(mob, camera);
+    private static boolean hasStatesInSight(LivingEntity mob, Entity camera) {
+        return !CreatureStates.of(mob).isEmpty() && isInSight(mob, camera);
     }
 
     private static boolean isHurtInSight(LivingEntity mob, Entity camera) {
@@ -211,6 +217,12 @@ public final class MobLabels {
         pose.pushMatrix();
         pose.translate(at.x(), at.y());
         pose.scale(scale, scale);
+        if (isBoss(mob)) {
+            states(graphics, mob, BOSS_STATES_Y, alpha, partialTick);
+            pose.popMatrix();
+            return;
+        }
+        states(graphics, mob, STATES_Y, alpha, partialTick);
 
         Component label = labelOf(mob);
         FormattedCharSequence name = label.getVisualOrderText();
@@ -241,11 +253,23 @@ public final class MobLabels {
         pose.translate(-font.width(points) / 2f, BAR_TOP + 1.5f);
         graphics.text(font, points, 0, 0, fade(TEXT, alpha), true);
         pose.popMatrix();
-        if (XelorSpells.isTelefrag(mob)) {
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, Hud.getMobEffectSprite(DofusEffectRegistry.TELEFRAG),
-                    (int) BAR_HALF_WIDTH + STATE_GAP, BAR_TOP + (BAR_BOTTOM - BAR_TOP - STATE) / 2, STATE, STATE, ARGB.white(alpha));
-        }
         pose.popMatrix();
+    }
+
+    /** The tiles of the states of the mob, in a row centered above it. */
+    private static void states(GuiGraphicsExtractor graphics, LivingEntity mob, int y, float alpha, float partialTick) {
+        List<CreatureStates.State> states = CreatureStates.of(mob);
+        float x = -(states.size() * (STATE_SIZE + STATE_GAP) - STATE_GAP) / 2f;
+        float scale = (float) STATE_SIZE / StatesHud.FRAME;
+        Matrix3x2fStack pose = graphics.pose();
+        for (CreatureStates.State state : states) {
+            pose.pushMatrix();
+            pose.translate(x, y);
+            pose.scale(scale, scale);
+            StatesHud.icon(graphics, state.effect(), 0, 0, state.left(mob.level().getGameTime(), partialTick), alpha);
+            pose.popMatrix();
+            x += STATE_SIZE + STATE_GAP;
+        }
     }
 
     /** A part of the inside of the bar, from x and this wide, in pixels of the font that needn't be whole. */

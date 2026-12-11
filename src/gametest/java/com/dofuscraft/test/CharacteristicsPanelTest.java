@@ -52,7 +52,7 @@ public class CharacteristicsPanelTest implements FabricClientGameTest {
             server.runCommand("attribute @p dofuscraft:wisdom base set 23");
             server.runCommand("attribute @p dofuscraft:ap_reduction base set 2");
             context.waitTicks(5);
-            moveTo(context, 56 + 4, 21 + 5 * 11 + 1 + 1);
+            moveTo(context, 56 + 4, CharacteristicsPanel.BLOCKS_Y + 6 * CharacteristicsPanel.ROW + 1 + 1);
             context.takeScreenshot("characteristics_reduction");
             server.runCommand("attribute @p dofuscraft:wisdom base set 0");
             server.runCommand("attribute @p dofuscraft:ap_reduction base set 0");
@@ -118,7 +118,7 @@ public class CharacteristicsPanelTest implements FabricClientGameTest {
                               Characteristic characteristic, int row) {
         int before = base(server, characteristic);
         int capital = context.computeOnClient(client -> PlayerLevel.capital(client.player));
-        moveTo(context, 21 + row * 11 + 1 + 1);
+        moveTo(context, CharacteristicsPanel.BLOCKS_Y + row * CharacteristicsPanel.ROW + 1 + 1);
         context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
         context.waitTicks(10);
         int after = base(server, characteristic);

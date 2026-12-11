@@ -270,6 +270,8 @@
   "dofuscraft.element.fire": "Feu",
   "dofuscraft.element.water": "Eau",
   "dofuscraft.element.air": "Air",
+  "dofuscraft.states.health_per_action_point": "%s PV/PA",
+  "dofuscraft.states.health_per_second": "%s PV/s",
   "dofuscraft.characteristics.title": "Caractéristiques",
   "dofuscraft.characteristics.level": "Niv. %s",
   "dofuscraft.characteristics.column.damage": "DMG.",
@@ -304,6 +306,7 @@
   "item_set.dofuscraft.green_piwi": "Panoplie du Piou Vert",
   "item_set.dofuscraft.gobball": "Panoplie du Bouftou",
   "dofuscraft.item.level": "Niveau %s",
+  "dofuscraft.item.effect.range": "%s à %s",
   "dofuscraft.item_set.bonus": "%s objets :",
   "dofuscraft.vanilla_experience.disabled": "L'expérience de Minecraft ne se dépense plus",
 

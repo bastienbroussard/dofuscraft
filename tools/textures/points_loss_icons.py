@@ -1,20 +1,19 @@
 """
 The icons of the effects of DofusEffectRegistry, shown in the inventory and at the top right of the screen: the icon of
-the characteristic (textures/gui/characteristic/<name>.png, 32 x 32, the ones of Dofus 3; resistance.png is its icon of
-the resistance to spells) at half its size.
-- Action and movement points taken off: at the top right of the screen, the HUD writes on it how many points are lost,
-  in red like the locked sectors of the bars, and at its right the seconds left (StatesHud).
+the characteristic (textures/gui/characteristic/<name>.png), in pixel art, 16 x 16 (see characteristic_icons.py).
+- Action and movement points taken off: a red arrow down. At the top right of the screen, the HUD writes at the right of
+  the icon how many points are lost, like what the other states take off or give (StatesHud): nothing over the arrows.
 - The characteristics taken off or given by the spells of the snappers: a small arrow in its corner, red and down for
   a loss, green and up for a gain.
 - Savonné, the soap of Mob l'Éponge: soap bubbles drawn by hand (DRAWN).
-- Érosion (Pression of the Iop): the heart of Dofus 3 half eroded (erosion.png). Dommages subis (Bond of the Iop): its
-  icon of the damage (damage.png) with a red arrow up, more damage taken.
+- Érosion (Pression of the Iop): the heart half eroded (erosion.png). Dommages subis (Bond of the Iop): the icon of the
+  damage (damage.png) with a red arrow up, more damage taken.
 - The plants of the fields: Fuyez ! Pauvres fous ! of the scarecro (-Power) and Goinfrage of the famished sunflower
-  (+damage, its icon of the damage with a green arrow up); their poisons drawn by hand: a drop of pollen (Poison
+  (+damage, the icon of the damage with a green arrow up); their poisons drawn by hand: a drop of pollen (Poison
   Sauvage of the wild sunflower) and a dripping petal (Pétale Empoisonné of the demonic rose).
 - The Vilinsekts of the Cache de Kankreblath: the range (Nuage of the dustmight) and the dodge (the wax of the gluwax)
-  taken off, their icons of Dofus 3 (range.png, dodge.png) with a red arrow down; the burn of Souffle Brûlant (the
-  pyrasite), the icon of the Fire element (fire.png).
+  taken off, their icons (range.png, dodge.png) with a red arrow down; the burn of Souffle Brûlant (the pyrasite), the
+  flame of the Fire element (intelligence.png).
 - The mobs of the forest of Astrub: the heals taken off by Rafale Venteuse of the squirrol (heals.png with a red arrow
   down), the action points given by Flair of the miliboowolf (a green arrow up).
 - The undergrounds and the sewers of Astrub: the range stolen by Lancer de Lance of the Milirat (range.png with a long
@@ -41,8 +40,8 @@ SIZE = 18
 LOSS, GAIN, MORE_TAKEN, STOLEN, CHEAPER = "loss", "gain", "more_taken", "stolen", "cheaper"
 # effect: (characteristic, its arrow or None)
 ICONS = {
-    "action_points_loss": ("action_points", None),
-    "movement_points_loss": ("movement_points", None),
+    "action_points_loss": ("action_points", LOSS),
+    "movement_points_loss": ("movement_points", LOSS),
     "intelligence_loss": ("intelligence", LOSS),
     "chance_loss": ("chance", LOSS),
     "agility_loss": ("agility", LOSS),
@@ -57,7 +56,7 @@ ICONS = {
     "damage_boost": ("damage", GAIN),
     "range_loss": ("range", LOSS),
     "dodge_loss": ("dodge", LOSS),
-    "burn": ("fire", None),
+    "burn": ("intelligence", None),
     "heals_loss": ("heals", LOSS),
     "action_points_boost": ("action_points", GAIN),
     "range_theft": ("range", STOLEN),
@@ -252,17 +251,12 @@ DRAWN = {
 }
 # the arrows of the ones drawn by hand
 DRAWN_ARROWS = {"petrification_discount": CHEAPER}
-# below this opacity a pixel of the halved icon is left out, above it is opaque: no half transparent edge
-OPAQUE = 110
 
 
 def icon(characteristic, arrow=None):
     source = Image.open(TEXTURES / "gui/characteristic" / f"{characteristic}.png").convert("RGBA")
-    half = source.resize((source.width // 2, source.height // 2), Image.BOX)
-    alpha = half.getchannel("A").point(lambda a: 255 if a >= OPAQUE else 0)
-    half.putalpha(alpha)
     result = Image.new("RGBA", (SIZE, SIZE))
-    result.alpha_composite(half, ((SIZE - half.width) // 2, (SIZE - half.height) // 2))
+    result.alpha_composite(source, ((SIZE - source.width) // 2, (SIZE - source.height) // 2))
     draw_arrow(result, arrow)
     return result
 

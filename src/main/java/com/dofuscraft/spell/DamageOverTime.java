@@ -25,7 +25,8 @@ import org.jetbrains.annotations.Nullable;
  * <p>
  * Their damage is rolled as the spell is cast, with the characteristics of its caster (who may be gone before it ends),
  * and kept in the amplifier of the state as damage per turn. Each pulse deals its share of it through the resistances of
- * the target at that moment, as the hit of a turn would, never a critical hit. Their damage types
+ * the target at that moment, as the hit of a turn would, never a critical hit, in whole health points: the same each
+ * second, as their tile says (see StatesHud). Their damage types
  * (data/dofuscraft/damage_type, all in #dofuscraft:damage_over_time) go through armor, knock nothing back and ignore the
  * half second of invulnerability after a hit, which would swallow pulses; no damage number pops out for them (see
  * DamageNumberPayload), only the health bar goes down. A burning one shows its target on fire like the fire of
@@ -56,9 +57,9 @@ public final class DamageOverTime {
         return new MobEffectInstance(effect, pulses * PULSE_TICKS, Mth.clamp(perTurn, 1, 256) - 1);
     }
 
-    /** The damage a state deals per turn, before the resistances. */
-    public static int perTurn(MobEffectInstance state) {
-        return state.getAmplifier() + 1;
+    /** The health points such a state (its effect an {@link Effect}) takes off its target every second now. */
+    public static int perSecond(LivingEntity target, MobEffectInstance state) {
+        return pulseDamage(target, ((Effect) state.getEffect().value()).element, state.getAmplifier() + 1);
     }
 
     /** Whether some damage was dealt by such a state. */
@@ -79,9 +80,9 @@ public final class DamageOverTime {
         return false;
     }
 
-    /** What a pulse of a state of this much damage per turn does to its target now, through its resistances. */
-    public static float pulseDamage(LivingEntity target, Element element, int perTurn) {
-        return SpellDamage.resisted(target, element, perTurn, false) * PULSE_TICKS / Spell.TURN_TICKS;
+    /** What a pulse of a state of this much damage per turn does to its target now, through its resistances, rounded. */
+    private static int pulseDamage(LivingEntity target, Element element, int perTurn) {
+        return Math.round(SpellDamage.resisted(target, element, perTurn, false) * PULSE_TICKS / Spell.TURN_TICKS);
     }
 
     private static ResourceKey<DamageType> damageType(String name) {
@@ -126,7 +127,7 @@ public final class DamageOverTime {
 
         @Override
         public boolean applyEffectTick(ServerLevel level, LivingEntity entity, int amplifier) {
-            float damage = pulseDamage(entity, this.element, amplifier + 1);
+            int damage = pulseDamage(entity, this.element, amplifier + 1);
             if (damage > 0) {
                 entity.hurtServer(level, level.damageSources().source(this.damageType), damage);
             }

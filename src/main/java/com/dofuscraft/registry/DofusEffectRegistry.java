@@ -29,12 +29,12 @@ import java.util.List;
 /**
  * The states of Dofus shown as effects of Minecraft, with their icon (textures/mob_effect, made by
  * tools/textures/points_loss_icons.py). They are all drawn on the screen the same way, not as the icons of Minecraft:
- * a frame each, with what they take off or give and the seconds left (see StatesHud). A new state registered here is
- * drawn that way too. CASTING, not a state of Dofus, is never shown. A state dealing damage over time is a
- * DamageOverTime.Effect, hurting all the time it lasts.
+ * a tile each, with what they take off or give, emptying with the time left (see StatesHud), red for the HARMFUL ones and
+ * green for the BENEFICIAL ones. A new state registered here is drawn that way too. CASTING, not a state of Dofus, is
+ * never shown. A state dealing damage over time is a DamageOverTime.Effect, hurting all the time it lasts.
  */
 public final class DofusEffectRegistry {
-    // all of them, in the order they are drawn; first, before the effects added to it
+    // all of them; first, before the effects added to it
     private static final List<Holder<MobEffect>> STATES = new ArrayList<>();
 
     /**
@@ -174,7 +174,7 @@ public final class DofusEffectRegistry {
     public static void registerAll() {
     }
 
-    /** The states of Dofus, in the order they are drawn. */
+    /** The states of Dofus. */
     public static List<Holder<MobEffect>> states() {
         return Collections.unmodifiableList(STATES);
     }
@@ -186,7 +186,9 @@ public final class DofusEffectRegistry {
 
     /**
      * What the effect takes off or gives, as written on it: -50 for -50 Intelligence, +10% for +10 % to the
-     * resistances. Null if it says no number (Savonné; the points taken off: see ActionPoints#locked).
+     * resistances. Null if it says no number (Savonné), or one which depends on its target (the points taken off:
+     * see ActionPoints#locked; the damage over time: see DamageOverTime#perSecond; Poison Sauvage: see
+     * Poisons#perActionPoint).
      */
     @Nullable
     public static String amount(MobEffectInstance effect) {

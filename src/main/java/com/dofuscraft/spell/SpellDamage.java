@@ -117,7 +117,8 @@ public final class SpellDamage {
                 : random.nextIntBetweenInclusive(rank.minDamage(), rank.maxDamage());
     }
 
-    private static Hit hurt(LivingEntity target, DamageSource source, boolean critical, int damage) {
+    /** Takes this much health off the target, its resistances already counted in. */
+    static Hit hurt(LivingEntity target, DamageSource source, boolean critical, int damage) {
         if (critical) {
             DamageNumberPayload.markCriticalHit(target);
         }

@@ -37,7 +37,7 @@ public final class SmallText {
         int guiScale = guiScale();
         // on whole pixels of the screen, so that the letters stay sharp
         float left = Math.round(x * guiScale) / (float) guiScale;
-        float top = y + Math.round((1 - scale) * CAPITALS / 2 * guiScale) / (float) guiScale;
+        float top = Math.round((y + (1 - scale) * CAPITALS / 2) * guiScale) / (float) guiScale;
         Matrix3x2fStack pose = graphics.pose();
         pose.pushMatrix();
         pose.translate(left, top);

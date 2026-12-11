@@ -96,6 +96,54 @@ public enum Characteristic {
         };
     }
 
+    /**
+     * Its place among the effects of an item, from the first to the last: the one of Dofus 3 (the effectPriority of its
+     * effects). The maluses follow their bonus, but for the ones to the resistances and to the summons.
+     */
+    public int getPriority(boolean malus) {
+        return switch (this) {
+            case VITALITY -> 5000;
+            case STRENGTH -> 5300;
+            case INTELLIGENCE -> 5500;
+            case CHANCE -> 5700;
+            case AGILITY -> 5900;
+            case WISDOM -> 6100;
+            case POWER -> 6300;
+            case CRITICAL -> 6400;
+            case ACTION_POINTS -> 6700;
+            case MOVEMENT_POINTS -> 6900;
+            case RANGE -> 7100;
+            case SUMMON -> malus ? 100800 : 7300;
+            case NEUTRAL_DAMAGE -> 7500;
+            case EARTH_DAMAGE -> 7700;
+            case FIRE_DAMAGE -> 7900;
+            case WATER_DAMAGE -> 8100;
+            case AIR_DAMAGE -> 8300;
+            case HEALS -> 8500;
+            case INITIATIVE -> 8900;
+            case PODS -> 9100;
+            case NEUTRAL_RESISTANCE -> malus ? 9900 : 9400;
+            case EARTH_RESISTANCE -> malus ? 10000 : 9500;
+            case FIRE_RESISTANCE -> malus ? 10100 : 9600;
+            case WATER_RESISTANCE -> malus ? 10200 : 9700;
+            case AIR_RESISTANCE -> malus ? 10300 : 9800;
+            case NEUTRAL_FIXED_RESISTANCE -> malus ? 103800 : 10400;
+            case EARTH_FIXED_RESISTANCE -> malus ? 103900 : 10500;
+            case FIRE_FIXED_RESISTANCE -> malus ? 103700 : 10600;
+            case WATER_FIXED_RESISTANCE -> malus ? 103600 : 10700;
+            case AIR_FIXED_RESISTANCE -> malus ? 103500 : 10800;
+            case DODGE -> 12500;
+            case AP_REDUCTION -> 12800;
+            case MP_REDUCTION -> 13000;
+            case AP_PARRY -> 13200;
+            case MP_PARRY -> 13400;
+            case CRITICAL_DAMAGE -> 13600;
+            case CRITICAL_RESISTANCE -> 13800;
+            case PUSH_DAMAGE -> 14000;
+            case PUSH_RESISTANCE -> 14200;
+        };
+    }
+
     public Holder<Attribute> getAttribute() {
         return DofusAttributeRegistry.get(this);
     }

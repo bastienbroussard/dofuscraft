@@ -142,6 +142,7 @@ public class DofusCraftClient implements ClientModInitializer {
 		ClientTickEvents.END_CLIENT_TICK.register(FightHud::tick);
 		// the points taken off by a spell: how many and for how long, on the icons of their effects
 		StatesHud.register();
+		ClientTickEvents.END_CLIENT_TICK.register(StatesHud::tick);
 		// and the range lost to the dust of the dustmight, its dust in the eyes: a fog close around
 		ClientTickEvents.END_CLIENT_TICK.register(DustFog::tick);
 		// dazzled by the sunlight the ring of the Kankreblath gathers on him

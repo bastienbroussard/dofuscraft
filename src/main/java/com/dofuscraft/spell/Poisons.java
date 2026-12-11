@@ -11,7 +11,8 @@ import net.minecraft.world.entity.LivingEntity;
  * Dofus:
  * <ul>
  * <li>Poison Sauvage (the wild sunflower): for 3 turns (4 on a critical hit), each action point its target spends does
- * 1 Fire damage, with the characteristics the sunflower had when it cast it, through the resistances of the target;</li>
+ * 1 Fire damage, with the characteristics the sunflower had when it cast it, through the resistances of the target: 2
+ * health points for the ones of the fields, rounded;</li>
  * <li>Pétale Empoisonné (the demonic rose): Earth damage at the start of the next 3 turns of its target in Dofus, here
  * all of it dealt little by little over {@link #POISONED_PETAL_TICKS};</li>
  * <li>Brûlure (Souffle Brûlant of the pyrasite): Fire damage at the start of the next 2 turns of its target in Dofus,
@@ -47,7 +48,7 @@ public final class Poisons {
 
     /**
      * Poison Sauvage cast by this entity: the damage of 100 action points kept in its amplifier (with the
-     * characteristics of the caster), so that a few points spent round down as in Dofus.
+     * characteristics of the caster), rounded only once through the resistances of its target, see perActionPoint.
      */
     public static MobEffectInstance wildPoison(LivingEntity caster, boolean critical) {
         int hundred = Math.max(1, SpellDamage.damage(caster, Element.FIRE, 100, critical));
@@ -64,15 +65,23 @@ public final class Poisons {
         if (poison == null || points <= 0 || !(entity.level() instanceof ServerLevel world)) {
             return;
         }
-        int damage = points * (poison.getAmplifier() + 1) / 100;
+        int damage = points * perActionPoint(entity, poison) - Element.FIRE.getFixedResistance().getValue(entity);
         if (damage <= 0) {
             return;
         }
-        // damage done by the poison, not by its caster (it may be gone): through the resistances, never a critical hit
-        SpellDamage.cast(null, entity, Element.FIRE, new Spell.Rank(1, 1, 0, damage, damage, damage, damage, 0),
-                world.damageSources().magic(), entity.getRandom());
+        // damage done by the poison, not by its caster (it may be gone): never a critical hit
+        SpellDamage.hurt(entity, world.damageSources().magic(), false, damage);
         world.sendParticles(new DustParticleOptions(WILD_POISON_COLOR, 1.2f), entity.getX(), entity.getY() + entity.getBbHeight() * 0.6,
                 entity.getZ(), 10, entity.getBbWidth() / 2, entity.getBbHeight() / 3, entity.getBbWidth() / 2, 0);
+    }
+
+    /**
+     * The health points Poison Sauvage takes off its target for each action point spent, through its resistance in
+     * percent: the fixed one is taken off once for each spell cast, whatever its points.
+     */
+    public static int perActionPoint(LivingEntity target, MobEffectInstance wildPoison) {
+        int fixedResistance = Element.FIRE.getFixedResistance().getValue(target);
+        return Math.round(SpellDamage.resisted(target, Element.FIRE, (wildPoison.getAmplifier() + 1) / 100f + fixedResistance, false));
     }
 
     /** Pétale Empoisonné doing this much damage each of its 3 hits of Dofus, before the resistances of its target. */

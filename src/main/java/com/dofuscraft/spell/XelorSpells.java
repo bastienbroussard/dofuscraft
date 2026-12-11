@@ -2,7 +2,6 @@ package com.dofuscraft.spell;
 
 import com.dofuscraft.AimedSpellItem;
 import com.dofuscraft.AimedSpellItem.Aim;
-import com.dofuscraft.DofusCraft;
 import com.dofuscraft.Miniature;
 import com.dofuscraft.entity.BombEntity;
 import com.dofuscraft.entity.spell.XelorSpellFxEntity;
@@ -12,16 +11,11 @@ import com.dofuscraft.registry.DofusEffectRegistry;
 import com.dofuscraft.registry.DofusEntityRegistry;
 import com.dofuscraft.registry.DofusItemRegistry;
 import com.dofuscraft.registry.DofusSoundEventRegistry;
-import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
-import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
-import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
@@ -44,11 +38,9 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -114,12 +106,6 @@ public final class XelorSpells {
 
     private static final List<Spell> SPELLS = List.of(Spell.FROSTBITE, Spell.SLOW_DOWN, Spell.PETRIFICATION, Spell.TELEPORTATION);
 
-    /** Whether a creature is Téléfrag, for the clients to show it (the effects of the others are unknown to them). */
-    private static final AttachmentType<Boolean> TELEFRAG_MARK = AttachmentRegistry.create(
-            Identifier.fromNamespaceAndPath(DofusCraft.MOD_ID, "telefrag"),
-            builder -> builder.syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.all()));
-    private static final Set<LivingEntity> MARKED = Collections.newSetFromMap(new WeakHashMap<>());
-
     // what a Téléfrag gives, once the spell making it is paid and cools down: at the end of the tick
     private static final Map<ServerPlayer, Integer> POINTS_GIVEN = new HashMap<>();
     private static final Set<ServerPlayer> RECHARGED = new HashSet<>();
@@ -139,25 +125,12 @@ public final class XelorSpells {
                         .getCooldownGroup(new ItemStack(DofusItemRegistry.SPELLITEM_TELEPORTATION)));
             }
             RECHARGED.clear();
-            Iterator<LivingEntity> marked = MARKED.iterator();
-            while (marked.hasNext()) {
-                LivingEntity creature = marked.next();
-                if (!creature.hasEffect(DofusEffectRegistry.TELEFRAG) || creature.isRemoved()) {
-                    creature.removeAttached(TELEFRAG_MARK);
-                    marked.remove();
-                }
-            }
         });
     }
 
     /** Whether the item is one of his spells: the creatures around who carries one are watched (PastPositions). */
     static boolean isXelorSpell(ItemStack stack) {
         return stack.getItem() instanceof AimedSpellItem item && SPELLS.contains(item.spell());
-    }
-
-    /** Whether the creature is Téléfrag, on both sides. */
-    public static boolean isTelefrag(LivingEntity creature) {
-        return Boolean.TRUE.equals(creature.getAttached(TELEFRAG_MARK));
     }
 
     // --- Gelure
@@ -472,8 +445,6 @@ public final class XelorSpells {
         for (LivingEntity creature : List.of(first, second)) {
             if (creature != caster) {
                 creature.addEffect(new MobEffectInstance(DofusEffectRegistry.TELEFRAG, TELEFRAG_TICKS), caster);
-                creature.setAttached(TELEFRAG_MARK, true);
-                MARKED.add(creature);
             }
             XelorSpellFxEntity.playOn(level, DofusEntityRegistry.TELEFRAG_GEAR, creature, 0, fxSize(creature, Miniature.scale(caster)));
         }

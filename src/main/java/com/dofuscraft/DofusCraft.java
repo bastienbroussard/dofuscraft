@@ -20,6 +20,7 @@ import com.dofuscraft.registry.DofusSoundEventRegistry;
 import com.dofuscraft.registry.DofusSpawnEggs;
 import com.dofuscraft.registry.DofusWoodRegistry;
 import com.dofuscraft.spell.ActionPoints;
+import com.dofuscraft.spell.CreatureStates;
 import com.dofuscraft.spell.Erosion;
 import com.dofuscraft.spell.IopSpells;
 import com.dofuscraft.spell.PushDamage;
@@ -85,6 +86,7 @@ public class DofusCraft implements ModInitializer {
 		IopSpells.register();
 		RogueSpells.register();
 		XelorSpells.register();
+		CreatureStates.register();
 		PushDamage.register();
 		VanillaExperience.register();
 		// no mobs of Minecraft, those of Dofus take their place

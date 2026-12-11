@@ -270,6 +270,8 @@
   "dofuscraft.element.fire": "Fire",
   "dofuscraft.element.water": "Water",
   "dofuscraft.element.air": "Air",
+  "dofuscraft.states.health_per_action_point": "%s HP/AP",
+  "dofuscraft.states.health_per_second": "%s HP/s",
   "dofuscraft.characteristics.title": "Characteristics",
   "dofuscraft.characteristics.level": "Lvl %s",
   "dofuscraft.characteristics.column.damage": "DMG.",
@@ -304,6 +306,7 @@
   "item_set.dofuscraft.green_piwi": "Green Piwi Set",
   "item_set.dofuscraft.gobball": "Gobball Set",
   "dofuscraft.item.level": "Level %s",
+  "dofuscraft.item.effect.range": "%s to %s",
   "dofuscraft.item_set.bonus": "%s items:",
   "dofuscraft.vanilla_experience.disabled": "The experience of Minecraft can no longer be spent",
 
