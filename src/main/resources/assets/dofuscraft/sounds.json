@@ -766,6 +766,46 @@
       "dofuscraft:spell/rogue/detonator_cast"
     ]
   },
+  "frostbite_cast": {
+    "sounds": [
+      "dofuscraft:spell/xelor/frostbite_cast"
+    ]
+  },
+  "frostbite_impact": {
+    "sounds": [
+      "dofuscraft:spell/xelor/frostbite_impact"
+    ]
+  },
+  "slow_down_cast": {
+    "sounds": [
+      "dofuscraft:spell/xelor/slow_down_cast"
+    ]
+  },
+  "slow_down_impact": {
+    "sounds": [
+      "dofuscraft:spell/xelor/slow_down_impact"
+    ]
+  },
+  "petrification_cast": {
+    "sounds": [
+      "dofuscraft:spell/xelor/slow_down_cast"
+    ]
+  },
+  "petrification_impact": {
+    "sounds": [
+      "dofuscraft:spell/xelor/petrification_impact"
+    ]
+  },
+  "teleportation": {
+    "sounds": [
+      "dofuscraft:spell/xelor/teleportation"
+    ]
+  },
+  "telefrag": {
+    "sounds": [
+      "dofuscraft:spell/xelor/telefrag"
+    ]
+  },
   "pulsar_cast": {
     "sounds": [
       "dofuscraft:spell/rogue/pulsar_cast"
@@ -1204,6 +1244,390 @@
   "squirrol_death": {
     "sounds": [
       "dofuscraft:forest/squirrol/death"
+    ]
+  },
+  "sick_tofu_step": {
+    "sounds": [
+      "dofuscraft:undergrounds/sick_tofu/step_1",
+      "dofuscraft:undergrounds/sick_tofu/step_2",
+      "dofuscraft:undergrounds/sick_tofu/step_3"
+    ]
+  },
+  "sick_tofu_peck": {
+    "sounds": [
+      "dofuscraft:undergrounds/sick_tofu/peck"
+    ]
+  },
+  "sick_tofu_flap": {
+    "sounds": [
+      "dofuscraft:undergrounds/sick_tofu/flap"
+    ]
+  },
+  "sick_tofu_attack_voice": {
+    "sounds": [
+      "dofuscraft:undergrounds/sick_tofu/voice/attack_1",
+      "dofuscraft:undergrounds/sick_tofu/voice/attack_2",
+      "dofuscraft:undergrounds/sick_tofu/voice/attack_3",
+      "dofuscraft:undergrounds/sick_tofu/voice/attack_4"
+    ]
+  },
+  "sick_tofu_hurt_voice": {
+    "sounds": [
+      "dofuscraft:undergrounds/sick_tofu/voice/hurt_1",
+      "dofuscraft:undergrounds/sick_tofu/voice/hurt_2",
+      "dofuscraft:undergrounds/sick_tofu/voice/hurt_3"
+    ]
+  },
+  "sick_tofu_death_voice": {
+    "sounds": [
+      "dofuscraft:undergrounds/sick_tofu/voice/death"
+    ]
+  },
+  "sick_tofu_death": {
+    "sounds": [
+      "dofuscraft:undergrounds/sick_tofu/death"
+    ]
+  },
+  "arachnee_death": {
+    "sounds": [
+      "dofuscraft:undergrounds/arachnee_death"
+    ]
+  },
+  "sick_arachnee_stomp": {
+    "sounds": [
+      "dofuscraft:undergrounds/sick_arachnee/stomp"
+    ]
+  },
+  "sick_arachnee_spit": {
+    "sounds": [
+      "dofuscraft:undergrounds/sick_arachnee/spit"
+    ]
+  },
+  "sick_arachnee_stomp_voice": {
+    "sounds": [
+      "dofuscraft:undergrounds/sick_arachnee/voice/stomp_1",
+      "dofuscraft:undergrounds/sick_arachnee/voice/stomp_2",
+      "dofuscraft:undergrounds/sick_arachnee/voice/stomp_3"
+    ]
+  },
+  "sick_arachnee_spit_voice": {
+    "sounds": [
+      "dofuscraft:undergrounds/sick_arachnee/voice/spit_1",
+      "dofuscraft:undergrounds/sick_arachnee/voice/spit_2",
+      "dofuscraft:undergrounds/sick_arachnee/voice/spit_3"
+    ]
+  },
+  "sick_arachnee_hurt_voice": {
+    "sounds": [
+      "dofuscraft:undergrounds/sick_arachnee/voice/hurt_1",
+      "dofuscraft:undergrounds/sick_arachnee/voice/hurt_2",
+      "dofuscraft:undergrounds/sick_arachnee/voice/hurt_3"
+    ]
+  },
+  "sick_arachnee_death_voice": {
+    "sounds": [
+      "dofuscraft:undergrounds/sick_arachnee/voice/death_1",
+      "dofuscraft:undergrounds/sick_arachnee/voice/death_2",
+      "dofuscraft:undergrounds/sick_arachnee/voice/death_3"
+    ]
+  },
+  "arachnausea_web": {
+    "sounds": [
+      "dofuscraft:undergrounds/arachnausea/web"
+    ]
+  },
+  "arachnausea_vomit": {
+    "sounds": [
+      "dofuscraft:undergrounds/arachnausea/vomit"
+    ]
+  },
+  "arachnausea_web_voice": {
+    "sounds": [
+      "dofuscraft:undergrounds/arachnausea/voice/web_1",
+      "dofuscraft:undergrounds/arachnausea/voice/web_2",
+      "dofuscraft:undergrounds/arachnausea/voice/web_3"
+    ]
+  },
+  "arachnausea_vomit_voice": {
+    "sounds": [
+      "dofuscraft:undergrounds/arachnausea/voice/vomit_1",
+      "dofuscraft:undergrounds/arachnausea/voice/vomit_2",
+      "dofuscraft:undergrounds/arachnausea/voice/vomit_3"
+    ]
+  },
+  "arachnausea_hurt_voice": {
+    "sounds": [
+      "dofuscraft:undergrounds/arachnausea/voice/hurt_1",
+      "dofuscraft:undergrounds/arachnausea/voice/hurt_2",
+      "dofuscraft:undergrounds/arachnausea/voice/hurt_3"
+    ]
+  },
+  "arachnausea_death_voice": {
+    "sounds": [
+      "dofuscraft:undergrounds/arachnausea/voice/death_1",
+      "dofuscraft:undergrounds/arachnausea/voice/death_2",
+      "dofuscraft:undergrounds/arachnausea/voice/death_3"
+    ]
+  },
+  "arachmutated_step": {
+    "sounds": [
+      "dofuscraft:undergrounds/arachmutated/step_1",
+      "dofuscraft:undergrounds/arachmutated/step_2",
+      "dofuscraft:undergrounds/arachmutated/step_3",
+      "dofuscraft:undergrounds/arachmutated/step_4"
+    ]
+  },
+  "arachmutated_cast": {
+    "sounds": [
+      "dofuscraft:undergrounds/arachmutated/cast"
+    ]
+  },
+  "arachmutated_burst": {
+    "sounds": [
+      "dofuscraft:undergrounds/arachmutated/burst"
+    ]
+  },
+  "arachmutated_death": {
+    "sounds": [
+      "dofuscraft:undergrounds/arachmutated/death"
+    ]
+  },
+  "strubian_rat_attack_voice": {
+    "sounds": [
+      "dofuscraft:sewers/strubian_rat/voice/attack_1",
+      "dofuscraft:sewers/strubian_rat/voice/attack_2",
+      "dofuscraft:sewers/strubian_rat/voice/attack_3"
+    ]
+  },
+  "strubian_rat_hurt_voice": {
+    "sounds": [
+      "dofuscraft:sewers/strubian_rat/voice/hurt_1",
+      "dofuscraft:sewers/strubian_rat/voice/hurt_2",
+      "dofuscraft:sewers/strubian_rat/voice/hurt_3"
+    ]
+  },
+  "strubian_rat_death_voice": {
+    "sounds": [
+      "dofuscraft:sewers/strubian_rat/voice/death"
+    ]
+  },
+  "strubian_milirat_step": {
+    "sounds": [
+      "dofuscraft:sewers/strubian_milirat/step_1",
+      "dofuscraft:sewers/strubian_milirat/step_2",
+      "dofuscraft:sewers/strubian_milirat/step_3",
+      "dofuscraft:sewers/strubian_milirat/step_4"
+    ]
+  },
+  "strubian_milirat_throw": {
+    "sounds": [
+      "dofuscraft:sewers/strubian_milirat/throw"
+    ]
+  },
+  "strubian_milirat_slam": {
+    "sounds": [
+      "dofuscraft:sewers/strubian_milirat/slam"
+    ]
+  },
+  "strubian_milirat_poisoned_air": {
+    "sounds": [
+      "dofuscraft:sewers/strubian_milirat/poisoned_air"
+    ]
+  },
+  "strubian_milirat_hurt": {
+    "sounds": [
+      "dofuscraft:sewers/strubian_milirat/hurt_1",
+      "dofuscraft:sewers/strubian_milirat/hurt_2",
+      "dofuscraft:sewers/strubian_milirat/hurt_3"
+    ]
+  },
+  "strubian_milirat_death": {
+    "sounds": [
+      "dofuscraft:sewers/strubian_milirat/death"
+    ]
+  },
+  "strubian_raeman_step": {
+    "sounds": [
+      "dofuscraft:sewers/strubian_raeman/step_1",
+      "dofuscraft:sewers/strubian_raeman/step_2",
+      "dofuscraft:sewers/strubian_raeman/step_3"
+    ]
+  },
+  "strubian_raeman_roblochon": {
+    "sounds": [
+      "dofuscraft:sewers/strubian_raeman/roblochon"
+    ]
+  },
+  "strubian_raeman_roblochon_impact": {
+    "sounds": [
+      "dofuscraft:sewers/strubian_raeman/roblochon_impact"
+    ]
+  },
+  "strubian_raeman_emmental": {
+    "sounds": [
+      "dofuscraft:sewers/strubian_raeman/emmental"
+    ]
+  },
+  "strubian_raeman_emmental_rain": {
+    "sounds": [
+      "dofuscraft:sewers/strubian_raeman/emmental_rain"
+    ]
+  },
+  "strubian_raeman_hurt": {
+    "sounds": [
+      "dofuscraft:sewers/strubian_raeman/hurt_1",
+      "dofuscraft:sewers/strubian_raeman/hurt_2",
+      "dofuscraft:sewers/strubian_raeman/hurt_3"
+    ]
+  },
+  "strubian_raeman_death": {
+    "sounds": [
+      "dofuscraft:sewers/strubian_raeman/death"
+    ]
+  },
+  "strubian_sickrat_step": {
+    "sounds": [
+      "dofuscraft:sewers/strubian_sickrat/step_1",
+      "dofuscraft:sewers/strubian_sickrat/step_2",
+      "dofuscraft:sewers/strubian_sickrat/step_3"
+    ]
+  },
+  "strubian_sickrat_bite": {
+    "sounds": [
+      "dofuscraft:sewers/strubian_sickrat/bite"
+    ]
+  },
+  "strubian_sickrat_death": {
+    "sounds": [
+      "dofuscraft:sewers/strubian_sickrat/death"
+    ]
+  },
+  "strubian_kolerat_step": {
+    "sounds": [
+      "dofuscraft:sewers/strubian_kolerat/step_1",
+      "dofuscraft:sewers/strubian_kolerat/step_2",
+      "dofuscraft:sewers/strubian_kolerat/step_3"
+    ]
+  },
+  "strubian_kolerat_bite": {
+    "sounds": [
+      "dofuscraft:sewers/strubian_kolerat/bite"
+    ]
+  },
+  "strubian_kolerat_hypnosis": {
+    "sounds": [
+      "dofuscraft:sewers/strubian_kolerat/hypnosis"
+    ]
+  },
+  "strubian_kolerat_hypnosis_impact": {
+    "sounds": [
+      "dofuscraft:sewers/strubian_kolerat/hypnosis_impact"
+    ]
+  },
+  "strubian_kolerat_hurt": {
+    "sounds": [
+      "dofuscraft:sewers/strubian_kolerat/hurt_1",
+      "dofuscraft:sewers/strubian_kolerat/hurt_2",
+      "dofuscraft:sewers/strubian_kolerat/hurt_3"
+    ]
+  },
+  "strubian_kolerat_death": {
+    "sounds": [
+      "dofuscraft:sewers/strubian_kolerat/death"
+    ]
+  },
+  "sewer_arachnee_bite": {
+    "sounds": [
+      "dofuscraft:sewers/sewer_arachnee/bite"
+    ]
+  },
+  "sewer_arachnee_birth": {
+    "sounds": [
+      "dofuscraft:sewers/sewer_arachnee/birth"
+    ]
+  },
+  "sewer_arachnee_bite_voice": {
+    "sounds": [
+      "dofuscraft:sewers/sewer_arachnee/voice/bite_1",
+      "dofuscraft:sewers/sewer_arachnee/voice/bite_2",
+      "dofuscraft:sewers/sewer_arachnee/voice/bite_3"
+    ]
+  },
+  "sewer_arachnee_birth_voice": {
+    "sounds": [
+      "dofuscraft:sewers/sewer_arachnee/voice/birth_1",
+      "dofuscraft:sewers/sewer_arachnee/voice/birth_2",
+      "dofuscraft:sewers/sewer_arachnee/voice/birth_3"
+    ]
+  },
+  "sewer_arachnee_hurt_voice": {
+    "sounds": [
+      "dofuscraft:sewers/sewer_arachnee/voice/hurt_1",
+      "dofuscraft:sewers/sewer_arachnee/voice/hurt_2",
+      "dofuscraft:sewers/sewer_arachnee/voice/hurt_3"
+    ]
+  },
+  "sewer_arachnee_death_voice": {
+    "sounds": [
+      "dofuscraft:sewers/sewer_arachnee/voice/death_1",
+      "dofuscraft:sewers/sewer_arachnee/voice/death_2",
+      "dofuscraft:sewers/sewer_arachnee/voice/death_3"
+    ]
+  },
+  "tiny_arachnee_whirl": {
+    "sounds": [
+      {
+        "name": "dofuscraft:sewers/sewer_arachnee/birth",
+        "pitch": 1.3
+      }
+    ]
+  },
+  "tiny_arachnee_whirl_voice": {
+    "sounds": [
+      {
+        "name": "dofuscraft:sewers/sewer_arachnee/voice/birth_1",
+        "pitch": 1.4
+      },
+      {
+        "name": "dofuscraft:sewers/sewer_arachnee/voice/birth_2",
+        "pitch": 1.4
+      },
+      {
+        "name": "dofuscraft:sewers/sewer_arachnee/voice/birth_3",
+        "pitch": 1.4
+      }
+    ]
+  },
+  "tiny_arachnee_hurt_voice": {
+    "sounds": [
+      {
+        "name": "dofuscraft:sewers/sewer_arachnee/voice/hurt_1",
+        "pitch": 1.4
+      },
+      {
+        "name": "dofuscraft:sewers/sewer_arachnee/voice/hurt_2",
+        "pitch": 1.4
+      },
+      {
+        "name": "dofuscraft:sewers/sewer_arachnee/voice/hurt_3",
+        "pitch": 1.4
+      }
+    ]
+  },
+  "tiny_arachnee_death_voice": {
+    "sounds": [
+      {
+        "name": "dofuscraft:sewers/sewer_arachnee/voice/death_1",
+        "pitch": 1.4
+      },
+      {
+        "name": "dofuscraft:sewers/sewer_arachnee/voice/death_2",
+        "pitch": 1.4
+      },
+      {
+        "name": "dofuscraft:sewers/sewer_arachnee/voice/death_3",
+        "pitch": 1.4
+      }
     ]
   }
 }

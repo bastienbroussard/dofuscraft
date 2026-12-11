@@ -122,6 +122,18 @@ public class DofusSoundEventRegistry {
 
     // spells
     public static SoundEvent HAND;
+    // the Xélor, from Dofus 3: his animations (AnimAttaque507, 503), the impacts of Gelure (FX 8133 and 8134 mixed),
+    // Ralentissement (FX 8105) and Pétrification (FX 8127 and 8128 mixed), cut to strike 0.6 s after they start, as the
+    // spell hits (XelorSpells); his teleportations (FX 8854, cut to start at once), and the gear of a Téléfrag (the one
+    // of Engrenage, FX 8119: it has no sound of its own)
+    public static SoundEvent FROSTBITE_CAST;
+    public static SoundEvent FROSTBITE_IMPACT;
+    public static SoundEvent SLOW_DOWN_CAST;
+    public static SoundEvent SLOW_DOWN_IMPACT;
+    public static SoundEvent PETRIFICATION_CAST;
+    public static SoundEvent PETRIFICATION_IMPACT;
+    public static SoundEvent TELEPORTATION;
+    public static SoundEvent TELEFRAG;
     public static SoundEvent RETREAT_ARROW_DRAW;
     public static SoundEvent RETREAT_ARROW_SHOOT;
     public static SoundEvent RETREAT_ARROW_IMPACT;
@@ -218,6 +230,67 @@ public class DofusSoundEventRegistry {
     public static SoundEvent SQUIRROL_HURT_VOICE;
     public static SoundEvent SQUIRROL_DEATH_VOICE;
     public static SoundEvent SQUIRROL_DEATH;
+    // the mobs of the undergrounds of Astrub
+    public static SoundEvent SICK_TOFU_STEP;
+    public static SoundEvent SICK_TOFU_PECK;
+    public static SoundEvent SICK_TOFU_FLAP;
+    public static SoundEvent SICK_TOFU_ATTACK_VOICE;
+    public static SoundEvent SICK_TOFU_HURT_VOICE;
+    public static SoundEvent SICK_TOFU_DEATH_VOICE;
+    public static SoundEvent SICK_TOFU_DEATH;
+    public static SoundEvent ARACHNEE_DEATH;
+    public static SoundEvent SICK_ARACHNEE_STOMP;
+    public static SoundEvent SICK_ARACHNEE_SPIT;
+    public static SoundEvent SICK_ARACHNEE_STOMP_VOICE;
+    public static SoundEvent SICK_ARACHNEE_SPIT_VOICE;
+    public static SoundEvent SICK_ARACHNEE_HURT_VOICE;
+    public static SoundEvent SICK_ARACHNEE_DEATH_VOICE;
+    public static SoundEvent ARACHNAUSEA_WEB;
+    public static SoundEvent ARACHNAUSEA_VOMIT;
+    public static SoundEvent ARACHNAUSEA_WEB_VOICE;
+    public static SoundEvent ARACHNAUSEA_VOMIT_VOICE;
+    public static SoundEvent ARACHNAUSEA_HURT_VOICE;
+    public static SoundEvent ARACHNAUSEA_DEATH_VOICE;
+    public static SoundEvent ARACHMUTATED_STEP;
+    public static SoundEvent ARACHMUTATED_CAST;
+    public static SoundEvent ARACHMUTATED_BURST;
+    public static SoundEvent ARACHMUTATED_DEATH;
+    // the mobs of the sewers of Astrub
+    public static SoundEvent STRUBIAN_RAT_ATTACK_VOICE;
+    public static SoundEvent STRUBIAN_RAT_HURT_VOICE;
+    public static SoundEvent STRUBIAN_RAT_DEATH_VOICE;
+    public static SoundEvent STRUBIAN_MILIRAT_STEP;
+    public static SoundEvent STRUBIAN_MILIRAT_THROW;
+    public static SoundEvent STRUBIAN_MILIRAT_SLAM;
+    public static SoundEvent STRUBIAN_MILIRAT_POISONED_AIR;
+    public static SoundEvent STRUBIAN_MILIRAT_HURT;
+    public static SoundEvent STRUBIAN_MILIRAT_DEATH;
+    public static SoundEvent STRUBIAN_RAEMAN_STEP;
+    public static SoundEvent STRUBIAN_RAEMAN_ROBLOCHON;
+    public static SoundEvent STRUBIAN_RAEMAN_ROBLOCHON_IMPACT;
+    public static SoundEvent STRUBIAN_RAEMAN_EMMENTAL;
+    public static SoundEvent STRUBIAN_RAEMAN_EMMENTAL_RAIN;
+    public static SoundEvent STRUBIAN_RAEMAN_HURT;
+    public static SoundEvent STRUBIAN_RAEMAN_DEATH;
+    public static SoundEvent STRUBIAN_SICKRAT_STEP;
+    public static SoundEvent STRUBIAN_SICKRAT_BITE;
+    public static SoundEvent STRUBIAN_SICKRAT_DEATH;
+    public static SoundEvent STRUBIAN_KOLERAT_STEP;
+    public static SoundEvent STRUBIAN_KOLERAT_BITE;
+    public static SoundEvent STRUBIAN_KOLERAT_HYPNOSIS;
+    public static SoundEvent STRUBIAN_KOLERAT_HYPNOSIS_IMPACT;
+    public static SoundEvent STRUBIAN_KOLERAT_HURT;
+    public static SoundEvent STRUBIAN_KOLERAT_DEATH;
+    public static SoundEvent SEWER_ARACHNEE_BITE;
+    public static SoundEvent SEWER_ARACHNEE_BIRTH;
+    public static SoundEvent SEWER_ARACHNEE_BITE_VOICE;
+    public static SoundEvent SEWER_ARACHNEE_BIRTH_VOICE;
+    public static SoundEvent SEWER_ARACHNEE_HURT_VOICE;
+    public static SoundEvent SEWER_ARACHNEE_DEATH_VOICE;
+    public static SoundEvent TINY_ARACHNEE_WHIRL;
+    public static SoundEvent TINY_ARACHNEE_WHIRL_VOICE;
+    public static SoundEvent TINY_ARACHNEE_HURT_VOICE;
+    public static SoundEvent TINY_ARACHNEE_DEATH_VOICE;
 
     public static void registerAll() {
         PIWI_ATTACK = register("piwi_attack");
@@ -330,6 +403,14 @@ public class DofusSoundEventRegistry {
         CRITICAL_HIT = register("critical_hit");
         FIGHT_START = register("fight_start");
         HAND = register("hand");
+        FROSTBITE_CAST = register("frostbite_cast");
+        FROSTBITE_IMPACT = register("frostbite_impact");
+        SLOW_DOWN_CAST = register("slow_down_cast");
+        SLOW_DOWN_IMPACT = register("slow_down_impact");
+        PETRIFICATION_CAST = register("petrification_cast");
+        PETRIFICATION_IMPACT = register("petrification_impact");
+        TELEPORTATION = register("teleportation");
+        TELEFRAG = register("telefrag");
         RETREAT_ARROW_DRAW = register("retreat_arrow_draw");
         RETREAT_ARROW_SHOOT = register("retreat_arrow_shoot");
         RETREAT_ARROW_IMPACT = register("retreat_arrow_impact");
@@ -419,6 +500,65 @@ public class DofusSoundEventRegistry {
         SQUIRROL_HURT_VOICE = register("squirrol_hurt_voice");
         SQUIRROL_DEATH_VOICE = register("squirrol_death_voice");
         SQUIRROL_DEATH = register("squirrol_death");
+        SICK_TOFU_STEP = register("sick_tofu_step");
+        SICK_TOFU_PECK = register("sick_tofu_peck");
+        SICK_TOFU_FLAP = register("sick_tofu_flap");
+        SICK_TOFU_ATTACK_VOICE = register("sick_tofu_attack_voice");
+        SICK_TOFU_HURT_VOICE = register("sick_tofu_hurt_voice");
+        SICK_TOFU_DEATH_VOICE = register("sick_tofu_death_voice");
+        SICK_TOFU_DEATH = register("sick_tofu_death");
+        ARACHNEE_DEATH = register("arachnee_death");
+        SICK_ARACHNEE_STOMP = register("sick_arachnee_stomp");
+        SICK_ARACHNEE_SPIT = register("sick_arachnee_spit");
+        SICK_ARACHNEE_STOMP_VOICE = register("sick_arachnee_stomp_voice");
+        SICK_ARACHNEE_SPIT_VOICE = register("sick_arachnee_spit_voice");
+        SICK_ARACHNEE_HURT_VOICE = register("sick_arachnee_hurt_voice");
+        SICK_ARACHNEE_DEATH_VOICE = register("sick_arachnee_death_voice");
+        ARACHNAUSEA_WEB = register("arachnausea_web");
+        ARACHNAUSEA_VOMIT = register("arachnausea_vomit");
+        ARACHNAUSEA_WEB_VOICE = register("arachnausea_web_voice");
+        ARACHNAUSEA_VOMIT_VOICE = register("arachnausea_vomit_voice");
+        ARACHNAUSEA_HURT_VOICE = register("arachnausea_hurt_voice");
+        ARACHNAUSEA_DEATH_VOICE = register("arachnausea_death_voice");
+        ARACHMUTATED_STEP = register("arachmutated_step");
+        ARACHMUTATED_CAST = register("arachmutated_cast");
+        ARACHMUTATED_BURST = register("arachmutated_burst");
+        ARACHMUTATED_DEATH = register("arachmutated_death");
+        STRUBIAN_RAT_ATTACK_VOICE = register("strubian_rat_attack_voice");
+        STRUBIAN_RAT_HURT_VOICE = register("strubian_rat_hurt_voice");
+        STRUBIAN_RAT_DEATH_VOICE = register("strubian_rat_death_voice");
+        STRUBIAN_MILIRAT_STEP = register("strubian_milirat_step");
+        STRUBIAN_MILIRAT_THROW = register("strubian_milirat_throw");
+        STRUBIAN_MILIRAT_SLAM = register("strubian_milirat_slam");
+        STRUBIAN_MILIRAT_POISONED_AIR = register("strubian_milirat_poisoned_air");
+        STRUBIAN_MILIRAT_HURT = register("strubian_milirat_hurt");
+        STRUBIAN_MILIRAT_DEATH = register("strubian_milirat_death");
+        STRUBIAN_RAEMAN_STEP = register("strubian_raeman_step");
+        STRUBIAN_RAEMAN_ROBLOCHON = register("strubian_raeman_roblochon");
+        STRUBIAN_RAEMAN_ROBLOCHON_IMPACT = register("strubian_raeman_roblochon_impact");
+        STRUBIAN_RAEMAN_EMMENTAL = register("strubian_raeman_emmental");
+        STRUBIAN_RAEMAN_EMMENTAL_RAIN = register("strubian_raeman_emmental_rain");
+        STRUBIAN_RAEMAN_HURT = register("strubian_raeman_hurt");
+        STRUBIAN_RAEMAN_DEATH = register("strubian_raeman_death");
+        STRUBIAN_SICKRAT_STEP = register("strubian_sickrat_step");
+        STRUBIAN_SICKRAT_BITE = register("strubian_sickrat_bite");
+        STRUBIAN_SICKRAT_DEATH = register("strubian_sickrat_death");
+        STRUBIAN_KOLERAT_STEP = register("strubian_kolerat_step");
+        STRUBIAN_KOLERAT_BITE = register("strubian_kolerat_bite");
+        STRUBIAN_KOLERAT_HYPNOSIS = register("strubian_kolerat_hypnosis");
+        STRUBIAN_KOLERAT_HYPNOSIS_IMPACT = register("strubian_kolerat_hypnosis_impact");
+        STRUBIAN_KOLERAT_HURT = register("strubian_kolerat_hurt");
+        STRUBIAN_KOLERAT_DEATH = register("strubian_kolerat_death");
+        SEWER_ARACHNEE_BITE = register("sewer_arachnee_bite");
+        SEWER_ARACHNEE_BIRTH = register("sewer_arachnee_birth");
+        SEWER_ARACHNEE_BITE_VOICE = register("sewer_arachnee_bite_voice");
+        SEWER_ARACHNEE_BIRTH_VOICE = register("sewer_arachnee_birth_voice");
+        SEWER_ARACHNEE_HURT_VOICE = register("sewer_arachnee_hurt_voice");
+        SEWER_ARACHNEE_DEATH_VOICE = register("sewer_arachnee_death_voice");
+        TINY_ARACHNEE_WHIRL = register("tiny_arachnee_whirl");
+        TINY_ARACHNEE_WHIRL_VOICE = register("tiny_arachnee_whirl_voice");
+        TINY_ARACHNEE_HURT_VOICE = register("tiny_arachnee_hurt_voice");
+        TINY_ARACHNEE_DEATH_VOICE = register("tiny_arachnee_death_voice");
     }
 
     private static SoundEvent register(String name) {

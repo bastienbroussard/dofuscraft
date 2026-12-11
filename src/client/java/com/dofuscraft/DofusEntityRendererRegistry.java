@@ -1,15 +1,16 @@
 package com.dofuscraft;
 
+import com.dofuscraft.entity.ArachmutatedEntity;
 import com.dofuscraft.entity.GreenSnapperEntity;
 import com.dofuscraft.entity.MiliboowolfEntity;
 import com.dofuscraft.entity.PyrasiteEntity;
 import com.dofuscraft.render.entity.BombRenderer;
 import com.dofuscraft.render.entity.ConcentrationFistsRenderer;
 import com.dofuscraft.render.entity.DofusMobRenderer;
-import com.dofuscraft.render.entity.ForestProjectileRenderer;
 import com.dofuscraft.render.entity.GobballRockEntityRenderer;
 import com.dofuscraft.render.entity.GroundShockwaveEntityRenderer;
 import com.dofuscraft.render.entity.KickroachRenderer;
+import com.dofuscraft.render.entity.MobProjectileRenderer;
 import com.dofuscraft.render.entity.SlobberEntityRenderer;
 import com.dofuscraft.render.entity.SlobberPuddleEntityRenderer;
 import com.dofuscraft.render.entity.SpellArrowEntityRenderer;
@@ -21,6 +22,7 @@ import com.dofuscraft.render.entity.model.mob.PiwiEntityModel;
 import com.dofuscraft.render.entity.model.mob.RoyalGobballEntityModel;
 import com.dofuscraft.render.entity.model.spell.HandEntityModel;
 import com.geckolib.renderer.GeoEntityRenderer;
+import com.geckolib.renderer.base.GeoRenderState;
 import com.geckolib.renderer.layer.builtin.AutoGlowingGeoLayer;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.minecraft.client.renderer.entity.NoopRenderer;
@@ -49,6 +51,15 @@ public class DofusEntityRendererRegistry {
         EntityRendererRegistry.register(EXPLOBOMB_EXPLOSION, (context) -> new SpellFxRenderer<>(context, "explobomb_explosion", 2.5f, true).fadeOut(9));
         EntityRendererRegistry.register(PULSAR_BURST, (context) -> new SpellFxRenderer<>(context, "pulsar_burst", 1.6f, true));
         EntityRendererRegistry.register(KICK_GUST, (context) -> new SpellFxRenderer<>(context, "kick_gust", 3.5f, true).fadeOut(8));
+        // the Xélor: the blocks of light of his teleportations rise over 3 blocks, not blinding who comes out of them; his
+        // target seen through the cog in front of him
+        EntityRendererRegistry.register(FROSTBITE_BOX, (context) -> new SpellFxRenderer<>(context, "frostbite_box", 3f, true).hiddenInside(0.7f));
+        EntityRendererRegistry.register(TIME_JUMP, (context) -> new SpellFxRenderer<>(context, "time_jump", 3f, true).hiddenInside(0.7f));
+        EntityRendererRegistry.register(SLOW_HOURGLASS, (context) -> new SpellFxRenderer<>(context, "slow_hourglass", 2f, true));
+        EntityRendererRegistry.register(CLOCK_DIAL, (context) -> new SpellFxRenderer<>(context, "clock_dial", 2f, true).fadeOut(8));
+        EntityRendererRegistry.register(PETRIFICATION_CRYSTALS, (context) -> new SpellFxRenderer<>(context, "petrification_crystals", 3f, true));
+        EntityRendererRegistry.register(XELOR_GEAR, (context) -> new SpellFxRenderer<>(context, "xelor_gear", 1f, true).fadeOut(6).seeThrough(0.55f));
+        EntityRendererRegistry.register(TELEFRAG_GEAR, (context) -> new SpellFxRenderer<>(context, "telefrag_gear", 1.75f, true).fadeOut(6));
 
         // mobs, with their name and health above them
         PIWIS.values().forEach(piwi -> EntityRendererRegistry.register(piwi, (context) -> new DofusMobRenderer<>(context, new PiwiEntityModel())));
@@ -95,8 +106,31 @@ public class DofusEntityRendererRegistry {
         EntityRendererRegistry.register(MILIBOOWOLF, (context) -> new DofusMobRenderer<MiliboowolfEntity, EntityRenderState>(context,
                 new DofusMobModel<>("miliboowolf")).withRenderLayer(AutoGlowingGeoLayer::new));
         EntityRendererRegistry.register(SQUIRROL, (context) -> new DofusMobRenderer<>(context, new DofusMobModel<>("squirrol")));
-        EntityRendererRegistry.register(PRESPIC_QUILL, (context) -> new ForestProjectileRenderer(context, "prespic_quill", true));
-        EntityRendererRegistry.register(ACORN, (context) -> new ForestProjectileRenderer(context, "acorn", false));
+        EntityRendererRegistry.register(PRESPIC_QUILL, (context) -> new MobProjectileRenderer<>(context, "prespic_quill", true));
+        EntityRendererRegistry.register(ACORN, (context) -> new MobProjectileRenderer<>(context, "acorn", false));
+        // the mobs of the undergrounds and of the sewers, and what they throw
+        EntityRendererRegistry.register(SICK_TOFU, (context) -> new DofusMobRenderer<>(context, new DofusMobModel<>("sick_tofu")));
+        EntityRendererRegistry.register(SICK_ARACHNEE, (context) -> new DofusMobRenderer<>(context, new DofusMobModel<>("sick_arachnee")));
+        EntityRendererRegistry.register(ARACHNAUSEA, (context) -> new DofusMobRenderer<>(context, new DofusMobModel<>("arachnausea")));
+        // it bursts as it dies: it doesn't fall over
+        EntityRendererRegistry.register(ARACHMUTATED, (context) -> new DofusMobRenderer<ArachmutatedEntity, EntityRenderState>(context,
+                new DofusMobModel<>("arachmutated")) {
+            @Override
+            protected float getDeathMaxRotation(GeoRenderState renderState) {
+                return 0;
+            }
+        });
+        EntityRendererRegistry.register(STRUBIAN_MILIRAT, (context) -> new DofusMobRenderer<>(context, new DofusMobModel<>("strubian_milirat")));
+        EntityRendererRegistry.register(STRUBIAN_RAEMAN, (context) -> new DofusMobRenderer<>(context, new DofusMobModel<>("strubian_raeman")));
+        EntityRendererRegistry.register(STRUBIAN_SICKRAT, (context) -> new DofusMobRenderer<>(context, new DofusMobModel<>("strubian_sickrat")));
+        EntityRendererRegistry.register(STRUBIAN_KOLERAT, (context) -> new DofusMobRenderer<>(context, new DofusMobModel<>("strubian_kolerat")));
+        EntityRendererRegistry.register(SEWER_ARACHNEE, (context) -> new DofusMobRenderer<>(context, new DofusMobModel<>("sewer_arachnee")));
+        EntityRendererRegistry.register(TINY_ARACHNEE, (context) -> new DofusMobRenderer<>(context, new DofusMobModel<>("tiny_arachnee")));
+        EntityRendererRegistry.register(SNOT_GLOB, (context) -> new MobProjectileRenderer<>(context, "snot_glob", true));
+        EntityRendererRegistry.register(WEB_BALL, (context) -> new MobProjectileRenderer<>(context, "web_ball", false));
+        EntityRendererRegistry.register(DUST_GUST, (context) -> new MobProjectileRenderer<>(context, "dust_gust", true));
+        EntityRendererRegistry.register(MILIRAT_LANCE, (context) -> new MobProjectileRenderer<>(context, "milirat_lance", false));
+        EntityRendererRegistry.register(BROOD_FIREBALL, (context) -> new MobProjectileRenderer<>(context, "brood_fireball", true));
         // the sand and the cream they throw, drawn as the items they are (see SnapperProjectileEntity#getDefaultItem)
         EntityRendererRegistry.register(BURNING_SAND, ThrownItemRenderer::new);
         EntityRendererRegistry.register(JOKE, ThrownItemRenderer::new);
@@ -123,6 +157,34 @@ public class DofusEntityRendererRegistry {
         EntityRendererRegistry.register(SCENT_GHOST, (context) -> new SpellFxRenderer<>(context, "scent_ghost", 1.5f, true));
         EntityRendererRegistry.register(ACORN_IMPACT, (context) -> new SpellFxRenderer<>(context, "acorn_impact", 1.5f, true));
         EntityRendererRegistry.register(GUST_CRESCENT, (context) -> new SpellFxRenderer<>(context, "gust_crescent", 5f, true));
+        // the effects of the spells of the mobs of the undergrounds and of the sewers, made by tools/models/undergrounds_spell_fx.py
+        // and sewers_spell_fx.py (see UndergroundSpellFxEntity)
+        EntityRendererRegistry.register(BEAK_SNAP, (context) -> new SpellFxRenderer<>(context, "beak_snap", 1.5f, true));
+        EntityRendererRegistry.register(FEEBLE_FLIGHT, (context) -> new SpellFxRenderer<>(context, "feeble_flight", 2f, true));
+        EntityRendererRegistry.register(SNOTTY_STOMP, (context) -> new SpellFxRenderer<>(context, "snotty_stomp", 2.7f, true));
+        EntityRendererRegistry.register(SNOT_SPLASH, (context) -> new SpellFxRenderer<>(context, "snot_splash", 2f, true));
+        EntityRendererRegistry.register(ACID_JET, (context) -> new SpellFxRenderer<>(context, "acid_jet", 3f, true));
+        EntityRendererRegistry.register(DUST_WHIRL, (context) -> new SpellFxRenderer<>(context, "dust_whirl", 3.3f, true));
+        EntityRendererRegistry.register(DREAD_FLASH, (context) -> new SpellFxRenderer<>(context, "dread_flash", 2.4f, true));
+        EntityRendererRegistry.register(DREAD_GAZE, (context) -> new SpellFxRenderer<>(context, "dread_gaze", 1.6f, true));
+        EntityRendererRegistry.register(SLIME_BURST, (context) -> new SpellFxRenderer<>(context, "slime_burst", 3f, true));
+        EntityRendererRegistry.register(LANCE_IMPACT, (context) -> new SpellFxRenderer<>(context, "lance_impact", 1.4f, true));
+        EntityRendererRegistry.register(POISONED_AIR, (context) -> new SpellFxRenderer<>(context, "poisoned_air", 3.5f, true));
+        EntityRendererRegistry.register(ANCESTRAL_ROBLOCHON, (context) -> new SpellFxRenderer<>(context, "ancestral_roblochon", 8.5f, true));
+        EntityRendererRegistry.register(EMMENTAL_RAIN, (context) -> new SpellFxRenderer<>(context, "emmental_rain", 3f, true));
+        EntityRendererRegistry.register(EMMENTAL_WHEEL, (context) -> new SpellFxRenderer<>(context, "emmental_wheel", 2.5f, true));
+        EntityRendererRegistry.register(RAEMAN_HALO, (context) -> new SpellFxRenderer<>(context, "raeman_halo", 1f, true));
+        EntityRendererRegistry.register(NIBBLE_SNAP, (context) -> new SpellFxRenderer<>(context, "nibble_snap", 1f, true));
+        EntityRendererRegistry.register(CHOMP_SNAP, (context) -> new SpellFxRenderer<>(context, "chomp_snap", 1.5f, true));
+        EntityRendererRegistry.register(GIANT_MANDIBLES, (context) -> new SpellFxRenderer<>(context, "giant_mandibles", 2f, true));
+        EntityRendererRegistry.register(BROOD_BURST, (context) -> new SpellFxRenderer<>(context, "brood_burst", 1.5f, true));
+        EntityRendererRegistry.register(SPIDER_EGG, (context) -> new SpellFxRenderer<>(context, "spider_egg", 1.5f, true));
+        EntityRendererRegistry.register(MORSTRUBIAN_SNAP, (context) -> new SpellFxRenderer<>(context, "morstrubian_snap", 1.5f, true));
+        EntityRendererRegistry.register(HYPNOSIS_RINGS, (context) -> new SpellFxRenderer<>(context, "hypnosis_rings", 3.5f, true));
+        EntityRendererRegistry.register(BURNING_COLUMN, (context) -> new SpellFxRenderer<>(context, "burning_column", 3.5f, true));
+        EntityRendererRegistry.register(FIRE_WHIRL, (context) -> new SpellFxRenderer<>(context, "fire_whirl", 2f, true));
+        // the zones their spells are about to strike, drawn by ZoneMarkRenderer
+        EntityRendererRegistry.register(ZONE_MARK, NoopRenderer::new);
         // the ring of the Kankreblath in the air, made by tools/models/kickroach.py: its light drawn by SunbeamRenderer
         EntityRendererRegistry.register(BURNING_GLASS, (context) -> new SpellFxRenderer<>(context, "burning_glass", 3f, true));
         // its water is all particles, see WaveletEntity

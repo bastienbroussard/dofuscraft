@@ -2,10 +2,14 @@ package com.dofuscraft.render.entity;
 
 import com.dofuscraft.entity.BombEntity;
 import com.dofuscraft.entity.DofusMobEntity;
+import com.dofuscraft.registry.DofusEffectRegistry;
 import com.dofuscraft.render.hud.WorldProjection;
+import com.dofuscraft.spell.XelorSpells;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.Hud;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.FormattedCharSequence;
@@ -30,7 +34,8 @@ import java.util.WeakHashMap;
 /**
  * The name and health of the Dofus mobs above them (and of the bombs of the Rogue, with their Combo), on the HUD: a bar with the number of health points on it. Shown
  * for the mob looked at (like Cobblemon does for its Pokémon), for a moment after, and for the ones just hurt, to
- * follow a fight. Not for the bosses: their health is in a bar at the top of the screen, see
+ * follow a fight, and as long as it is Téléfrag, the cog of this state next to its bar: the spells of the Xélor do more to
+ * it then (see XelorSpells). Not for the bosses: their health is in a bar at the top of the screen, see
  * DofusMobEntity#isBoss.
  */
 public final class MobLabels {
@@ -57,6 +62,9 @@ public final class MobLabels {
     private static final int BAR_TOP = 0;
     private static final int BAR_BOTTOM = 10;
     private static final int NAME_Y = -11;
+    // the icon of a state next to the bar, this big
+    private static final int STATE = 12;
+    private static final int STATE_GAP = 3;
 
     private static final int TEXT = 0xFFFFFFFF;
     private static final int FRAME = 0x99000000;
@@ -87,7 +95,7 @@ public final class MobLabels {
             if (!(entity instanceof LivingEntity mob) || !isLabeled(mob)) {
                 continue;
             }
-            int show = mob == lookedAt ? LINGER_TICKS : isHurtInSight(mob, camera) ? HURT_TICKS : 0;
+            int show = mob == lookedAt || isTelefragInSight(mob, camera) ? LINGER_TICKS : isHurtInSight(mob, camera) ? HURT_TICKS : 0;
             State state = STATES.get(mob);
             if (state == null) {
                 if (show == 0) {
@@ -150,8 +158,16 @@ public final class MobLabels {
         return text.toString();
     }
 
+    private static boolean isTelefragInSight(LivingEntity mob, Entity camera) {
+        return XelorSpells.isTelefrag(mob) && isInSight(mob, camera);
+    }
+
     private static boolean isHurtInSight(LivingEntity mob, Entity camera) {
-        return mob.hurtTime > 0 && mob.distanceToSqr(camera) < HURT_DISTANCE * HURT_DISTANCE
+        return mob.hurtTime > 0 && isInSight(mob, camera);
+    }
+
+    private static boolean isInSight(LivingEntity mob, Entity camera) {
+        return mob.distanceToSqr(camera) < HURT_DISTANCE * HURT_DISTANCE
                 && (!(camera instanceof LivingEntity viewer) || viewer.hasLineOfSight(mob));
     }
 
@@ -225,6 +241,10 @@ public final class MobLabels {
         pose.translate(-font.width(points) / 2f, BAR_TOP + 1.5f);
         graphics.text(font, points, 0, 0, fade(TEXT, alpha), true);
         pose.popMatrix();
+        if (XelorSpells.isTelefrag(mob)) {
+            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, Hud.getMobEffectSprite(DofusEffectRegistry.TELEFRAG),
+                    (int) BAR_HALF_WIDTH + STATE_GAP, BAR_TOP + (BAR_BOTTOM - BAR_TOP - STATE) / 2, STATE, STATE, ARGB.white(alpha));
+        }
         pose.popMatrix();
     }
 

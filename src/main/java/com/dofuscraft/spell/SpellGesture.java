@@ -24,5 +24,12 @@ public enum SpellGesture {
      * Pulsar, Botte: the Rogue points his blunderbuss forward and fires, its kick throwing it up, then spins it around
      * his finger.
      */
-    SHOOT
+    SHOOT,
+    /**
+     * Gelure, Ralentissement, Pétrification: the Xélor points the hand of his clock at his target, and strikes down with
+     * it as the spell hits.
+     */
+    POINT_CLOCK_HAND,
+    /** Téléportation: the Xélor raises the hand of his clock as he is taken away, and lowers it where he comes. */
+    RAISE_CLOCK_HAND
 }

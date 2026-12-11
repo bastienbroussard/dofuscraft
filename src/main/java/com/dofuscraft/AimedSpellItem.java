@@ -24,9 +24,9 @@ import java.util.function.ToIntFunction;
 /**
  * A spell cast where the player looks: used (right click), it is cast at once, for action points, on a creature or on
  * the ground, if it is in its range: only then are they spent and its cooldown starts. The player doesn't swing the item
- * in his hand: he casts it with a gesture of his own (see IopSpells, RogueSpells). Where it would be cast is shown on
+ * in his hand: he casts it with a gesture of his own (see IopSpells, RogueSpells, XelorSpells). Where it would be cast is shown on
  * the ground while it is in the hand (SpellTelegraph). In the hand it looks like what the class casts it with (the
- * sword of the Iop, the bomb, the detonator or the blunderbuss of the Rogue), in the inventory like the icon of the
+ * sword of the Iop, the bomb, the detonator or the blunderbuss of the Rogue, the clock hand of the Xélor), in the inventory like the icon of the
  * spell.
  */
 public class AimedSpellItem extends Item {

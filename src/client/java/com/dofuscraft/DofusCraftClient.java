@@ -19,6 +19,8 @@ import com.dofuscraft.render.effect.LaserRenderer;
 import com.dofuscraft.render.effect.SpellTelegraph;
 import com.dofuscraft.render.effect.Shockwaves;
 import com.dofuscraft.render.effect.SunbeamRenderer;
+import com.dofuscraft.render.effect.WebThreadRenderer;
+import com.dofuscraft.render.effect.ZoneMarkRenderer;
 import com.dofuscraft.render.entity.MobLabels;
 import com.dofuscraft.render.hud.FightHud;
 import com.dofuscraft.render.hud.HealthHud;
@@ -101,6 +103,9 @@ public class DofusCraftClient implements ClientModInitializer {
 		// the laser of the Kankreblath, and the sunlight its ring gathers
 		LaserRenderer.register();
 		SunbeamRenderer.register();
+		// the zones the spells of the mobs are about to strike, and the thread of the arachnausea
+		ZoneMarkRenderer.register();
+		WebThreadRenderer.register();
 		// the Iop planting his sword in the ground for Pression
 		SpellGestures.register();
 

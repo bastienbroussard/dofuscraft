@@ -60,6 +60,16 @@ public final class DofusSpawnEggs {
         egg("boar", BOAR);
         egg("miliboowolf", MILIBOOWOLF);
         egg("squirrol", SQUIRROL);
+        egg("sick_tofu", SICK_TOFU);
+        egg("sick_arachnee", SICK_ARACHNEE);
+        egg("arachnausea", ARACHNAUSEA);
+        egg("arachmutated", ARACHMUTATED);
+        egg("strubian_milirat", STRUBIAN_MILIRAT);
+        egg("strubian_raeman", STRUBIAN_RAEMAN);
+        egg("strubian_sickrat", STRUBIAN_SICKRAT);
+        egg("strubian_kolerat", STRUBIAN_KOLERAT);
+        egg("sewer_arachnee", SEWER_ARACHNEE);
+        egg("tiny_arachnee", TINY_ARACHNEE);
         CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.SPAWN_EGGS).register(entries -> EGGS.forEach(entries::accept));
     }
 

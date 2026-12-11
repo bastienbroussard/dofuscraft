@@ -69,10 +69,10 @@ public class DemonicRoseEntity extends FieldPlantEntity {
                 (entity, target, hit) -> {
                     Spell.Removal actionPoints = Spell.DEMONIC_ROSE_SPINY_ROSE.removal();
                     if (actionPoints != null) {
-                        PointsRemoval.takeOff(target, actionPoints, actionPoints.amount(), actionPoints.amount(), entity);
+                        PointsRemoval.takeOff(target, actionPoints, entity);
                     }
                     Spell.Removal movementPoints = Spell.DEMONIC_ROSE_SPINY_ROSE_MP;
-                    PointsRemoval.takeOff(target, movementPoints, movementPoints.amount(), movementPoints.amount(), entity);
+                    PointsRemoval.takeOff(target, movementPoints, entity);
                 });
         CastAtTargetBehavior poisonedPetal = castAt(PETAL_TICKS, PETAL_RELEASE_TICK, Spell.DEMONIC_ROSE_POISONED_PETAL, CAST_TRIGGER,
                 PETAL_COOLDOWN, DofusSoundEventRegistry.DEMONIC_ROSE_CAST,

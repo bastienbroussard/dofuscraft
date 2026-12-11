@@ -35,7 +35,7 @@ import java.util.Locale;
  * how many points come off on average, with a seeded random. Then in the world, the player having 1000 wisdom (each
  * point taken off 90 % of the time): it hurts the gobball and takes up to 2 of its 4 movement points off for a turn, so
  * it goes at the speed of the ones left; the damage pops out above it, then the points, not at once; arrows add up to
- * 4 points, no more, and no number pops out when none came off; once the turn is over its speed comes back.
+ * all its points, and no number pops out when none came off; once the turn is over its speed comes back.
  * Screenshots: the damage, the damage and the points, the net on the ground.
  */
 public class LashingArrowTest implements FabricClientGameTest {

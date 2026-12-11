@@ -129,6 +129,17 @@ public final class SwordRaising {
             new Arm(-1.55f, 0.15f, 0, 0, 0), new Arm(-2.15f, 0.1f, 0, 0, 0),
             new Hand(-0.12f, 0.08f, -0.05f, 0, 0), new Hand(-0.12f, 0.18f, 0.18f, 0, 30), 0, 1, 0.5f,
             new Arm(-1.6f, 0.1f, 0, 0, 0), new Hand(-0.16f, 0.2f, 0, 0, 0));
+    /**
+     * The Xélor: the hand of his clock pointed at his target, his arm out, then struck down a little as the spell hits,
+     * like a clock striking the hour.
+     */
+    public static final Style POINT = new Style(0.12f, 2, 4, 6,
+            new Arm(-1.6f, 0.15f, 0, 0, 0), new Arm(-1.0f, 0.25f, 0, 0, 0),
+            new Hand(-0.15f, 0.12f, -0.08f, 0, -50), new Hand(-0.2f, -0.02f, -0.12f, 0, -75), 0, 1, 0.5f);
+    /** Téléportation: the hand of his clock raised over his head, upright, then lowered. */
+    public static final Style RAISE = new Style(0.05f, 2, 5, 7,
+            new Arm(-2.2f, 0.1f, 0, 0, 0), new Arm(-2.9f, 0, 0.1f, 0, 0),
+            new Hand(-0.1f, 0.15f, 0, 0, 10), new Hand(-0.15f, 0.35f, 0, 0, 25), 0, 1, 0.5f);
     // let go before it struck: lowered back that fast, in ticks
     public static final int LOWER_TICKS = 5;
     private static final float LOWER = LOWER_TICKS / 20f;
@@ -163,6 +174,8 @@ public final class SwordRaising {
             case THROW_BOMB -> THROW;
             case PRESS_DETONATOR -> PRESS;
             case SHOOT -> SHOOT;
+            case POINT_CLOCK_HAND -> POINT;
+            case RAISE_CLOCK_HAND -> RAISE;
             default -> SWORD;
         };
     }

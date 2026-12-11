@@ -1,6 +1,7 @@
 package com.dofuscraft.fight;
 
 import com.dofuscraft.Characteristic;
+import com.dofuscraft.mixin.MobEffectInstanceAccessor;
 import com.dofuscraft.network.DamageNumberPayload;
 import com.dofuscraft.registry.DofusEffectRegistry;
 import com.dofuscraft.spell.ActionPoints;
@@ -21,8 +22,8 @@ import org.jetbrains.annotations.Nullable;
  * never above 90 %. The reduction and the parry of an entity are a point per 10 wisdom, plus its characteristic
  * (AP_REDUCTION, MP_PARRY...: from its equipment for a player, from its grade for a mob), 1 at least.
  * <p>
- * The formula found by the players of Dofus 2 (Ankama never gave it), the same in Dofus 3. The points lost show above
- * the target, see DamageNumberPayload.
+ * The formula Ankama gave for both kinds of points (its devblog, 19/08/2008), the wisdom since turned into the
+ * reduction and the parry; the same in Dofus 3. The points lost show above the target, see DamageNumberPayload.
  */
 public final class PointsRemoval {
     private static final double MIN_CHANCE = 0.1;
@@ -34,21 +35,40 @@ public final class PointsRemoval {
 
     /**
      * Rolls the points a spell takes off its target and takes them off for the time of the spell, on top of the ones it
-     * already lost to the same effect, up to max in all: all of them for the whole time again, like the removals of
-     * Dofus adding up in a turn. Nothing changes when it kept them all. Returns how many it lost.
+     * already lost: down to none left, the formula making the last ones hard to get. Each removal goes on its own, like
+     * in Dofus: these come back once the time of the spell is over, the ones lost before in their own time. Nothing
+     * changes when it kept them all. Returns how many it lost.
      */
-    public static int takeOff(LivingEntity target, Spell.Removal removal, int amount, int max, @Nullable Entity caster) {
+    public static int takeOff(LivingEntity target, Spell.Removal removal, @Nullable Entity caster) {
         Holder<MobEffect> effect = DofusEffectRegistry.lossOf(removal.points());
         int lostBefore = DofusEffectRegistry.pointsTakenOff(target, effect);
         int total = full(target, removal.points());
         int left = total - Math.min(total, lostBefore);
         int lost = roll(reduction(caster instanceof LivingEntity living ? living : null, removal.points()),
-                parry(target, removal.points()), left, total, Math.min(amount, max - lostBefore), target.getRandom());
+                parry(target, removal.points()), left, total, removal.amount(), target.getRandom());
         if (lost > 0) {
-            target.addEffect(new MobEffectInstance(effect, removal.ticks(), lostBefore + lost - 1), caster);
+            target.forceAddEffect(stack(effect, target.getEffect(effect), removal.ticks(), lost), caster);
             DamageNumberPayload.pointsLost(target, removal.points(), lost);
         }
         return lost;
+    }
+
+    /**
+     * The effect of this many more points lost for this long, with the removals going on: as many points as they all take
+     * off now, then falling back to the fewer ones of the removals left as each one is over.
+     */
+    private static MobEffectInstance stack(Holder<MobEffect> effect, @Nullable MobEffectInstance before, int ticks, int lost) {
+        if (before == null) {
+            return new MobEffectInstance(effect, ticks, lost - 1);
+        }
+        int points = before.getAmplifier() + 1;
+        if (!before.endsWithin(ticks)) {
+            // over before the ones there now
+            return new MobEffectInstance(effect, ticks, points + lost - 1, false, true, true, before);
+        }
+        MobEffectInstance next = ((MobEffectInstanceAccessor) before).dofuscraft$getHiddenEffect();
+        MobEffectInstance after = before.getDuration() < ticks ? stack(effect, next, ticks, lost) : next;
+        return new MobEffectInstance(effect, before.getDuration(), points + lost - 1, false, true, true, after);
     }
 
     /**

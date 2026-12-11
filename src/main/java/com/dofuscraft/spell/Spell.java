@@ -101,6 +101,29 @@ public record Spell(Element element, List<Rank> ranks, @Nullable Removal removal
             new Rank(2, 87, 2, 0, 0, 0, 0, 0),
             new Rank(3, 154, 2, 0, 0, 0, 0, 0)));
 
+    // the Water Xélor of the first levels, with the hand of his clock (see XelorSpells)
+    /** Gelure, Dofus 3 spell 13245: Water damage, and sends its target back where it was. */
+    public static final Spell FROSTBITE = new Spell(Element.WATER, List.of(
+            new Rank(1, 1, 2, 6, 8, 9, 11, 5),
+            new Rank(2, 67, 2, 8, 10, 11, 13, 5),
+            new Rank(3, 133, 2, 10, 12, 13, 15, 5)));
+    /** Ralentissement, Dofus 3 spell 13242: Water damage, takes an action point off for a turn, steals it from a Téléfrag. */
+    public static final Spell SLOW_DOWN = new Spell(Element.WATER, List.of(
+            new Rank(1, 35, 2, 9, 11, 12, 14, 5),
+            new Rank(2, 102, 2, 12, 14, 15, 17, 5),
+            new Rank(3, 169, 2, 15, 17, 18, 20, 5)),
+            new Removal(Characteristic.ACTION_POINTS, 1, TURN_TICKS));
+    /** Pétrification, Dofus 3 spell 13290: Water damage, takes 2 action points off for a turn, uses up the Téléfrag. */
+    public static final Spell PETRIFICATION = new Spell(Element.WATER, List.of(
+            new Rank(1, 70, 4, 21, 23, 25, 28, 15),
+            new Rank(2, 137, 4, 27, 30, 32, 36, 15)),
+            new Removal(Characteristic.ACTION_POINTS, 2, TURN_TICKS));
+    /** Téléportation, Dofus 3 spell 13249: the Xélor goes to the other side of its target. No damage. */
+    public static final Spell TELEPORTATION = new Spell(Element.NEUTRAL, List.of(
+            new Rank(1, 10, 2, 0, 0, 0, 0, 0),
+            new Rank(2, 77, 2, 0, 0, 0, 0, 0),
+            new Rank(3, 144, 2, 0, 0, 0, 0, 0)));
+
     // the spells of the mobs, a single rank each
 
     // the piwis of Dofus 3 (Pious, monsters 489 to 493 and 236, level 11 to 15): Picore, spell 626, a peck at contact,
@@ -347,6 +370,56 @@ public record Spell(Element element, List<Rank> ranks, @Nullable Removal removal
             new Removal(Characteristic.MOVEMENT_POINTS, 1, TURN_TICKS));
     /** Rafale Venteuse, spell 8570: a crescent of wind over 2 cells in a line, -10 heals for 2 turns (-15). */
     public static final Spell SQUIRROL_GUST = mob(Element.AIR, 3, 21, 28, 31, 42, 15);
+
+    // the mobs of the undergrounds of Astrub (the Souterrains, level 11 to 15), see UndergroundMobEntity
+    /** Béco Morveux, spell 8695 (the sick tofu): a leap beak first, up to 2 cells. */
+    public static final Spell SICK_TOFU_PECK = mob(Element.AIR, 4, 13, 16, 19, 24, 10);
+    /** Tentative d'Envol, spell 8696: 2 movement points more for a turn to the mobs around it, 3 on a critical hit. */
+    public static final Spell SICK_TOFU_TAKEOFF = mob(Element.NEUTRAL, 1, 0, 0, 0, 0, 10);
+    /** Frappe Morveuse, spell 8693 (the sick arachnee): it crashes flat on the ground, a cell around. */
+    public static final Spell SICK_ARACHNEE_STOMP = mob(Element.EARTH, 3, 13, 18, 19, 27, 10);
+    /** Glaire Obscure, spell 8694: a gob lobbed up to 3 cells, splashing around. */
+    public static final Spell SICK_ARACHNEE_SPIT = mob(Element.WATER, 3, 11, 14, 16, 21, 10);
+    /** Toile Fragile, spell 8557 (the arachnausea): a thread pulling its target up to 4 cells, no damage. */
+    public static final Spell ARACHNAUSEA_WEB = mob(Element.NEUTRAL, 2, 0, 0, 0, 0, 0);
+    /** Rejet Acide, spell 8558: the damage of each of the next 2 turns of its target (see Poisons#acid). */
+    public static final Spell ARACHNAUSEA_ACID = mob(Element.FIRE, 2, 7, 12, 10, 18, 15);
+    /** Jet de Poussière, spell 8559 (the arachmutated): -2 range for a turn, -3 on a critical hit, no damage. */
+    public static final Spell ARACHMUTATED_DUST = mob(Element.NEUTRAL, 2, 0, 0, 0, 0, 15);
+    /** Regard Effrayant, spell 8560: up to 6 cells, here only on who looks at it. */
+    public static final Spell ARACHMUTATED_GAZE = mob(Element.NEUTRAL, 3, 11, 14, 16, 21, 15);
+    /** Its death, not in Dofus: its slime around it. Costs nothing. */
+    public static final Spell ARACHMUTATED_BURST = mob(Element.WATER, 0, 7, 10, 7, 10, 0);
+
+    // the mobs of the sewers of Astrub (the Égouts, level 22 to 30), the same way
+    /** Lancer de Lance, spell 10223 (the milirat): up to 6 cells, a range stolen for a turn. */
+    public static final Spell MILIRAT_LANCE = mob(Element.WATER, 3, 12, 14, 14, 17, 15);
+    /** Air Empoisonné, spell 10224: around it, pushing back a cell with push damage (see PushDamage). */
+    public static final Spell MILIRAT_POISONED_AIR = mob(Element.AIR, 5, 20, 24, 24, 28, 15);
+    /**
+     * Roblochon ancestral, spell 503 (the raeman): on 2 cells around where it falls, -1 action point for a turn, -30 to
+     * the four characteristics for 2 turns, -35 on a critical hit.
+     */
+    public static final Spell RAEMAN_ROBLOCHON = new Spell(Element.EARTH, List.of(new Rank(1, 1, 3, 14, 16, 17, 19, 15)),
+            new Removal(Characteristic.ACTION_POINTS, 1, TURN_TICKS));
+    /** Trou d'Emmental, spell 10222: what it heals the rats around it, every 3 turns, with 25 Power more for 2 turns. */
+    public static final Spell RAEMAN_EMMENTAL = mob(Element.FIRE, 3, 17, 19, 17, 19, 0);
+    /** Mordillage, spell 3964 (the sickrat): its damage shared between its three bites, -1 movement point for a turn. */
+    public static final Spell SICKRAT_NIBBLE = new Spell(Element.WATER, List.of(new Rank(1, 1, 3, 16, 18, 19, 22, 15)),
+            new Removal(Characteristic.MOVEMENT_POINTS, 1, TURN_TICKS));
+    /** Coup de dents, spell 3965: it throws itself at its target over 2 cells, -1 action point for a turn. */
+    public static final Spell SICKRAT_CHOMP = new Spell(Element.FIRE, List.of(new Rank(1, 1, 3, 16, 18, 19, 22, 15)),
+            new Removal(Characteristic.ACTION_POINTS, 1, TURN_TICKS));
+    /** Mandibules, spell 10217 (the sewer arachnee): two jaws shutting on its target, in contact. */
+    public static final Spell SEWER_ARACHNEE_MANDIBLES = mob(Element.EARTH, 2, 15, 17, 18, 21, 15);
+    /** Mère Porteuse, spell 10218: a ball of fire up to 3 cells, a tiny arachnee hatching there. */
+    public static final Spell SEWER_ARACHNEE_BROOD = mob(Element.FIRE, 3, 11, 13, 13, 15, 15);
+    /** Morstrubien, spell 19451 (the kolerat): its teeth, in contact. */
+    public static final Spell KOLERAT_BITE = mob(Element.EARTH, 2, 15, 17, 18, 21, 15);
+    /** Hypnose Brûlante, spell 19452: the ground burning under its target, up to 8 cells, every 2 turns. */
+    public static final Spell KOLERAT_HYPNOSIS = mob(Element.FIRE, 2, 10, 12, 12, 14, 15);
+    /** Mandibules Toxiques, spell 10220 (the tiny arachnee): in contact, healing it half its damage, -5 dodge for a turn. */
+    public static final Spell TINY_ARACHNEE_WHIRL = mob(Element.FIRE, 3, 12, 14, 14, 17, 10);
 
     // the weapons of Dofus 3, a single rank each: their critical hits add their critical bonus (criticalHitBonus) to
     // each line, their critical chance is the one of the weapon (criticalHitProbability)

@@ -1,7 +1,8 @@
 """
 Pixel art icons of the spell items, after the official Dofus 3 icons (Content/Picto/Spells/spell_assets_2x.bundle),
 in the style of textures/item/spell/hand.png: the frame and the disc of that icon, the symbol of the spell on it. And
-the sword of the Iop, held while casting his spells, and the bomb, the detonator and the blunderbuss of the Rogue.
+the sword of the Iop, held while casting his spells, and the bomb, the detonator and the blunderbuss of the Rogue, the
+clock hand of the Xélor.
 
 Run with: python tools/textures/spell_icons.py (needs Pillow). Change the grids or the colors and run it again.
 """
@@ -242,6 +243,114 @@ KICK = [
 ]
 GOLD_SKULL = dict(GOLD, K="#5c4205")
 
+# the Xélor, after the Dofus icons of his spells: on the teal frame of the Water spells, a disc from sky blue to mint
+WATER = {
+    "a": "#2c6474", "b": "#3a7888", "c": "#478a9a", "d": "#23384a", "f": "#24394b",
+    "e": "#86ccff", "g": "#a4e0f4", "i": "#bcf6de", "h": "#d2e9f4",
+    "S": "#2b5c6c", "T": "#1b4050", "M": "#4f93a6",
+}
+# Gelure: a figure caught between two shards of ice on the ground (S figure, T the ice and the ground)
+FROSTBITE = [
+    "................",
+    "................",
+    "................",
+    ".......SS.......",
+    ".......SS.......",
+    "................",
+    "....SSSSSSSS....",
+    ".......SS.......",
+    ".....T.SS.T.....",
+    "....TT.SS.TT....",
+    "...TTT.SS.TTT...",
+    "...TTT.SS.TTT...",
+    "....TTTTTTTT....",
+    "................",
+    "................",
+    "................",
+]
+# Ralentissement: a foot over a wave (S the leg and the foot, T its shaded side, W the wave)
+SLOW_DOWN = [
+    "................",
+    "................",
+    "................",
+    "........SST.....",
+    "........SST.....",
+    "........SST.....",
+    ".......SSST.....",
+    ".....SSSSSST....",
+    "...SSSSSSSST....",
+    "...TTTTT.TTT....",
+    "...........T....",
+    "....TT...TTT....",
+    "....TTTTTTT.....",
+    ".......TT.......",
+    "................",
+    "................",
+]
+# Pétrification: a figure caught in an hourglass (S the hourglass, T the figure)
+PETRIFICATION = [
+    "................",
+    "................",
+    "................",
+    "....SSSSSSSS....",
+    ".....S....S.....",
+    ".....S.TT.S.....",
+    "......STTS......",
+    ".....TTTTTT.....",
+    ".......TT.......",
+    "......STTS......",
+    ".....S.TT.S.....",
+    ".....S.TT.S.....",
+    "....SSSSSSSS....",
+    "................",
+    "................",
+    "................",
+]
+# Téléportation, on the gold of the spells of no element: a figure half here, half there: dark on the light side, light
+# on the dark one (S dark, D the dark side, L light)
+TELEPORTATION = [
+    "................",
+    "................",
+    "......DD........",
+    "....DDDLS.......",
+    "...DDDLLSS......",
+    "...DDDDLS.......",
+    "..DDDDDD........",
+    "..DLLLLLSSSSS...",
+    "..DDDDLLSS......",
+    "..DDDDLLSS......",
+    "...DDDLLSS......",
+    "...DDDLD.S......",
+    "....DDLD.S......",
+    "......DD........",
+    "................",
+    "................",
+]
+GOLD_SPLIT = dict(GOLD, S="#5c4205", D="#7a5a08", L="#f3d372")
+
+# what the Xélor holds while casting his spells: a hand of a clock, its point up, held like a sword: h s d its steel, lit,
+# plain and shaded, an openwork lozenge at its point like the one of the hourglass of Ralentissement (FX 8105), g G the
+# gold of its eye (where the clock holds it) and of its collar
+CLOCK_HAND = [
+    "..............hs",
+    ".............hsd",
+    "..........hhhsd.",
+    ".........hh..sd.",
+    "........hh...sd.",
+    "........h...ssd.",
+    "........hh.ssd..",
+    ".........gssd...",
+    "........gGdd....",
+    ".......hsG......",
+    "......hsd.......",
+    "..ggghsd........",
+    ".gG.Gs..........",
+    ".g..Gg..........",
+    ".gGGg...........",
+    "gG..............",
+]
+CLOCK_HAND_COLORS = {"h": "#f4f8ff", "s": "#b9c6d8", "d": "#6b7a92", "g": "#f2c14a", "G": "#a8761a"}
+
 # what the Rogue holds while casting his spells, after his animations in Dofus 3 (AnimAttaque1300, 1305, 1311, 1302),
 # drawn like items held in the hand: his bomb (rogue_bomb.png: O orange, Y yellow, K its dark spots and bottom, C cap,
 # F fuse, x spark), his detonator (detonator.png: H handle, P its rod, B top, W box, D its shaded side, Y the skull, K
@@ -378,15 +487,17 @@ def icon(symbol, palette):
 
 if __name__ == "__main__":
     OUTPUT.mkdir(parents=True, exist_ok=True)
-    # retreat_arrow.png was retouched by hand after being drawn from RETREAT_ARROW: not written again
-    for name, symbol, palette in (("lashing_arrow", LASHING_ARROW, GREEN), ("pressure", PRESSURE, EARTH),
+    # retreat_arrow.png, lashing_arrow.png and iop_sword.png were retouched by hand after being drawn from RETREAT_ARROW,
+    # LASHING_ARROW and IOP_SWORD: not written again
+    for name, symbol, palette in (("pressure", PRESSURE, EARTH),
                                   ("concentration", CONCENTRATION, EARTH), ("jump", JUMP, GOLD),
                                   ("explobomb", EXPLOBOMB, FIRE), ("pulsar", PULSAR, FIRE), ("detonator", DETONATOR, GOLD_SKULL),
-                                  ("kick", KICK, GOLD)):
+                                  ("kick", KICK, GOLD), ("frostbite", FROSTBITE, WATER), ("slow_down", SLOW_DOWN, WATER),
+                                  ("petrification", PETRIFICATION, WATER), ("teleportation", TELEPORTATION, GOLD_SPLIT)):
         icon(symbol, palette).save(OUTPUT / f"{name}.png")
         print("wrote", OUTPUT / f"{name}.png")
-    for name, grid, palette in (("iop_sword", IOP_SWORD, IOP_SWORD_COLORS), ("rogue_bomb", ROGUE_BOMB, ROGUE_BOMB_COLORS),
+    for name, grid, palette in (("rogue_bomb", ROGUE_BOMB, ROGUE_BOMB_COLORS),
                                 ("detonator_held", DETONATOR_HELD, DETONATOR_HELD_COLORS),
-                                ("blunderbuss", BLUNDERBUSS, BLUNDERBUSS_COLORS)):
+                                ("blunderbuss", BLUNDERBUSS, BLUNDERBUSS_COLORS), ("clock_hand", CLOCK_HAND, CLOCK_HAND_COLORS)):
         sprite(grid, palette).save(OUTPUT / f"{name}.png")
         print("wrote", OUTPUT / f"{name}.png")

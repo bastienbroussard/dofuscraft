@@ -109,6 +109,14 @@ public final class ActionPoints {
         return true;
     }
 
+    /** Gives points back, up to its whole bar, on the server: the ones a Xélor gets for a Téléfrag, or steals. */
+    public static void give(LivingEntity entity, int points) {
+        int max = max(entity);
+        if (max > 0 && points > 0) {
+            entity.setAttached(STATE, new State(Math.min(1, fill(entity, 0) + (float) points / max), entity.level().getGameTime()));
+        }
+    }
+
     /** The line of the tooltip of a spell giving what it costs. */
     public static Component costTooltip(int cost) {
         return Component.translatable("dofuscraft.spell.action_points", cost).withStyle(ChatFormatting.BLUE);

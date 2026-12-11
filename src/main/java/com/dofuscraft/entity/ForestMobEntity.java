@@ -3,15 +3,11 @@ package com.dofuscraft.entity;
 import com.dofuscraft.Characteristic;
 import com.dofuscraft.entity.spell.ForestSpellFxEntity;
 import com.dofuscraft.registry.DofusSoundEventRegistry;
-import com.dofuscraft.spell.PushDamage;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
-import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
@@ -39,23 +35,6 @@ public abstract class ForestMobEntity extends FieldPlantEntity {
         ServerLevel world = this.serverLevel();
         if (world != null) {
             ForestSpellFxEntity.play(world, effect, at, this.getYRot());
-        }
-    }
-
-    /** In front of its feet, this far, on its ground. */
-    protected Vec3 ahead(double distance) {
-        return this.position().add(Vec3.directionFromRotation(0, this.getYRot()).scale(distance));
-    }
-
-    /**
-     * Pushes a player back that many cells that way, as far as he doesn't resist it: hurt by what he bumps into before
-     * the end (see PushDamage).
-     */
-    protected void pushBack(Player player, Vec3 direction, double cells) {
-        double pushed = cells * (1 - Mth.clamp(player.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE), 0, 1));
-        if (pushed > 0) {
-            this.knock(player, direction, pushed * CELL);
-            PushDamage.thrown(player, this, pushed);
         }
     }
 

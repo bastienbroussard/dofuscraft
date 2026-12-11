@@ -4,6 +4,7 @@ import com.dofuscraft.DofusCraft;
 import com.dofuscraft.HammerItem;
 import com.dofuscraft.AimedSpellItem;
 import com.dofuscraft.entity.spell.ConcentrationFistsEntity;
+import com.dofuscraft.entity.spell.XelorSpellFxEntity;
 import com.dofuscraft.network.SpellGesturePayload;
 import com.dofuscraft.spell.IopSpells;
 import com.dofuscraft.spell.RogueSpells;
@@ -116,7 +117,9 @@ public final class SpellGestures {
         // Concentration: the sword struck down as the fists close; the Rogue throwing, pressing, firing at once
         int strike = switch (gesture) {
             case RAISE_SWORD -> start + ConcentrationFistsEntity.HIT_TICKS - SwordRaising.SWORD.strikeTicks();
-            case THROW_BOMB, PRESS_DETONATOR, SHOOT -> start + SwordRaising.READY_TICKS;
+            case THROW_BOMB, PRESS_DETONATOR, SHOOT, RAISE_CLOCK_HAND -> start + SwordRaising.READY_TICKS;
+            // the Xélor: as the spell strikes
+            case POINT_CLOCK_HAND -> start + XelorSpellFxEntity.SHOT_TICKS - SwordRaising.POINT.strikeTicks();
             default -> -1;
         };
         STARTED.put(player, new Started(gesture, start, strike));
@@ -195,9 +198,12 @@ public final class SpellGestures {
                 ? new Playing(started.gesture, time, strike, lowered) : null;
     }
 
-    /** Whether the gesture is one of the Rogue: his arm posed, what he holds drawn as usual (see submitHeld). */
-    public static boolean isRogue(SpellGesture gesture) {
-        return gesture == SpellGesture.THROW_BOMB || gesture == SpellGesture.PRESS_DETONATOR || gesture == SpellGesture.SHOOT;
+    /** Whether the gesture is one of the Rogue or of the Xélor: his arm posed, what he holds drawn as usual (see submitHeld). */
+    public static boolean isHeldAsUsual(SpellGesture gesture) {
+        return switch (gesture) {
+            case THROW_BOMB, PRESS_DETONATOR, SHOOT, POINT_CLOCK_HAND, RAISE_CLOCK_HAND -> true;
+            default -> false;
+        };
     }
 
     /** The bomb thrown: gone from the hand until the arm comes back. */
@@ -257,7 +263,7 @@ public final class SpellGestures {
             SwordPlanting.submitHeld(humanoid, state, playing.time(), arm, sword, poseStack, collector, light);
             return true;
         }
-        if (isRogue(playing.gesture())) {
+        if (isHeldAsUsual(playing.gesture())) {
             // in his posed hand as usual, but the bomb thrown
             return arm == state.mainArm && handEmptied(playing);
         }

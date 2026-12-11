@@ -152,9 +152,8 @@ public class SlobberEntity extends ThrowableProjectile {
         Spell spell = green ? Spell.BLACK_GOBBLY_SLOBBER : Spell.WHITE_GOBBLY_SLOBBER;
         boolean critical = player.getRandom().nextInt(100) < SpellDamage.criticalChance(spitter, spell.ranks().getFirst());
         int points = critical ? CRITICAL_POINTS : POINTS;
-        // up to as many in all as one slobber takes off: a second one only puts back the ones the player kept
         PointsRemoval.takeOff(player, new Spell.Removal(green ? Characteristic.MOVEMENT_POINTS : Characteristic.ACTION_POINTS,
-                points, EFFECT_TICKS), points, points, spitter);
+                points, EFFECT_TICKS), spitter);
         if (spitter instanceof DofusMobEntity mob && player instanceof ServerPlayer serverPlayer) {
             Fights.engage(mob, serverPlayer);
         }

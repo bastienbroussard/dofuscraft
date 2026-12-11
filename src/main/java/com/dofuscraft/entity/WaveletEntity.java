@@ -177,7 +177,7 @@ public class WaveletEntity extends Entity {
         SpellDamage.cast(this.owner, player, spell, source);
         Spell.Removal removal = spell.removal();
         if (removal != null) {
-            PointsRemoval.takeOff(player, removal, removal.amount(), removal.amount(), this.owner);
+            PointsRemoval.takeOff(player, removal, this.owner);
         }
         double strength = 1 - Mth.clamp(player.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE), 0, 1);
         player.setDeltaMovement(motion.x * 0.5, Math.max(motion.y, THROW_UP * strength), motion.z * 0.5);

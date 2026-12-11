@@ -113,6 +113,11 @@ public abstract class DofusMobEntity extends PathfinderMob {
         return this.entityData.get(LEVEL);
     }
 
+    /** Its grade, from 1; 0 before it gets one. */
+    public int getGrade() {
+        return this.grade;
+    }
+
     /** Gives it a grade, from 1, with all its health. */
     public void setGrade(int grade) {
         List<MobGrade> grades = this.getGrades();
@@ -182,7 +187,8 @@ public abstract class DofusMobEntity extends PathfinderMob {
         if (!this.level().isClientSide()) {
             var triggeredEvents = new ArrayList<EntityEvent>();
 
-            for (var event : this.events) {
+            // a copy: an event can plan another one
+            for (var event : List.copyOf(this.events)) {
                 event.increment();
                 if (event.shouldBeTriggered()) {
                     event.getCallback().run();

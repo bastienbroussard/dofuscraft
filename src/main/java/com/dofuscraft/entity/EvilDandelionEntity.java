@@ -147,7 +147,7 @@ public class EvilDandelionEntity extends FieldPlantEntity {
         Spell.Removal removal = spell.removal();
         if (removal != null) {
             int amount = removal.amount() + (hit.critical() ? 1 : 0);
-            PointsRemoval.takeOff(player, removal, amount, amount, this);
+            PointsRemoval.takeOff(player, new Spell.Removal(removal.points(), amount, removal.ticks()), this);
         }
         world.sendParticles(ParticleTypes.FLAME, player.getX(), player.getY() + 0.6, player.getZ(), 10, 0.3, 0.3, 0.3, 0.02);
         this.engage(player);

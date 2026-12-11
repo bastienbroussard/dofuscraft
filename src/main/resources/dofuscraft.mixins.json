@@ -15,6 +15,7 @@
 		"InventoryMixin",
 		"LivingEntityMixin",
 		"LivingEntitySizeMixin",
+		"MobEffectInstanceAccessor",
 		"MobMixin",
 		"PacketProcessorParticleScaleMixin",
 		"PathNavigationMixin",

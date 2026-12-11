@@ -6,6 +6,7 @@ import com.dofuscraft.entity.spell.RetreatArrowEntity;
 import com.dofuscraft.spell.IopSpells;
 import com.dofuscraft.spell.RogueSpells;
 import com.dofuscraft.spell.Spell;
+import com.dofuscraft.spell.XelorSpells;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
 import net.minecraft.core.Registry;
@@ -122,6 +123,17 @@ public class DofusItemRegistry {
     // spells
     // Xelor, Aiguille: 2 action points like in Dofus 3
     public static final Item SPELLITEM_HAND = register("hand", settings -> new SpellItem(settings, 2));
+    // cast where he looks with the hand of his clock, their cost and damage from Dofus 3 (see XelorSpells)
+    public static final Item SPELLITEM_FROSTBITE = register("frostbite", settings -> new AimedSpellItem(settings, Spell.FROSTBITE,
+            XelorSpells::frostbiteAim, XelorSpells::frostbite, XelorSpells::frostbiteDetails, rank -> 0));
+    public static final Item SPELLITEM_TELEPORTATION = register("teleportation", settings -> new AimedSpellItem(settings,
+            Spell.TELEPORTATION, XelorSpells::teleportationAim, XelorSpells::teleportation, XelorSpells::teleportationDetails,
+            XelorSpells::teleportationCooldown));
+    public static final Item SPELLITEM_SLOW_DOWN = register("slow_down", settings -> new AimedSpellItem(settings, Spell.SLOW_DOWN,
+            XelorSpells::slowDownAim, XelorSpells::slowDown, XelorSpells::slowDownDetails, rank -> 0));
+    public static final Item SPELLITEM_PETRIFICATION = register("petrification", settings -> new AimedSpellItem(settings,
+            Spell.PETRIFICATION, XelorSpells::petrificationAim, XelorSpells::petrification, XelorSpells::petrificationDetails, rank -> 0)
+            .cost(XelorSpells::petrificationCost));
     // Cra: drawn and shot like a bow, its cost and damage from Dofus 3; green energy gathers on the head of the arrow
     // while drawing and bursts out of the bow when shot (Dofus 3: casting animation AnimAttaque919)
     public static final Item SPELLITEM_RETREAT_ARROW = register("retreat_arrow", settings -> new BowSpellItem(settings, RetreatArrowEntity::shoot,
@@ -201,6 +213,21 @@ public class DofusItemRegistry {
     public static final Item MILIBOOWOLF_SCALP = register("miliboowolf_scalp", Item::new);
     public static final Item HAZELNUT = register("hazelnut", Item::new);
     public static final Item SQUIRROL_FABRIC = register("squirrol_fabric", Item::new);
+    // the drops of the mobs of the undergrounds and the sewers of Astrub, items of Dofus 3 too (textures:
+    // tools/textures/undergrounds_drops.py)
+    public static final Item TOFU_BEAK = register("tofu_beak", Item::new);
+    public static final Item SICK_ARACHNEE_HAIRS = register("sick_arachnee_hairs", Item::new);
+    public static final Item ARACHNAUSEA_INTESTINE = register("arachnausea_intestine", Item::new);
+    public static final Item ARACHMUTATED_EYE = register("arachmutated_eye", Item::new);
+    public static final Item SICKLY_SKIN = register("sickly_skin", Item::new);
+    public static final Item RAT_FANG = register("rat_fang", Item::new);
+    public static final Item STRUBIAN_MILIRAT_SLICES = register("strubian_milirat_slices", Item::new);
+    public static final Item STRUBIAN_RAEMAN_WOOL = register("strubian_raeman_wool", Item::new);
+    public static final Item STRUBIAN_RAEMAN_EYE = register("strubian_raeman_eye", Item::new);
+    public static final Item STRUBIAN_SICKRAT_LEATHER = register("strubian_sickrat_leather", Item::new);
+    public static final Item STRUBIAN_SICKRAT_MANE = register("strubian_sickrat_mane", Item::new);
+    public static final Item ACORN = register("acorn", Item::new);
+    public static final Item SEWER_ARACHNEE_LEG = register("sewer_arachnee_leg", Item::new);
 
     // the gobball set of Dofus 3 (Panoplie du Bouftou, level 20, item set 1), its 8 items with the effects of Dofus (the
     // pods of the belt do nothing yet)
@@ -247,7 +274,7 @@ public class DofusItemRegistry {
      * order of its spells in Dofus 3.
      */
     private static final List<Item> CLASS_SPELLS = List.of(
-            SPELLITEM_HAND,
+            SPELLITEM_HAND, SPELLITEM_FROSTBITE, SPELLITEM_TELEPORTATION, SPELLITEM_SLOW_DOWN, SPELLITEM_PETRIFICATION,
             SPELLITEM_PRESSURE, SPELLITEM_JUMP, SPELLITEM_CONCENTRATION,
             SPELLITEM_RETREAT_ARROW, SPELLITEM_LASHING_ARROW,
             SPELLITEM_EXPLOBOMB, SPELLITEM_DETONATOR, SPELLITEM_PULSAR, SPELLITEM_KICK);
@@ -297,6 +324,19 @@ public class DofusItemRegistry {
             entries.accept(MILIBOOWOLF_SCALP);
             entries.accept(HAZELNUT);
             entries.accept(SQUIRROL_FABRIC);
+            entries.accept(TOFU_BEAK);
+            entries.accept(SICK_ARACHNEE_HAIRS);
+            entries.accept(ARACHNAUSEA_INTESTINE);
+            entries.accept(ARACHMUTATED_EYE);
+            entries.accept(SICKLY_SKIN);
+            entries.accept(RAT_FANG);
+            entries.accept(STRUBIAN_MILIRAT_SLICES);
+            entries.accept(STRUBIAN_RAEMAN_WOOL);
+            entries.accept(STRUBIAN_RAEMAN_EYE);
+            entries.accept(STRUBIAN_SICKRAT_LEATHER);
+            entries.accept(STRUBIAN_SICKRAT_MANE);
+            entries.accept(ACORN);
+            entries.accept(SEWER_ARACHNEE_LEG);
         });
         CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.COMBAT).register(entries -> {
             for (DofusEquipmentItem item : GOBBALL_SET.getItems()) {

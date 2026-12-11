@@ -1,7 +1,7 @@
 package com.dofuscraft.render.entity;
 
 import com.dofuscraft.DofusCraft;
-import com.dofuscraft.entity.ForestProjectileEntity;
+import com.dofuscraft.entity.MobProjectileEntity;
 import com.geckolib.constant.dataticket.DataTicket;
 import com.geckolib.model.GeoModel;
 import com.geckolib.renderer.GeoEntityRenderer;
@@ -17,24 +17,24 @@ import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The quill of the prespic and the acorn of the squirrol in flight (see ForestProjectileEntity), each with the model of
- * its name (geckolib/models/spell/&lt;name&gt;.geo.json, made by tools/models/forest_spell_fx.py), its point ahead:
- * GeckoLib turns it by its yaw, this by its pitch, around its middle.
+ * What a mob throws in flight (see MobProjectileEntity), each with the model of its name
+ * (geckolib/models/spell/&lt;name&gt;.geo.json, made by tools/models/forest_spell_fx.py, undergrounds_spell_fx.py or
+ * sewers_spell_fx.py), its point ahead: GeckoLib turns it by its yaw, this by its pitch, around its middle.
  */
 @Environment(EnvType.CLIENT)
-public class ForestProjectileRenderer extends GeoEntityRenderer<ForestProjectileEntity, EntityRenderState> {
-    private static final DataTicket<Float> PITCH = DataTicket.create("dofuscraft_forest_projectile_pitch", Float.class);
+public class MobProjectileRenderer<T extends MobProjectileEntity> extends GeoEntityRenderer<T, EntityRenderState> {
+    private static final DataTicket<Float> PITCH = DataTicket.create("dofuscraft_mob_projectile_pitch", Float.class);
 
     /** @param glows whether it has a glowmask (textures/entity/spell/&lt;name&gt;_glowmask.png) */
-    public ForestProjectileRenderer(EntityRendererProvider.Context context, String name, boolean glows) {
-        super(context, new Model(name));
+    public MobProjectileRenderer(EntityRendererProvider.Context context, String name, boolean glows) {
+        super(context, new Model<>(name));
         if (glows) {
             this.withRenderLayer(AutoGlowingGeoLayer::new);
         }
     }
 
     @Override
-    public void addRenderData(ForestProjectileEntity projectile, @Nullable Void relatedObject, EntityRenderState renderState, float partialTick) {
+    public void addRenderData(T projectile, @Nullable Void relatedObject, EntityRenderState renderState, float partialTick) {
         super.addRenderData(projectile, relatedObject, renderState, partialTick);
         renderState.addGeckolibData(PITCH, projectile.getXRot(partialTick));
     }
@@ -47,7 +47,7 @@ public class ForestProjectileRenderer extends GeoEntityRenderer<ForestProjectile
         renderPassInfo.poseStack().rotateDegrees(Axis.XP, -pitch);
     }
 
-    private static final class Model extends GeoModel<ForestProjectileEntity> {
+    private static final class Model<T extends MobProjectileEntity> extends GeoModel<T> {
         private final Identifier resource;
         private final Identifier texture;
 
@@ -67,7 +67,7 @@ public class ForestProjectileRenderer extends GeoEntityRenderer<ForestProjectile
         }
 
         @Override
-        public Identifier getAnimationResource(ForestProjectileEntity animatable) {
+        public Identifier getAnimationResource(T animatable) {
             return this.resource;
         }
     }

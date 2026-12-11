@@ -1,6 +1,8 @@
 package com.dofuscraft.registry;
 
 import com.dofuscraft.DofusCraft;
+import com.dofuscraft.entity.ArachmutatedEntity;
+import com.dofuscraft.entity.ArachnauseaEntity;
 import com.dofuscraft.entity.BlackGobballEntity;
 import com.dofuscraft.entity.BlueSnapperEntity;
 import com.dofuscraft.entity.BoarEntity;
@@ -44,14 +46,29 @@ import com.dofuscraft.entity.spell.ConcentrationFistsEntity;
 import com.dofuscraft.entity.spell.ForestSpellFxEntity;
 import com.dofuscraft.entity.spell.VilinsektSpellFxEntity;
 import com.dofuscraft.entity.spell.WaxGlyphEntity;
+import com.dofuscraft.entity.spell.XelorSpellFxEntity;
 import com.dofuscraft.entity.spell.HandEntity;
 import com.dofuscraft.entity.spell.LashingArrowEntity;
 import com.dofuscraft.entity.spell.PlantSpellFxEntity;
 import com.dofuscraft.entity.spell.RogueSpellFxEntity;
 import com.dofuscraft.entity.BombEntity;
+import com.dofuscraft.entity.LanceEntity;
+import com.dofuscraft.entity.MobProjectileEntity;
+import com.dofuscraft.entity.SewerArachneeEntity;
+import com.dofuscraft.entity.SickArachneeEntity;
+import com.dofuscraft.entity.SickTofuEntity;
+import com.dofuscraft.entity.StrubianKoleratEntity;
+import com.dofuscraft.entity.StrubianMiliratEntity;
+import com.dofuscraft.entity.StrubianRaemanEntity;
+import com.dofuscraft.entity.StrubianSickratEntity;
 import com.dofuscraft.entity.ThrownBombEntity;
+import com.dofuscraft.entity.TinyArachneeEntity;
+import com.dofuscraft.entity.UndergroundProjectileEntity;
+import com.dofuscraft.entity.WebBallEntity;
 import com.dofuscraft.entity.spell.PressureRocksEntity;
 import com.dofuscraft.entity.spell.RetreatArrowEntity;
+import com.dofuscraft.entity.spell.UndergroundSpellFxEntity;
+import com.dofuscraft.entity.spell.ZoneMarkEntity;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -152,6 +169,17 @@ public class DofusEntityRegistry {
     public static final EntityType<BoarEntity> BOAR = register("boar", 1.1f, 1.15f, BoarEntity::new, MobCategory.MONSTER);
     public static final EntityType<MiliboowolfEntity> MILIBOOWOLF = register("miliboowolf", 1.2f, 2f, MiliboowolfEntity::new, MobCategory.MONSTER);
     public static final EntityType<SquirrolEntity> SQUIRROL = register("squirrol", 0.6f, 0.8f, SquirrolEntity::new, MobCategory.MONSTER);
+    // the mobs of the undergrounds of Astrub, then of its sewers, and what they summon
+    public static final EntityType<SickTofuEntity> SICK_TOFU = register("sick_tofu", 0.8f, 1.0f, SickTofuEntity::new, MobCategory.MONSTER);
+    public static final EntityType<SickArachneeEntity> SICK_ARACHNEE = register("sick_arachnee", 0.9f, 0.9f, SickArachneeEntity::new, MobCategory.MONSTER);
+    public static final EntityType<ArachnauseaEntity> ARACHNAUSEA = register("arachnausea", 0.9f, 0.9f, ArachnauseaEntity::new, MobCategory.MONSTER);
+    public static final EntityType<ArachmutatedEntity> ARACHMUTATED = register("arachmutated", 0.9f, 1.05f, ArachmutatedEntity::new, MobCategory.MONSTER);
+    public static final EntityType<StrubianMiliratEntity> STRUBIAN_MILIRAT = register("strubian_milirat", 0.9f, 1.6f, StrubianMiliratEntity::new, MobCategory.MONSTER);
+    public static final EntityType<StrubianRaemanEntity> STRUBIAN_RAEMAN = register("strubian_raeman", 0.9f, 1.6f, StrubianRaemanEntity::new, MobCategory.MONSTER);
+    public static final EntityType<StrubianSickratEntity> STRUBIAN_SICKRAT = register("strubian_sickrat", 0.9f, 1.0f, StrubianSickratEntity::new, MobCategory.MONSTER);
+    public static final EntityType<StrubianKoleratEntity> STRUBIAN_KOLERAT = register("strubian_kolerat", 0.8f, 1.2f, StrubianKoleratEntity::new, MobCategory.MONSTER);
+    public static final EntityType<SewerArachneeEntity> SEWER_ARACHNEE = register("sewer_arachnee", 1.0f, 1.0f, SewerArachneeEntity::new, MobCategory.MONSTER);
+    public static final EntityType<TinyArachneeEntity> TINY_ARACHNEE = register("tiny_arachnee", 0.6f, 0.6f, TinyArachneeEntity::new, MobCategory.MONSTER);
     // the burning sand of the brown snapper and the joke of the kloon one, flown by the clients from the packet spawning
     // them with no update (see ProjectileArc#launch)
     public static final EntityType<SnapperProjectileEntity> BURNING_SAND = snapperProjectile("burning_sand");
@@ -190,6 +218,15 @@ public class DofusEntityRegistry {
             (type, level) -> new RogueSpellFxEntity(type, level, RogueSpellFxEntity.PULSAR_LIFETIME_TICKS));
     public static final EntityType<RogueSpellFxEntity> KICK_GUST = spellFx("kick_gust",
             (type, level) -> new RogueSpellFxEntity(type, level, RogueSpellFxEntity.KICK_LIFETIME_TICKS));
+    // the effects of the spells of the Xélor (see XelorSpellFxEntity)
+    public static final EntityType<XelorSpellFxEntity> FROSTBITE_BOX = xelorFx("frostbite_box", XelorSpellFxEntity.FROSTBITE_BOX_TICKS);
+    public static final EntityType<XelorSpellFxEntity> TIME_JUMP = xelorFx("time_jump", XelorSpellFxEntity.TIME_JUMP_TICKS);
+    public static final EntityType<XelorSpellFxEntity> SLOW_HOURGLASS = xelorFx("slow_hourglass", XelorSpellFxEntity.SLOW_HOURGLASS_TICKS);
+    public static final EntityType<XelorSpellFxEntity> CLOCK_DIAL = xelorFx("clock_dial", XelorSpellFxEntity.CLOCK_DIAL_TICKS);
+    public static final EntityType<XelorSpellFxEntity> PETRIFICATION_CRYSTALS = xelorFx("petrification_crystals",
+            XelorSpellFxEntity.PETRIFICATION_CRYSTALS_TICKS);
+    public static final EntityType<XelorSpellFxEntity> XELOR_GEAR = xelorFx("xelor_gear", XelorSpellFxEntity.XELOR_GEAR_TICKS);
+    public static final EntityType<XelorSpellFxEntity> TELEFRAG_GEAR = xelorFx("telefrag_gear", XelorSpellFxEntity.TELEFRAG_GEAR_TICKS);
     // the effects of the spells of the Vilinsekts on the ground (see VilinsektSpellFxEntity), and the puddle of wax of
     // the gluwax, staying 2 turns (see WaxGlyphEntity)
     public static final EntityType<VilinsektSpellFxEntity> TOOTHPICK_BURST = spellFx("toothpick_burst",
@@ -232,8 +269,41 @@ public class DofusEntityRegistry {
     public static final EntityType<ForestSpellFxEntity> GUST_CRESCENT = spellFx("gust_crescent",
             (type, level) -> new ForestSpellFxEntity(type, level, ForestSpellFxEntity.GUST_CRESCENT_LIFETIME_TICKS));
     // the quill of the prespic and the acorn of the squirrol, flown the same way (see ForestProjectileEntity)
-    public static final EntityType<ForestProjectileEntity> PRESPIC_QUILL = forestProjectile("prespic_quill", 0.2f);
-    public static final EntityType<ForestProjectileEntity> ACORN = forestProjectile("acorn", 0.3f);
+    public static final EntityType<ForestProjectileEntity> PRESPIC_QUILL = mobProjectile("prespic_quill", 0.2f, ForestProjectileEntity::new);
+    public static final EntityType<ForestProjectileEntity> ACORN = mobProjectile("acorn", 0.3f, ForestProjectileEntity::new);
+    // the mobs of the undergrounds and of the sewers: what they throw (see UndergroundProjectileEntity)
+    public static final EntityType<UndergroundProjectileEntity> SNOT_GLOB = mobProjectile("snot_glob", 0.4f, UndergroundProjectileEntity::lobbed);
+    public static final EntityType<WebBallEntity> WEB_BALL = mobProjectile("web_ball", 0.35f, WebBallEntity::new);
+    // 16 blocks at its speed (see ArachmutatedEntity)
+    public static final EntityType<UndergroundProjectileEntity> DUST_GUST = mobProjectile("dust_gust", 0.5f, UndergroundProjectileEntity.straight(24));
+    public static final EntityType<LanceEntity> MILIRAT_LANCE = mobProjectile("milirat_lance", 0.3f, LanceEntity::new);
+    public static final EntityType<UndergroundProjectileEntity> BROOD_FIREBALL = mobProjectile("brood_fireball", 0.45f, UndergroundProjectileEntity::lobbed);
+    // where their spells are about to strike, and the effects of those
+    public static final EntityType<ZoneMarkEntity> ZONE_MARK = spellFx("zone_mark", ZoneMarkEntity::new, Integer.MAX_VALUE);
+    public static final EntityType<UndergroundSpellFxEntity> BEAK_SNAP = undergroundFx("beak_snap", UndergroundSpellFxEntity.BEAK_SNAP_TICKS, false);
+    public static final EntityType<UndergroundSpellFxEntity> FEEBLE_FLIGHT = undergroundFx("feeble_flight", UndergroundSpellFxEntity.FEEBLE_FLIGHT_TICKS, true);
+    public static final EntityType<UndergroundSpellFxEntity> SNOTTY_STOMP = undergroundFx("snotty_stomp", UndergroundSpellFxEntity.SNOTTY_STOMP_TICKS, false);
+    public static final EntityType<UndergroundSpellFxEntity> SNOT_SPLASH = undergroundFx("snot_splash", UndergroundSpellFxEntity.SNOT_SPLASH_TICKS, false);
+    public static final EntityType<UndergroundSpellFxEntity> ACID_JET = undergroundFx("acid_jet", UndergroundSpellFxEntity.ACID_JET_TICKS, false);
+    public static final EntityType<UndergroundSpellFxEntity> DUST_WHIRL = undergroundFx("dust_whirl", UndergroundSpellFxEntity.DUST_WHIRL_TICKS, false);
+    public static final EntityType<UndergroundSpellFxEntity> DREAD_FLASH = undergroundFx("dread_flash", UndergroundSpellFxEntity.DREAD_FLASH_TICKS, false);
+    public static final EntityType<UndergroundSpellFxEntity> DREAD_GAZE = undergroundFx("dread_gaze", UndergroundSpellFxEntity.DREAD_GAZE_TICKS, true);
+    public static final EntityType<UndergroundSpellFxEntity> SLIME_BURST = undergroundFx("slime_burst", UndergroundSpellFxEntity.SLIME_BURST_TICKS, false);
+    public static final EntityType<UndergroundSpellFxEntity> LANCE_IMPACT = undergroundFx("lance_impact", UndergroundSpellFxEntity.LANCE_IMPACT_TICKS, false);
+    public static final EntityType<UndergroundSpellFxEntity> POISONED_AIR = undergroundFx("poisoned_air", UndergroundSpellFxEntity.POISONED_AIR_TICKS, false);
+    public static final EntityType<UndergroundSpellFxEntity> ANCESTRAL_ROBLOCHON = undergroundFx("ancestral_roblochon", UndergroundSpellFxEntity.ANCESTRAL_ROBLOCHON_TICKS, false);
+    public static final EntityType<UndergroundSpellFxEntity> EMMENTAL_RAIN = undergroundFx("emmental_rain", UndergroundSpellFxEntity.EMMENTAL_RAIN_TICKS, true);
+    public static final EntityType<UndergroundSpellFxEntity> EMMENTAL_WHEEL = undergroundFx("emmental_wheel", UndergroundSpellFxEntity.EMMENTAL_WHEEL_TICKS, false);
+    public static final EntityType<UndergroundSpellFxEntity> RAEMAN_HALO = undergroundFx("raeman_halo", UndergroundSpellFxEntity.RAEMAN_HALO_TICKS, false);
+    public static final EntityType<UndergroundSpellFxEntity> NIBBLE_SNAP = undergroundFx("nibble_snap", UndergroundSpellFxEntity.NIBBLE_SNAP_TICKS, false);
+    public static final EntityType<UndergroundSpellFxEntity> CHOMP_SNAP = undergroundFx("chomp_snap", UndergroundSpellFxEntity.CHOMP_SNAP_TICKS, false);
+    public static final EntityType<UndergroundSpellFxEntity> GIANT_MANDIBLES = undergroundFx("giant_mandibles", UndergroundSpellFxEntity.GIANT_MANDIBLES_TICKS, false);
+    public static final EntityType<UndergroundSpellFxEntity> BROOD_BURST = undergroundFx("brood_burst", UndergroundSpellFxEntity.BROOD_BURST_TICKS, false);
+    public static final EntityType<UndergroundSpellFxEntity> SPIDER_EGG = undergroundFx("spider_egg", UndergroundSpellFxEntity.SPIDER_EGG_TICKS, false);
+    public static final EntityType<UndergroundSpellFxEntity> MORSTRUBIAN_SNAP = undergroundFx("morstrubian_snap", UndergroundSpellFxEntity.MORSTRUBIAN_SNAP_TICKS, false);
+    public static final EntityType<UndergroundSpellFxEntity> HYPNOSIS_RINGS = undergroundFx("hypnosis_rings", UndergroundSpellFxEntity.HYPNOSIS_RINGS_TICKS, false);
+    public static final EntityType<UndergroundSpellFxEntity> BURNING_COLUMN = undergroundFx("burning_column", UndergroundSpellFxEntity.BURNING_COLUMN_TICKS, false);
+    public static final EntityType<UndergroundSpellFxEntity> FIRE_WHIRL = undergroundFx("fire_whirl", UndergroundSpellFxEntity.FIRE_WHIRL_TICKS, false);
     // a bomb of the Rogue: a creature of his, never saved, its place sent every tick (pushed by his spells)
     public static final EntityType<BombEntity> ROGUE_BOMB = Registry.register(BuiltInRegistries.ENTITY_TYPE,
             Identifier.fromNamespaceAndPath(DofusCraft.MOD_ID, "rogue_bomb"),
@@ -307,6 +377,16 @@ public class DofusEntityRegistry {
         FabricDefaultAttributeRegistry.register(BOAR, BoarEntity.createAttributes());
         FabricDefaultAttributeRegistry.register(MILIBOOWOLF, MiliboowolfEntity.createAttributes());
         FabricDefaultAttributeRegistry.register(SQUIRROL, SquirrolEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(SICK_TOFU, SickTofuEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(SICK_ARACHNEE, SickArachneeEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(ARACHNAUSEA, ArachnauseaEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(ARACHMUTATED, ArachmutatedEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(STRUBIAN_MILIRAT, StrubianMiliratEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(STRUBIAN_RAEMAN, StrubianRaemanEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(STRUBIAN_SICKRAT, StrubianSickratEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(STRUBIAN_KOLERAT, StrubianKoleratEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(SEWER_ARACHNEE, SewerArachneeEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(TINY_ARACHNEE, TinyArachneeEntity.createAttributes());
     }
 
     private static <E extends Entity> EntityType<E> register(
@@ -318,10 +398,10 @@ public class DofusEntityRegistry {
                         .build(key(name)));
     }
 
-    private static EntityType<ForestProjectileEntity> forestProjectile(String name, float size) {
+    private static <E extends MobProjectileEntity> EntityType<E> mobProjectile(String name, float size, EntityType.EntityFactory<E> factory) {
         return Registry.register(BuiltInRegistries.ENTITY_TYPE,
                 Identifier.fromNamespaceAndPath(DofusCraft.MOD_ID, name),
-                EntityType.Builder.<ForestProjectileEntity>of(ForestProjectileEntity::new, MobCategory.MISC)
+                EntityType.Builder.of(factory, MobCategory.MISC)
                         .sized(size, size)
                         .clientTrackingRange(4)
                         .noUpdateInterval()
@@ -332,6 +412,15 @@ public class DofusEntityRegistry {
     // the effect of a spell (see SpellFxEntity), its place sent every tick: some follow a creature for a while
     private static <E extends Entity> EntityType<E> spellFx(String name, EntityType.EntityFactory<E> factory) {
         return spellFx(name, factory, 1);
+    }
+
+    // the effect of a spell of the mobs of the undergrounds: following a creature, the clients move it themselves
+    private static EntityType<UndergroundSpellFxEntity> undergroundFx(String name, int lifetimeTicks, boolean following) {
+        return spellFx(name, (type, level) -> new UndergroundSpellFxEntity(type, level, lifetimeTicks), following ? Integer.MAX_VALUE : 1);
+    }
+
+    private static EntityType<XelorSpellFxEntity> xelorFx(String name, int lifetimeTicks) {
+        return spellFx(name, (type, level) -> new XelorSpellFxEntity(type, level, lifetimeTicks));
     }
 
     // its position sent to the clients every updateInterval ticks

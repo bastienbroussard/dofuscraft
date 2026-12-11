@@ -5,13 +5,16 @@ vanilla eggs show their mob: the wool, face and horns of a gobball (the crown of
 chief), the beak and tuft of a piwi, the eyes and fin of a snapper, the flower of a field plant, the shell, antennae
 and weapon of a Vilinsekt (a toothpick, a match, a pencil, fists, a cotton bud; the dust bunny its eyes), the quills of
 the Prespic, the crest of leaves, tusks and red snout of the Sanglier, the long ears, glowing eyes and fangs of the
-Milimulou, the spiral tail and sly eyes of the Écurouille.
+Milimulou, the spiral tail and sly eyes of the Écurouille, the heavy lids of the Tofu Malade, the eyes and legs of the
+Araknes (the many eyes of the Arakmuté), the ears and snout of the rats with the armor of the Milirat and the skull of
+the Ramane.
 
 Writes, in src/client/resources/assets/dofuscraft:
 - textures/item/spawn_egg/<mob>_spawn_egg.png (16 x 16);
 - models/item/<mob>_spawn_egg.json and items/<mob>_spawn_egg.json.
 
-Run from anywhere: python tools/textures/spawn_eggs.py [--preview out.png]. Needs Pillow.
+Run from anywhere: python tools/textures/spawn_eggs.py [<mob>...] [--preview out.png], only the eggs of these mobs if
+some are named. Needs Pillow.
 """
 import argparse
 import json
@@ -452,6 +455,239 @@ def squirrol():
     return e
 
 
+# --- the mobs of the undergrounds and sewers of Astrub ------------------------------------------------------------------
+
+def sick_tofu():
+    e = Egg()
+    e.fill(rgb("#E0CCA0"))
+    # the hairs L l on its head, the heavy lids T t over the eyes W K, the beak Y y, the wings C, the feet R
+    e.stamp([
+        "..L....L...L....",
+        "...L...L..L.....",
+        "...Ll..l.lL.....",
+        "....ll.lll......",
+        "................",
+        "................",
+        "...TTTT..TTTT...",
+        "...TttT..TttT...",
+        "..CttttttttttC..",
+        ".CCWWKK..KKWWCC.",
+        ".CCWWKKYYKKWWCC.",
+        ".CC..YYYYYY..CC.",
+        "......yyyy......",
+        "................",
+        ".....RR..RR.....",
+        "....RRR..RRR....",
+    ], {"L": "#F4DCA4", "l": "#B8945C", "T": "#D8A474", "t": "#A46C40", "W": "#FCFCFC", "K": "#1C1814", "Y": "#FCE8B4",
+        "y": "#C8A468", "C": "#ECD4A4", "R": "#A84424"})
+    return e
+
+
+def arachnee(light, body, face, colors):
+    """A spider: its tuft l m on its dark fur, its legs P p on the sides, and its face."""
+    e = Egg()
+    e.fill(rgb(body))
+    legs = {"P": "#A48C88", "p": "#6C5854"}
+    e.stamp([
+        "......l.........",
+        ".....llllll.....",
+        "..l..lllllll....",
+        "..llllllllll.l..",
+        "...lllllllllll..",
+        "..mllllllllllm..",
+        "...mlmllllmlmm..",
+    ], {"l": light, "m": "#%02X%02X%02X" % mix(rgb(light), rgb(body), 0.5)})
+    e.stamp([
+        ".PP..........PP.",
+        "PPp..........pPP",
+        "Pp............pP",
+        "Pp............pP",
+        "p..............p",
+    ], legs, top=10)
+    e.stamp(face, colors, top=6)
+    return e
+
+
+def sick_arachnee():
+    # red sores s, the lids K over the eyes W R, the fangs F and what drips from them G
+    return arachnee("#8CB4A0", "#4C7060", [
+        "............s...",
+        "...KKKK..KKKK...",
+        "...KKKK..KKKK...",
+        "...WRRW..WRRW...",
+        "....WWW..WWW....",
+        "................",
+        "....FF....FF....",
+        "....F.....GG....",
+        "..........G.....",
+    ], {"s": "#D06450", "K": "#5C2C24", "W": "#F4E8C0", "R": "#8C1414", "F": "#E4CC9C", "G": "#B4F070"})
+
+
+def arachnausea():
+    # the round eyes W K in their red rim R, the fangs F
+    return arachnee("#84B018", "#3C6C0C", [
+        "....RR....RR....",
+        "...RWWR..RWWR...",
+        "..RWWKWRRWKWWR..",
+        "..RWWKWRRWKWWR..",
+        "...RWWR..RWWR...",
+        "....RR....RR....",
+        "....FF....FF....",
+        "....F......F....",
+    ], {"R": "#B44420", "W": "#F8ECC4", "K": "#14100C", "F": "#E4CC9C"})
+
+
+def arachmutated():
+    e = Egg()
+    e.fill(rgb("#5C5A14"))
+    # eyes W K of every size in their dark rings V, the thin legs b y k
+    e.stamp([
+        "...WWV....VWW...",
+        "...WKV....VKW...",
+        "...VVV....VVV...",
+        "................",
+        "...VVV..........",
+        "..VWWWV..VVV....",
+        "..VWKWV.VWWWV...",
+        "..VWWWVVWWWWWV..",
+        "...VVV.VWWKKWV..",
+        ".......VWWKKWV..",
+        ".b.VVV..VWWWV.b.",
+        "b.VWWV...VVV...b",
+        "y.VWKV.........y",
+        "k..VVV.........k",
+        "k...b..b..b....k",
+        "....k..k..k.....",
+    ], {"W": "#F8F0C8", "K": "#100C10", "V": "#24182C", "b": "#2C5C84", "y": "#7C7418", "k": "#181818"})
+    return e
+
+
+def strubian_milirat():
+    e = Egg()
+    e.fill(rgb("#7C7850"))
+    # the tall ears K E, the hair h H down to the snout R, the eyes W in their black rings K, the orange armor O o, the
+    # lance S T B
+    e.stamp([
+        ".K............K.",
+        ".KE..........EK.",
+        ".KEE..hh....EEK.",
+        "..KEEhhHh..EEK..",
+        "..KEEhHHHhhEEK..",
+        "...KEhHHHHhEK...",
+        "...KKKhHHhKKK.S.",
+        "...KWWKHHKWWK.S.",
+        "...KWKKHHKKWKSTS",
+        "...KKK.HH.KKK.T.",
+        "...oOOOHHOOOo.B.",
+        "...OOOORROOOO.B.",
+        "...ooooRRoooo.B.",
+        "...OOOOrrOOOO.B.",
+        "....oooooooo..B.",
+        "..............B.",
+    ], {"K": "#1C1820", "E": "#988C70", "h": "#A09C70", "H": "#D0CCA8", "W": "#FCE4C0", "R": "#A85048", "r": "#7C3430",
+        "O": "#E07C38", "o": "#A85020", "S": "#E4E4E0", "T": "#9C9C98", "B": "#8C4C28"})
+    return e
+
+
+def strubian_raeman():
+    e = Egg()
+    e.fill(rgb("#544438"))
+    # the purple hair p P, the skull S s K on its forehead, the ears o O, the eyes Y, the muzzle M and its nose V
+    e.stamp([
+        "..p..p..p...p...",
+        "..pP.pPpP.pPp...",
+        "...PPSSSSSPP..p.",
+        ".pPPSSSSSSSPPP..",
+        "..PPSKKSKKSPPp..",
+        "PP.PSKKSKKSPP.PP",
+        "POOPPSSKSSPPPOOP",
+        ".POOPSsSsSPPOOP.",
+        "..PKKKKMMKKKKP..",
+        "...KYYKMMKYYK...",
+        "...KYKKMMKKYK...",
+        "....KKMMMMKK....",
+        "......MMMM......",
+        "......mVVm......",
+        ".......Vv.......",
+    ], {"p": "#B04C94", "P": "#7C2C6C", "S": "#F4F0A8", "s": "#A8A060", "K": "#1C1418", "o": "#7C2C6C", "O": "#E09064",
+        "Y": "#F4ECA0", "M": "#DCD8CC", "m": "#A8A098", "V": "#B04C94", "v": "#7C2C6C"})
+    return e
+
+
+def strubian_sickrat():
+    e = Egg()
+    e.fill(rgb("#988C68"))
+    # the long ears A B, the pale top of its head w G with its pustules y, the green lids D over the eyes Y, the muzzle
+    e.stamp([
+        "A..............A",
+        "AA............AA",
+        "BAA...wwww...AAB",
+        "BBAA.wwyywG.AABB",
+        ".BBAAwwyywwAABB.",
+        "..BBDDwwwwDDBB..",
+        "...DDDDwwDDDD...",
+        "...DDDDwGDDDD...",
+        "...DYYDGGDYYD...",
+        "...DYKYGGYKYD...",
+        "....DDDGGDDD....",
+        ".......GG.......",
+        ".......gG.......",
+        ".......AA.......",
+        ".......wA.......",
+    ], {"A": "#A8C4C0", "B": "#7C7054", "w": "#F0F8E0", "G": "#C0DC98", "g": "#94B468", "y": "#E4E460", "D": "#1C5044",
+        "Y": "#D8E818", "K": "#14140C"})
+    return e
+
+
+def strubian_kolerat():
+    e = Egg()
+    e.fill(rgb("#A8845C"))
+    # the bat ears K R, the pale band C down to the nose N, the lids K over the orange eyes Y O
+    e.stamp([
+        "K..............K",
+        "KR............RK",
+        "KRR...CCCC...RRK",
+        "KRRR..CCCC..RRRK",
+        "RKRRR.CCCC.RRRKR",
+        "RRKKRR.CC.RRKKRR",
+        "RR.KKKKCCKKKK.RR",
+        "R..KKKKCCKKKK..R",
+        "...YYKKCCKKYY...",
+        "...YYKYCCYKYY...",
+        "...OOKONNOKOO...",
+        "....OO.NN.OO....",
+        ".......nn.......",
+        "......CCCC......",
+    ], {"K": "#1C1618", "R": "#8C4440", "C": "#F8ECD0", "Y": "#FCC428", "O": "#E08C14", "N": "#B05C54", "n": "#7C3834"})
+    return e
+
+
+def sewer_arachnee():
+    # the angry eyes Y y and their red pupils R, the fangs F
+    return arachnee("#747C88", "#383C48", [
+        "...Y........Y...",
+        "...YYY....YYY...",
+        "...YYYR..RYYY...",
+        "...YYRY..YRYY...",
+        "....yyy..yyy....",
+        "................",
+        "....FF....FF....",
+        "....F......F....",
+    ], {"Y": "#FCE818", "y": "#C8A010", "R": "#D41C1C", "F": "#E4CC9C"})
+
+
+def tiny_arachnee():
+    # nothing but two wide eyes W K
+    return arachnee("#78A8A4", "#2C4844", [
+        "...WW......WW...",
+        "...WWWW..WWWW...",
+        "...WKKWWWWKKW...",
+        "...WKKKWWKKKW...",
+        "...WWKKWWKKWW...",
+        "....WWW..WWW....",
+    ], {"W": "#FCFCFC", "K": "#141414"})
+
+
 # the mobs, in the order of the creative tab: by family
 EGGS = {
     "red_piwi": lambda: piwi("#C80808"),
@@ -489,18 +725,29 @@ EGGS = {
     "boar": boar,
     "miliboowolf": miliboowolf,
     "squirrol": squirrol,
+    "sick_tofu": sick_tofu,
+    "sick_arachnee": sick_arachnee,
+    "arachnausea": arachnausea,
+    "arachmutated": arachmutated,
+    "strubian_milirat": strubian_milirat,
+    "strubian_raeman": strubian_raeman,
+    "strubian_sickrat": strubian_sickrat,
+    "strubian_kolerat": strubian_kolerat,
+    "sewer_arachnee": sewer_arachnee,
+    "tiny_arachnee": tiny_arachnee,
 }
 
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--preview", type=Path, help="a sheet of all the eggs, 8 times bigger")
+    parser.add_argument("mobs", nargs="*", metavar="mob", help="only the eggs of these mobs")
+    parser.add_argument("--preview", type=Path, help="a sheet of the eggs, 8 times bigger")
     args = parser.parse_args()
     TEXTURES.mkdir(parents=True, exist_ok=True)
     images = {}
-    for name, make in EGGS.items():
+    for name in args.mobs or EGGS:
         egg = f"{name}_spawn_egg"
-        img = make().image()
+        img = EGGS[name]().image()
         img.save(TEXTURES / f"{egg}.png")
         images[name] = img
         (ASSETS / "models/item" / f"{egg}.json").write_text(json.dumps(

@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "dofuscraft:item/spawn_egg/tiny_arachnee_spawn_egg"
+  }
+}

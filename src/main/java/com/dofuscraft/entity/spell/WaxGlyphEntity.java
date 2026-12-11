@@ -148,7 +148,7 @@ public class WaxGlyphEntity extends SpellFxEntity implements ParticleScale.Sized
         }
         for (Player player : inside) {
             Spell.Removal removal = Spell.GLUWAX_SMEARWAX_MP;
-            PointsRemoval.takeOff(player, removal, removal.amount(), removal.amount(), this.caster);
+            PointsRemoval.takeOff(player, removal, this.caster);
             player.addEffect(new MobEffectInstance(DofusEffectRegistry.DODGE_LOSS, Spell.TURN_TICKS, 1), this.caster);
         }
     }

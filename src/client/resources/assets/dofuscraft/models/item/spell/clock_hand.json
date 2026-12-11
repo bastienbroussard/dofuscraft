@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "dofuscraft:item/spell/clock_hand"
+  }
+}

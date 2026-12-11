@@ -10,6 +10,8 @@ import com.geckolib.renderer.base.RenderPassInfo;
 import com.geckolib.renderer.layer.builtin.AutoGlowingGeoLayer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.rendertype.RenderType;
@@ -33,6 +35,10 @@ public class SpellFxRenderer<T extends SpellFxEntity> extends GeoEntityRenderer<
     private final float reach;
     // it fades out over the end of its life, that many ticks: 0 for not
     private int fadeTicks;
+    // how much of it is seen before it fades
+    private float opacity = 1;
+    // not drawn over the eyes of the player it is around, this close to its middle, in blocks at its size: 0 for drawn
+    private float around;
 
     /**
      * @param reach how far from its position the model goes, at most, in blocks: not hidden while that is in sight
@@ -52,8 +58,40 @@ public class SpellFxRenderer<T extends SpellFxEntity> extends GeoEntityRenderer<
         return this;
     }
 
-    /** How much of it is seen, from 1 to 0 as it fades out: gone a tick before the server removes it. */
+    /** See-through all along, this much of it seen, for one that fades out: what is behind it matters. */
+    public SpellFxRenderer<T> seeThrough(float opacity) {
+        this.opacity = opacity;
+        return this;
+    }
+
+    /**
+     * Not drawn for a player in first person standing in it, this close to its middle, in blocks at its size: it would
+     * blind them.
+     */
+    public SpellFxRenderer<T> hiddenInside(float radius) {
+        this.around = radius;
+        return this;
+    }
+
+    @Override
+    public boolean shouldRender(T fx, Frustum frustum, double cameraX, double cameraY, double cameraZ, float partialTick) {
+        if (this.around > 0 && Minecraft.getInstance().options.getCameraType().isFirstPerson()) {
+            double dx = cameraX - fx.getX();
+            double dz = cameraZ - fx.getZ();
+            double radius = this.around * fx.getSize();
+            if (dx * dx + dz * dz < radius * radius && Math.abs(cameraY - fx.getY()) < this.reach(fx)) {
+                return false;
+            }
+        }
+        return super.shouldRender(fx, frustum, cameraX, cameraY, cameraZ, partialTick);
+    }
+
+    /** How much of it is seen, down to 0 as it fades out: gone a tick before the server removes it. */
     private float opacity(T fx, float partialTick) {
+        return this.opacity * this.fading(fx, partialTick);
+    }
+
+    private float fading(T fx, float partialTick) {
         return this.fadeTicks > 0 ? Mth.clamp((fx.getLifetimeTicks() - 1 - fx.tickCount - partialTick) / this.fadeTicks, 0, 1) : 1;
     }
 

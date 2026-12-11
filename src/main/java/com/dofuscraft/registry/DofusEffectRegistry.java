@@ -129,8 +129,28 @@ public final class DofusEffectRegistry {
     public static final Holder<MobEffect> ACTION_POINTS_BOOST = characteristic("action_points_boost", MobEffectCategory.BENEFICIAL,
             0x3FA2F2, 1, Characteristic.ACTION_POINTS);
 
+    // the undergrounds and the sewers of Astrub
     /**
-     * Casting a spell until it strikes (Pression, Concentration of the Iop): the player walks CASTING_SPEED times as fast
+     * Acide, of Rejet Acide of the arachnausea: Fire damage all the time it lasts, its amplifier + 1 per turn (see
+     * Poisons#acid and DamageOverTime).
+     */
+    public static final Holder<MobEffect> ACID = register("acid", DamageOverTime.Effect.poisoning(0xA6B83A, Element.FIRE,
+            new DustParticleOptions(Poisons.ACID_COLOR, 1.2f)));
+    /** Lancer de Lance of the milirat: a range stolen per level, without the dust in the eyes of RANGE_LOSS. */
+    public static final Holder<MobEffect> RANGE_THEFT = characteristic("range_theft", MobEffectCategory.HARMFUL, 0x7FB0C8, -1,
+            Characteristic.RANGE);
+    /** Roblochon ancestral of the raeman: -30 to the four characteristics, -35 on a critical hit (6 or 7 levels). */
+    public static final Holder<MobEffect> WEAKENED = characteristic("weakened", MobEffectCategory.HARMFUL, 0xE0B070, -5,
+            Characteristic.STRENGTH, Characteristic.INTELLIGENCE, Characteristic.CHANCE, Characteristic.AGILITY);
+
+    // the Xélor (see XelorSpells)
+    /** Téléfrag: it swapped its place with another creature by a spell of a Xélor, his other spells do more to it. */
+    public static final Holder<MobEffect> TELEFRAG = register("telefrag", new TelefragEffect());
+    /** Pétrification costs a point less per level, 2 at most, for having used up the Téléfrag of its target. */
+    public static final Holder<MobEffect> PETRIFICATION_DISCOUNT = register("petrification_discount", new DiscountEffect());
+
+    /**
+     * Casting a spell until it strikes (Pression, Concentration of the Iop, the spells of the Xélor): the player walks CASTING_SPEED times as fast
      * meanwhile, like drawing a bow (see LocalPlayerMixin), not a state: never shown. See casting.
      */
     public static final Holder<MobEffect> CASTING = Registry.registerForHolder(BuiltInRegistries.MOB_EFFECT,
@@ -163,6 +183,9 @@ public final class DofusEffectRegistry {
     public static String amount(MobEffectInstance effect) {
         if (effect.getEffect().value() instanceof PercentEffect percent) {
             return (percent.signed ? "+" : "") + percentOf(effect) + "%";
+        }
+        if (effect.getEffect().value() instanceof DiscountEffect) {
+            return "-" + (effect.getAmplifier() + 1);
         }
         if (!(effect.getEffect().value() instanceof CharacteristicEffect characteristic)) {
             return null;
@@ -288,6 +311,20 @@ public final class DofusEffectRegistry {
     private static final class WildPoisonEffect extends MobEffect {
         private WildPoisonEffect() {
             super(MobEffectCategory.HARMFUL, 0x9CB82E);
+        }
+    }
+
+    /** Téléfrag: golden sparks around it, the spells of the Xélor take it into account. */
+    private static final class TelefragEffect extends MobEffect {
+        private TelefragEffect() {
+            super(MobEffectCategory.HARMFUL, 0xE8B040, ParticleTypes.WAX_ON);
+        }
+    }
+
+    /** A spell costing less: the cost of the spell takes it into account. */
+    private static final class DiscountEffect extends MobEffect {
+        private DiscountEffect() {
+            super(MobEffectCategory.BENEFICIAL, 0x57C8F0);
         }
     }
 

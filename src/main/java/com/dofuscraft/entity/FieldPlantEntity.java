@@ -10,6 +10,7 @@ import com.dofuscraft.fight.Fights;
 import com.dofuscraft.fight.PointsRemoval;
 import com.dofuscraft.registry.DofusSoundEventRegistry;
 import com.dofuscraft.spell.ActionPoints;
+import com.dofuscraft.spell.PushDamage;
 import com.dofuscraft.spell.Spell;
 import com.dofuscraft.spell.SpellDamage;
 import com.geckolib.animatable.GeoEntity;
@@ -25,6 +26,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.EntityType;
@@ -204,6 +206,11 @@ public abstract class FieldPlantEntity extends DofusMobEntity implements GeoEnti
         return this.position().add(Vec3.directionFromRotation(0, this.getYRot()).scale(this.mouthDistance)).add(0, this.mouthHeight, 0);
     }
 
+    /** In front of its feet, this far, on its ground. */
+    protected Vec3 ahead(double distance) {
+        return this.position().add(Vec3.directionFromRotation(0, this.getYRot()).scale(distance));
+    }
+
     /** Whether this spell, cast every few turns or once a turn, is ready again, and it has the action points for it. */
     protected static boolean isCastReady(DofusMobEntity entity, Spell spell) {
         return entity instanceof FieldPlantEntity plant && plant.level().getGameTime() >= plant.readyTimes.getOrDefault(spell, 0L)
@@ -213,6 +220,11 @@ public abstract class FieldPlantEntity extends DofusMobEntity implements GeoEnti
     /** It can cast this spell again that many ticks later only. */
     protected void cooldown(Spell spell, int ticks) {
         this.readyTimes.put(spell, this.level().getGameTime() + ticks);
+    }
+
+    /** In how many ticks it can cast this spell again, 0 when it can, whatever action points it has. */
+    protected int cooldownLeft(Spell spell) {
+        return (int) Math.max(0, this.readyTimes.getOrDefault(spell, 0L) - this.level().getGameTime());
     }
 
     /** Whether it can cast at its target from where it stands: in range, seen. */
@@ -253,6 +265,18 @@ public abstract class FieldPlantEntity extends DofusMobEntity implements GeoEnti
         }
     }
 
+    /**
+     * Pushes a player back that many cells that way, as far as he doesn't resist it: hurt by what he bumps into before
+     * the end (see PushDamage).
+     */
+    protected void pushBack(Player player, Vec3 direction, double cells) {
+        double pushed = cells * (1 - Mth.clamp(player.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE), 0, 1));
+        if (pushed > 0) {
+            this.knock(player, direction, pushed * CELL);
+            PushDamage.thrown(player, this, pushed);
+        }
+    }
+
     /** Its allies within this radius of it, itself included: the mobs of Dofus. */
     protected List<DofusMobEntity> alliesAround(double radius) {
         return this.level().getEntitiesOfClass(DofusMobEntity.class, this.getBoundingBox().inflate(radius),
@@ -267,7 +291,7 @@ public abstract class FieldPlantEntity extends DofusMobEntity implements GeoEnti
         SpellDamage.Hit hit = SpellDamage.cast(this, player, spell, this.damageSources().mobAttack(this));
         Spell.Removal removal = spell.removal();
         if (removal != null) {
-            PointsRemoval.takeOff(player, removal, removal.amount(), removal.amount(), this);
+            PointsRemoval.takeOff(player, removal, this);
         }
         this.engage(player);
         return hit;

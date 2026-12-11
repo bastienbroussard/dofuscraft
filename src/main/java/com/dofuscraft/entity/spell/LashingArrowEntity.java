@@ -21,8 +21,6 @@ import net.minecraft.world.phys.Vec3;
  * snowstorm/spell/cra/lashing_arrow_*.json.
  */
 public class LashingArrowEntity extends SpellArrowEntity {
-    // two arrows on the same target add up, no more, like the 2 casts per target and per turn of the spell in Dofus
-    private static final int MAX_ARROWS = 2;
     private static final String[] IMPACT_EFFECTS = {
             "lashing_arrow_flash", "lashing_arrow_ray", "lashing_arrow_smoke", "lashing_arrow_wisps", "lashing_arrow_orbs"
     };
@@ -54,7 +52,7 @@ public class LashingArrowEntity extends SpellArrowEntity {
     @Override
     protected void affect(ServerLevel world, LivingEntity victim, Vec3 direction) {
         Spell.Removal removal = this.getSpell().removal();
-        PointsRemoval.takeOff(victim, removal, removal.amount(), MAX_ARROWS * removal.amount(), this.getOwner());
+        PointsRemoval.takeOff(victim, removal, this.getOwner());
         // the net of the spell under its feet
         SnowstormParticleEffect.spawn(world, "lashing_arrow_net", victim.position(), victim, direction);
     }

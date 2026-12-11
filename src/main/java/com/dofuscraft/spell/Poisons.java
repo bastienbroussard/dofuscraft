@@ -16,6 +16,7 @@ import net.minecraft.world.entity.LivingEntity;
  * all of it dealt little by little over {@link #POISONED_PETAL_TICKS};</li>
  * <li>Brûlure (Souffle Brûlant of the pyrasite): Fire damage at the start of the next 2 turns of its target in Dofus,
  * here burning it over those 2 turns;</li>
+ * <li>Acide (Rejet Acide of the arachnausea): the same Fire damage, without the flames;</li>
  * <li>the burning sand of the brown snapper (Sable Brûlant): its Fire damage again at the end of the turn of its target
  * in Dofus, here burning it over {@link #BURNING_SAND_TICKS}.</li>
  * </ul>
@@ -32,6 +33,10 @@ public final class Poisons {
     /** Brûlure: its 2 hits of Dofus, dealt over the 2 turns they come at. */
     public static final int BURN_HITS = 2;
     public static final int BURN_TICKS = BURN_HITS * Spell.TURN_TICKS;
+    /** Acide: its 2 hits of Dofus, dealt over the 2 turns they come at. */
+    public static final int ACID_HITS = 2;
+    public static final int ACID_TICKS = ACID_HITS * Spell.TURN_TICKS;
+    public static final int ACID_COLOR = 0xB4C83C;
     /** Sable Brûlant: its second hit, dealt over 3 seconds (till the end of the turn in Dofus). */
     public static final int BURNING_SAND_TICKS = 60;
 
@@ -76,6 +81,11 @@ public final class Poisons {
     /** Brûlure doing this much damage each of its 2 hits of Dofus, before the resistances of its target. */
     public static MobEffectInstance burn(int damage) {
         return DamageOverTime.state(DofusEffectRegistry.BURN, BURN_TICKS, BURN_HITS * damage);
+    }
+
+    /** Acide doing this much damage each of its 2 hits of Dofus, before the resistances of its target. */
+    public static MobEffectInstance acid(int damage) {
+        return DamageOverTime.state(DofusEffectRegistry.ACID, ACID_TICKS, ACID_HITS * damage);
     }
 
     /** The burn of Sable Brûlant, doing this much damage in all, before the resistances of its target. */
