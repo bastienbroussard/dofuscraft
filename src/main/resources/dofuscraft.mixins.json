@@ -28,6 +28,7 @@
 		"ServerLevelParticleScaleMixin",
 		"ServerPlayerMixin",
 		"ServerPlayerParticleScaleMixin",
+		"SpellKnockbackMixin",
 		"StructureTemplateMixin",
 		"WalkAnimationMixin",
 		"WalkNodeEvaluatorMixin",

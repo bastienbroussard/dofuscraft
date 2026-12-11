@@ -89,8 +89,8 @@ public class KickroachEntity extends VilinsektEntity {
     private static final ShockwaveParticleEffect LANDING_SHOCKWAVE = new ShockwaveParticleEffect(4f, 0.8f, 10, 0.7f, 1, 0);
     private static final ShockwaveParticleEffect SHOUT_SHOCKWAVE = new ShockwaveParticleEffect(5f, 0.8f, 14, 0.5f, 3, 3);
     // how far from the players it keeps
-    private static final double KEEP_AWAY_MIN = cells(4);
-    private static final double KEEP_AWAY_MAX = cells(8);
+    private static final double KEEP_AWAY_MIN = tiny(8);
+    private static final double KEEP_AWAY_MAX = tiny(16);
     private static final double RUN_SPEED = 1;
     // it runs at least this long between two spells
     private static final int REST_TICKS = 40;
@@ -105,7 +105,7 @@ public class KickroachEntity extends VilinsektEntity {
     private static final int LASER_END_TICKS = 17;
     private static final int LASER_COOLDOWN = 2 * Spell.TURN_TICKS;
     private static final int LASER_FIRST_TICKS = 50;
-    private static final double LASER_RANGE = cells(16);
+    private static final double LASER_RANGE = tiny(32);
     // degrees a tick it turns to its target: freely while its ring whirls, then slower and slower as it charges, at last
     // at the speed it keeps while it fires: less than what a player running around it 10 cells away covers
     private static final float LASER_SPIN_TURN = 14;

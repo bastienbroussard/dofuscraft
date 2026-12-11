@@ -2,6 +2,7 @@ package com.dofuscraft.entity;
 
 import com.dofuscraft.entity.ai.EntityState;
 import com.dofuscraft.registry.DofusSoundEventRegistry;
+import com.dofuscraft.spell.Cells;
 import com.dofuscraft.spell.Spell;
 import com.mojang.datafixers.util.Pair;
 import net.minecraft.sounds.SoundEvent;
@@ -28,10 +29,10 @@ public class FrightenedDandelionEntity extends IncarnamMobEntity {
             new MobGrade(6, 130, 32, 6, 0, 0, 0, 0, 0, -5, 0, -5, -2, 0, 0, 0));
     private static final int MOVEMENT_POINTS = 3;
 
-    private static final double MIN_DISTANCE = 5;
-    private static final double MAX_DISTANCE = 9;
+    private static final double MIN_DISTANCE = 3.5;
+    private static final double MAX_DISTANCE = 5.5;
     // up to 5 cells: animation.model.attack (tools/models/incarnam_plants.py) pushes at 0.55 s
-    private static final double GRASS_MAX_DISTANCE = 10;
+    private static final double GRASS_MAX_DISTANCE = Cells.range(5);
     private static final int GRASS_TICKS = 24;
     private static final int GRASS_RELEASE_TICK = 13;
 

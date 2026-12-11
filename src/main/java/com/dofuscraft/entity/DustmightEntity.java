@@ -8,6 +8,7 @@ import com.dofuscraft.entity.spell.VilinsektSpellFxEntity;
 import com.dofuscraft.registry.DofusEffectRegistry;
 import com.dofuscraft.registry.DofusEntityRegistry;
 import com.dofuscraft.registry.DofusSoundEventRegistry;
+import com.dofuscraft.spell.Cells;
 import com.dofuscraft.spell.Spell;
 import com.mojang.datafixers.util.Pair;
 import net.minecraft.core.particles.DustParticleOptions;
@@ -42,9 +43,9 @@ public class DustmightEntity extends VilinsektEntity {
     // pops out of the ground (animation.model.spawn, 0.6 s) before going at the players
     private static final int ENTER_TICKS = 12;
     // Nuage de Poupoussière, once a turn: animation.model.attack (tools/models/dustmight.py) swells up and bursts at
-    // 0.6 s, on the server 2 ticks later, on the square of 3 by 3 cells around it
-    private static final double CLOUD_START_DISTANCE = cells(0.6);
-    private static final double CLOUD_HALF_SIDE = cells(1.5);
+    // 0.6 s, on the server 2 ticks later, on the square a cell around it
+    private static final double CLOUD_START_DISTANCE = tiny(1.2);
+    private static final double CLOUD_HALF_SIDE = tiny(Cells.range(1));
     private static final int CLOUD_TICKS = 26;
     private static final int CLOUD_RELEASE_TICK = 14;
     // its cloud, made 1.5 blocks wide around its middle by tools/models/vilinsekt_spell_fx.py
@@ -123,8 +124,8 @@ public class DustmightEntity extends VilinsektEntity {
         }
         VilinsektSpellFxEntity.play(world, DofusEntityRegistry.DUST_CLOUD, this.position(), this.getYRot(),
                 (float) (CLOUD_HALF_SIDE / CLOUD_MODEL_HALF_SIDE));
-        world.sendParticles(new DustParticleOptions(CLOUD_COLOR, 1.2f), this.getX(), this.getY() + cells(0.3), this.getZ(), 30,
-                CLOUD_HALF_SIDE / 2, cells(0.2), CLOUD_HALF_SIDE / 2, 0);
+        world.sendParticles(new DustParticleOptions(CLOUD_COLOR, 1.2f), this.getX(), this.getY() + tiny(0.6), this.getZ(), 30,
+                CLOUD_HALF_SIDE / 2, tiny(0.4), CLOUD_HALF_SIDE / 2, 0);
         for (Player player : this.playersAround(this.position(), CLOUD_HALF_SIDE * Math.sqrt(2))) {
             if (Math.abs(player.getX() - this.getX()) > CLOUD_HALF_SIDE + player.getBbWidth() / 2
                     || Math.abs(player.getZ() - this.getZ()) > CLOUD_HALF_SIDE + player.getBbWidth() / 2) {

@@ -9,6 +9,7 @@ import com.dofuscraft.entity.ai.brain.behavior.SkirmishBehavior;
 import com.dofuscraft.entity.ai.brain.behavior.SpitBehavior;
 import com.dofuscraft.registry.DofusEntityRegistry;
 import com.dofuscraft.registry.DofusSoundEventRegistry;
+import com.dofuscraft.spell.Cells;
 import com.dofuscraft.spell.Spell;
 import com.geckolib.animatable.GeoEntity;
 import com.geckolib.animatable.instance.AnimatableInstanceCache;
@@ -32,7 +33,7 @@ import java.util.List;
 
 /**
  * The gobblies of Dofus, white and black: small and quick, faster than a walking player, they don't chase their target
- * but keep their distance, 6 to 9 blocks away, and spit slobber at it from up to 12 blocks as soon as they have the
+ * but keep their distance, 2 to 4 blocks away, and spit slobber at it from up to 4 blocks as soon as they have the
  * action points for it. The white one takes action points off (Bavouille), the black one movement points
  * (Crachouille), see SlobberEntity: a player on the move dodges it. They back away from a player coming at them, and
  * only bite one that caught them. The two are the same mob, told apart by their type.
@@ -56,14 +57,13 @@ public class GobblyEntity extends DofusMobEntity implements GeoEntity {
     private static final int MIN_WANDER_DELAY = 60;
     private static final int MAX_WANDER_DELAY = 160;
     // the distances it keeps from its target, running
-    private static final double MIN_DISTANCE = 6;
-    private static final double MAX_DISTANCE = 9;
+    private static final double MIN_DISTANCE = 2.3;
+    private static final double MAX_DISTANCE = 3.9;
     private static final double SKIRMISH_SPEED = 1;
 
-    // spits from that far at a target it sees, farther than its spell of Dofus (1 to 3 cells, a cell being about 2
-    // blocks): its slobber flies 5 ticks plus half a tick per block, 0.4 second to a target 6 blocks away
-    private static final double MIN_SPIT_DISTANCE = 2.5;
-    private static final double MAX_SPIT_DISTANCE = 12;
+    // spits from that far at a target it sees, from 1 to 3 cells: its slobber flies 5 ticks plus half a tick per block
+    private static final double MIN_SPIT_DISTANCE = 1.5;
+    private static final double MAX_SPIT_DISTANCE = Cells.range(3);
     private static final int SPIT_FLIGHT_TICKS = 5;
     private static final double SPIT_FLIGHT_TICKS_PER_BLOCK = 0.5;
     // animation.model.spit: rears its head, then spits at 0.35s like the one of Dofus (frame 8), on the server 2 ticks
@@ -81,7 +81,6 @@ public class GobblyEntity extends DofusMobEntity implements GeoEntity {
     private static final int BITE_TICKS = 20;
     private static final double BITE_REACH = 0.8;
     private static final float BITE_HALF_ANGLE = 60;
-    private static final double BITE_KNOCKBACK = 0.3;
     // smaller than a gobball: its bite sounds higher
     private static final float BITE_PITCH = 1.25f;
 
@@ -143,7 +142,7 @@ public class GobblyEntity extends DofusMobEntity implements GeoEntity {
                 .onStop(entity -> setState(entity, entity.getValidAttackTarget() != null ? EntityState.APPROACHING : EntityState.IDLING));
         BiteBehavior bite = new BiteBehavior(BITE_TICKS, BITE_TICK)
                 .reach(BITE_REACH, BITE_HALF_ANGLE)
-                .spell(black ? Spell.BLACK_GOBBLY_BITE : Spell.WHITE_GOBBLY_BITE, BITE_KNOCKBACK)
+                .spell(black ? Spell.BLACK_GOBBLY_BITE : Spell.WHITE_GOBBLY_BITE)
                 .onBite((entity, bitten) -> {
                     if (bitten) {
                         playSound(entity, DofusSoundEventRegistry.GOBBALL_BITE_HIT, 0.7f, BITE_PITCH);

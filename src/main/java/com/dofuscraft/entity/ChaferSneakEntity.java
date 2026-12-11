@@ -36,7 +36,6 @@ public class ChaferSneakEntity extends ChaferEntity {
     private static final String HIDE_TRIGGER = "hide";
     private static final RawAnimation HIDE_ANIM = RawAnimation.begin().thenPlay("animation.model.hide");
 
-    private static final double SLICE_KNOCKBACK = 0.25;
     // animation.model.hide (tools/models/incarnam_chafers.py) is bent, wrapped in its arms, at 0.4 s
     private static final int HIDE_TICKS = 22;
     private static final int HIDE_VOICE_TICK = 2;
@@ -70,7 +69,7 @@ public class ChaferSneakEntity extends ChaferEntity {
 
     @Override
     protected void initBrain() {
-        BiteBehavior slice = slice(SLICE_KNOCKBACK, DofusSoundEventRegistry.CHAFER_SLICE, DofusEntityRegistry.CHAFER_SLASH);
+        BiteBehavior slice = slice(DofusSoundEventRegistry.CHAFER_SLICE, DofusEntityRegistry.CHAFER_SLASH);
         // seen as it raises its sword: the time to step back
         slice.onStart(entity -> ((ChaferSneakEntity) entity).concealment.reveal());
         this.brain.setBehaviors(

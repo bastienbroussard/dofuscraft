@@ -6,6 +6,7 @@ import com.dofuscraft.entity.ai.brain.behavior.SkirmishBehavior;
 import com.dofuscraft.registry.DofusEffectRegistry;
 import com.dofuscraft.registry.DofusEntityRegistry;
 import com.dofuscraft.registry.DofusSoundEventRegistry;
+import com.dofuscraft.spell.Cells;
 import com.dofuscraft.spell.Spell;
 import com.dofuscraft.spell.SpellDamage;
 import com.geckolib.animation.AnimationController;
@@ -42,29 +43,31 @@ public class SquirrolEntity extends ForestMobEntity {
     private static final int DODGE = 5;
 
     // the distances it keeps from its target
-    private static final double MIN_DISTANCE = 2.5;
-    private static final double MAX_DISTANCE = 7;
+    private static final double MIN_DISTANCE = 2;
+    private static final double MAX_DISTANCE = 4;
     private static final double SKIRMISH_SPEED = 1;
     // Taie de Gland, from 1 to 4 cells, twice a turn: animation.model.attack (tools/models/squirrol.py) bats the acorn at
     // 0.5 s, on the server 2 ticks later, where its model has it
     private static final double ACORN_MIN_DISTANCE = 1.5;
-    private static final double ACORN_MAX_DISTANCE = 8.5;
+    private static final double ACORN_MAX_DISTANCE = Cells.range(4);
     private static final int ACORN_TICKS = 26;
     private static final int ACORN_RELEASE_TICK = 12;
     private static final int ACORN_COOLDOWN = Spell.TURN_TICKS / 2;
     private static final double ACORN_DISTANCE = 1.3;
     private static final double ACORN_HEIGHT = 0.5;
     // Rafale Venteuse, 2 cells ahead, every 2 turns: animation.model.gust whips its tail at 0.5 s, the crescent crossing
-    // its 4 blocks over these ticks. It aims until it leaps
+    // them over these ticks. It aims until it leaps
     private static final String GUST_TRIGGER = "gust";
     private static final RawAnimation GUST_ANIM = RawAnimation.begin().thenPlay("animation.model.gust");
-    private static final double GUST_START_DISTANCE = 3;
+    private static final double GUST_START_DISTANCE = 2.3;
     private static final int GUST_TICKS = 24;
     private static final int GUST_RELEASE_TICK = 12;
     private static final int GUST_AIM_LOCK_TICKS = 5;
     private static final int GUST_COOLDOWN = 2 * Spell.TURN_TICKS;
-    private static final double GUST_LENGTH = 2 * CELL;
-    private static final double GUST_HALF_WIDTH = 1.2;
+    private static final double GUST_LENGTH = Cells.range(2);
+    private static final double GUST_HALF_WIDTH = 0.9;
+    // how far its effect was made to go
+    private static final double GUST_MODEL_LENGTH = 4;
     private static final int GUST_CROSSING_TICKS = 5;
     private static final int HEALS_LOSS_TICKS = 2 * Spell.TURN_TICKS;
 
@@ -125,7 +128,7 @@ public class SquirrolEntity extends ForestMobEntity {
         playSound(this, DofusSoundEventRegistry.SQUIRROL_GUST_VOICE, 0.8f, 1f);
         Vec3 from = this.position();
         Vec3 facing = Vec3.directionFromRotation(0, this.getYRot());
-        this.playEffect(DofusEntityRegistry.GUST_CRESCENT, from);
+        this.playEffect(DofusEntityRegistry.GUST_CRESCENT, from, GUST_LENGTH / GUST_MODEL_LENGTH);
         Set<Player> struck = new HashSet<>();
         for (int tick = 0; tick < GUST_CROSSING_TICKS; tick++) {
             double reach = GUST_LENGTH * (tick + 1) / GUST_CROSSING_TICKS;

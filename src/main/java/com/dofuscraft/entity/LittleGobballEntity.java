@@ -28,7 +28,6 @@ public class LittleGobballEntity extends IncarnamMobEntity {
     // animation.model.attack (tools/models/incarnam_gobballs.py) snaps its mouth shut at 0.4 s, then munches
     private static final int BITE_TICKS = 28;
     private static final int BITE_TICK = 10;
-    private static final double BITE_KNOCKBACK = 0.35;
 
     public LittleGobballEntity(EntityType<? extends LittleGobballEntity> entityType, Level world) {
         super(entityType, world);
@@ -48,7 +47,7 @@ public class LittleGobballEntity extends IncarnamMobEntity {
         this.brain.setBehaviors(
                 lookForTarget(),
                 chase((entity, target) -> canStrike(entity, target, Spell.LITTLE_GOBBALL_BITE) ? EntityState.ATTACKING : null),
-                Pair.of(EntityState.ATTACKING, melee(ATTACK_TRIGGER, BITE_TICKS, BITE_TICK, Spell.LITTLE_GOBBALL_BITE, BITE_KNOCKBACK, 0,
+                Pair.of(EntityState.ATTACKING, melee(ATTACK_TRIGGER, BITE_TICKS, BITE_TICK, Spell.LITTLE_GOBBALL_BITE, 0,
                         Cue.of(DofusSoundEventRegistry.GOBBALL_BITE),
                         (entity, target, hit) -> playSound(entity, DofusSoundEventRegistry.GOBBALL_BITE_HIT, 0.8f, 1f)))
         );

@@ -276,7 +276,6 @@ public class DofusEntityRegistry {
     public static final EntityType<XelorSpellFxEntity> CLOCK_DIAL = xelorFx("clock_dial", XelorSpellFxEntity.CLOCK_DIAL_TICKS);
     public static final EntityType<XelorSpellFxEntity> PETRIFICATION_CRYSTALS = xelorFx("petrification_crystals",
             XelorSpellFxEntity.PETRIFICATION_CRYSTALS_TICKS);
-    public static final EntityType<XelorSpellFxEntity> XELOR_GEAR = xelorFx("xelor_gear", XelorSpellFxEntity.XELOR_GEAR_TICKS);
     public static final EntityType<XelorSpellFxEntity> TELEFRAG_GEAR = xelorFx("telefrag_gear", XelorSpellFxEntity.TELEFRAG_GEAR_TICKS);
     // the effects of the spells of the Vilinsekts on the ground (see VilinsektSpellFxEntity), and the puddle of wax of
     // the gluwax, staying 2 turns (see WaxGlyphEntity)

@@ -3,6 +3,7 @@ package com.dofuscraft.entity;
 import com.dofuscraft.entity.ai.EntityState;
 import com.dofuscraft.registry.DofusEntityRegistry;
 import com.dofuscraft.registry.DofusSoundEventRegistry;
+import com.dofuscraft.spell.Cells;
 import com.dofuscraft.spell.Spell;
 import com.mojang.datafixers.util.Pair;
 import net.minecraft.sounds.SoundEvent;
@@ -31,16 +32,16 @@ public class LilGlootEntity extends GlootEntity {
             new MobGrade(6, 130, 32, 5, 0, 0, 0, 0, 0, 0, 0, 0, 14, -16, 5, 5));
     private static final int MOVEMENT_POINTS = 3;
 
-    private static final double MIN_DISTANCE = 1.5;
-    private static final double MAX_DISTANCE = 3.5;
+    private static final double MIN_DISTANCE = 1.3;
+    private static final double MAX_DISTANCE = 2.9;
     // animation.model.attack (tools/models/incarnam_gloots.py): its whole body stretches into a spike, this far ahead, from
     // 0.4 s to 0.75 s, where its target stood a little before
-    private static final double SPIKE_START_DISTANCE = 3.6;
+    private static final double SPIKE_START_DISTANCE = 2.9;
     private static final int SPIKE_TICKS = 25;
     private static final int SPIKE_RELEASE_TICK = 10;
     private static final int SPIKE_OUT_TICKS = 7;
     private static final int SPIKE_AIM_LOCK_TICKS = 4;
-    private static final double SPIKE_REACH = 3.7;
+    private static final double SPIKE_REACH = Cells.range(2);
     private static final double SPIKE_HALF_WIDTH = 0.35;
     private static final double SPIKE_PUSH_CELLS = 1;
 

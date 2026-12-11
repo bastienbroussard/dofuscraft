@@ -73,14 +73,12 @@ public class DofusEntityRendererRegistry {
         EntityRendererRegistry.register(EXPLOBOMB_EXPLOSION, (context) -> new SpellFxRenderer<>(context, "explobomb_explosion", 2.5f, true).fadeOut(9));
         EntityRendererRegistry.register(PULSAR_BURST, (context) -> new SpellFxRenderer<>(context, "pulsar_burst", 1.6f, true));
         EntityRendererRegistry.register(KICK_GUST, (context) -> new SpellFxRenderer<>(context, "kick_gust", 3.5f, true).fadeOut(8));
-        // the Xélor: the blocks of light of his teleportations rise over 3 blocks, not blinding who comes out of them; his
-        // target seen through the cog in front of him
+        // the Xélor: the blocks of light of his teleportations rise over 3 blocks, not blinding who comes out of them
         EntityRendererRegistry.register(FROSTBITE_BOX, (context) -> new SpellFxRenderer<>(context, "frostbite_box", 3f, true).hiddenInside(0.7f));
         EntityRendererRegistry.register(TIME_JUMP, (context) -> new SpellFxRenderer<>(context, "time_jump", 3f, true).hiddenInside(0.7f));
         EntityRendererRegistry.register(SLOW_HOURGLASS, (context) -> new SpellFxRenderer<>(context, "slow_hourglass", 2f, true));
         EntityRendererRegistry.register(CLOCK_DIAL, (context) -> new SpellFxRenderer<>(context, "clock_dial", 2f, true).fadeOut(8));
         EntityRendererRegistry.register(PETRIFICATION_CRYSTALS, (context) -> new SpellFxRenderer<>(context, "petrification_crystals", 3f, true));
-        EntityRendererRegistry.register(XELOR_GEAR, (context) -> new SpellFxRenderer<>(context, "xelor_gear", 1f, true).fadeOut(6).seeThrough(0.55f));
         EntityRendererRegistry.register(TELEFRAG_GEAR, (context) -> new SpellFxRenderer<>(context, "telefrag_gear", 1.75f, true).fadeOut(6));
 
         // mobs, with their name and health above them

@@ -120,13 +120,13 @@ TRAPDOOR = "dofuscraft:chestnut_trapdoor"
 DOOR = "dofuscraft:chestnut_door"
 FENCE = "dofuscraft:ash_fence"
 GATE = "dofuscraft:ash_fence_gate"
-PLASTER = "dofuscraft:plaster"
+WALL = "smooth_sandstone"
 # what the mobs come out of, and what stands on the ground without being in the way
 GROUND = ("grass_block", "dirt_path", "coarse_dirt", "rooted_dirt", "dirt")
 FLOWERS = ("dandelion", "poppy", "cornflower", "oxeye_daisy", "azure_bluet")
 PLANTS = ("short_grass",) + FLOWERS
 # what a fence (or a pane) leans on
-SOLID = ("_log", "_planks", "_wood", "cobblestone", "hay_block", "bricks", "plaster", "_wool")
+SOLID = ("_log", "_planks", "_wood", "cobblestone", "hay_block", "bricks", "smooth_sandstone", "_wool")
 SIDES = {"north": (0, -1), "south": (0, 1), "west": (-1, 0), "east": (1, 0)}
 
 
@@ -569,7 +569,7 @@ class Farm:
             self.set(x, 1, z, "pumpkin")
 
     def farmhouse(self, x1, x2, z1, z2):
-        """A little house of plaster in a frame of chestnut, its roof of bricks, its chimney smoking."""
+        """A little house of smooth sandstone in a frame of chestnut, its roof of bricks, its chimney smoking."""
         mz = (z1 + z2) // 2
         for x in range(x1, x2 + 1):
             for z in range(z1, z2 + 1):
@@ -588,7 +588,7 @@ class Farm:
                     elif y == 4:
                         self.set(x, y, z, STRIPPED, axis="x" if z in (z1, z2) else "z")
                     else:
-                        self.set(x, y, z, PLASTER)
+                        self.set(x, y, z, WALL)
         for x in (x1 + 2, x1 + 3, x2 - 3, x2 - 2):
             for z in (z1, z2):
                 for y in (2, 3):
@@ -613,7 +613,7 @@ class Farm:
                              shape="straight", waterlogged=False)
                 if x in (x1, x2) and z1 <= z <= z2:
                     for gy in range(5, y):
-                        self.set(x, gy, z, PLASTER)
+                        self.set(x, gy, z, WALL)
         for y in range(5, 10):
             self.set(x2 - 2, y, z1 + 1, "bricks")
         self.set(x2 - 2, 10, z1 + 1, "campfire", lit=True, signal_fire=False, facing="north", waterlogged=False)

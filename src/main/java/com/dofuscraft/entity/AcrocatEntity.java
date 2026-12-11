@@ -6,6 +6,7 @@ import com.dofuscraft.entity.ai.brain.behavior.BiteBehavior;
 import com.dofuscraft.entity.spell.UndergroundSpellFxEntity;
 import com.dofuscraft.registry.DofusEntityRegistry;
 import com.dofuscraft.registry.DofusSoundEventRegistry;
+import com.dofuscraft.spell.Cells;
 import com.dofuscraft.spell.Spell;
 import com.dofuscraft.spell.SpellDamage;
 import com.mojang.datafixers.util.Pair;
@@ -46,14 +47,15 @@ public class AcrocatEntity extends ChapardamEntity {
     private static final int BREATH_TICK = 17;
     private static final int BREATH_FLAMES_TICK = 14;
     private static final Cue BREATH_CUE = new Cue(DofusSoundEventRegistry.ACROCAT_BREATH, 7, DofusSoundEventRegistry.CHAPARDAM_ATTACK_VOICE, 10);
-    private static final double BREATH_KNOCKBACK = 0.1;
     // animation.model.cast somersaults around its fire, on top of it at 1.05 s; cast at a target close enough to stand in it
-    private static final double GLYPH_MAX_DISTANCE = 2.2;
+    private static final double GLYPH_MAX_DISTANCE = 1.8;
     private static final int GLYPH_CAST_TICKS = 52;
     private static final int GLYPH_RELEASE_TICK = 23;
     private static final Cue GLYPH_CUE = new Cue(DofusSoundEventRegistry.ACROCAT_PARTICLES, 2, DofusSoundEventRegistry.CHAPARDAM_ATTACK_VOICE, 21);
     private static final int GLYPH_COOLDOWN = 2 * Spell.TURN_TICKS;
-    private static final double GLYPH_RADIUS = 3;
+    private static final double GLYPH_RADIUS = Cells.range(1);
+    // how far around its effect was made
+    private static final double GLYPH_MODEL_RADIUS = 3;
     private static final int GLYPH_TICKS = 2 * Spell.TURN_TICKS;
     private static final int GLYPH_INTERVAL = 20;
     // without knockback: it would push its target out of it
@@ -82,7 +84,7 @@ public class AcrocatEntity extends ChapardamEntity {
 
     @Override
     protected void initBrain() {
-        BiteBehavior breath = melee(ATTACK_TRIGGER, BREATH_TICKS, BREATH_TICK, Spell.ACROCAT_CELESTIAL_BREATH, BREATH_KNOCKBACK, ONCE_A_TURN_TICKS,
+        BiteBehavior breath = melee(ATTACK_TRIGGER, BREATH_TICKS, BREATH_TICK, Spell.ACROCAT_CELESTIAL_BREATH, ONCE_A_TURN_TICKS,
                 BREATH_CUE, null);
         breath.onStart(entity -> ((AcrocatEntity) entity).playEffectAhead(DofusEntityRegistry.CELESTIAL_BREATH, 0, 0, BREATH_FLAMES_TICK));
         this.brain.setBehaviors(
@@ -111,7 +113,8 @@ public class AcrocatEntity extends ChapardamEntity {
         if (world != null) {
             this.glyph = this.onGround(this.position());
             this.glyphTicks = GLYPH_TICKS;
-            this.glyphEffect = UndergroundSpellFxEntity.play(world, DofusEntityRegistry.SPIRIT_GLYPH, this.glyph, 0);
+            this.glyphEffect = UndergroundSpellFxEntity.play(world, DofusEntityRegistry.SPIRIT_GLYPH, this.glyph, 0,
+                    (float) (GLYPH_RADIUS / GLYPH_MODEL_RADIUS));
             this.playSoundAt(this.glyph, DofusSoundEventRegistry.INCARNAM_SPIRIT_GLYPH, 1f, 1f);
         }
     }

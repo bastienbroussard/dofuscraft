@@ -3,6 +3,7 @@ package com.dofuscraft.entity;
 import com.dofuscraft.fight.Fights;
 import com.dofuscraft.fight.PointsRemoval;
 import com.dofuscraft.registry.DofusEntityRegistry;
+import com.dofuscraft.spell.Cells;
 import com.dofuscraft.spell.Spell;
 import com.dofuscraft.spell.SpellDamage;
 import net.minecraft.core.BlockPos;
@@ -48,9 +49,9 @@ public class WaveletEntity extends Entity {
 
     // blocks per tick along the ground: 0.9 second to a target 8 blocks away
     public static final float SPEED = 0.45f;
-    // its zone where it bursts: a cell along the line (about 2 blocks), three across it
-    public static final double HALF_DEPTH = 1;
-    public static final double HALF_WIDTH = 2.5;
+    // its zone where it bursts: a cell along the line, three across it
+    public static final double HALF_DEPTH = Cells.zone(0);
+    public static final double HALF_WIDTH = Cells.zone(1);
     // hits the players with their feet up to this high above the ground: jumping doesn't avoid it
     public static final double HIT_HEIGHT = 3;
     // how far up it throws them
@@ -172,16 +173,17 @@ public class WaveletEntity extends Entity {
     private void hit(ServerLevel world, Player player) {
         Spell spell = Spell.BLUE_SNAPPER_WAVELET;
         DamageSource source = this.owner != null ? this.damageSources().mobAttack(this.owner) : this.damageSources().generic();
-        // the damage knocks it back away from the snapper: the water throws it up instead, where it stands
-        Vec3 motion = player.getDeltaMovement();
         SpellDamage.cast(this.owner, player, spell, source);
         Spell.Removal removal = spell.removal();
         if (removal != null) {
             PointsRemoval.takeOff(player, removal, this.owner);
         }
         double strength = 1 - Mth.clamp(player.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE), 0, 1);
+        // the water throws it up where it stands
+        Vec3 motion = player.getDeltaMovement();
         player.setDeltaMovement(motion.x * 0.5, Math.max(motion.y, THROW_UP * strength), motion.z * 0.5);
         player.needsSync = true;
+        player.syncVelocity = true;
         if (this.owner instanceof DofusMobEntity mob && mob.isAlive() && player instanceof ServerPlayer serverPlayer) {
             Fights.engage(mob, serverPlayer);
         }
@@ -220,7 +222,7 @@ public class WaveletEntity extends Entity {
             double side = (this.random.nextDouble() * 2 - 1) * HALF_WIDTH;
             double depth = (this.random.nextDouble() * 2 - 1) * HALF_DEPTH;
             double x = end.x + across.x * side + along.x * depth, z = end.z + across.z * side + along.z * depth;
-            double up = this.random.nextDouble() * (Math.abs(side) < 1 ? 2.5 : 1.5);
+            double up = this.random.nextDouble() * (Math.abs(side) < HALF_DEPTH ? 2.5 : 1.5);
             world.addParticle(k % 3 == 0 ? water : ParticleTypes.SPLASH, x, end.y + up, z, 0, 0, 0);
             if (k % 4 == 0) {
                 world.addParticle(ParticleTypes.CLOUD, x, end.y + 0.2, z, 0, 0.15 + this.random.nextDouble() * 0.2, 0);
@@ -228,7 +230,7 @@ public class WaveletEntity extends Entity {
         }
         // smaller spouts on the cells on its sides
         for (int side = -1; side <= 1; side += 2) {
-            Vec3 cell = end.add(across.scale(side * (HALF_WIDTH - 0.8)));
+            Vec3 cell = end.add(across.scale(side * (HALF_WIDTH - 0.5)));
             for (int k = 0; k < 4; k++) {
                 world.addParticle(ParticleTypes.CLOUD, cell.x, end.y + 0.3, cell.z, (this.random.nextDouble() - 0.5) * 0.05,
                         0.2 + this.random.nextDouble() * 0.15, (this.random.nextDouble() - 0.5) * 0.05);

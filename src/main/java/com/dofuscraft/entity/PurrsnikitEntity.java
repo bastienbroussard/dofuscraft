@@ -6,6 +6,7 @@ import com.dofuscraft.entity.ai.brain.behavior.ChaseBehavior;
 import com.dofuscraft.entity.spell.UndergroundSpellFxEntity;
 import com.dofuscraft.registry.DofusEntityRegistry;
 import com.dofuscraft.registry.DofusSoundEventRegistry;
+import com.dofuscraft.spell.Cells;
 import com.dofuscraft.spell.Spell;
 import com.geckolib.animation.AnimationController;
 import com.geckolib.animation.RawAnimation;
@@ -52,7 +53,7 @@ public class PurrsnikitEntity extends ChapardamEntity {
     private static final int PURR_TICKS = 20;
     private static final int PURR_RELEASE_TICK = 10;
     private static final int PURR_BURST_TICKS = 4;
-    private static final double PURR_REACH = 4.5;
+    private static final double PURR_REACH = Cells.range(2);
     private static final double PURR_RADIUS = 1;
     // animation.model.summon throws a fire off its tail at 0.65 s
     private static final int SUMMON_TICKS = 36;

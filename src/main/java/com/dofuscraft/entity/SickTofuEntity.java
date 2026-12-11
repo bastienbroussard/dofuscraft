@@ -7,6 +7,7 @@ import com.dofuscraft.entity.spell.UndergroundSpellFxEntity;
 import com.dofuscraft.registry.DofusEffectRegistry;
 import com.dofuscraft.registry.DofusEntityRegistry;
 import com.dofuscraft.registry.DofusSoundEventRegistry;
+import com.dofuscraft.spell.Cells;
 import com.dofuscraft.spell.Spell;
 import com.geckolib.animation.AnimationController;
 import com.geckolib.animation.RawAnimation;
@@ -46,8 +47,8 @@ public class SickTofuEntity extends UndergroundMobEntity {
 
     private static final double RUN_SPEED = 1;
     // the distances it keeps while it can't peck
-    private static final double MIN_DISTANCE = 4;
-    private static final double MAX_DISTANCE = 7;
+    private static final double MIN_DISTANCE = 3;
+    private static final double MAX_DISTANCE = 5;
     // Béco Morveux, from 1 to 2 cells: animation.model.peck (tools/models/sick_tofu.py), its beak 1.5 blocks ahead of it
     // as it strikes; it stops aiming as it leaps
     private static final String PECK_TRIGGER = "peck";
@@ -60,12 +61,12 @@ public class SickTofuEntity extends UndergroundMobEntity {
     private static final double BEAK_DISTANCE = 1.4;
     private static final double PECK_REACH = 1.9;
     private static final double PECK_HALF_WIDTH = 0.4;
-    // Tentative d'Envol, on 3 blocks around it: animation.model.takeoff
+    // Tentative d'Envol, on a cell around it: animation.model.takeoff
     private static final String TAKEOFF_TRIGGER = "takeoff";
     private static final RawAnimation TAKEOFF_ANIM = RawAnimation.begin().thenPlay("animation.model.takeoff");
     private static final int TAKEOFF_TICKS = 32;
     private static final int TAKEOFF_RELEASE_TICK = 13;
-    private static final double TAKEOFF_RADIUS = 1.5 * CELL;
+    private static final double TAKEOFF_RADIUS = Cells.range(1);
     private static final double TAKEOFF_MIN_DISTANCE = 4;
     private static final double TAKEOFF_MAX_DISTANCE = 14;
     private static final int TAKEOFF_POINTS = 2;

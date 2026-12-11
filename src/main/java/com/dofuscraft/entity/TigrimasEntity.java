@@ -4,6 +4,7 @@ import com.dofuscraft.entity.ai.EntityState;
 import com.dofuscraft.entity.spell.UndergroundSpellFxEntity;
 import com.dofuscraft.registry.DofusEntityRegistry;
 import com.dofuscraft.registry.DofusSoundEventRegistry;
+import com.dofuscraft.spell.Cells;
 import com.dofuscraft.spell.Spell;
 import com.mojang.datafixers.util.Pair;
 import net.minecraft.core.particles.ParticleTypes;
@@ -34,10 +35,10 @@ public class TigrimasEntity extends ChapardamEntity {
             new MobGrade(9, 230, 44, 6, 50, 0, 40, 50, 50, 10, 0, -2, 10, 0, 17, 24));
     private static final int MOVEMENT_POINTS = 4;
 
-    private static final double MIN_DISTANCE = 3;
-    private static final double MAX_DISTANCE = 6;
+    private static final double MIN_DISTANCE = 2.3;
+    private static final double MAX_DISTANCE = 3.9;
     // animation.model.attack (tools/models/incarnam_cats.py) throws at 0.65 s the living fire which carries it
-    private static final double BALL_MAX_DISTANCE = 6.5;
+    private static final double BALL_MAX_DISTANCE = Cells.range(3);
     private static final int BALL_TICKS = 36;
     private static final int BALL_RELEASE_TICK = 15;
     private static final int BALL_AIM_LOCK_TICKS = 11;

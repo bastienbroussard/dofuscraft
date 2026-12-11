@@ -1,6 +1,7 @@
 package com.dofuscraft.mixin.client;
 
 import com.dofuscraft.render.item.BowSpellItemRendering;
+import com.dofuscraft.render.item.ClockHandGears;
 import com.dofuscraft.render.item.PistolSpin;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.fabricmc.api.EnvType;
@@ -21,6 +22,7 @@ public abstract class ItemRenderStateMixin {
                                   CallbackInfo callback) {
         BowSpellItemRendering.beginItem(((ItemStackRenderState) (Object) this).getData(BowSpellItemRendering.HELD));
         PistolSpin.beginItem(((ItemStackRenderState) (Object) this).getData(PistolSpin.SPIN));
+        ClockHandGears.beginItem(((ItemStackRenderState) (Object) this).getData(ClockHandGears.GEARS));
     }
 
     @Inject(method = "submit", at = @At("RETURN"))
@@ -28,5 +30,6 @@ public abstract class ItemRenderStateMixin {
                                 CallbackInfo callback) {
         BowSpellItemRendering.endItem();
         PistolSpin.endItem();
+        ClockHandGears.endItem();
     }
 }

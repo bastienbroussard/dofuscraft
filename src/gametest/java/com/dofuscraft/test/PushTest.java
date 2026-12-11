@@ -26,7 +26,7 @@ import java.util.Locale;
  * The pushes of the spells move the royal gobball and the gobball war chief, except while they charge (see
  * DofusMobEntity#updateSteadiness). The player, on a flat floor, shoots Flèches de Recul south, the way they push:
  * <ul>
- * <li>at a royal gobball standing 7 blocks away: it is pushed back;</li>
+ * <li>at a royal gobball standing 6 blocks away: it is pushed back;</li>
  * <li>at a war chief charging at the player: its charge goes on, the arrow doesn't push it back;</li>
  * <li>at the same war chief once its charge is over: it is pushed back.</li>
  * </ul>
@@ -34,7 +34,7 @@ import java.util.Locale;
 public class PushTest implements FabricClientGameTest {
     private static final Logger LOGGER = LoggerFactory.getLogger("dofuscraft-test");
     private static final int ARROW_TICKS = 20;
-    // a Flèche de Recul pushes about 3 blocks
+    // a Flèche de Recul pushes about 2 blocks
     private static final double PUSHED = 1.5;
 
     @Override
@@ -54,7 +54,7 @@ public class PushTest implements FabricClientGameTest {
             command(server, "tp @p %.2f %d %.2f 0 0", x + 0.5, y, z + 0.5);
 
             // the royal gobball standing: pushed back
-            command(server, "summon dofuscraft:royal_gobball %.2f %d %.2f {Tags:[\"royal\"],Rotation:[180f,0f]}", x + 0.5, y, z + 7.5);
+            command(server, "summon dofuscraft:royal_gobball %.2f %d %.2f {Tags:[\"royal\"],Rotation:[180f,0f]}", x + 0.5, y, z + 6.5);
             context.waitTicks(20);
             double resistance = server.computeOnServer(minecraft -> mob(minecraft, "royal").getAttributeValue(Attributes.KNOCKBACK_RESISTANCE));
             check(failures, resistance == 0, "the royal gobball resists the pushes by " + resistance);
@@ -67,7 +67,7 @@ public class PushTest implements FabricClientGameTest {
             server.runOnServer(minecraft -> mob(minecraft, "royal").discard());
 
             // the war chief charging at the player, the arrow flying against it: its charge goes on
-            command(server, "summon dofuscraft:gobball_war_chief %.2f %d %.2f {Tags:[\"chief\"],Rotation:[180f,0f]}", x + 0.5, y, z + 9.5);
+            command(server, "summon dofuscraft:gobball_war_chief %.2f %d %.2f {Tags:[\"chief\"],Rotation:[180f,0f]}", x + 0.5, y, z + 7.5);
             context.waitTicks(20);
             server.runOnServer(minecraft -> {
                 DofusMobEntity chief = mob(minecraft, "chief");

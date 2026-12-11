@@ -31,8 +31,8 @@ public class ChimericTofuEntity extends IncarnamMobEntity {
     private static final int MOVEMENT_POINTS = 6;
 
     // a part of its 6 points: at its full speed nobody would ever catch it
-    private static final double MIN_DISTANCE = 3.5;
-    private static final double MAX_DISTANCE = 7;
+    private static final double MIN_DISTANCE = 3;
+    private static final double MAX_DISTANCE = 5;
     // animation.model.attack (tools/models/chimeric_tofu.py) dashes, its beak in at 0.4 s, where its target stands as it
     // leaps, then flutters back down
     private static final int KISS_TICKS = 26;
@@ -40,7 +40,7 @@ public class ChimericTofuEntity extends IncarnamMobEntity {
     private static final int KISS_VOICE_TICK = 5;
     private static final int KISS_LEAP_TICKS = 4;
     private static final double KISS_MAX_LEAP = 2.5;
-    private static final double KISS_START_GAP = 2.8;
+    private static final double KISS_START_GAP = 2.4;
     private static final double BEAK_DISTANCE = 1;
     private static final double KISS_REACH = 1.6;
     private static final double KISS_HALF_WIDTH = 0.35;

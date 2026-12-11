@@ -15,8 +15,8 @@ import net.minecraft.world.phys.Vec3;
  * stops it, on the clients as on the server, each seeing it stop by itself.
  */
 public class LanceEntity extends UndergroundProjectileEntity {
-    // 14 blocks at its speed (see StrubianMiliratEntity)
-    private static final int MAX_AGE = 12;
+    // nearly 9 blocks at its speed (see StrubianMiliratEntity)
+    private static final int MAX_AGE = 7;
     private static final int PLANTED_TICKS = 60;
     // how deep its point goes in, its middle being its position and its half length this much
     private static final double HALF_LENGTH = 1;

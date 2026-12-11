@@ -7,6 +7,7 @@ import com.dofuscraft.registry.DofusEffectRegistry;
 import com.dofuscraft.registry.DofusEntityRegistry;
 import com.dofuscraft.registry.DofusSoundEventRegistry;
 import com.dofuscraft.spell.ActionPoints;
+import com.dofuscraft.spell.Cells;
 import com.dofuscraft.spell.Element;
 import com.dofuscraft.spell.Spell;
 import com.dofuscraft.spell.SpellDamage;
@@ -37,12 +38,12 @@ public class BrownSnapperEntity extends SnapperEntity {
     public static final int MOVEMENT_POINTS = 3;
 
     // the distances it keeps from its target, close enough to have it in the zone of its Sel Marin now and then
-    private static final double MIN_DISTANCE = 3.5;
-    private static final double MAX_DISTANCE = 6;
+    private static final double MIN_DISTANCE = 1.9;
+    private static final double MAX_DISTANCE = 3.4;
     private static final double SKIRMISH_SPEED = 1;
     // throws its sand from that far at a target it sees
-    private static final double MIN_THROW_DISTANCE = 2.5;
-    private static final double MAX_THROW_DISTANCE = 12;
+    private static final double MIN_THROW_DISTANCE = 2;
+    private static final double MAX_THROW_DISTANCE = Cells.range(5);
     // animation.model.attack (a spit, tools/models/pichons.py) throws it at 0.35 s, on the server 2 ticks later
     private static final int ATTACK_TICKS = 18;
     private static final int ATTACK_RELEASE_TICK = 9;

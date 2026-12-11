@@ -10,8 +10,6 @@ import com.dofuscraft.spell.PushDamage;
 import com.dofuscraft.spell.SpellDamage;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
 import java.util.function.BiConsumer;
@@ -37,7 +35,6 @@ public class BiteBehavior extends Behavior {
     private float halfAngle = 60;
     // its lines of damage, the first giving its cost and its critical chance
     private List<Spell> spells = List.of(Spell.GOBBALL_BITE);
-    private double knockback = 0.4;
     // how many cells the spell pushes back in Dofus, hurting what it throws against an obstacle: none for most
     private double pushCells = 0;
     private BiConsumer<DofusMobEntity, Boolean> onBiteCallback;
@@ -66,18 +63,17 @@ public class BiteBehavior extends Behavior {
         return this;
     }
 
-    /** What the bite does, with the characteristics of the mob, and how far it pushes back. */
-    public BiteBehavior spell(Spell spell, double knockback) {
-        return this.spells(List.of(spell), knockback);
+    /** What the bite does, with the characteristics of the mob. */
+    public BiteBehavior spell(Spell spell) {
+        return this.spells(List.of(spell));
     }
 
     /**
      * A bite of several lines of damage, each of its element, in a single hit (see SpellDamage#cast): the first gives
      * its cost and its critical chance, the others cost nothing.
      */
-    public BiteBehavior spells(List<Spell> spells, double knockback) {
+    public BiteBehavior spells(List<Spell> spells) {
         this.spells = List.copyOf(spells);
-        this.knockback = knockback;
         return this;
     }
 
@@ -92,7 +88,7 @@ public class BiteBehavior extends Behavior {
         return this;
     }
 
-    /** The spell pushes back that many cells in Dofus: what it throws against an obstacle is hurt, see PushDamage. */
+    /** The spell pushes back that many cells, as in Dofus: what it throws against an obstacle is hurt, see PushDamage. */
     public BiteBehavior pushes(double cells) {
         this.pushCells = cells;
         return this;
@@ -164,16 +160,8 @@ public class BiteBehavior extends Behavior {
 
     private void bite(DofusMobEntity entity, LivingEntity target) {
         SpellDamage.Hit hit = SpellDamage.cast(entity, target, this.spells, entity.damageSources().mobAttack(entity));
-        // pushed back where the bite comes from, replacing the small knockback of the damage
-        Vec3 away = new Vec3(target.getX() - entity.getX(), 0, target.getZ() - entity.getZ());
-        away = away.lengthSqr() > 1e-4 ? away.normalize() : Vec3.directionFromRotation(0, entity.getYRot());
-        // as far at the size of the mob: a tiny one pushes a tiny player as far in cells
-        double strength = (1 - Mth.clamp(target.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE), 0, 1)) * this.knockback
-                * entity.getScale();
-        if (strength > 0) {
-            target.setDeltaMovement(away.x * strength, Math.max(target.getDeltaMovement().y, 0.2 * strength), away.z * strength);
-            target.needsSync = true;
-            PushDamage.thrown(target, entity, this.pushCells);
+        if (this.pushCells > 0) {
+            PushDamage.push(target, entity, target.position().subtract(entity.position()), this.pushCells);
         }
         if (this.onHitCallback != null) {
             this.onHitCallback.accept(entity, target, hit);

@@ -8,6 +8,7 @@ import com.dofuscraft.fight.Fight;
 import com.dofuscraft.registry.DofusEffectRegistry;
 import com.dofuscraft.registry.DofusEntityRegistry;
 import com.dofuscraft.registry.DofusSoundEventRegistry;
+import com.dofuscraft.spell.Cells;
 import com.dofuscraft.spell.Spell;
 import com.geckolib.animation.AnimationController;
 import com.geckolib.animation.RawAnimation;
@@ -78,7 +79,6 @@ public class KardorimEntity extends ChaferEntity {
     private static final int SMASH_TICKS = 28;
     private static final int SMASH_RELEASE_TICK = 18;
     private static final double SMASH_RADIUS = 2;
-    private static final double SMASH_KNOCKBACK = 1.5;
     // twice a turn
     private static final int SMASH_COOLDOWN = Spell.TURN_TICKS / 2;
     // Sillon d'Os: the same blow, every 2 turns; bones spring up from there in a line, one after the other
@@ -95,7 +95,7 @@ public class KardorimEntity extends ChaferEntity {
     private static final int CRACK_RELEASE_TICK = 25;
     private static final int AURA_TICK = 2;
     private static final int CRACK_COOLDOWN = 3 * Spell.TURN_TICKS;
-    private static final double CRACK_RADIUS = 5;
+    private static final double CRACK_RADIUS = Cells.range(2);
     private static final int CRACK_BOOST_TICKS = Spell.TURN_TICKS;
     // Appel de Kardorib, every 6 turns: animation.model.summon raises his sword to the sky at 0.5 s
     private static final int SUMMON_TICKS = 24;
@@ -242,7 +242,6 @@ public class KardorimEntity extends ChaferEntity {
         this.swordHits(at);
         for (Player player : this.playersAround(at, SMASH_RADIUS)) {
             this.hit(player, Spell.KARDORIM_HEAD_CRACKER);
-            this.knock(player, player.position().subtract(this.position()), SMASH_KNOCKBACK);
         }
     }
 

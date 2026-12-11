@@ -6,6 +6,7 @@ import com.dofuscraft.entity.ai.brain.behavior.CastAtTargetBehavior;
 import com.dofuscraft.entity.ai.brain.behavior.ChaseBehavior;
 import com.dofuscraft.registry.DofusSoundEventRegistry;
 import com.dofuscraft.spell.ActionPoints;
+import com.dofuscraft.spell.Cells;
 import com.dofuscraft.spell.Spell;
 import com.mojang.datafixers.util.Pair;
 import net.minecraft.sounds.SoundEvent;
@@ -39,11 +40,10 @@ public class EvilDandelionEntity extends FieldPlantEntity {
     private static final int STRIKE_TICKS = 16;
     private static final int STRIKE_TICK = 9;
     private static final double STRIKE_REACH = 1.2;
-    private static final double STRIKE_KNOCKBACK = 0.6;
     // Herbe Sauvage, from 0 to 5 cells, once a turn: animation.model.cast springs up in its flash at 0.35 s, on the
     // server 2 ticks later; the grass sprouts where its target stands then (see savageGrass)
     private static final double SAVAGE_GRASS_MIN_DISTANCE = 1.5;
-    private static final double SAVAGE_GRASS_MAX_DISTANCE = 10;
+    private static final double SAVAGE_GRASS_MAX_DISTANCE = Cells.range(5);
     private static final int SAVAGE_GRASS_TICKS = 17;
     private static final int SAVAGE_GRASS_RELEASE_TICK = 9;
 
@@ -62,7 +62,7 @@ public class EvilDandelionEntity extends FieldPlantEntity {
 
     @Override
     protected void initBrain() {
-        BiteBehavior zizou = strike(STRIKE_TICKS, STRIKE_TICK, Spell.EVIL_DANDELION_ZIZOU, STRIKE_REACH, STRIKE_KNOCKBACK,
+        BiteBehavior zizou = strike(STRIKE_TICKS, STRIKE_TICK, Spell.EVIL_DANDELION_ZIZOU, STRIKE_REACH,
                 DofusSoundEventRegistry.EVIL_DANDELION_ATTACK, DofusSoundEventRegistry.EVIL_DANDELION_ATTACK_VOICE, null);
         CastAtTargetBehavior savageGrass = castAt(SAVAGE_GRASS_TICKS, SAVAGE_GRASS_RELEASE_TICK, Spell.EVIL_DANDELION_SAVAGE_GRASS,
                 CAST_TRIGGER, ONCE_A_TURN_TICKS, DofusSoundEventRegistry.EVIL_DANDELION_CAST,

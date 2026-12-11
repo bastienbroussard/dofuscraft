@@ -2,6 +2,7 @@ package com.dofuscraft.mixin.client;
 
 import com.dofuscraft.BowSpellItem;
 import com.dofuscraft.render.item.BowSpellItemRendering;
+import com.dofuscraft.render.item.ClockHandGears;
 import com.dofuscraft.render.item.PistolSpin;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -21,7 +22,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(ItemModelResolver.class)
 public abstract class ItemModelManagerMixin {
     // a bow spell held by an entity: who holds it, for the drawing of its model (see BowSpellItemRendering); how the
-    // blunderbuss of a Rogue spins in his hand (see PistolSpin)
+    // blunderbuss of a Rogue spins in his hand (see PistolSpin); the gears around the hand of the clock of a Xélor (see
+    // ClockHandGears)
     @Inject(method = "appendItemLayers", at = @At("TAIL"))
     private void dofuscraft$spellHolder(ItemStackRenderState renderState, ItemStack stack, ItemDisplayContext displayContext, @Nullable Level world,
                                            @Nullable ItemOwner heldItemContext, int seed, CallbackInfo callback) {
@@ -29,5 +31,6 @@ public abstract class ItemModelManagerMixin {
         renderState.setData(BowSpellItemRendering.HELD, holder != null && stack.getItem() instanceof BowSpellItem
                 ? new BowSpellItemRendering.Held(holder, stack, displayContext) : null);
         renderState.setData(PistolSpin.SPIN, PistolSpin.of(holder, stack, displayContext));
+        renderState.setData(ClockHandGears.GEARS, ClockHandGears.of(holder, stack, displayContext));
     }
 }

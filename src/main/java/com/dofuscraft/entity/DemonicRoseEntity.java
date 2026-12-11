@@ -8,6 +8,7 @@ import com.dofuscraft.fight.PointsRemoval;
 import com.dofuscraft.registry.DofusEntityRegistry;
 import com.dofuscraft.registry.DofusSoundEventRegistry;
 import com.dofuscraft.spell.ActionPoints;
+import com.dofuscraft.spell.Cells;
 import com.dofuscraft.spell.Spell;
 import com.mojang.datafixers.util.Pair;
 import net.minecraft.sounds.SoundEvent;
@@ -41,10 +42,9 @@ public class DemonicRoseEntity extends FieldPlantEntity {
     private static final int STRIKE_TICKS = 16;
     private static final int STRIKE_TICK = 9;
     private static final double STRIKE_REACH = 1.2;
-    private static final double STRIKE_KNOCKBACK = 0.3;
     // Pétale Empoisonné, from 1 to 3 cells, every 3 turns: animation.model.cast flicks it at 0.4 s
     private static final double PETAL_MIN_DISTANCE = 1.5;
-    private static final double PETAL_MAX_DISTANCE = 7;
+    private static final double PETAL_MAX_DISTANCE = Cells.range(3);
     private static final int PETAL_TICKS = 18;
     private static final int PETAL_RELEASE_TICK = 10;
     private static final int PETAL_COOLDOWN = 3 * Spell.TURN_TICKS;
@@ -64,7 +64,7 @@ public class DemonicRoseEntity extends FieldPlantEntity {
 
     @Override
     protected void initBrain() {
-        BiteBehavior spinyRose = strike(STRIKE_TICKS, STRIKE_TICK, Spell.DEMONIC_ROSE_SPINY_ROSE, STRIKE_REACH, STRIKE_KNOCKBACK,
+        BiteBehavior spinyRose = strike(STRIKE_TICKS, STRIKE_TICK, Spell.DEMONIC_ROSE_SPINY_ROSE, STRIKE_REACH,
                 DofusSoundEventRegistry.DEMONIC_ROSE_ATTACK, DofusSoundEventRegistry.DEMONIC_ROSE_ATTACK_VOICE,
                 (entity, target, hit) -> {
                     Spell.Removal actionPoints = Spell.DEMONIC_ROSE_SPINY_ROSE.removal();

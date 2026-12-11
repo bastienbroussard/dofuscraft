@@ -6,6 +6,7 @@ import com.dofuscraft.entity.ai.brain.behavior.SkirmishBehavior;
 import com.dofuscraft.registry.DofusEffectRegistry;
 import com.dofuscraft.registry.DofusSoundEventRegistry;
 import com.dofuscraft.spell.ActionPoints;
+import com.dofuscraft.spell.Cells;
 import com.dofuscraft.spell.Spell;
 import com.mojang.datafixers.util.Pair;
 import net.minecraft.core.particles.ParticleTypes;
@@ -36,12 +37,12 @@ public class BlueSnapperEntity extends SnapperEntity {
             new MobGrade(20, 2800, 130, 6, 80, 80, 80, 80, 60, 18, 18, -1, 66, -1, -1, 0));
     public static final int MOVEMENT_POINTS = 3;
 
-    private static final double MIN_DISTANCE = 5;
-    private static final double MAX_DISTANCE = 8;
+    private static final double MIN_DISTANCE = 3.5;
+    private static final double MAX_DISTANCE = 6;
     private static final double SKIRMISH_SPEED = 1;
     // sends its wave from that far at a target it sees
     private static final double MIN_WAVE_DISTANCE = 2.5;
-    private static final double MAX_WAVE_DISTANCE = 11;
+    private static final double MAX_WAVE_DISTANCE = Cells.range(8);
     // animation.model.attack (a thrust, tools/models/pichons.py) sends it at 0.4 s, on the server 2 ticks later
     private static final int ATTACK_TICKS = 20;
     private static final int ATTACK_RELEASE_TICK = 10;

@@ -32,8 +32,7 @@ import java.util.function.BiConsumer;
  * of the plants of the fields (FieldPlantEntity); their animations are made by tools/models/&lt;id&gt;.py (arachnees.py for
  * the spiders), each with the moment its spell goes off (RELEASES), and the effects of their spells by
  * undergrounds_spell_fx.py and sewers_spell_fx.py (see UndergroundSpellFxEntity). The mobs of Incarnam too
- * (IncarnamMobEntity). A cell of Dofus is 2 blocks (CELL). The
- * spells striking a zone show it on the ground first (see ZoneMarkEntity).
+ * (IncarnamMobEntity). The spells striking a zone show it on the ground first (see ZoneMarkEntity).
  */
 public abstract class UndergroundMobEntity extends FieldPlantEntity {
     // how far down the ground is looked for under a spot
@@ -96,9 +95,14 @@ public abstract class UndergroundMobEntity extends FieldPlantEntity {
     }
 
     protected void playEffect(EntityType<UndergroundSpellFxEntity> effect, Vec3 at, float yaw) {
+        this.playEffect(effect, at, yaw, 1);
+    }
+
+    /** The same, that many times its size: the zone of the spell next to the one it was made for. */
+    protected void playEffect(EntityType<UndergroundSpellFxEntity> effect, Vec3 at, float yaw, double size) {
         ServerLevel world = this.serverLevel();
         if (world != null) {
-            UndergroundSpellFxEntity.play(world, effect, at, yaw);
+            UndergroundSpellFxEntity.play(world, effect, at, yaw, (float) size);
         }
     }
 

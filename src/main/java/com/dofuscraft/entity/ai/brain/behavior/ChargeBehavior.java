@@ -216,7 +216,7 @@ public class ChargeBehavior extends Behavior {
     private void hit(DofusMobEntity entity, LivingEntity victim) {
         SpellDamage.cast(entity, victim, this.spell, entity.damageSources().mobAttack(entity));
 
-        // thrown forward and away from the charge, replacing the small knockback of the damage
+        // thrown forward and away from the charge
         Vec3 away = new Vec3(victim.getX() - entity.getX(), 0, victim.getZ() - entity.getZ());
         Vec3 push = away.lengthSqr() > 1e-4 ? this.direction.add(away.normalize().scale(0.5)).normalize() : this.direction;
         double strength = 1 - Mth.clamp(victim.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE), 0, 1);
@@ -224,6 +224,7 @@ public class ChargeBehavior extends Behavior {
             victim.setDeltaMovement(push.x * this.knockback * strength, Math.max(victim.getDeltaMovement().y, this.knockbackUp * strength), push.z * this.knockback * strength);
             // sends the new speed to the client, which moves players
             victim.needsSync = true;
+            victim.syncVelocity = true;
         }
 
         if (this.onHitCallback != null) {
@@ -329,7 +330,7 @@ public class ChargeBehavior extends Behavior {
         return this;
     }
 
-    /** Called when it hits a living entity, after the damage and the knockback. */
+    /** Called when it hits a living entity, after the damage and the push. */
     public ChargeBehavior onHit(BiConsumer<DofusMobEntity, LivingEntity> callback) {
         this.onHitCallback = callback;
         return this;

@@ -6,6 +6,7 @@ import com.dofuscraft.entity.ai.brain.behavior.ChaseBehavior;
 import com.dofuscraft.registry.DofusEffectRegistry;
 import com.dofuscraft.registry.DofusEntityRegistry;
 import com.dofuscraft.registry.DofusSoundEventRegistry;
+import com.dofuscraft.spell.Cells;
 import com.dofuscraft.spell.Spell;
 import com.geckolib.animation.AnimationController;
 import com.geckolib.animation.RawAnimation;
@@ -33,7 +34,7 @@ import java.util.List;
 /**
  * The Milimulou of Dofus 3 (monster 159), the werewolf of the woods: it runs at its target, raises its fist and pounds
  * the ground in front of it, hitting 2 blocks around (Déboyautage: Earth damage), stepping back in time dodges it. Every
- * 4 turns it howls (Flair): every mob of its fight within 10 blocks, itself included, gets an action point and a movement
+ * 4 turns it howls (Flair): every mob of its fight within 5 cells, itself included, gets an action point and a movement
  * point more for 2 turns, 3 on a critical hit, a little ghost over its head. Resists Neutral and Fire, weak to Air.
  */
 public class MiliboowolfEntity extends ForestMobEntity {
@@ -62,7 +63,7 @@ public class MiliboowolfEntity extends ForestMobEntity {
     private static final int HOWL_TICKS = 34;
     private static final int HOWL_RELEASE_TICK = 14;
     private static final int HOWL_COOLDOWN = 4 * Spell.TURN_TICKS;
-    private static final double HOWL_RADIUS = 5 * CELL;
+    private static final double HOWL_RADIUS = Cells.range(5);
     private static final double HOWL_TARGET_DISTANCE = 12;
     private static final int SCENT_TICKS = 2 * Spell.TURN_TICKS;
     private static final int SCENT_CRITICAL_TICKS = 3 * Spell.TURN_TICKS;

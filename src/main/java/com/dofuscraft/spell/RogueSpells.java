@@ -53,7 +53,7 @@ import java.util.WeakHashMap;
 
 /**
  * The spells of the Fire Rogue of the first levels, cast where he looks like the ones of the Iop (AimedSpellItem), each
- * with what he holds: his cells of Dofus become blocks, a bit more of them for the ranges.
+ * with what he holds.
  * <ul>
  * <li>Explobombe: he throws the bomb in his hand (ThrownBombEntity), where it lands one of his bombs (BombEntity): 3
  * at most, each making the spell cost an action point more. Thrown at a creature, it explodes at once; at one of his
@@ -71,7 +71,7 @@ import java.util.WeakHashMap;
  * 1 blocks further from the middle the closer they are, shielded for 2 turns, the rest a block.</li>
  * </ul>
  * He fires his blunderbuss at once, then spins it around his finger before he can fire again, with Pulsar and Botte
- * alike (PISTOL_SPIN_TICKS).
+ * alike (PISTOL_SPIN_TICKS), but in creative.
  * <p>
  * A bomb pushed by any of his spells, the ones here and the next ones (all through push), slides from cell to cell
  * along x or z and stops before the end of its push (slideBomb, makesWall):
@@ -89,11 +89,6 @@ import java.util.WeakHashMap;
 public final class RogueSpells {
     // the ground at most this far under where he looks
     private static final double DROP = 6;
-    // Explobombe: 1 to 6 cells; Détonateur and Botte: 6, 7 then 8; Pulsar: 4, 5 then 6
-    private static final double EXPLOBOMB_RANGE = 9;
-    private static final double[] DETONATOR_RANGE = {9, 10.5, 12};
-    private static final double[] PULSAR_RANGE = {6, 7.5, 9};
-    private static final double[] KICK_RANGE = {9, 10.5, 12};
     /** He has this many bombs at most. */
     public static final int MAX_BOMBS = 3;
     /** A bomb explodes this far around it (2 cells), lighting his bombs this close. */
@@ -108,12 +103,12 @@ public final class RogueSpells {
 
     /**
      * Once he fired his blunderbuss, with Pulsar or Botte, he spins it around his finger for this long: he can't cast
-     * either of them until he caught it.
+     * either of them until he caught it, but in creative, where the next shot cuts the spin short.
      */
     public static final int PISTOL_SPIN_TICKS = 20;
 
     // Pulsar: around where it bursts (the cells next to it), pushed this far
-    public static final double PULSAR_RADIUS = 1.5;
+    public static final double PULSAR_RADIUS = Cells.zone(1);
     private static final int PULSAR_PUSH = 2;
     // Botte: its cross 3 cells long on each side, a shield of 175 % of the level of the Rogue for 2 turns
     private static final int KICK_REACH = 3;
@@ -160,13 +155,13 @@ public final class RogueSpells {
     // --- Explobombe
 
     /**
-     * The creature looked at up to 9 blocks away, or the ground looked at: the middle of the block there, where the bomb
+     * The creature looked at in its range, or the ground looked at: the middle of the block there, where the bomb
      * will stand (of an eighth of a block for a tiny Rogue, see BombWalls#onCell), or the creature standing on it.
      */
     @Nullable
     public static Aim explobombAim(Level level, Player player, Spell.Rank rank, float partialTick) {
         float scale = Miniature.scale(player);
-        Aim aim = IopSpells.aim(level, player, EXPLOBOMB_RANGE * scale, DROP * scale, partialTick);
+        Aim aim = IopSpells.aim(level, player, Spell.EXPLOBOMB.reach(rank, player) * scale, DROP * scale, partialTick);
         if (aim == null || aim.creature() != null) {
             return aim;
         }
@@ -383,11 +378,11 @@ public final class RogueSpells {
 
     // --- Détonateur
 
-    /** One of his bombs, looked at up to 9 blocks away (10.5 at rank 2, 12 at rank 3). */
+    /** One of his bombs, looked at in its range. */
     @Nullable
     public static Aim detonatorAim(Level level, Player player, Spell.Rank rank, float partialTick) {
         float scale = Miniature.scale(player);
-        Aim aim = IopSpells.aim(level, player, DETONATOR_RANGE[rank.level() - 1] * scale, DROP * scale, partialTick);
+        Aim aim = IopSpells.aim(level, player, Spell.DETONATOR.reach(rank, player) * scale, DROP * scale, partialTick);
         return aim != null && aim.creature() instanceof BombEntity bomb && bomb.isOwnedBy(player) ? aim : null;
     }
 
@@ -420,9 +415,12 @@ public final class RogueSpells {
         return stack.is(DofusItemRegistry.SPELLITEM_PULSAR) || stack.is(DofusItemRegistry.SPELLITEM_KICK);
     }
 
-    // fired, he spins it: neither of its spells until he is done, in creative too; the longer cooldown of Botte goes on.
-    // On both sides
+    // fired, he spins it: neither of its spells until he is done; the longer cooldown of Botte goes on. No wait in
+    // creative, like for every spell. On both sides
     private static void spinPistol(Player player) {
+        if (ActionPoints.isFree(player)) {
+            return;
+        }
         for (Item spell : List.of(DofusItemRegistry.SPELLITEM_PULSAR, DofusItemRegistry.SPELLITEM_KICK)) {
             ItemStack stack = new ItemStack(spell);
             // a running one longer than the spin is the one of Botte, a turn
@@ -436,11 +434,11 @@ public final class RogueSpells {
         return Component.translatable("dofuscraft.spell.pistol_spin", PISTOL_SPIN_TICKS / 20).withStyle(ChatFormatting.GRAY);
     }
 
-    /** The creature looked at up to 6 blocks away (7.5 at rank 2, 9 at rank 3), or the ground looked at. */
+    /** The creature looked at in its range, or the ground looked at. */
     @Nullable
     public static Aim pulsarAim(Level level, Player player, Spell.Rank rank, float partialTick) {
         float scale = Miniature.scale(player);
-        return IopSpells.aim(level, player, PULSAR_RANGE[rank.level() - 1] * scale, DROP * scale, partialTick);
+        return IopSpells.aim(level, player, Spell.PULSAR.reach(rank, player) * scale, DROP * scale, partialTick);
     }
 
     /**
@@ -487,11 +485,11 @@ public final class RogueSpells {
 
     // --- Botte
 
-    /** The creature looked at up to 9 blocks away (10.5 at rank 2, 12 at rank 3), or the ground looked at. */
+    /** The creature looked at in its range, or the ground looked at. */
     @Nullable
     public static Aim kickAim(Level level, Player player, Spell.Rank rank, float partialTick) {
         float scale = Miniature.scale(player);
-        return IopSpells.aim(level, player, KICK_RANGE[rank.level() - 1] * scale, DROP * scale, partialTick);
+        return IopSpells.aim(level, player, Spell.KICK.reach(rank, player) * scale, DROP * scale, partialTick);
     }
 
     /**

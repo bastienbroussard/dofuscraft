@@ -112,7 +112,13 @@ public class UndergroundSpellFxEntity extends SpellFxEntity {
     /** Plays this effect at this spot, turned this way (its front, -z of its model, facing it); null if it can't. */
     @Nullable
     public static UndergroundSpellFxEntity play(ServerLevel level, EntityType<UndergroundSpellFxEntity> type, Vec3 at, float yaw) {
-        return play(level, type, at, yaw, 1, null);
+        return play(level, type, at, yaw, 1);
+    }
+
+    /** The same, that many times its size. */
+    @Nullable
+    public static UndergroundSpellFxEntity play(ServerLevel level, EntityType<UndergroundSpellFxEntity> type, Vec3 at, float yaw, float size) {
+        return play(level, type, at, yaw, size, null);
     }
 
     /** Plays this effect on this creature, that high over its feet, going along with it, turned this way. */

@@ -53,9 +53,6 @@ public class DofusBlockRegistry {
             settings -> new StairBlock(BLUE_SLATE_TILES.defaultBlockState(), settings), BlockBehaviour.Properties.ofFullCopy(BLUE_SLATE_TILES));
     public static final Block BLUE_SLATE_TILE_SLAB = register("blue_slate_tile_slab",
             SlabBlock::new, BlockBehaviour.Properties.ofFullCopy(BLUE_SLATE_TILES));
-    // white concrete powder texture tinted cream, see DofusBlockRendererRegistry
-    public static final Block PLASTER = register("plaster",
-            Block::new, BlockBehaviour.Properties.ofFullCopy(Blocks.CONCRETE.pick(DyeColor.WHITE)).mapColor(MapColor.TERRACOTTA_WHITE));
 
     // decorations
     public static final Block GOBBALL_STATUE = register("gobball_statue",
@@ -120,7 +117,6 @@ public class DofusBlockRegistry {
             entries.accept(BLUE_SLATE_TILES);
             entries.accept(BLUE_SLATE_TILE_STAIRS);
             entries.accept(BLUE_SLATE_TILE_SLAB);
-            entries.accept(PLASTER);
         });
         CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.FUNCTIONAL_BLOCKS).register(entries -> {
             entries.accept(GOBBALL_STATUE);

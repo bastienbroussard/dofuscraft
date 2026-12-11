@@ -4,6 +4,7 @@ import com.dofuscraft.entity.ai.EntityState;
 import com.dofuscraft.fight.PointsRemoval;
 import com.dofuscraft.registry.DofusEntityRegistry;
 import com.dofuscraft.registry.DofusSoundEventRegistry;
+import com.dofuscraft.spell.Cells;
 import com.dofuscraft.spell.Spell;
 import com.mojang.datafixers.util.Pair;
 import net.minecraft.sounds.SoundEvent;
@@ -34,10 +35,9 @@ public class FragileRoseEntity extends IncarnamMobEntity {
     // animation.model.attack (tools/models/incarnam_plants.py) strikes with its flower at 0.4 s
     private static final int TOUCH_TICKS = 18;
     private static final int TOUCH_TICK = 10;
-    private static final double TOUCH_KNOCKBACK = 0.2;
     // animation.model.cast blows its petal at 0.55 s, a green drop of poison falling on who it hits
-    private static final double PETAL_MIN_DISTANCE = 2;
-    private static final double PETAL_MAX_DISTANCE = 6.5;
+    private static final double PETAL_MIN_DISTANCE = 1.5;
+    private static final double PETAL_MAX_DISTANCE = Cells.range(3);
     private static final int PETAL_TICKS = 24;
     private static final int PETAL_RELEASE_TICK = 13;
     private static final int PETAL_COOLDOWN = 3 * Spell.TURN_TICKS;
@@ -62,7 +62,7 @@ public class FragileRoseEntity extends IncarnamMobEntity {
         this.brain.setBehaviors(
                 lookForTarget(),
                 chase(FragileRoseEntity::choose),
-                Pair.of(EntityState.ATTACKING, melee(ATTACK_TRIGGER, TOUCH_TICKS, TOUCH_TICK, Spell.FRAGILE_ROSE_LIGHT_TOUCH, TOUCH_KNOCKBACK, 0,
+                Pair.of(EntityState.ATTACKING, melee(ATTACK_TRIGGER, TOUCH_TICKS, TOUCH_TICK, Spell.FRAGILE_ROSE_LIGHT_TOUCH, 0,
                         Cue.of(DofusSoundEventRegistry.FRAGILE_ROSE_TOUCH, DofusSoundEventRegistry.FRAGILE_ROSE_ATTACK_VOICE, 0),
                         (entity, target, hit) -> PointsRemoval.takeOff(target, Spell.FRAGILE_ROSE_LIGHT_TOUCH_MP, entity))),
                 Pair.of(EntityState.CASTING, castAt(PETAL_TICKS, PETAL_RELEASE_TICK, Spell.DEMONIC_ROSE_POISONED_PETAL, CAST_TRIGGER, PETAL_COOLDOWN,

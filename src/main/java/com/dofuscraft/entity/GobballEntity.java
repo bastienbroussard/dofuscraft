@@ -61,7 +61,6 @@ public class GobballEntity extends DofusMobEntity implements GeoEntity {
     private static final double ATTACK_VOICE_CHANCE = 0.4;
     private static final double BITE_REACH = 1;
     private static final float BITE_HALF_ANGLE = 60;
-    private static final double BITE_KNOCKBACK = 0.4;
 
     /**
      * The gobball of Astrub in Dofus 3 (monster 101): level 22 to 30, its bite of Fire (Spell.GOBBALL_BITE) costs 3 of
@@ -97,7 +96,7 @@ public class GobballEntity extends DofusMobEntity implements GeoEntity {
         BiteBehavior bite = new BiteBehavior(BITE_TICKS, BITE_TICK)
                 .advance(BITE_ADVANCE_SPEED)
                 .reach(BITE_REACH, BITE_HALF_ANGLE)
-                .spell(Spell.GOBBALL_BITE, BITE_KNOCKBACK)
+                .spell(Spell.GOBBALL_BITE)
                 .onBite((entity, bitten) -> {
                     if (bitten) {
                         playSound(entity, DofusSoundEventRegistry.GOBBALL_BITE_HIT, 0.8f);

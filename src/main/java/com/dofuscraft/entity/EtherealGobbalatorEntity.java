@@ -37,10 +37,9 @@ public class EtherealGobbalatorEntity extends IncarnamMobEntity {
     // animation.model.attack (tools/models/incarnam_gobballs.py) bites at 0.4 s
     private static final int BITE_TICKS = 32;
     private static final int BITE_TICK = 10;
-    private static final double BITE_KNOCKBACK = 0.4;
     // animation.model.cast lowers its horns until 0.7 s, gallops until 1.1 s, then shakes its head until 1.5 s
     private static final double RAGE_MIN_GAP = 1.5;
-    private static final double RAGE_MAX_GAP = 7;
+    private static final double RAGE_MAX_GAP = 4;
     private static final int RAGE_PREPARE_TICKS = 16;
     private static final int RAGE_VOICE_TICK = 10;
     private static final double RAGE_SPEED = 0.6;
@@ -91,7 +90,7 @@ public class EtherealGobbalatorEntity extends IncarnamMobEntity {
         this.brain.setBehaviors(
                 lookForTarget(),
                 chase(EtherealGobbalatorEntity::choose),
-                Pair.of(EntityState.ATTACKING, melee(ATTACK_TRIGGER, BITE_TICKS, BITE_TICK, Spell.ETHEREAL_GOBBALATOR_BITE, BITE_KNOCKBACK, 0,
+                Pair.of(EntityState.ATTACKING, melee(ATTACK_TRIGGER, BITE_TICKS, BITE_TICK, Spell.ETHEREAL_GOBBALATOR_BITE, 0,
                         Cue.of(DofusSoundEventRegistry.GOBBALL_WAR_CHIEF_BITE), (entity, target, hit) -> {
                             EtherealGobbalatorEntity gobbalator = (EtherealGobbalatorEntity) entity;
                             gobbalator.playEffectOn(DofusEntityRegistry.GOBBALL_BITE, target);

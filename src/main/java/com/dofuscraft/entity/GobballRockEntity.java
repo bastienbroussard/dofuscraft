@@ -11,11 +11,9 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.projectile.ThrowableProjectile;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
@@ -26,7 +24,7 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Clod of earth dug out and thrown by the royal gobball, or the black gobball: flies in an arc, then breaks apart where
- * it lands, hurting and pushing away what is close with the spell of its thrower. Nothing is taken from the ground: it
+ * it lands, hurting what is close with the spell of its thrower. Nothing is taken from the ground: it
  * only looks like the block it was dug from. Smaller ones hit a smaller area.
  */
 public class GobballRockEntity extends ThrowableProjectile {
@@ -37,8 +35,6 @@ public class GobballRockEntity extends ThrowableProjectile {
     public static final float GRAVITY = 0.05f;
     // what is this close to where it lands is hit, for a rock of scale 1
     private static final double RADIUS = 1.5;
-    private static final double KNOCKBACK = 0.7;
-    private static final double KNOCKBACK_UP = 0.35;
     // in case it never lands
     private static final int MAX_AGE = 100;
     private static final ShockwaveParticleEffect IMPACT_SHOCKWAVE = new ShockwaveParticleEffect(2.5f, 0.5f, 10, 0.5f, 1, 0);
@@ -131,14 +127,6 @@ public class GobballRockEntity extends ThrowableProjectile {
         for (LivingEntity victim : victims) {
             // the spell of its thrower, with its characteristics
             SpellDamage.cast(thrower instanceof LivingEntity living ? living : null, victim, this.spell, source);
-            // pushed away from where it landed, replacing the small knockback of the damage
-            Vec3 away = new Vec3(victim.getX() - at.x, 0, victim.getZ() - at.z);
-            away = away.lengthSqr() > 1e-4 ? away.normalize() : this.getDeltaMovement().multiply(1, 0, 1).normalize();
-            double strength = 1 - Mth.clamp(victim.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE), 0, 1);
-            if (strength > 0) {
-                victim.setDeltaMovement(away.x * KNOCKBACK * strength, KNOCKBACK_UP * strength, away.z * KNOCKBACK * strength);
-                victim.needsSync = true;
-            }
         }
 
         BlockState block = this.getBlockState();

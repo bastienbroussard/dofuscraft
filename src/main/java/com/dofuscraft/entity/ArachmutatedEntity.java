@@ -8,6 +8,7 @@ import com.dofuscraft.entity.spell.ZoneMarkEntity;
 import com.dofuscraft.registry.DofusEffectRegistry;
 import com.dofuscraft.registry.DofusEntityRegistry;
 import com.dofuscraft.registry.DofusSoundEventRegistry;
+import com.dofuscraft.spell.Cells;
 import com.dofuscraft.spell.Spell;
 import com.geckolib.animation.AnimationController;
 import com.geckolib.animation.RawAnimation;
@@ -44,14 +45,14 @@ public class ArachmutatedEntity extends UndergroundMobEntity {
     public static final int MOVEMENT_POINTS = 2;
 
     // the distances it keeps from its target
-    private static final double MIN_DISTANCE = 6;
-    private static final double MAX_DISTANCE = 11;
+    private static final double MIN_DISTANCE = 4;
+    private static final double MAX_DISTANCE = 6.5;
     private static final double SKIRMISH_SPEED = 1;
     // Jet de Poussière, from 2 to 8 cells: animation.model.dust (tools/models/arachmutated.py)
     private static final String DUST_TRIGGER = "dust";
     private static final RawAnimation DUST_ANIM = RawAnimation.begin().thenPlay("animation.model.dust");
-    private static final double DUST_MIN_DISTANCE = 3;
-    private static final double DUST_MAX_DISTANCE = 16;
+    private static final double DUST_MIN_DISTANCE = 2;
+    private static final double DUST_MAX_DISTANCE = Cells.range(8);
     private static final int DUST_TICKS = 26;
     private static final int DUST_RELEASE_TICK = 13;
     private static final int DUST_AIM_LOCK_TICKS = 2;
@@ -64,7 +65,7 @@ public class ArachmutatedEntity extends UndergroundMobEntity {
     private static final String LOOK_TRIGGER = "look";
     private static final RawAnimation LOOK_ANIM = RawAnimation.begin().thenPlay("animation.model.look");
     private static final double LOOK_MIN_DISTANCE = 2;
-    private static final double LOOK_MAX_DISTANCE = 12;
+    private static final double LOOK_MAX_DISTANCE = Cells.range(6);
     private static final int LOOK_TICKS = 32;
     private static final int LOOK_RELEASE_TICK = 16;
     private static final int LOOK_COOLDOWN = Spell.TURN_TICKS / 2;

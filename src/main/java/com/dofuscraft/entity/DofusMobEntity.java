@@ -72,6 +72,11 @@ public abstract class DofusMobEntity extends PathfinderMob {
     private boolean entered;
     @Nullable
     private Fight fight;
+    // hit by a spell, it stops where it is for this long, then not again for that long, whatever hits it: no flurry of
+    // blows can nail it to the spot
+    private static final int FLINCH_TICKS = 8;
+    private static final int FLINCH_REST_TICKS = 12;
+    private long flinchedAt = -FLINCH_TICKS - FLINCH_REST_TICKS;
     // the movement points its speed was worked out for, see updateSpeed
     private double speedPoints = -1;
     private float speedScale = -1;
@@ -319,6 +324,22 @@ public abstract class DofusMobEntity extends PathfinderMob {
             this.speedScale = scale;
             this.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(MovementPoints.mobSpeed(points) * Math.sqrt(scale));
         }
+    }
+
+    /**
+     * Hit by a spell: it stops walking for a moment, in place of being knocked back. What it is doing goes on (a blow it
+     * already started lands), and nothing stops a charge nor a leap, which have their own speed.
+     */
+    public void flinch() {
+        long now = this.level().getGameTime();
+        if (now - this.flinchedAt >= FLINCH_TICKS + FLINCH_REST_TICKS) {
+            this.flinchedAt = now;
+        }
+    }
+
+    @Override
+    public void travel(Vec3 input) {
+        super.travel(this.level().getGameTime() - this.flinchedAt < FLINCH_TICKS ? Vec3.ZERO : input);
     }
 
     /** Turns the whole mob, body and head, to this yaw in degrees. */

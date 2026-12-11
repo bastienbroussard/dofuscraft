@@ -26,12 +26,10 @@ import com.mojang.datafixers.util.Pair;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.EntityType;
@@ -71,12 +69,6 @@ public abstract class FieldPlantEntity extends DofusMobEntity implements GeoEnti
     protected static final String CAST_TRIGGER = "cast";
     private static final int ANIMATION_TRANSITION_TICKS = 3;
 
-    /** A cell of Dofus, in blocks, for the ranges and the zones of their spells. */
-    protected static final double CELL = 2;
-    // the upward speed of a push or a pull (see knock) at the size of a player, and how far it carries for a horizontal
-    // speed of 1 (airborne then sliding: the same for a tiny player, his gravity shrunk as much)
-    private static final double KNOCK_LIFT = 0.3;
-    private static final double KNOCK_CARRY = 4.8;
     protected static final double WANDER_SPEED = 0.4;
     protected static final int MIN_WANDER_DELAY = 60;
     protected static final int MAX_WANDER_DELAY = 160;
@@ -163,19 +155,19 @@ public abstract class FieldPlantEntity extends DofusMobEntity implements GeoEnti
      * voice, the blow at {@code strikeTick} on what is still within {@code reach} in front of it, then {@code onHit} on
      * the target it struck.
      */
-    protected static BiteBehavior strike(int ticks, int strikeTick, Spell spell, double reach, double knockback,
+    protected static BiteBehavior strike(int ticks, int strikeTick, Spell spell, double reach,
                                          @Nullable SoundEvent sound, @Nullable SoundEvent voice,
                                          @Nullable BiteBehavior.HitCallback onHit) {
-        return strike(ATTACK_TRIGGER, ticks, strikeTick, spell, reach, knockback, sound, voice, onHit);
+        return strike(ATTACK_TRIGGER, ticks, strikeTick, spell, reach, sound, voice, onHit);
     }
 
     /** The same with another animation than its attack: the one of this trigger (see addTriggers). */
-    protected static BiteBehavior strike(String trigger, int ticks, int strikeTick, Spell spell, double reach, double knockback,
+    protected static BiteBehavior strike(String trigger, int ticks, int strikeTick, Spell spell, double reach,
                                          @Nullable SoundEvent sound, @Nullable SoundEvent voice,
                                          @Nullable BiteBehavior.HitCallback onHit) {
         BiteBehavior strike = new BiteBehavior(ticks, strikeTick)
                 .reach(reach, 60)
-                .spell(spell, knockback)
+                .spell(spell)
                 .onBite((entity, struck) -> {
                     if (struck) {
                         playSound(entity, DofusSoundEventRegistry.FIELD_PLANT_HURT, 0.7f, 1.1f);
@@ -255,36 +247,14 @@ public abstract class FieldPlantEntity extends DofusMobEntity implements GeoEnti
         return Math.hypot(a.x - b.x, a.z - b.z);
     }
 
-    /**
-     * Pushes (or pulls, toward it) a player this many blocks along a horizontal direction: thrown up a little, at the
-     * size of the player, then sliding.
-     */
+    /** Pushes (or pulls, toward it) a player this many blocks along a horizontal direction (see PushDamage#knock). */
     protected void knock(Player player, Vec3 direction, double blocks) {
-        Vec3 flat = new Vec3(direction.x, 0, direction.z);
-        if (flat.lengthSqr() < 1.0E-8 || blocks <= 0) {
-            return;
-        }
-        Vec3 speed = flat.normalize().scale(blocks / KNOCK_CARRY);
-        player.setDeltaMovement(speed.x, KNOCK_LIFT * player.getScale(), speed.z);
-        player.needsSync = true;
-        // sent at once to his own client, which moves him: a hit does it too, but a pull may come without damage, and
-        // only a tick later, the server having slowed him down by half meanwhile
-        if (player instanceof ServerPlayer thrown) {
-            thrown.connection.send(new ClientboundSetEntityMotionPacket(thrown));
-            thrown.syncVelocity = false;
-        }
+        PushDamage.knock(player, direction, blocks);
     }
 
-    /**
-     * Pushes a player back that many cells that way, as far as he doesn't resist it: hurt by what he bumps into before
-     * the end (see PushDamage).
-     */
+    /** Pushes a player back that many cells, hurt by what he bumps into before the end (see PushDamage#push). */
     protected void pushBack(Player player, Vec3 direction, double cells) {
-        double pushed = cells * (1 - Mth.clamp(player.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE), 0, 1));
-        if (pushed > 0) {
-            this.knock(player, direction, pushed * CELL);
-            PushDamage.thrown(player, this, pushed);
-        }
+        PushDamage.push(player, this, direction, cells);
     }
 
     /** Its allies within this radius of it, itself included: the mobs of Dofus. */

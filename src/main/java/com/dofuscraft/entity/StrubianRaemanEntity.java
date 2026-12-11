@@ -6,6 +6,7 @@ import com.dofuscraft.entity.spell.UndergroundSpellFxEntity;
 import com.dofuscraft.registry.DofusEffectRegistry;
 import com.dofuscraft.registry.DofusEntityRegistry;
 import com.dofuscraft.registry.DofusSoundEventRegistry;
+import com.dofuscraft.spell.Cells;
 import com.dofuscraft.spell.Spell;
 import com.dofuscraft.spell.SpellDamage;
 import com.geckolib.animation.AnimationController;
@@ -43,21 +44,23 @@ public class StrubianRaemanEntity extends StrubianRatEntity {
     public static final int MOVEMENT_POINTS = 3;
 
     // the distances it keeps from its target
-    private static final double MIN_DISTANCE = 5.5;
-    private static final double MAX_DISTANCE = 9.5;
+    private static final double MIN_DISTANCE = 3.5;
+    private static final double MAX_DISTANCE = 5.5;
     private static final double SKIRMISH_SPEED = 1;
     // where the knob of its staff is, its right
     private static final double STAFF_RIGHT = -0.5;
     private static final double STAFF_DISTANCE = 0.25;
     // Roblochon ancestral, from 1 to 5 cells: animation.model.roblochon (tools/models/strubian_raeman.py), the cheese
-    // touching the ground a moment after (ancestral_roblochon in sewers_spell_fx.py), melting 3.5 blocks around
+    // touching the ground a moment after (ancestral_roblochon in sewers_spell_fx.py), melting 2 cells around
     private static final String ROBLOCHON_TRIGGER = "roblochon";
     private static final RawAnimation ROBLOCHON_ANIM = RawAnimation.begin().thenPlay("animation.model.roblochon");
-    private static final double ROBLOCHON_MAX_DISTANCE = 10;
+    private static final double ROBLOCHON_MAX_DISTANCE = Cells.range(5);
     private static final int ROBLOCHON_TICKS = 32;
     private static final int ROBLOCHON_RELEASE_TICK = 14;
     private static final int ROBLOCHON_FALL_TICKS = 10;
-    private static final double ROBLOCHON_RADIUS = 3.5;
+    private static final double ROBLOCHON_RADIUS = Cells.zone(2);
+    // how far around its effect was made
+    private static final double ROBLOCHON_MODEL_RADIUS = 3.5;
     private static final double ROBLOCHON_STAFF_HEIGHT = 1.56;
     private static final int WEAKENED_TICKS = 2 * Spell.TURN_TICKS;
     // its state takes 5 off each of the four characteristics per level
@@ -69,7 +72,7 @@ public class StrubianRaemanEntity extends StrubianRatEntity {
     private static final int EMMENTAL_TICKS = 28;
     private static final int EMMENTAL_RELEASE_TICK = 12;
     private static final int EMMENTAL_COOLDOWN = 3 * Spell.TURN_TICKS;
-    private static final double EMMENTAL_RADIUS = 3 * CELL;
+    private static final double EMMENTAL_RADIUS = Cells.range(3);
     private static final double EMMENTAL_STAFF_HEIGHT = 2.35;
     private static final int POWER_TICKS = 2 * Spell.TURN_TICKS;
     // the emmental its kolerat comes out of, in front of it, bursting a moment after it landed (emmental_wheel)
@@ -136,7 +139,8 @@ public class StrubianRaemanEntity extends StrubianRatEntity {
     private void callRoblochon(LivingEntity target) {
         Vec3 spot = this.spotOf(target, ROBLOCHON_MAX_DISTANCE);
         this.markZone(spot, ROBLOCHON_RADIUS, ROBLOCHON_RELEASE_TICK + ROBLOCHON_FALL_TICKS);
-        this.later(ROBLOCHON_RELEASE_TICK, () -> this.playEffect(DofusEntityRegistry.ANCESTRAL_ROBLOCHON, spot));
+        this.later(ROBLOCHON_RELEASE_TICK, () -> this.playEffect(DofusEntityRegistry.ANCESTRAL_ROBLOCHON, spot, this.getYRot(),
+                ROBLOCHON_RADIUS / ROBLOCHON_MODEL_RADIUS));
         this.later(ROBLOCHON_RELEASE_TICK + ROBLOCHON_FALL_TICKS, () -> this.roblochonFalls(spot));
     }
 

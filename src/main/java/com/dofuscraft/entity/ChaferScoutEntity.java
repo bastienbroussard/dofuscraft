@@ -5,6 +5,7 @@ import com.dofuscraft.entity.spell.UndergroundSpellFxEntity;
 import com.dofuscraft.registry.DofusEffectRegistry;
 import com.dofuscraft.registry.DofusEntityRegistry;
 import com.dofuscraft.registry.DofusSoundEventRegistry;
+import com.dofuscraft.spell.Cells;
 import com.dofuscraft.spell.Poisons;
 import com.dofuscraft.spell.Spell;
 import com.dofuscraft.spell.SpellDamage;
@@ -37,10 +38,10 @@ public class ChaferScoutEntity extends ChaferEntity {
             new MobGrade(10, 280, 49, 6, 30, 70, 0, 30, 10, 0, 14, 0, 0, 0, 3, 2));
     private static final int MOVEMENT_POINTS = 3;
 
-    private static final double MIN_DISTANCE = 6;
-    private static final double MAX_DISTANCE = 10;
+    private static final double MIN_DISTANCE = 4;
+    private static final double MAX_DISTANCE = 6.5;
     // animation.model.attack (tools/models/incarnam_chafers.py) slowly draws its bow, shoots at 0.9 s, takes a new arrow
-    private static final double ARROW_MAX_DISTANCE = 12;
+    private static final double ARROW_MAX_DISTANCE = Cells.range(6);
     private static final int ARROW_TICKS = 42;
     private static final int ARROW_RELEASE_TICK = 20;
     private static final int SHOT_SOUND_TICK = 2;

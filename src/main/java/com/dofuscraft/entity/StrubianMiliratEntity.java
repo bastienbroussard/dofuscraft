@@ -6,6 +6,7 @@ import com.dofuscraft.entity.ai.brain.behavior.SkirmishBehavior;
 import com.dofuscraft.registry.DofusEffectRegistry;
 import com.dofuscraft.registry.DofusEntityRegistry;
 import com.dofuscraft.registry.DofusSoundEventRegistry;
+import com.dofuscraft.spell.Cells;
 import com.dofuscraft.spell.Spell;
 import com.geckolib.animation.AnimationController;
 import com.geckolib.animation.RawAnimation;
@@ -41,13 +42,13 @@ public class StrubianMiliratEntity extends StrubianRatEntity {
 
     private static final double RUN_SPEED = 1;
     // the distances it keeps while it throws its lance
-    private static final double MIN_DISTANCE = 4;
-    private static final double MAX_DISTANCE = 9;
+    private static final double MIN_DISTANCE = 3;
+    private static final double MAX_DISTANCE = 5.5;
     // Lancer de Lance, from 1 to 6 cells: animation.model.throw (tools/models/strubian_milirat.py), out of its hand
     private static final String THROW_TRIGGER = "throw";
     private static final RawAnimation THROW_ANIM = RawAnimation.begin().thenPlay("animation.model.throw");
     private static final double THROW_MIN_DISTANCE = 2;
-    private static final double THROW_MAX_DISTANCE = 12;
+    private static final double THROW_MAX_DISTANCE = Cells.range(6);
     private static final int THROW_TICKS = 29;
     private static final int THROW_RELEASE_TICK = 14;
     private static final int THROW_AIM_LOCK_TICKS = 2;
@@ -56,19 +57,21 @@ public class StrubianMiliratEntity extends StrubianRatEntity {
     private static final double HAND_DISTANCE = 1;
     private static final double HAND_LEFT = 0.3;
     private static final double HAND_HEIGHT = 0.95;
-    // Air Empoisonné, around it: animation.model.slam plants its lance, the air spreading 3 blocks around (poisoned_air in
+    // Air Empoisonné, around it: animation.model.slam plants its lance, the air spreading a cell around (poisoned_air in
     // tools/models/sewers_spell_fx.py). It comes at its target for it once it can, from this far at most
     private static final String SLAM_TRIGGER = "slam";
     private static final RawAnimation SLAM_ANIM = RawAnimation.begin().thenPlay("animation.model.slam");
     private static final double SLAM_START_GAP = 1.2;
-    private static final double SLAM_SEEK_DISTANCE = 7;
+    private static final double SLAM_SEEK_DISTANCE = 5;
     // a target it can't catch up with: after this long it gives up, back to its lance for a while
     private static final int SLAM_SEEK_TICKS = 80;
     private static final int SLAM_GIVE_UP_COOLDOWN = Spell.TURN_TICKS / 2;
     private static final int SLAM_TICKS = 30;
     private static final int SLAM_RELEASE_TICK = 16;
-    private static final double SLAM_RADIUS = 3;
+    private static final double SLAM_RADIUS = Cells.range(1);
     private static final double SLAM_PUSH_CELLS = 1;
+    // how far around its effect was made
+    private static final double AIR_MODEL_RADIUS = 3;
 
     // since when it comes at its target for Air Empoisonné, -1 if it doesn't
     private int seekingSince = -1;
@@ -166,7 +169,7 @@ public class StrubianMiliratEntity extends StrubianRatEntity {
 
     private void slam() {
         Vec3 at = this.position();
-        this.playEffect(DofusEntityRegistry.POISONED_AIR, at);
+        this.playEffect(DofusEntityRegistry.POISONED_AIR, at, this.getYRot(), SLAM_RADIUS / AIR_MODEL_RADIUS);
         this.playSoundAt(at, DofusSoundEventRegistry.STRUBIAN_MILIRAT_POISONED_AIR, 1f, 1f);
         for (Player player : this.playersAround(at, SLAM_RADIUS)) {
             this.hit(player, Spell.MILIRAT_POISONED_AIR);

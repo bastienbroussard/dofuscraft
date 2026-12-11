@@ -4,6 +4,7 @@ import com.dofuscraft.entity.ai.EntityState;
 import com.dofuscraft.registry.DofusEffectRegistry;
 import com.dofuscraft.registry.DofusEntityRegistry;
 import com.dofuscraft.registry.DofusSoundEventRegistry;
+import com.dofuscraft.spell.Cells;
 import com.dofuscraft.spell.Spell;
 import com.mojang.datafixers.util.Pair;
 import net.minecraft.sounds.SoundEvent;
@@ -32,13 +33,15 @@ public class ChaferPikemanEntity extends ChaferEntity {
 
     // animation.model.attack (tools/models/incarnam_chafers.py) pulls its spear back, then thrusts at 0.7 s, not turning
     // anymore a while before
-    private static final double THRUST_START_DISTANCE = 3.6;
+    private static final double THRUST_START_DISTANCE = 2.8;
     private static final int THRUST_TICKS = 35;
     private static final int THRUST_RELEASE_TICK = 16;
     private static final int THRUST_AIM_LOCK_TICKS = 7;
     private static final int THRUST_VOICE_TICK = 9;
-    private static final double THRUST_REACH = 4.5;
+    private static final double THRUST_REACH = Cells.range(2);
     private static final double THRUST_HALF_WIDTH = 0.3;
+    // how far its effect was made to go
+    private static final double THRUST_MODEL_REACH = 4.5;
     private static final double THRUST_HEIGHT = 0.8;
     // animation.model.cast bangs its spear on the ground at 0.45 s
     private static final int EUPHORIA_TICKS = 35;
@@ -87,7 +90,7 @@ public class ChaferPikemanEntity extends ChaferEntity {
     }
 
     private void thrust() {
-        this.playEffect(DofusEntityRegistry.PIKE_THRUST, this.position().add(0, THRUST_HEIGHT, 0));
+        this.playEffect(DofusEntityRegistry.PIKE_THRUST, this.position().add(0, THRUST_HEIGHT, 0), this.getYRot(), THRUST_REACH / THRUST_MODEL_REACH);
         for (Player player : this.playersAhead(THRUST_REACH, THRUST_HALF_WIDTH)) {
             this.hit(player, Spell.CHAFER_PIKEMAN_IMPALEMENT);
         }

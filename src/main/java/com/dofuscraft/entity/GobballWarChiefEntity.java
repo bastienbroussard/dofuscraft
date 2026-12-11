@@ -119,7 +119,6 @@ public class GobballWarChiefEntity extends DofusMobEntity implements GeoEntity {
     private static final double ATTACK_VOICE_CHANCE = 0.4;
     private static final double BITE_REACH = 1.1;
     private static final float BITE_HALF_ANGLE = 60;
-    private static final double BITE_KNOCKBACK = 0.5;
 
     // entity statuses telling the clients to play the visuals, above the vanilla ones (0 to 63)
     private static final byte RALLY_STATUS = 100;
@@ -177,7 +176,7 @@ public class GobballWarChiefEntity extends DofusMobEntity implements GeoEntity {
         BiteBehavior bite = new BiteBehavior(BITE_TICKS, BITE_TICK)
                 .advance(BITE_ADVANCE_SPEED)
                 .reach(BITE_REACH, BITE_HALF_ANGLE)
-                .spell(Spell.GOBBALL_WAR_CHIEF_BITE, BITE_KNOCKBACK)
+                .spell(Spell.GOBBALL_WAR_CHIEF_BITE)
                 .onBite((entity, bitten) -> {
                     if (bitten) {
                         playSound(entity, DofusSoundEventRegistry.GOBBALL_BITE_HIT, 0.9f, 0.9f);

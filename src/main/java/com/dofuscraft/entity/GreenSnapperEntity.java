@@ -43,8 +43,6 @@ public class GreenSnapperEntity extends SnapperEntity {
     private static final int STRIKE_TICK = 10;
     private static final double STRIKE_REACH = 1.1;
     private static final float STRIKE_HALF_ANGLE = 60;
-    // Reflux throws back far
-    private static final double STRIKE_KNOCKBACK = 1;
     private static final int RAGE_COLOR = 0x6FBF3A;
 
     public GreenSnapperEntity(EntityType<? extends GreenSnapperEntity> entityType, Level world) {
@@ -64,7 +62,8 @@ public class GreenSnapperEntity extends SnapperEntity {
     protected void initBrain() {
         BiteBehavior repulsion = new BiteBehavior(STRIKE_TICKS, STRIKE_TICK)
                 .reach(STRIKE_REACH, STRIKE_HALF_ANGLE)
-                .spell(Spell.GREEN_SNAPPER_REPULSION, STRIKE_KNOCKBACK)
+                .spell(Spell.GREEN_SNAPPER_REPULSION)
+                // Reflux pushes back a cell
                 .pushes(1)
                 .onBite((entity, struck) -> {
                     if (struck) {

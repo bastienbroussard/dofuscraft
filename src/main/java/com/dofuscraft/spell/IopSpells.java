@@ -78,8 +78,7 @@ public final class IopSpells {
     // the effects of the spells drawn bigger for a creature wider than they are, at most this many times
     private static final float MAX_FX_SIZE = 2.5f;
 
-    // Pression: 1 to 4 cells in Dofus; the ground at most this far under where the player looks
-    private static final double PRESSURE_RANGE = 6;
+    // Pression: the ground at most this far under where the player looks
     private static final double PRESSURE_DROP = 6;
     // Érosion for 2 turns
     private static final int EROSION_PERCENT = 10;
@@ -99,14 +98,10 @@ public final class IopSpells {
     private static final DustParticleOptions JUMP_TRAIL = new DustParticleOptions(0xFFFFFF, 1.3f);
     private static final DustParticleOptions CRATER = new DustParticleOptions(0x2C0E0E, 2.0f);
 
-    // Concentration: at contact, a bit further than a hit of the sword; the ground at most this far under it
-    private static final double CONCENTRATION_REACH = 0.5;
+    // Concentration: the ground at most this far under where he looks
     private static final double CONCENTRATION_DROP = 3;
 
-    // Bond: 4 cells in Dofus, 5 at rank 3
-    private static final double JUMP_RANGE = 8;
-    private static final double FAR_JUMP_RANGE = 10;
-    // not to the feet of the Iop; at most this far down under where he looks
+    // Bond: not to the feet of the Iop; at most this far down under where he looks
     private static final double JUMP_MIN = 1.5;
     private static final double JUMP_DROP = 6;
     // the time of the leap, in ticks: longer the further, so it goes up higher
@@ -122,7 +117,7 @@ public final class IopSpells {
     // Dommages subis +10, +12 then +15 % for a turn, on the enemies around: the cells next to it in Dofus
     private static final int[] DAMAGE_TAKEN_PERCENT = {10, 12, 15};
     private static final int DAMAGE_TAKEN_TICKS = Spell.TURN_TICKS;
-    private static final double MARK_RADIUS = 2;
+    private static final double MARK_RADIUS = Cells.range(1);
     private static final ShockwaveParticleEffect LANDING_SHOCKWAVE = new ShockwaveParticleEffect(2.5f, 0.7f, 10, 0.5f, 1, 0);
     private static final DustParticleOptions MARK_DUST = new DustParticleOptions(0xE0703A, 1.2f);
 
@@ -167,11 +162,11 @@ public final class IopSpells {
 
     // Pression
 
-    /** The creature looked at up to 6 blocks away, or the ground looked at. */
+    /** The creature looked at in its range, or the ground looked at. */
     @Nullable
     public static Aim pressureAim(Level level, Player player, Spell.Rank rank, float partialTick) {
         float scale = Miniature.scale(player);
-        return aim(level, player, PRESSURE_RANGE * scale, PRESSURE_DROP * scale, partialTick);
+        return aim(level, player, Spell.PRESSURE.reach(rank, player) * scale, PRESSURE_DROP * scale, partialTick);
     }
 
     /**
@@ -246,10 +241,8 @@ public final class IopSpells {
     /** The creature looked at, at contact, or the ground looked at. */
     @Nullable
     public static Aim concentrationAim(Level level, Player player, Spell.Rank rank, float partialTick) {
-        // his reach is his size already (an attribute, see Miniature)
         float scale = Miniature.scale(player);
-        return aim(level, player, player.entityInteractionRange() + CONCENTRATION_REACH * scale, CONCENTRATION_DROP * scale,
-                partialTick);
+        return aim(level, player, Spell.CONCENTRATION.reach(rank, player) * scale, CONCENTRATION_DROP * scale, partialTick);
     }
 
     /**
@@ -303,7 +296,7 @@ public final class IopSpells {
     /** Where the Iop lands. */
     @Nullable
     public static Aim jumpAim(Level level, Player player, Spell.Rank rank, float partialTick) {
-        Vec3 landing = landing(level, player, (rank.level() >= 3 ? FAR_JUMP_RANGE : JUMP_RANGE) * Miniature.scale(player), partialTick);
+        Vec3 landing = landing(level, player, Spell.JUMP.reach(rank, player) * Miniature.scale(player), partialTick);
         return landing != null ? new Aim(landing, null) : null;
     }
 
@@ -329,8 +322,7 @@ public final class IopSpells {
     public static List<Component> jumpDetails(Spell.Rank rank) {
         int percent = DAMAGE_TAKEN_PERCENT[Mth.clamp(rank.level(), 1, DAMAGE_TAKEN_PERCENT.length) - 1];
         return List.of(
-                Component.translatable("dofuscraft.spell.jump", (int) (rank.level() >= 3 ? FAR_JUMP_RANGE : JUMP_RANGE))
-                        .withStyle(ChatFormatting.GRAY),
+                Component.translatable("dofuscraft.spell.jump").withStyle(ChatFormatting.GRAY),
                 Component.translatable("dofuscraft.spell.damage_taken", percent, DAMAGE_TAKEN_TICKS / 20).withStyle(ChatFormatting.GRAY),
                 Component.translatable("dofuscraft.spell.cooldown", jumpCooldown(rank) / 20).withStyle(ChatFormatting.GRAY));
     }
@@ -376,7 +368,7 @@ public final class IopSpells {
     /**
      * Where the player lands, looking: on the ground he looks at (see groundLookedAt), with room to stand there. Null if
      * there is no such place, too close to him, or on a barrier: the invisible walls of the dungeons, over their walls
-     * (his look stops at them too). The range is in blocks, his size included.
+     * (his look stops at them too). The range is in blocks along the ground, his size included.
      */
     @Nullable
     private static Vec3 landing(Level level, Player player, double range, float partialTick) {
@@ -436,12 +428,12 @@ public final class IopSpells {
     /**
      * Where a spell is cast, the player looking: on the creature he looks at, up to this far, or else on the ground he
      * looks at, and the creature standing there if any. Null if he looks at nothing that close. Seen from where he is
-     * between two ticks (1 for where he is now). The range and the drop are in blocks, his size included; the rest is
-     * made as small as he is.
+     * between two ticks (1 for where he is now). The range, along the ground (see Cells#look), and the drop are in blocks,
+     * his size included; the rest is made as small as he is.
      */
     @Nullable
     static Aim aim(Level level, Player player, double range, double drop, float partialTick) {
-        LivingEntity creature = lookedAt(level, player, range, partialTick);
+        LivingEntity creature = lookedAt(level, player, Cells.look(player, range), partialTick);
         if (creature == null) {
             float scale = Miniature.scale(player);
             Vec3 spot = groundLookedAt(level, player, range, drop, WALL_AWAY * scale, CEILING_BELOW * scale, partialTick);
@@ -457,7 +449,7 @@ public final class IopSpells {
     }
 
     /**
-     * The ground where the player looks: where his look hits it, at most that far; in front of a wall, this far from it;
+     * The ground where the player looks: where his look hits it, at most that far along the ground; in front of a wall, this far from it;
      * under a ceiling, this much under it; or under the end of his look if it hits nothing; at most drop under it. Null
      * if there is none. All in blocks, his size included.
      */
@@ -465,7 +457,7 @@ public final class IopSpells {
     static Vec3 groundLookedAt(Level level, Player player, double range, double drop, double away, double below,
                                        float partialTick) {
         Vec3 eye = player.getEyePosition(partialTick);
-        Vec3 end = eye.add(player.getViewVector(partialTick).scale(range));
+        Vec3 end = eye.add(player.getViewVector(partialTick).scale(Cells.look(player, range)));
         BlockHitResult hit = level.clip(new ClipContext(eye, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
         Vec3 spot = end;
         if (hit.getType() == HitResult.Type.BLOCK) {

@@ -11,10 +11,9 @@ SpellFxEntity. The spells strike at 0.6 s (12 ticks), what the effects cast on a
   one way and its hours the other. Origin: the ground. Faded out by its renderer.
 - petrification_crystals: Petrification (FX 8127 and 8128): crystals of ice growing out of a light on the ground, around
   the target, whitening from their foot, shattering as it strikes. Origin: the feet.
-- xelor_gear: the gear the Xelor casts through (AnimAttaque503), standing, its axis along z. Origin: its middle. Faded
-  out by its renderer.
 - telefrag_gear: the gear of the state Telefrag (icon of spell 24510), lying, golden, rising around a creature as it
   turns. Origin: the feet. Faded out by its renderer.
+The gears the Xelor casts through (AnimAttaque503) are drawn around what he holds, by ClockHandGears.
 They are drawn at size 1 (1 block = 16 pixels), for a creature 0.9 blocks wide and 1.9 high.
 
 Writes src/client/resources/assets/dofuscraft/geckolib/models/spell/<name>.geo.json, textures/entity/spell/<name>.png
@@ -421,7 +420,7 @@ def petrification_crystals():
     return model, played(1.4, bones)
 
 
-# --- the gears --------------------------------------------------------------------------------------------------------
+# --- the gear ---------------------------------------------------------------------------------------------------------
 
 def gear(model, bone, sides, radius, thick, deep, tooth, paint, name):
     """A hollow gear standing in the plane x-y, its middle at the origin: a ring of bars around it, this far (the middle of
@@ -450,16 +449,6 @@ def metal(light_color, color, dark):
     return paint
 
 
-def xelor_gear():
-    """It grows as it starts turning, then slows down."""
-    model, root, bones = start_of("xelor_gear")
-    bone = model.bone("gear", (0, 0, 0), parent=root)
-    gear(model, bone, 12, 5.5, 2, 2, (2, 2), metal((240, 247, 255, 240), (150, 196, 255, 235), (104, 160, 246, 235)), "gear")
-    bones["gear"] = {"scale": [(0, [0.1] * 3, None), (0.16, [1.03] * 3, O), (0.24, [0.92] * 3, S)],
-                     "rotation": [(0, NOTHING, None), (0.6, [0, 0, 150], O), (1.1, [0, 0, 200], None)]}
-    return model, played(1.1, bones)
-
-
 def telefrag_gear():
     """It rises from the feet to the chest as it turns."""
     model, root, bones = start_of("telefrag_gear")
@@ -483,7 +472,6 @@ EFFECTS = {
     "clock_dial": (clock_dial, 256, (3, 2, 0.5), (0.06, 0.14, 0.3, 0.5, 0.7, 0.9, 1.15, 1.45), 8, 160, 40),
     "petrification_crystals": (petrification_crystals, 256, (4, 3.5, 1), (0.1, 0.25, 0.42, 0.52, 0.59, 0.68, 0.85, 1.1), 7,
                                155, 18),
-    "xelor_gear": (xelor_gear, 64, (1.5, 1.5, 0), (0.04, 0.12, 0.24, 0.4, 0.6, 1.0), 16, 150, 18),
     "telefrag_gear": (telefrag_gear, 128, (2.5, 2, 0.75), (0.04, 0.12, 0.25, 0.4, 0.6, 0.9), 9, 150, 25),
 }
 

@@ -22,8 +22,8 @@ import net.minecraft.world.phys.Vec3;
  */
 public class RetreatArrowEntity extends SpellArrowEntity {
     // its damage is the one of the spell in Dofus (see Spell.RETREAT_ARROW), how far it pushes back doesn't depend on
-    // how hard the bow was drawn: about 3 blocks
-    private static final double PUSH = 1.1;
+    // how hard the bow was drawn: 2 cells, about 2 blocks at this speed
+    private static final double PUSH = 0.42;
     private static final double PUSH_UP = 0.3;
     // the cells it pushes back in Dofus, for its push damage (see PushDamage)
     public static final int CELLS = 2;
@@ -68,7 +68,7 @@ public class RetreatArrowEntity extends SpellArrowEntity {
 
     @Override
     protected void affect(ServerLevel world, LivingEntity victim, Vec3 direction) {
-        // pushed back the way the arrow flew, replacing the small knockback of the damage
+        // pushed back the way the arrow flew
         Vec3 push = new Vec3(direction.x, 0, direction.z);
         push = push.lengthSqr() > 1e-4 ? push.normalize() : Vec3.ZERO;
         // nothing for what resists it all, like a mob charging: its own speed goes on; as far as the arrow is big
@@ -76,6 +76,7 @@ public class RetreatArrowEntity extends SpellArrowEntity {
         if (strength > 0) {
             victim.setDeltaMovement(push.x * PUSH * strength, Math.max(victim.getDeltaMovement().y, PUSH_UP * strength), push.z * PUSH * strength);
             victim.needsSync = true;
+            victim.syncVelocity = true;
             PushDamage.thrown(victim, this.getOwner() instanceof LivingEntity caster ? caster : null, CELLS * strength / this.getScale());
         }
         // wind streaming off it while it slides back

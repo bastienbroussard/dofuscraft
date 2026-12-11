@@ -40,6 +40,9 @@ public final class SpellTooltip {
     public static void append(Spell spell, Spell.Rank rank, Consumer<Component> tooltip) {
         tooltip.accept(Component.translatable("dofuscraft.spell.level", rank.level()).withStyle(ChatFormatting.GRAY));
         tooltip.accept(ActionPoints.costTooltip(rank.actionPoints()));
+        if (spell.range() != null) {
+            tooltip.accept(range(spell, spell.range(), rank));
+        }
 
         // the points it takes off, first like in Dofus: "-2 MP for 6 s"
         Spell.Removal removal = spell.removal();
@@ -91,6 +94,16 @@ public final class SpellTooltip {
                             Component.translatable(element.getTranslationKey()))
                     .withStyle(ChatFormatting.GRAY));
         }
+    }
+
+    // "Range: 1 to 6 (7 blocks), modifiable", with the Portée of the player reading it
+    private static Component range(Spell spell, Spell.Range range, Spell.Rank rank) {
+        Player player = viewer.get();
+        int max = range.max(rank, player);
+        Component cells = max > range.min() ? Component.translatable("dofuscraft.spell.range.cells", range.min(), max)
+                : Component.literal(String.valueOf(max));
+        return Component.translatable(range.modifiable() ? "dofuscraft.spell.range.modifiable" : "dofuscraft.spell.range", cells,
+                (int) spell.reach(rank, player)).withStyle(ChatFormatting.GRAY);
     }
 
     private static int damage(@Nullable Player player, Element element, int base, boolean critical) {

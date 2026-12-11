@@ -25,8 +25,8 @@ import net.minecraft.world.phys.Vec3;
 public class ForestProjectileEntity extends MobProjectileEntity {
     private static final float QUILL_GRAVITY = 0.005f;
     private static final double QUILL_SPEED = 0.85;
-    // how far the quill flies, in ticks: 14 blocks
-    private static final int QUILL_MAX_AGE = 17;
+    // how far the quill flies, in ticks: 10 blocks
+    private static final int QUILL_MAX_AGE = 12;
     private static final float ACORN_GRAVITY = 0.06f;
     private static final int ACORN_FLIGHT_TICKS = 8;
     private static final double ACORN_FLIGHT_TICKS_PER_BLOCK = 1.1;

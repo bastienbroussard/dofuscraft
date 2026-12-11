@@ -133,6 +133,7 @@ public class GroundShockwaveEntity extends Entity {
         if (strength > 0) {
             victim.setDeltaMovement(away.x * this.knockback * strength, this.knockbackUp * strength, away.z * this.knockback * strength);
             victim.needsSync = true;
+            victim.syncVelocity = true;
         }
     }
 

@@ -6,6 +6,7 @@ import com.dofuscraft.entity.ai.brain.behavior.SkirmishBehavior;
 import com.dofuscraft.registry.DofusEffectRegistry;
 import com.dofuscraft.registry.DofusEntityRegistry;
 import com.dofuscraft.registry.DofusSoundEventRegistry;
+import com.dofuscraft.spell.Cells;
 import com.dofuscraft.spell.Element;
 import com.dofuscraft.spell.Spell;
 import com.dofuscraft.spell.SpellDamage;
@@ -41,18 +42,18 @@ public class CountryGuardianEntity extends FieldPlantEntity {
     public static final int MOVEMENT_POINTS = 3;
 
     // the distances it keeps from its target, its allies between them
-    private static final double MIN_DISTANCE = 5;
-    private static final double MAX_DISTANCE = 9;
+    private static final double MIN_DISTANCE = 3.5;
+    private static final double MAX_DISTANCE = 5.5;
     private static final double SKIRMISH_SPEED = 1;
     // Désherbant, from 1 to 5 cells, once a turn: animation.model.attack (tools/models/field_plants.py) throws it at
     // 0.4 s, on the server 2 ticks later
     private static final double THROW_MIN_DISTANCE = 2;
-    private static final double THROW_MAX_DISTANCE = 11;
+    private static final double THROW_MAX_DISTANCE = Cells.range(5);
     private static final int THROW_TICKS = 20;
     private static final int THROW_RELEASE_TICK = 10;
     // Engrais, on its allies around it (a circle of 3 cells), once a turn: animation.model.cast sprinkles at 0.5 s. It
     // casts it for an ally around it (other than itself), or for itself once hurt
-    private static final double FERTILISER_RADIUS = 5;
+    private static final double FERTILISER_RADIUS = Cells.range(3);
     private static final int FERTILISER_TICKS = 26;
     private static final int FERTILISER_RELEASE_TICK = 12;
     private static final float HURT_HEALTH = 0.8f;

@@ -17,7 +17,7 @@ import com.geckolib.animation.RawAnimation;
  * <li>Ralentissement (FX 8105): an hourglass over the head of its target, turning over, then shattering too;</li>
  * <li>Pétrification (FX 8127 and 8128): crystals growing out of the ground around its target, then bursting;</li>
  * <li>a teleportation (FX 8854): the blocks of light left by who was there, and who comes;</li>
- * <li>the cog in front of the Xélor as he casts (AnimAttaque503), the dial under him or his target (AnimAttaque507);</li>
+ * <li>the dial under the Xélor or his target (AnimAttaque507);</li>
  * <li>a Téléfrag: a golden cog around those who swapped their places, like its icon.</li>
  * </ul>
  * They strike SHOT_TICKS after they start, and what they follow is followed until then, or all along.
@@ -31,7 +31,6 @@ public class XelorSpellFxEntity extends SpellFxEntity {
     public static final int SLOW_HOURGLASS_TICKS = 36;
     public static final int CLOCK_DIAL_TICKS = 30;
     public static final int PETRIFICATION_CRYSTALS_TICKS = 28;
-    public static final int XELOR_GEAR_TICKS = 22;
     public static final int TELEFRAG_GEAR_TICKS = 20;
 
     /** What the spell does as its effect strikes: on the creature it followed, null if there was none or it is gone. */

@@ -49,8 +49,9 @@ public enum Characteristic {
     // what a creature pushed into an obstacle takes more, from the one pushing it, and less, from its own (see PushDamage)
     PUSH_DAMAGE("push_damage"),
     PUSH_RESISTANCE("push_resistance"),
-    // given by equipment, without effect for now; the heals are for the healing spells to come
+    // how many cells further (nearer when negative) the spells with a modifiable range are cast, see Spell.Range
     RANGE("range"),
+    // given by equipment, without effect for now; the heals are for the healing spells to come
     INITIATIVE("initiative"),
     DODGE("dodge"),
     HEALS("heals"),

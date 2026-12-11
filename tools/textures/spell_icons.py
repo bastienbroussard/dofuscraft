@@ -328,28 +328,28 @@ TELEPORTATION = [
 ]
 GOLD_SPLIT = dict(GOLD, S="#5c4205", D="#7a5a08", L="#f3d372")
 
-# what the Xélor holds while casting his spells: a hand of a clock, its point up, held like a sword: h s d its steel, lit,
-# plain and shaded, an openwork lozenge at its point like the one of the hourglass of Ralentissement (FX 8105), g G the
-# gold of its eye (where the clock holds it) and of its collar
+# what the Xélor holds while casting his spells: the ornate hand of a clock of his animations in Dofus 3 (a piece of
+# bones_assets_bone_1-5-combat), its point up, held like a sword: its blade openwork, a scroll on each side under it, a
+# ring at its end; h s d its pink metal, lit, plain and shaded
 CLOCK_HAND = [
     "..............hs",
-    ".............hsd",
-    "..........hhhsd.",
-    ".........hh..sd.",
-    "........hh...sd.",
-    "........h...ssd.",
-    "........hh.ssd..",
-    ".........gssd...",
-    "........gGdd....",
-    ".......hsG......",
-    "......hsd.......",
-    "..ggghsd........",
-    ".gG.Gs..........",
-    ".g..Gg..........",
-    ".gGGg...........",
-    "gG..............",
+    "............hhsd",
+    "..........hhh.d.",
+    "....hh...hh.ssd.",
+    "...h..h..h.s.d..",
+    "......hs.hs.sd..",
+    "......shhssdd...",
+    ".......sssd.....",
+    "......hsdhhs....",
+    ".....hsd...dh...",
+    "....hsd.....h...",
+    "...hsd....hs....",
+    "..hsd...........",
+    "hhsd............",
+    "h.h.............",
+    "hhd.............",
 ]
-CLOCK_HAND_COLORS = {"h": "#f4f8ff", "s": "#b9c6d8", "d": "#6b7a92", "g": "#f2c14a", "G": "#a8761a"}
+CLOCK_HAND_COLORS = {"h": "#ffc9d6", "s": "#e08aa6", "d": "#8c3a5c"}
 
 # what the Rogue holds while casting his spells, after his animations in Dofus 3 (AnimAttaque1300, 1305, 1311, 1302),
 # drawn like items held in the hand: his bomb (rogue_bomb.png: O orange, Y yellow, K its dark spots and bottom, C cap,

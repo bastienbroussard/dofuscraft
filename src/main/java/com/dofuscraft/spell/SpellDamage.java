@@ -1,6 +1,7 @@
 package com.dofuscraft.spell;
 
 import com.dofuscraft.Characteristic;
+import com.dofuscraft.entity.DofusMobEntity;
 import com.dofuscraft.network.DamageNumberPayload;
 import com.dofuscraft.registry.DofusEffectRegistry;
 import net.minecraft.server.level.ServerLevel;
@@ -9,6 +10,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -21,7 +23,18 @@ import java.util.List;
  * it takes more damage (Dommages subis). Never below 0, rounded down once, at the end.
  */
 public final class SpellDamage {
+    // whether a spell is hurting something right now, on the server
+    private static boolean hurting;
+
     private SpellDamage() {
+    }
+
+    /**
+     * Whether the damage being dealt is the one of a spell: no knockback then (see SpellKnockbackMixin), only the spells
+     * which push in Dofus do, by themselves.
+     */
+    public static boolean isHurting() {
+        return hurting;
     }
 
     /** A hit: whether it is critical, and its damage. */
@@ -123,7 +136,21 @@ public final class SpellDamage {
             DamageNumberPayload.markCriticalHit(target);
         }
         if (target.level() instanceof ServerLevel level) {
-            target.hurtServer(level, source, damage);
+            // one can answer another: the quills of a prespic hit
+            boolean outer = hurting;
+            boolean pushed = target.syncVelocity;
+            hurting = true;
+            try {
+                if (target.hurtServer(level, source, damage) && damage > 0 && target instanceof DofusMobEntity mob) {
+                    mob.flinch();
+                }
+            } finally {
+                hurting = outer;
+            }
+            // Minecraft sends a player hurt his speed as the server knows it, none when he runs: he would stop dead
+            if (target instanceof Player) {
+                target.syncVelocity = pushed;
+            }
         }
         return new Hit(critical, damage);
     }

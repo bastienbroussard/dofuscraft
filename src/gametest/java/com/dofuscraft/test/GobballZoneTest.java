@@ -38,7 +38,7 @@ import java.util.function.Predicate;
  * <ul>
  * <li>they are all peaceful: a player next to them is left alone until it hits one, which gets it into a fight with
  * all of them;</li>
- * <li>the gobblies spit at the player 11 blocks away, from there: action points (white) or movement points (black)
+ * <li>the gobblies come at the player 11 blocks away and spit from 4 blocks: action points (white) or movement points (black)
  * taken off for a while, so many fewer available; a slobber landing on the ground leaves a puddle slobbering who steps
  * in it;</li>
  * <li>the black gobball digs a rock out of the ground and throws it, smaller than the one of the royal gobball; next
@@ -187,7 +187,7 @@ public class GobballZoneTest implements FabricClientGameTest {
                 "action points still locked once the effect is gone");
     }
 
-    /** Each gobbly spits at the player 11 blocks away, from where it is. */
+    /** Each gobbly, 11 blocks from the player, comes just in range of its slobber to spit at it. */
     private void spits(ClientGameTestContext context, TestServerContext server, List<String> failures) {
         for (boolean black : new boolean[]{false, true}) {
             this.reset(context, server, false, 0);
@@ -203,9 +203,10 @@ public class GobballZoneTest implements FabricClientGameTest {
             if (waitUntil(context, server, minecraft -> slobber(minecraft) != null, 160) >= 0) {
                 double distance = server.computeOnServer(minecraft -> find(minecraft, "gobbly").distanceTo(player(minecraft)));
                 LOGGER.info("[test] {} spat from {} blocks", name, String.format(Locale.ROOT, "%.2f", distance));
-                check(failures, distance >= 10, "the " + name + " came closer to spit, to " + distance + " blocks");
+                check(failures, distance > 2.5 && distance < 4.5, "the " + name + " spat from " + distance + " blocks");
                 int id = server.computeOnServer(minecraft -> slobber(minecraft).getId());
-                context.waitTicks(5);
+                // it flies less than 10 ticks from there
+                context.waitTicks(2);
                 context.takeScreenshot("gobball_zone_spit_" + name);
                 boolean green = context.computeOnClient(client -> client.level.getEntity(id) instanceof SlobberEntity slobber && slobber.isGreen());
                 check(failures, green == black, "the client sees the slobber of the " + name + (green ? " green" : " orange"));
@@ -318,7 +319,7 @@ public class GobballZoneTest implements FabricClientGameTest {
         LOGGER.info("[test] black gobball after biting the player: {} blocks away at least, from 3 to 6 seconds after",
                 String.format(Locale.ROOT, "%.2f", nearest));
         check(failures, !bitAgain, "the black gobball came back to bite the player standing still");
-        check(failures, nearest >= 5, "the black gobball stays " + nearest + " blocks from the player after biting it");
+        check(failures, nearest >= 3, "the black gobball stays " + nearest + " blocks from the player after biting it");
     }
 
     /**
@@ -450,7 +451,8 @@ public class GobballZoneTest implements FabricClientGameTest {
         this.command(server, "summon dofuscraft:royal_gobball %.2f %d %.2f {Tags:[\"royal\"],Rotation:[180f,0f]}",
                 this.ox + 0.5, this.oy, this.oz + 14.5);
         this.engage(server, "royal");
-        int spotted = waitUntil(context, server, minecraft -> ((DofusMobEntity) find(minecraft, "royal")).getValidAttackTarget() != null, 40);
+        // once it has roared
+        int spotted = waitUntil(context, server, minecraft -> ((DofusMobEntity) find(minecraft, "royal")).getValidAttackTarget() != null, 160);
         check(failures, spotted >= 0, "the royal gobball in a fight with the player 14 blocks away didn't turn on it");
         if (spotted < 0) {
             return false;

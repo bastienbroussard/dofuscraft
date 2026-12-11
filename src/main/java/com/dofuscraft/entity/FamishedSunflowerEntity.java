@@ -10,6 +10,7 @@ import com.dofuscraft.registry.DofusBlockRegistry;
 import com.dofuscraft.registry.DofusEffectRegistry;
 import com.dofuscraft.registry.DofusSoundEventRegistry;
 import com.dofuscraft.spell.ActionPoints;
+import com.dofuscraft.spell.Cells;
 import com.dofuscraft.spell.Spell;
 import com.geckolib.animation.AnimationController;
 import com.geckolib.animation.RawAnimation;
@@ -73,7 +74,6 @@ public class FamishedSunflowerEntity extends FieldPlantEntity {
     private static final int BITE_TICKS = 20;
     private static final int BITE_TICK = 10;
     private static final double BITE_REACH = 1.6;
-    private static final double BITE_KNOCKBACK = 0.5;
     // its damage up for 2 turns after each bite
     private static final int DAMAGE_BOOST_TICKS = 2 * Spell.TURN_TICKS;
     private static final int DAMAGE_BOOST = 10;
@@ -84,8 +84,8 @@ public class FamishedSunflowerEntity extends FieldPlantEntity {
     private static final int STAR_BRAMBLE_TICKS = 60;
     // Roncier, from 2 to 7 cells, every 2 turns: animation.model.summon slams its fists at 0.6 s; brambles sprout then
     // in a disc around its target, bursting a second later
-    private static final double PATCH_MIN_DISTANCE = 3;
-    private static final double PATCH_MAX_DISTANCE = 14;
+    private static final double PATCH_MIN_DISTANCE = 2;
+    private static final double PATCH_MAX_DISTANCE = Cells.range(7);
     private static final int PATCH_TICKS = 28;
     private static final int PATCH_RELEASE_TICK = 14;
     private static final int PATCH_COOLDOWN = 2 * Spell.TURN_TICKS;
@@ -94,21 +94,21 @@ public class FamishedSunflowerEntity extends FieldPlantEntity {
     // Haie d'Épines, from 1 to 6 cells, once a turn: animation.model.lash whips its fist down toward its target at 0.45
     // s; brambles sprout from its feet through its target and beyond, a block every 2 ticks, each bursting a while later
     private static final double HEDGE_MIN_DISTANCE = 2;
-    private static final double HEDGE_MAX_DISTANCE = 12;
+    private static final double HEDGE_MAX_DISTANCE = Cells.range(6);
     private static final int HEDGE_TICKS = 22;
     private static final int HEDGE_RELEASE_TICK = 11;
     private static final int HEDGE_COOLDOWN = Spell.TURN_TICKS;
-    private static final double HEDGE_LENGTH = 14;
+    private static final double HEDGE_LENGTH = 9;
     private static final int HEDGE_CREEP_TICKS = 2;
     private static final int HEDGE_SPROUT_TICKS = 14;
     // Étoile de Ronces, at a target within 6 cells, every 4 turns, not in its first turn: animation.model.charge, it
     // gathers its strength while the sprouts creep out along 8 lines, a block every 2 ticks, then slams its fists at
     // 1.6 s: they all burst, from it outward, a block a tick
-    private static final double STAR_MAX_DISTANCE = 12;
+    private static final double STAR_MAX_DISTANCE = Cells.range(6);
     private static final int STAR_TICKS = 46;
     private static final int STAR_BURST_TICK = 34;
     private static final int STAR_COOLDOWN = 4 * Spell.TURN_TICKS;
-    private static final double STAR_LENGTH = 10;
+    private static final double STAR_LENGTH = 8;
     private static final int STAR_CREEP_TICKS = 2;
     // Tournoiement, at the players at its feet, every 2 turns: animation.model.spin crouches, then spins from 0.3 s;
     // brambles sprout all around it then, bursting in the middle of its spin
@@ -153,7 +153,7 @@ public class FamishedSunflowerEntity extends FieldPlantEntity {
 
     @Override
     protected void initBrain() {
-        BiteBehavior piggery = strike(BITE_TICKS, BITE_TICK, Spell.FAMISHED_SUNFLOWER_PIGGERY, BITE_REACH, BITE_KNOCKBACK,
+        BiteBehavior piggery = strike(BITE_TICKS, BITE_TICK, Spell.FAMISHED_SUNFLOWER_PIGGERY, BITE_REACH,
                 DofusSoundEventRegistry.FAMISHED_SUNFLOWER_PIGGERY, DofusSoundEventRegistry.FAMISHED_SUNFLOWER_PIGGERY_VOICE,
                 (entity, target, hit) -> ((FamishedSunflowerEntity) entity).gorge(hit.damage(), hit.critical()));
         CastAtTargetBehavior patch = castAt(PATCH_TICKS, PATCH_RELEASE_TICK, Spell.FAMISHED_SUNFLOWER_BRAMBLE_PATCH, SUMMON_TRIGGER,
@@ -367,6 +367,7 @@ public class FamishedSunflowerEntity extends FieldPlantEntity {
             away = away.lengthSqr() < 1.0E-4 ? Vec3.directionFromRotation(0, this.getYRot()) : away.normalize();
             player.setDeltaMovement(away.scale(WHIRL_KNOCKBACK).add(0, WHIRL_KNOCKBACK_UP, 0));
             player.needsSync = true;
+            player.syncVelocity = true;
         });
         // the players at its feet, where nothing grows, are struck by its spin as its brambles burst
         this.setDelayedEvent(WHIRL_SPROUT_TICKS, () -> {

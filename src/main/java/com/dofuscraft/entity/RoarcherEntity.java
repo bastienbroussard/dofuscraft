@@ -7,6 +7,7 @@ import com.dofuscraft.entity.ai.brain.behavior.ChaseBehavior;
 import com.dofuscraft.entity.ai.brain.behavior.SkirmishBehavior;
 import com.dofuscraft.registry.DofusSoundEventRegistry;
 import com.dofuscraft.spell.ActionPoints;
+import com.dofuscraft.spell.Cells;
 import com.dofuscraft.spell.Spell;
 import com.mojang.datafixers.util.Pair;
 import net.minecraft.sounds.SoundEvent;
@@ -37,13 +38,13 @@ public class RoarcherEntity extends VilinsektEntity {
     private static final int DODGE = 5;
 
     // the distances it keeps from its target, its toothpicks flying from 3 to 6 cells
-    private static final double MIN_DISTANCE = cells(3);
-    private static final double MAX_DISTANCE = cells(5);
+    private static final double MIN_DISTANCE = tiny(4);
+    private static final double MAX_DISTANCE = tiny(6.5);
     private static final double SKIRMISH_SPEED = 1;
     // Tir de Cure-dent, twice a turn: animation.model.cast (tools/models/roarcher.py) looses the toothpick it holds at
     // 0.6 s, on the server 2 ticks later, then pulls a new one out of its quiver until 1.5 s
-    private static final double SHOT_MIN_DISTANCE = cells(2.5);
-    private static final double SHOT_MAX_DISTANCE = cells(6);
+    private static final double SHOT_MIN_DISTANCE = tiny(Cells.range(2));
+    private static final double SHOT_MAX_DISTANCE = tiny(Cells.range(6));
     private static final int SHOT_TICKS = 30;
     private static final int SHOT_RELEASE_TICK = 14;
     private static final int SHOT_COOLDOWN = Spell.TURN_TICKS / 2;
@@ -55,9 +56,8 @@ public class RoarcherEntity extends VilinsektEntity {
     // Coup de Cure-dent, in melee: animation.model.attack stabs at 0.4 s
     private static final int WHACK_TICKS = 20;
     private static final int WHACK_TICK = 10;
-    private static final double WHACK_START_DISTANCE = cells(0.5);
-    private static final double WHACK_REACH = cells(0.8);
-    private static final double WHACK_KNOCKBACK = 0.2;
+    private static final double WHACK_START_DISTANCE = tiny(1);
+    private static final double WHACK_REACH = tiny(1.6);
 
     public RoarcherEntity(EntityType<? extends RoarcherEntity> entityType, Level world) {
         super(entityType, world);
@@ -74,7 +74,7 @@ public class RoarcherEntity extends VilinsektEntity {
 
     @Override
     protected void initBrain() {
-        BiteBehavior whack = strike(WHACK_TICKS, WHACK_TICK, Spell.ROARCHER_TOOTHPICK_WHACK, WHACK_REACH, WHACK_KNOCKBACK,
+        BiteBehavior whack = strike(WHACK_TICKS, WHACK_TICK, Spell.ROARCHER_TOOTHPICK_WHACK, WHACK_REACH,
                 DofusSoundEventRegistry.ROARCHER_TOOTHPICK_WHACK, null, null);
         CastAtTargetBehavior shot = castAt(SHOT_TICKS, SHOT_RELEASE_TICK, Spell.ROARCHER_TOOTHPICK_SHOT, CAST_TRIGGER,
                 SHOT_COOLDOWN, DofusSoundEventRegistry.ROARCHER_TOOTHPICK_SHOT,
@@ -110,7 +110,7 @@ public class RoarcherEntity extends VilinsektEntity {
                 .add(Vec3.directionFromRotation(0, this.getYRot()).scale(BOW_DISTANCE))
                 .add(Vec3.directionFromRotation(0, this.getYRot() - 90).scale(BOW_LEFT))
                 .add(0, BOW_HEIGHT, 0);
-        ToothpickEntity.shoot(this, bow, target, cells(1));
+        ToothpickEntity.shoot(this, bow, target, tiny(1));
     }
 
     /** Its toothpick hit a player: Fire damage. */

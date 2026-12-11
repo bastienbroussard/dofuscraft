@@ -3,6 +3,7 @@ package com.dofuscraft.spell;
 import com.dofuscraft.Characteristic;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
 import org.jetbrains.annotations.Nullable;
@@ -11,9 +12,10 @@ import java.util.List;
 
 /**
  * A spell of Dofus, with the values of its ranks from the data of Dofus 3: the rank of a spell item is its level
- * ("spell_level" in its custom data, 1 if it has none). Some also take points off their target for a while.
+ * ("spell_level" in its custom data, 1 if it has none). Some also take points off their target for a while. The spells
+ * of the players have their range; the mobs know their own.
  */
-public record Spell(Element element, List<Rank> ranks, @Nullable Removal removal) {
+public record Spell(Element element, List<Rank> ranks, @Nullable Removal removal, @Nullable Range range) {
     private static final String LEVEL = "spell_level";
     /** A turn of Dofus, in ticks: the time the action points take to come back. */
     public static final int TURN_TICKS = ActionPoints.FILL_TICKS;
@@ -33,38 +35,68 @@ public record Spell(Element element, List<Rank> ranks, @Nullable Removal removal
     public record Removal(Characteristic points, int amount, int ticks) {
     }
 
+    /**
+     * How far it is cast, in cells (PO, see Cells): its longest range by rank. The Portée of its caster changes it if it is
+     * modifiable, never below a cell.
+     */
+    public record Range(int min, List<Integer> max, boolean modifiable) {
+        public int max(Rank rank, @Nullable LivingEntity caster) {
+            int max = this.max.get(Mth.clamp(rank.level(), 1, this.max.size()) - 1);
+            return this.modifiable && caster != null ? Math.max(Math.max(this.min, 1), max + Characteristic.RANGE.getValue(caster)) : max;
+        }
+    }
+
     public Spell(Element element, List<Rank> ranks) {
         this(element, ranks, null);
+    }
+
+    public Spell(Element element, List<Rank> ranks, @Nullable Removal removal) {
+        this(element, ranks, removal, null);
+    }
+
+    /** With a range of Dofus the Portée of its caster changes: from that many cells, to that many at each rank. */
+    private Spell range(int min, Integer... max) {
+        return new Spell(this.element, this.ranks, this.removal, new Range(min, List.of(max), true));
+    }
+
+    /** With a range the Portée doesn't change. */
+    private Spell fixedRange(int min, Integer... max) {
+        return new Spell(this.element, this.ranks, this.removal, new Range(min, List.of(max), false));
+    }
+
+    /** How far a caster casts a rank of it, in blocks at his normal size (see Cells). */
+    public double reach(Rank rank, @Nullable LivingEntity caster) {
+        return this.range != null ? Cells.range(this.range.max(rank, caster)) : 0;
     }
 
     /** Flèche de Recul, Dofus 3 spell 32426: Air damage, pushes the target back. */
     public static final Spell RETREAT_ARROW = new Spell(Element.AIR, List.of(
             new Rank(1, 1, 3, 15, 17, 18, 20, 10),
             new Rank(2, 66, 3, 20, 22, 23, 26, 10),
-            new Rank(3, 132, 3, 25, 28, 30, 34, 10)));
+            new Rank(3, 132, 3, 25, 28, 30, 34, 10))).range(1, 6, 7, 8);
     /** Flèche Cinglante, Dofus 3 spell 32427: Air damage, takes 2 movement points off the target for a turn. */
     public static final Spell LASHING_ARROW = new Spell(Element.AIR, List.of(
             new Rank(1, 25, 2, 9, 11, 12, 14, 5),
             new Rank(2, 92, 2, 12, 14, 15, 18, 5),
             new Rank(3, 159, 2, 15, 18, 19, 23, 5)),
-            new Removal(Characteristic.MOVEMENT_POINTS, 2, TURN_TICKS));
+            new Removal(Characteristic.MOVEMENT_POINTS, 2, TURN_TICKS)).range(1, 6, 7, 8);
 
     // the Earth Iop of the first levels, struck with his sword (see IopSpells)
     /** Pression, Dofus 3 spell 13106: Earth damage, and Érosion for 2 turns. */
     public static final Spell PRESSURE = new Spell(Element.EARTH, List.of(
             new Rank(1, 1, 3, 16, 18, 19, 21, 10),
             new Rank(2, 66, 3, 20, 23, 24, 28, 10),
-            new Rank(3, 132, 3, 26, 30, 31, 36, 10)));
+            new Rank(3, 132, 3, 26, 30, 31, 36, 10))).fixedRange(1, 4);
     /** Concentration, Dofus 3 spell 13123: Earth damage at contact (more on the summons in Dofus: not here). */
     public static final Spell CONCENTRATION = new Spell(Element.EARTH, List.of(
             new Rank(1, 15, 2, 13, 15, 16, 19, 5),
             new Rank(2, 82, 2, 16, 19, 20, 24, 5),
-            new Rank(3, 149, 2, 20, 24, 25, 30, 5)));
+            new Rank(3, 149, 2, 20, 24, 25, 30, 5))).fixedRange(1, 1);
     /** Bond, Dofus 3 spell 13107: the Iop leaps, the enemies where he lands take more damage. No damage. */
     public static final Spell JUMP = new Spell(Element.NEUTRAL, List.of(
             new Rank(1, 10, 4, 0, 0, 0, 0, 0),
             new Rank(2, 77, 4, 0, 0, 0, 0, 0),
-            new Rank(3, 144, 4, 0, 0, 0, 0, 0)));
+            new Rank(3, 144, 4, 0, 0, 0, 0, 0))).fixedRange(1, 4, 4, 5);
 
     // the Fire Rogue of the first levels, with his bombs (see RogueSpells)
     /**
@@ -74,7 +106,7 @@ public record Spell(Element element, List<Rank> ranks, @Nullable Removal removal
     public static final Spell EXPLOBOMB = new Spell(Element.FIRE, List.of(
             new Rank(1, 1, 2, 9, 10, 9, 10, 0),
             new Rank(2, 66, 2, 13, 14, 13, 14, 0),
-            new Rank(3, 132, 2, 17, 19, 17, 19, 0)));
+            new Rank(3, 132, 2, 17, 19, 17, 19, 0))).fixedRange(1, 6);
     /** Mur de Feu, Dofus 3 spell 13458: the fire between two bombs in a line, when an enemy is pushed into it. */
     public static final Spell FIRE_WALL = new Spell(Element.FIRE, List.of(
             new Rank(1, 1, 0, 21, 24, 21, 24, 0),
@@ -89,40 +121,40 @@ public record Spell(Element element, List<Rank> ranks, @Nullable Removal removal
     public static final Spell DETONATOR = new Spell(Element.NEUTRAL, List.of(
             new Rank(1, 5, 1, 0, 0, 0, 0, 0),
             new Rank(2, 72, 1, 0, 0, 0, 0, 0),
-            new Rank(3, 139, 1, 0, 0, 0, 0, 0)));
+            new Rank(3, 139, 1, 0, 0, 0, 0, 0))).range(1, 6, 7, 8);
     /** Pulsar, Dofus 3 spell 13442: Fire damage around the spot shot at, and pushes all there 2 cells away from it. */
     public static final Spell PULSAR = new Spell(Element.FIRE, List.of(
             new Rank(1, 10, 3, 17, 19, 20, 22, 15),
             new Rank(2, 77, 3, 22, 24, 26, 28, 15),
-            new Rank(3, 144, 3, 27, 29, 32, 35, 15)));
+            new Rank(3, 144, 3, 27, 29, 32, 35, 15))).fixedRange(0, 4, 5, 6);
     /** Botte, Dofus 3 spell 13434: a shield on the bombs, and pushes in a cross, the bombs further. No damage. */
     public static final Spell KICK = new Spell(Element.NEUTRAL, List.of(
             new Rank(1, 20, 2, 0, 0, 0, 0, 0),
             new Rank(2, 87, 2, 0, 0, 0, 0, 0),
-            new Rank(3, 154, 2, 0, 0, 0, 0, 0)));
+            new Rank(3, 154, 2, 0, 0, 0, 0, 0))).range(0, 6, 7, 8);
 
     // the Water Xélor of the first levels, with the hand of his clock (see XelorSpells)
     /** Gelure, Dofus 3 spell 13245: Water damage, and sends its target back where it was. */
     public static final Spell FROSTBITE = new Spell(Element.WATER, List.of(
             new Rank(1, 1, 2, 6, 8, 9, 11, 5),
             new Rank(2, 67, 2, 8, 10, 11, 13, 5),
-            new Rank(3, 133, 2, 10, 12, 13, 15, 5)));
+            new Rank(3, 133, 2, 10, 12, 13, 15, 5))).range(1, 4, 5, 6);
     /** Ralentissement, Dofus 3 spell 13242: Water damage, takes an action point off for a turn, steals it from a Téléfrag. */
     public static final Spell SLOW_DOWN = new Spell(Element.WATER, List.of(
             new Rank(1, 35, 2, 9, 11, 12, 14, 5),
             new Rank(2, 102, 2, 12, 14, 15, 17, 5),
             new Rank(3, 169, 2, 15, 17, 18, 20, 5)),
-            new Removal(Characteristic.ACTION_POINTS, 1, TURN_TICKS));
+            new Removal(Characteristic.ACTION_POINTS, 1, TURN_TICKS)).range(1, 4, 5, 6);
     /** Pétrification, Dofus 3 spell 13290: Water damage, takes 2 action points off for a turn, uses up the Téléfrag. */
     public static final Spell PETRIFICATION = new Spell(Element.WATER, List.of(
             new Rank(1, 70, 4, 21, 23, 25, 28, 15),
             new Rank(2, 137, 4, 27, 30, 32, 36, 15)),
-            new Removal(Characteristic.ACTION_POINTS, 2, TURN_TICKS));
+            new Removal(Characteristic.ACTION_POINTS, 2, TURN_TICKS)).range(1, 5, 6);
     /** Téléportation, Dofus 3 spell 13249: the Xélor goes to the other side of its target. No damage. */
     public static final Spell TELEPORTATION = new Spell(Element.NEUTRAL, List.of(
             new Rank(1, 10, 2, 0, 0, 0, 0, 0),
             new Rank(2, 77, 2, 0, 0, 0, 0, 0),
-            new Rank(3, 144, 2, 0, 0, 0, 0, 0)));
+            new Rank(3, 144, 2, 0, 0, 0, 0, 0))).fixedRange(1, 3, 4, 5);
 
     // the spells of the mobs, a single rank each
 

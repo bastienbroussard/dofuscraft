@@ -65,10 +65,6 @@ import java.util.WeakHashMap;
  * walks slower until then. Every distance is the one of a Xélor of normal size, times his size (Miniature#scale).
  */
 public final class XelorSpells {
-    // 1 to 4 cells, then 5 and 6; 5 and 6 for Pétrification; 1 to 3, then 4 and 5 for Téléportation, the target halfway
-    private static final double[] RANGE = {6, 7.5, 9};
-    private static final double[] PETRIFICATION_RANGE = {7.5, 9};
-    private static final double[] TELEPORTATION_RANGE = {4.5, 6, 7.5};
     // the ground at most this far under where the player looks
     private static final double DROP = 6;
 
@@ -99,10 +95,8 @@ public final class XelorSpells {
     // the effects drawn for a creature this wide, bigger for a wider one, at most this many times
     private static final float FX_WIDTH = 0.9f;
     private static final float MAX_FX_SIZE = 2.5f;
-    // the hourglass over the ground with no creature under it; the cog in front of the Xélor
+    // the hourglass over the ground with no creature under it
     private static final double EMPTY_HEIGHT = 0.6;
-    private static final double GEAR_HEIGHT = 1.0;
-    private static final double GEAR_AWAY = 1.1;
 
     private static final List<Spell> SPELLS = List.of(Spell.FROSTBITE, Spell.SLOW_DOWN, Spell.PETRIFICATION, Spell.TELEPORTATION);
 
@@ -137,7 +131,7 @@ public final class XelorSpells {
 
     @Nullable
     public static Aim frostbiteAim(Level level, Player player, Spell.Rank rank, float partialTick) {
-        return aim(level, player, RANGE, rank, partialTick);
+        return aim(level, player, Spell.FROSTBITE, rank, partialTick);
     }
 
     /**
@@ -225,7 +219,7 @@ public final class XelorSpells {
 
     @Nullable
     public static Aim slowDownAim(Level level, Player player, Spell.Rank rank, float partialTick) {
-        return aim(level, player, RANGE, rank, partialTick);
+        return aim(level, player, Spell.SLOW_DOWN, rank, partialTick);
     }
 
     /** An hourglass turns over above the target, which is hit and loses its point as it is upright again. */
@@ -236,7 +230,6 @@ public final class XelorSpells {
         }
         float scale = Miniature.scale(player);
         LivingEntity aimed = aim.creature();
-        gear(server, player);
         XelorSpellFxEntity.strike(server, DofusEntityRegistry.SLOW_HOURGLASS, aimed, aim.spot(),
                 aimed != null ? aimed.getBbHeight() : EMPTY_HEIGHT * scale, true, player.getYRot(), fxSize(aimed, scale),
                 (world, creature, at) -> {
@@ -266,7 +259,7 @@ public final class XelorSpells {
 
     @Nullable
     public static Aim petrificationAim(Level level, Player player, Spell.Rank rank, float partialTick) {
-        return aim(level, player, PETRIFICATION_RANGE, rank, partialTick);
+        return aim(level, player, Spell.PETRIFICATION, rank, partialTick);
     }
 
     /** 1 less for each Téléfrag it used up lately. */
@@ -287,7 +280,6 @@ public final class XelorSpells {
         }
         float scale = Miniature.scale(player);
         float size = fxSize(aim.creature(), scale);
-        gear(server, player);
         XelorSpellFxEntity.strike(server, DofusEntityRegistry.PETRIFICATION_CRYSTALS, aim.creature(), aim.spot(), 0, false,
                 player.getYRot(), size, (world, creature, at) -> {
                     LivingEntity target = struck(world, player, creature, at);
@@ -351,14 +343,14 @@ public final class XelorSpells {
     }
 
     public static List<Component> teleportationDetails(Spell.Rank rank) {
-        return List.of(detail("teleportation.beyond", format(TELEPORTATION_RANGE[rank.level() - 1])), detail("teleportation.telefrag"),
+        return List.of(detail("teleportation.beyond"), detail("teleportation.telefrag"),
                 telefragDetail(),
                 Component.translatable("dofuscraft.spell.cooldown", TELEPORTATION_COOLDOWN_TICKS / 20).withStyle(ChatFormatting.GRAY));
     }
 
     @Nullable
     private static Jump jump(Level level, Player player, Spell.Rank rank, float partialTick) {
-        Aim aim = aim(level, player, TELEPORTATION_RANGE, rank, partialTick);
+        Aim aim = aim(level, player, Spell.TELEPORTATION, rank, partialTick);
         if (aim == null) {
             return null;
         }
@@ -516,9 +508,9 @@ public final class XelorSpells {
     // --- shared
 
     @Nullable
-    private static Aim aim(Level level, Player player, double[] ranges, Spell.Rank rank, float partialTick) {
+    private static Aim aim(Level level, Player player, Spell spell, Spell.Rank rank, float partialTick) {
         float scale = Miniature.scale(player);
-        return IopSpells.aim(level, player, ranges[Math.min(rank.level(), ranges.length) - 1] * scale, DROP * scale, partialTick);
+        return IopSpells.aim(level, player, spell.reach(rank, player) * scale, DROP * scale, partialTick);
     }
 
     // he points the hand of his clock at his target, slowed down until the spell strikes: the client moves its player
@@ -527,12 +519,9 @@ public final class XelorSpells {
         IopSpells.gesture(level, player, SpellGesture.POINT_CLOCK_HAND);
     }
 
-    // the cog turning in front of him, low enough for him to see over it
-    private static void gear(ServerLevel level, Player player) {
-        float scale = Miniature.scale(player);
-        Vec3 ahead = Vec3.directionFromRotation(0, player.getYRot()).scale(GEAR_AWAY * scale);
-        XelorSpellFxEntity.play(level, DofusEntityRegistry.XELOR_GEAR, player.position().add(ahead).add(0, GEAR_HEIGHT * scale, 0),
-                player.getYRot(), scale);
+    /** Whether the hand of his clock turns two cogs of light around it as he casts this spell (ClockHandGears). */
+    public static boolean isCastThroughGears(ItemStack stack) {
+        return stack.is(DofusItemRegistry.SPELLITEM_SLOW_DOWN) || stack.is(DofusItemRegistry.SPELLITEM_PETRIFICATION);
     }
 
     // the creature aimed at, or the one standing there as the spell strikes; none if the Xélor is gone meanwhile
@@ -569,10 +558,5 @@ public final class XelorSpells {
 
     private static Component telefragDetail() {
         return Component.translatable("dofuscraft.spell.telefrag", TELEFRAG_POINTS).withStyle(ChatFormatting.GOLD);
-    }
-
-    // 6 for 6.0
-    private static String format(double blocks) {
-        return blocks == Math.rint(blocks) ? String.valueOf((long) blocks) : String.valueOf(blocks);
     }
 }

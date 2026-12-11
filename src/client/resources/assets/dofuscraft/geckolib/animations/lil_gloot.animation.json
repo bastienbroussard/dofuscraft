@@ -1020,27 +1020,27 @@
 							"easing": "easeInOutSine"
 						},
 						"0.4": {
-							"vector": [1.12, 1.12, 5.86],
+							"vector": [1.12, 1.12, 4.75],
 							"easing": "easeInSine"
 						},
 						"0.46": {
-							"vector": [1.1648, 1.0752, 6.0944],
+							"vector": [1.1648, 1.0752, 4.94],
 							"easing": "easeOutSine"
 						},
 						"0.54": {
-							"vector": [1.0864, 1.1536, 5.9772],
+							"vector": [1.0864, 1.1536, 4.845],
 							"easing": "easeInOutSine"
 						},
 						"0.64": {
-							"vector": [1.1424, 1.0976, 6.0944],
+							"vector": [1.1424, 1.0976, 4.94],
 							"easing": "easeInOutSine"
 						},
 						"0.7": {
-							"vector": [1.12, 1.12, 5.9772],
+							"vector": [1.12, 1.12, 4.845],
 							"easing": "easeInOutSine"
 						},
 						"0.75": {
-							"vector": [1.1424, 1.0976, 3.3402],
+							"vector": [1.1424, 1.0976, 2.7075],
 							"easing": "easeInSine"
 						},
 						"0.79": {

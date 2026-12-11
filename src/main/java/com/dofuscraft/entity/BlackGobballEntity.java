@@ -9,6 +9,7 @@ import com.dofuscraft.entity.ai.brain.behavior.RockThrowBehavior;
 import com.dofuscraft.entity.ai.brain.behavior.SkirmishBehavior;
 import com.dofuscraft.registry.DofusSoundEventRegistry;
 import com.dofuscraft.spell.ActionPoints;
+import com.dofuscraft.spell.Cells;
 import com.dofuscraft.spell.Spell;
 import com.geckolib.animatable.GeoEntity;
 import com.geckolib.animatable.instance.AnimatableInstanceCache;
@@ -54,13 +55,13 @@ public class BlackGobballEntity extends DofusMobEntity implements GeoEntity {
     private static final int MIN_WANDER_DELAY = 60;
     private static final int MAX_WANDER_DELAY = 160;
     // the distances it keeps from its target, running, within the range of its rock
-    private static final double MIN_DISTANCE = 6;
-    private static final double MAX_DISTANCE = 9;
+    private static final double MIN_DISTANCE = 3.5;
+    private static final double MAX_DISTANCE = 5.5;
     private static final double SKIRMISH_SPEED = 1;
 
     // throws its rock at a target this far from it (between their boxes for the minimum)
-    private static final double MIN_ROCK_GAP = 3;
-    private static final double MAX_ROCK_DISTANCE = 14;
+    private static final double MIN_ROCK_GAP = 1.5;
+    private static final double MAX_ROCK_DISTANCE = Cells.range(5);
     // animation.model.rock_throw: the horns dig from 0.45s to 0.6s, the head flings the rock up at 0.65s; on the server
     // 2 ticks later, the time for the clients to start the animation
     private static final int ROCK_THROW_TICKS = 34;
@@ -86,7 +87,6 @@ public class BlackGobballEntity extends DofusMobEntity implements GeoEntity {
     private static final double ATTACK_VOICE_CHANCE = 0.4;
     private static final double BITE_REACH = 1;
     private static final float BITE_HALF_ANGLE = 60;
-    private static final double BITE_KNOCKBACK = 0.4;
 
     /**
      * The black gobball of Dofus 3 (monster 4822): level 22 to 30, 6 action points for its rock (4, in place of its
@@ -122,7 +122,7 @@ public class BlackGobballEntity extends DofusMobEntity implements GeoEntity {
     protected void initBrain() {
         BiteBehavior bite = new BiteBehavior(BITE_TICKS, BITE_TICK)
                 .reach(BITE_REACH, BITE_HALF_ANGLE)
-                .spell(Spell.BLACK_GOBBALL_BITE, BITE_KNOCKBACK)
+                .spell(Spell.BLACK_GOBBALL_BITE)
                 .onBite((entity, bitten) -> {
                     if (bitten) {
                         playSound(entity, DofusSoundEventRegistry.GOBBALL_BITE_HIT, 0.8f, 1f);

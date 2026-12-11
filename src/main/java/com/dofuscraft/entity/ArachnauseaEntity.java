@@ -4,6 +4,7 @@ import com.dofuscraft.entity.ai.EntityState;
 import com.dofuscraft.entity.ai.brain.behavior.ChaseBehavior;
 import com.dofuscraft.registry.DofusEntityRegistry;
 import com.dofuscraft.registry.DofusSoundEventRegistry;
+import com.dofuscraft.spell.Cells;
 import com.dofuscraft.spell.Poisons;
 import com.dofuscraft.spell.Spell;
 import com.geckolib.animation.AnimationController;
@@ -45,13 +46,13 @@ public class ArachnauseaEntity extends UndergroundMobEntity {
     // it three times (see WebBallEntity); up to 4 cells in all
     private static final String WEB_TRIGGER = "web";
     private static final RawAnimation WEB_ANIM = RawAnimation.begin().thenPlay("animation.model.web");
-    private static final double WEB_MIN_DISTANCE = 4;
-    private static final double WEB_MAX_DISTANCE = 10;
+    private static final double WEB_MIN_DISTANCE = 2.5;
+    private static final double WEB_MAX_DISTANCE = Cells.range(5);
     private static final int WEB_TICKS = 30;
     private static final int WEB_RELEASE_TICK = 10;
     private static final int WEB_AIM_LOCK_TICKS = 2;
     private static final double WEB_SPEED = 1.3;
-    private static final double TUG_BLOCKS = 2.7;
+    private static final double TUG_BLOCKS = 4.0 / WebBallEntity.TUGS;
     private static final double TUG_END_GAP = 0.4;
     // Rejet Acide, in contact: animation.model.vomit, the jet falling 2 blocks ahead a moment after its release
     private static final String VOMIT_TRIGGER = "vomit";

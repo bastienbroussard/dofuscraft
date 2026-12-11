@@ -38,10 +38,10 @@ public class ToothpickEntity extends Projectile implements GeoEntity {
     public static final float GRAVITY = 0.01f * VilinsektEntity.SCALE;
     // the part of its speed it keeps every tick, like the thrown things of Minecraft (see ProjectileArc)
     private static final double DRAG = 0.99;
-    // its flight: this many ticks, plus this many per cell to its target (9 ticks at 5 cells): seen leaving the bow, a
+    // its flight: this many ticks, plus this many per block at its size to its target (8 ticks at 6 blocks): seen leaving the bow, a
     // player still has the time to step out of its way
     private static final int FLIGHT_TICKS = 4;
-    private static final double FLIGHT_TICKS_PER_CELL = 1;
+    private static final double FLIGHT_TICKS_PER_BLOCK = 0.7;
     // in case it never lands
     private static final int MAX_AGE = 60;
     private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("animation.model.idle");
@@ -58,11 +58,11 @@ public class ToothpickEntity extends Projectile implements GeoEntity {
         this.setOwner(shooter);
     }
 
-    /** Shot by the roarcher from its bow at where its target stands now, a cell being this many blocks. */
-    public static void shoot(LivingEntity shooter, Vec3 from, LivingEntity target, double cell) {
+    /** Shot by the roarcher from its bow at where its target stands now, a block at their size being this long. */
+    public static void shoot(LivingEntity shooter, Vec3 from, LivingEntity target, double block) {
         Vec3 to = target.position().add(0, target.getBbHeight() * 0.5, 0);
         ToothpickEntity toothpick = new ToothpickEntity(shooter.level(), shooter, from);
-        int ticks = (int) Math.round(FLIGHT_TICKS + from.distanceTo(to) / cell * FLIGHT_TICKS_PER_CELL);
+        int ticks = (int) Math.round(FLIGHT_TICKS + from.distanceTo(to) / block * FLIGHT_TICKS_PER_BLOCK);
         Vec3 velocity = ProjectileArc.launchVelocity(from, to, ticks, GRAVITY);
         toothpick.face(velocity);
         ProjectileArc.launch(toothpick, velocity);

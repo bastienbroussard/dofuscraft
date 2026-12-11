@@ -67,7 +67,6 @@ public class PiwiEntity extends DofusMobEntity implements GeoEntity {
     private static final double PECK_ADVANCE_SPEED = 0.8;
     private static final double PECK_REACH = 1;
     private static final float PECK_HALF_ANGLE = 60;
-    private static final double PECK_KNOCKBACK = 0.25;
 
     /**
      * The piwis of Dofus 3 (monsters 489 to 493 and 236): level 11 to 15, the same in every color but for their
@@ -102,7 +101,7 @@ public class PiwiEntity extends DofusMobEntity implements GeoEntity {
         BiteBehavior peck = new BiteBehavior(PECK_TICKS, PECK_TICK)
                 .advance(PECK_ADVANCE_SPEED)
                 .reach(PECK_REACH, PECK_HALF_ANGLE)
-                .spells(PECKS.get(color), PECK_KNOCKBACK)
+                .spells(PECKS.get(color))
                 .onBite((entity, pecked) -> entity.level().playSound(null, entity.blockPosition(),
                         DofusSoundEventRegistry.PIWI_ATTACK, SoundSource.HOSTILE));
         peck.onStop(entity -> entity.getEntityData().set(STATE, EntityState.FLEEING));

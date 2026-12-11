@@ -5,6 +5,7 @@ import com.dofuscraft.entity.ai.brain.behavior.CastAtTargetBehavior;
 import com.dofuscraft.entity.ai.brain.behavior.ChaseBehavior;
 import com.dofuscraft.registry.DofusEffectRegistry;
 import com.dofuscraft.registry.DofusSoundEventRegistry;
+import com.dofuscraft.spell.Cells;
 import com.dofuscraft.spell.Poisons;
 import com.dofuscraft.spell.Spell;
 import com.dofuscraft.spell.SpellDamage;
@@ -43,8 +44,8 @@ public class PyrasiteEntity extends VilinsektEntity {
     private static final double CHASE_SPEED = 1;
     // Souffle Brûlant, at its feet, once a turn: animation.model.attack (tools/models/pyrasite.py) strikes its match,
     // then blows at 0.75 s, on the server 2 ticks later, on a cone of 2 cells in front of it
-    private static final double BLOW_START_DISTANCE = cells(0.6);
-    private static final double BLOW_LENGTH = cells(2);
+    private static final double BLOW_START_DISTANCE = tiny(1.2);
+    private static final double BLOW_LENGTH = tiny(Cells.range(2));
     private static final double BLOW_HALF_ANGLE = 40;
     private static final int BLOW_TICKS = 30;
     private static final int BLOW_RELEASE_TICK = 17;
@@ -62,7 +63,7 @@ public class PyrasiteEntity extends VilinsektEntity {
     private static final int CRY_TICKS = 20;
     private static final int CRY_RELEASE_TICK = 10;
     private static final int CRY_COOLDOWN = 3 * Spell.TURN_TICKS;
-    private static final double CRY_RADIUS = cells(20);
+    private static final double CRY_RADIUS = tiny(40);
 
     // its flame blown on the cone: from where, which way, and for how many ticks already (-1 for none)
     private Vec3 blowFrom = Vec3.ZERO;

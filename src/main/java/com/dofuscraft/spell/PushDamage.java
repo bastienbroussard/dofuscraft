@@ -23,6 +23,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
@@ -59,6 +60,11 @@ public final class PushDamage {
     private static final int START_TICKS = 12;
     private static final double REST_SPEED = 0.02;
 
+    // the upward speed of a push or a pull at the size of a player, and how far it carries for a horizontal speed of 1
+    // (airborne then sliding: the same for a tiny player, his gravity shrunk as much)
+    private static final double KNOCK_LIFT = 0.3;
+    private static final double KNOCK_CARRY = 4.8;
+
     private static final Map<LivingEntity, Thrown> THROWN = new WeakHashMap<>();
 
     private PushDamage() {
@@ -94,6 +100,38 @@ public final class PushDamage {
                 new ArrayList<>(THROWN.entrySet()).forEach(entry -> follow(entry.getKey(), entry.getValue()));
             }
         });
+    }
+
+    /**
+     * Pushes (or pulls) a creature this many blocks along a horizontal direction: thrown up a little, at its size, then
+     * sliding. It does no damage by itself, see {@link #push} and {@link #thrown}.
+     */
+    public static void knock(LivingEntity creature, Vec3 direction, double blocks) {
+        Vec3 flat = new Vec3(direction.x, 0, direction.z);
+        if (flat.lengthSqr() < 1.0E-8 || blocks <= 0) {
+            return;
+        }
+        Vec3 speed = flat.normalize().scale(blocks / KNOCK_CARRY);
+        creature.setDeltaMovement(speed.x, KNOCK_LIFT * creature.getScale(), speed.z);
+        creature.needsSync = true;
+        // a player sent it at once on his own client, which moves him: a tick later, the server would have slowed him
+        // down by half
+        if (creature instanceof ServerPlayer player) {
+            player.connection.send(new ClientboundSetEntityMotionPacket(player));
+            player.syncVelocity = false;
+        }
+    }
+
+    /**
+     * Pushes a creature back that many cells, a block each, that way, as far as it doesn't resist it: hurt by what it
+     * bumps into before the end.
+     */
+    public static void push(LivingEntity creature, @Nullable LivingEntity caster, Vec3 direction, double cells) {
+        double pushed = cells * (1 - Mth.clamp(creature.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE), 0, 1));
+        if (pushed > 0) {
+            knock(creature, direction, pushed);
+            thrown(creature, caster, pushed);
+        }
     }
 
     /**

@@ -7,7 +7,6 @@ import com.geckolib.model.GeoModel;
 import com.geckolib.renderer.GeoEntityRenderer;
 import com.geckolib.renderer.base.GeoRenderState;
 import com.geckolib.renderer.base.RenderPassInfo;
-import com.geckolib.renderer.layer.builtin.AutoGlowingGeoLayer;
 import com.mojang.math.Axis;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -29,7 +28,7 @@ public class MobProjectileRenderer<T extends MobProjectileEntity> extends GeoEnt
     public MobProjectileRenderer(EntityRendererProvider.Context context, String name, boolean glows) {
         super(context, new Model<>(name));
         if (glows) {
-            this.withRenderLayer(AutoGlowingGeoLayer::new);
+            this.withRenderLayer(SpellGlowLayer::new);
         }
     }
 

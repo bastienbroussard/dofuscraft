@@ -6,6 +6,7 @@ import com.dofuscraft.entity.ai.brain.behavior.SkirmishBehavior;
 import com.dofuscraft.entity.spell.PlantSpellFxEntity;
 import com.dofuscraft.registry.DofusEntityRegistry;
 import com.dofuscraft.registry.DofusSoundEventRegistry;
+import com.dofuscraft.spell.Cells;
 import com.dofuscraft.spell.Spell;
 import com.mojang.datafixers.util.Pair;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -42,20 +43,20 @@ public class WildSunflowerEntity extends FieldPlantEntity {
     public static final int MOVEMENT_POINTS = 3;
 
     // the distances it keeps from its target
-    private static final double MIN_DISTANCE = 4;
-    private static final double MAX_DISTANCE = 8;
+    private static final double MIN_DISTANCE = 3.5;
+    private static final double MAX_DISTANCE = 5.5;
     private static final double SKIRMISH_SPEED = 1;
     // Racine Pivotante, from 1 to 5 cells, once a turn (once per target in Dofus): animation.model.attack
     // (tools/models/field_plants.py) stamps at 0.45 s, on the server 2 ticks later; the ground cracks under its target
     // then and the root rises, whipping the players on the spot at its SHOT (PlantSpellFxEntity)
     private static final double ROOT_MIN_DISTANCE = 2;
-    private static final double ROOT_MAX_DISTANCE = 10;
+    private static final double ROOT_MAX_DISTANCE = Cells.range(5);
     private static final int ROOT_TICKS = 20;
     private static final int ROOT_RELEASE_TICK = 11;
     private static final double ROOT_RADIUS = 1.1;
     // Poison Sauvage, from 1 to 6 cells, every 3 turns: animation.model.cast spits it at 0.35 s
     private static final double POISON_MIN_DISTANCE = 2;
-    private static final double POISON_MAX_DISTANCE = 12;
+    private static final double POISON_MAX_DISTANCE = Cells.range(6);
     private static final int POISON_TICKS = 18;
     private static final int POISON_RELEASE_TICK = 9;
     private static final int POISON_COOLDOWN = 3 * Spell.TURN_TICKS;
@@ -150,6 +151,7 @@ public class WildSunflowerEntity extends FieldPlantEntity {
                 this.hit(player, Spell.WILD_SUNFLOWER_PIVOTING_ROOT);
                 player.setDeltaMovement(player.getDeltaMovement().add(0, 0.35, 0));
                 player.needsSync = true;
+                player.syncVelocity = true;
             }
         });
     }

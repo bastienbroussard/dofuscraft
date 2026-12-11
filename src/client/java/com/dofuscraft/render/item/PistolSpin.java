@@ -26,7 +26,7 @@ import org.jetbrains.annotations.Nullable;
  * kick threw it up, it turns twice about its trigger guard, its mouth going up then back, streaks following its ends,
  * and is caught with a small bounce, the clicks of the catch in the sounds of the two spells. In the hand of any player,
  * in first and third person, the arm held up meanwhile (SwordRaising#SHOOT). It lasts as long as he can't fire again
- * (RogueSpells#PISTOL_SPIN_TICKS).
+ * (RogueSpells#PISTOL_SPIN_TICKS); in creative he can, and it starts over.
  */
 @Environment(EnvType.CLIENT)
 public final class PistolSpin {

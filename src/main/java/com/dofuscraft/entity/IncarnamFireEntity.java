@@ -31,7 +31,6 @@ public class IncarnamFireEntity extends IncarnamMobEntity {
     private static final int WISP_BURN_TICKS = 28;
     private static final int WISP_BURN_TICK = 12;
     private static final int FLAME_FLIGHT_TICKS = 3;
-    private static final double BURN_KNOCKBACK = 0.25;
     private static final int VOICE_TICK = 5;
 
     private static final float SPARK_SIZE = 0.6f;
@@ -105,7 +104,7 @@ public class IncarnamFireEntity extends IncarnamMobEntity {
         int strikeTick = wisp ? WISP_BURN_TICK : BURN_TICK;
         Cue cue = this.hasDeepVoice() ? Cue.of(DofusSoundEventRegistry.FIREBRAIN_ATTACK)
                 : Cue.of(DofusSoundEventRegistry.LIVING_FIRE_ATTACK, DofusSoundEventRegistry.LIVING_FIRE_ATTACK_VOICE, VOICE_TICK);
-        BiteBehavior lick = melee(ATTACK_TRIGGER, wisp ? WISP_BURN_TICKS : BURN_TICKS, strikeTick, burn, BURN_KNOCKBACK, 0, cue,
+        BiteBehavior lick = melee(ATTACK_TRIGGER, wisp ? WISP_BURN_TICKS : BURN_TICKS, strikeTick, burn, 0, cue,
                 (entity, target, hit) -> ((IncarnamFireEntity) entity).singe(target));
         lick.onStart(entity -> ((IncarnamFireEntity) entity).playEffectAhead(DofusEntityRegistry.LIGHT_BURN, entity.getBbWidth() / 2,
                 entity.getBbHeight() * 0.5, strikeTick - FLAME_FLIGHT_TICKS));

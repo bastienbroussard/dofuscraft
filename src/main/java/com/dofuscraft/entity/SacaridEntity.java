@@ -8,6 +8,7 @@ import com.dofuscraft.fight.Fights;
 import com.dofuscraft.registry.DofusEntityRegistry;
 import com.dofuscraft.registry.DofusSoundEventRegistry;
 import com.dofuscraft.spell.ActionPoints;
+import com.dofuscraft.spell.Cells;
 import com.dofuscraft.spell.Spell;
 import com.geckolib.animation.AnimationController;
 import com.geckolib.animation.RawAnimation;
@@ -50,7 +51,7 @@ public class SacaridEntity extends VilinsektEntity {
     private static final double CHASE_SPEED = 1;
     // Frappe Circulaire, once a turn: animation.model.attack (tools/models/sacarid.py) jumps and slams its fists at
     // 0.5 s, on the server 2 ticks later, on 2 cells all around it
-    private static final double ROUNDHOUSE_RADIUS = cells(2);
+    private static final double ROUNDHOUSE_RADIUS = tiny(Cells.range(2));
     private static final int ROUNDHOUSE_TICKS = 22;
     private static final int ROUNDHOUSE_RELEASE_TICK = 12;
     // its ring, made 2.5 blocks wide by tools/models/vilinsekt_spell_fx.py
@@ -60,8 +61,8 @@ public class SacaridEntity extends VilinsektEntity {
     private static final int SUMMON_TICKS = 28;
     private static final int SUMMON_RELEASE_TICK = 16;
     private static final int SUMMON_COOLDOWN = 3 * Spell.TURN_TICKS;
-    private static final double SUMMON_DISTANCE = cells(1.5);
-    private static final double SUMMON_MAX_DISTANCE = cells(3);
+    private static final double SUMMON_DISTANCE = tiny(2.5);
+    private static final double SUMMON_MAX_DISTANCE = tiny(Cells.range(3));
     private static final int SUMMON_COLOR = 0x8FCB4A;
 
     @Nullable
@@ -149,7 +150,7 @@ public class SacaridEntity extends VilinsektEntity {
         if (world == null) {
             return;
         }
-        Vec3 at = this.toward(target.position(), Math.min(SUMMON_DISTANCE, Math.max(cells(1), this.distanceTo(target) / 2)));
+        Vec3 at = this.toward(target.position(), Math.min(SUMMON_DISTANCE, Math.max(tiny(2), this.distanceTo(target) / 2)));
         DustmightEntity dustmight = DofusEntityRegistry.DUSTMIGHT.create(world, EntitySpawnReason.MOB_SUMMONED);
         if (dustmight == null) {
             return;
@@ -165,8 +166,8 @@ public class SacaridEntity extends VilinsektEntity {
         Fights.join(dustmight, this);
         Vec3 spot = dustmight.position();
         VilinsektSpellFxEntity.play(world, DofusEntityRegistry.SUMMON_PUFF, spot, this.getYRot(), SCALE);
-        world.sendParticles(new DustParticleOptions(SUMMON_COLOR, 1f), spot.x, spot.y + cells(0.2), spot.z, 14,
-                cells(0.3), cells(0.2), cells(0.3), 0);
+        world.sendParticles(new DustParticleOptions(SUMMON_COLOR, 1f), spot.x, spot.y + tiny(0.4), spot.z, 14,
+                tiny(0.6), tiny(0.4), tiny(0.6), 0);
     }
 
     @Override

@@ -5,6 +5,7 @@ import com.dofuscraft.entity.ai.brain.behavior.CastAtTargetBehavior;
 import com.dofuscraft.entity.spell.UndergroundSpellFxEntity;
 import com.dofuscraft.registry.DofusEntityRegistry;
 import com.dofuscraft.registry.DofusSoundEventRegistry;
+import com.dofuscraft.spell.Cells;
 import com.dofuscraft.spell.Spell;
 import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerLevel;
@@ -32,8 +33,8 @@ public abstract class ChaferEntity extends IncarnamMobEntity {
     protected static final int VOICE_TICK = 6;
     // Souffle Spectral, from 2 to 3 cells (animation.model.cast, its jaw open at 0.4 s): this fast, where its target
     // stands as it lets go
-    protected static final double BREATH_MIN_DISTANCE = 3;
-    protected static final double BREATH_MAX_DISTANCE = 7;
+    protected static final double BREATH_MIN_DISTANCE = 2;
+    protected static final double BREATH_MAX_DISTANCE = Cells.range(3);
     protected static final int BREATH_TICKS = 22;
     protected static final int BREATH_RELEASE_TICK = 10;
     private static final int BREATH_VOICE_TICK = 2;
@@ -52,8 +53,8 @@ public abstract class ChaferEntity extends IncarnamMobEntity {
     // --- Petit coup du Chafer ---------------------------------------------------------------------------------------
 
     /** Its blade in contact with these sounds, its slash drawn in front of it. */
-    protected static BiteBehavior slice(double knockback, SoundEvent sound, EntityType<UndergroundSpellFxEntity> slash) {
-        BiteBehavior slice = melee(ATTACK_TRIGGER, SLICE_TICKS, SLICE_TICK, Spell.CHAFER_SLICE, knockback, 0,
+    protected static BiteBehavior slice(SoundEvent sound, EntityType<UndergroundSpellFxEntity> slash) {
+        BiteBehavior slice = melee(ATTACK_TRIGGER, SLICE_TICKS, SLICE_TICK, Spell.CHAFER_SLICE, 0,
                 Cue.of(sound, DofusSoundEventRegistry.CHAFER_ATTACK_VOICE, VOICE_TICK), null);
         slice.onStart(entity -> ((ChaferEntity) entity).playEffectAhead(slash, 0, SLASH_HEIGHT, SLICE_TICK - SLASH_TICKS));
         return slice;

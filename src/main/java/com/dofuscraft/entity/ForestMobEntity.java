@@ -18,7 +18,7 @@ import java.util.List;
  * the prespic, the boar, the miliboowolf and the squirrol. Peaceful like every mob, they fight the players who attack
  * them or one of their zone. They use the brain of the plants of the fields (FieldPlantEntity), two spells each, their
  * animations made by tools/models/&lt;id&gt;.py and the effects of their spells by tools/models/forest_spell_fx.py (see
- * ForestSpellFxEntity); a cell of Dofus is 2 blocks (CELL).
+ * ForestSpellFxEntity).
  */
 public abstract class ForestMobEntity extends FieldPlantEntity {
     protected ForestMobEntity(EntityType<? extends ForestMobEntity> entityType, Level world) {
@@ -32,9 +32,14 @@ public abstract class ForestMobEntity extends FieldPlantEntity {
 
     /** Plays the effect of one of its spells there, turned the way it faces. */
     protected void playEffect(EntityType<ForestSpellFxEntity> effect, Vec3 at) {
+        this.playEffect(effect, at, 1);
+    }
+
+    /** The same, that many times its size: the zone of the spell next to the one it was made for. */
+    protected void playEffect(EntityType<ForestSpellFxEntity> effect, Vec3 at, double size) {
         ServerLevel world = this.serverLevel();
         if (world != null) {
-            ForestSpellFxEntity.play(world, effect, at, this.getYRot());
+            ForestSpellFxEntity.play(world, effect, at, this.getYRot(), (float) size);
         }
     }
 

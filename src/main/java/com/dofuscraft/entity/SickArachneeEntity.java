@@ -4,6 +4,7 @@ import com.dofuscraft.entity.ai.EntityState;
 import com.dofuscraft.entity.ai.brain.behavior.ChaseBehavior;
 import com.dofuscraft.registry.DofusEntityRegistry;
 import com.dofuscraft.registry.DofusSoundEventRegistry;
+import com.dofuscraft.spell.Cells;
 import com.dofuscraft.spell.Spell;
 import com.geckolib.animation.AnimationController;
 import com.geckolib.animation.RawAnimation;
@@ -43,7 +44,7 @@ public class SickArachneeEntity extends UndergroundMobEntity {
 
     private static final double CHASE_SPEED = 1;
     // Frappe Morveuse: animation.model.stomp (tools/models/arachnees.py) takes off, then crashes at its release, on the
-    // server 2 ticks later. It leaps at most this far, the zone 2.2 blocks around (snotty_stomp in undergrounds_spell_fx.py)
+    // server 2 ticks later. It leaps at most this far, the zone a cell around (snotty_stomp in undergrounds_spell_fx.py)
     private static final String STOMP_TRIGGER = "stomp";
     private static final RawAnimation STOMP_ANIM = RawAnimation.begin().thenPlay("animation.model.stomp");
     private static final double STOMP_START_GAP = 1.6;
@@ -51,18 +52,18 @@ public class SickArachneeEntity extends UndergroundMobEntity {
     private static final int STOMP_RELEASE_TICK = 14;
     private static final int STOMP_LEAP_TICKS = 7;
     private static final double STOMP_REACH = 2.6;
-    private static final double STOMP_RADIUS = 2.2;
+    private static final double STOMP_RADIUS = Cells.range(1);
     private static final int STOMP_COOLDOWN = Spell.TURN_TICKS / 2;
-    // Glaire Obscure, from 1 to 3 cells: animation.model.spit, the gob lobbed out of its mouth, splashing on 1.6 blocks
+    // Glaire Obscure, from 1 to 3 cells: animation.model.spit, the gob lobbed out of its mouth, splashing on a cell around
     private static final String SPIT_TRIGGER = "spit";
     private static final RawAnimation SPIT_ANIM = RawAnimation.begin().thenPlay("animation.model.spit");
-    private static final double SPIT_MIN_DISTANCE = 3;
-    private static final double SPIT_MAX_DISTANCE = 7;
+    private static final double SPIT_MIN_DISTANCE = 2.5;
+    private static final double SPIT_MAX_DISTANCE = Cells.range(3);
     private static final int SPIT_TICKS = 26;
     private static final int SPIT_RELEASE_TICK = 14;
     private static final int SPIT_FLIGHT_TICKS = 10;
     private static final double SPIT_FLIGHT_TICKS_PER_BLOCK = 1.5;
-    private static final double SPLASH_RADIUS = 1.6;
+    private static final double SPLASH_RADIUS = Cells.zone(1);
 
     // where it is about to crash
     private Vec3 stompSpot = Vec3.ZERO;

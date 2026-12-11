@@ -3,6 +3,7 @@ package com.dofuscraft.entity.spell;
 import com.dofuscraft.Miniature;
 import com.dofuscraft.particle.ParticleScale;
 import com.dofuscraft.particle.SnowstormParticleEffect;
+import com.dofuscraft.spell.Cells;
 import com.dofuscraft.spell.Spell;
 import com.dofuscraft.spell.SpellDamage;
 import net.minecraft.core.particles.ParticleTypes;
@@ -26,8 +27,9 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * A magic arrow of the Cra, shot with a bow (see BowSpellItem): it falls like a vanilla arrow, hurts what it hits with
- * its spell, the characteristics of its shooter included, then does what the spell does besides. Its looks: a streak
+ * A magic arrow of the Cra, shot with a bow (see BowSpellItem): it falls like a vanilla arrow, up to the range of its
+ * spell, with the Portée of its shooter, where it fades out. It hurts what it hits with its spell, the characteristics of
+ * its shooter included, then does what the spell does besides. Its looks: a streak
  * drawn by SpellArrowEntityRenderer, and Snowstorm effects in snowstorm/spell/cra/, after the projectile and the impact
  * of the spell in Dofus 3. As small as its shooter (Miniature#scale): its box, its streak, its speed and its fall, so
  * that it flies the same arc, smaller, how close it brushes past a creature to hit it (see ProjectileUtilMixin), and its
@@ -36,19 +38,26 @@ import net.minecraft.world.phys.Vec3;
 public abstract class SpellArrowEntity extends ThrowableProjectile implements ParticleScale.Sized {
     // how many times its normal size it is, sent to the clients with it: they fly it too, and draw it
     private static final EntityDataAccessor<Float> SCALE = SynchedEntityData.defineId(SpellArrowEntity.class, EntityDataSerializers.FLOAT);
+    // how far it flies, in blocks, sent to them too
+    private static final EntityDataAccessor<Float> REACH = SynchedEntityData.defineId(SpellArrowEntity.class, EntityDataSerializers.FLOAT);
     // like a vanilla arrow: blocks per tick when fully drawn (less as drawn less, so it falls sooner and doesn't go as
     // far), its spread, and what it falls by each tick; the speed and the fall times its size
     private static final float MAX_SPEED = 3f;
     private static final float DIVERGENCE = 1f;
     private static final float GRAVITY = 0.05f;
-    // it fades out if it hit nothing after that long (shot in the sky)
+    // it fades out after that long anyway (one loaded with its world doesn't know its range)
     private static final int MAX_AGE = 200;
     // the trail fills the last tick of flight behind the arrow: not before it left the face of the shooter
     private static final int TRAIL_START_AGE = 2;
+    // the clients have it a tick or two after the server: at the end of its range it waits for them to see it there
+    private static final int CLIENT_LAG_TICKS = 2;
 
     private final Spell spell;
     // the rank of the spell shot, the first one when loaded
     private Spell.Rank rank;
+    // how far it flew, and for how long it has been at the end of its range
+    private double flown;
+    private int endedTicks;
 
     protected SpellArrowEntity(EntityType<? extends SpellArrowEntity> type, Level world, Spell spell) {
         super(type, world);
@@ -66,6 +75,7 @@ public abstract class SpellArrowEntity extends ThrowableProjectile implements Pa
         arrow.getEntityData().set(SCALE, scale);
         arrow.setPos(shooter.getX(), shooter.getEyeY() - 0.1 * scale, shooter.getZ());
         ((SpellArrowEntity) arrow).rank = rank;
+        arrow.getEntityData().set(REACH, (float) Cells.look(shooter, arrow.getSpell().reach(rank, shooter) * scale));
         arrow.shootFromRotation(shooter, shooter.getXRot(), shooter.getYRot(), 0, pull * MAX_SPEED * scale, DIVERGENCE);
         return arrow;
     }
@@ -111,6 +121,7 @@ public abstract class SpellArrowEntity extends ThrowableProjectile implements Pa
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         builder.define(SCALE, 1f);
+        builder.define(REACH, Float.MAX_VALUE);
     }
 
     @Override
@@ -127,6 +138,20 @@ public abstract class SpellArrowEntity extends ThrowableProjectile implements Pa
 
     @Override
     public void tick() {
+        double left = this.entityData.get(REACH) - this.flown;
+        if (left <= 0) {
+            this.setOldPosAndRot();
+            if (++this.endedTicks > CLIENT_LAG_TICKS) {
+                this.fade();
+            }
+            return;
+        }
+        // not past the end of its range
+        Vec3 motion = this.getDeltaMovement();
+        if (motion.length() > left) {
+            this.setDeltaMovement(motion.scale(left / motion.length()));
+        }
+        this.flown += motion.length();
         super.tick();
         if (this.level().isClientSide()) {
             if (this.tickCount == TRAIL_START_AGE) {
@@ -136,9 +161,14 @@ public abstract class SpellArrowEntity extends ThrowableProjectile implements Pa
             return;
         }
         if (!this.isRemoved() && this.tickCount > MAX_AGE) {
+            this.fade();
+        }
+    }
+
+    private void fade() {
+        if (this.level() instanceof ServerLevel world) {
             double spread = 0.1 * this.getScale();
-            ((ServerLevel) this.level()).sendParticles(ParticleTypes.END_ROD, this.getX(), this.getY(), this.getZ(), 6, spread, spread, spread,
-                    0.02);
+            world.sendParticles(ParticleTypes.END_ROD, this.getX(), this.getY(), this.getZ(), 6, spread, spread, spread, 0.02);
             this.discard();
         }
     }

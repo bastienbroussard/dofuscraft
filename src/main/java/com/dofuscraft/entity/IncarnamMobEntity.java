@@ -140,11 +140,11 @@ public abstract class IncarnamMobEntity extends UndergroundMobEntity {
      * {@code strikeTick} on its target if it is still in reach in front of it, with the points its spell takes off,
      * then {@code onHit}. Cast again {@code cooldown} ticks later at the soonest.
      */
-    protected static BiteBehavior melee(String trigger, int ticks, int strikeTick, Spell spell, double knockback, int cooldown,
+    protected static BiteBehavior melee(String trigger, int ticks, int strikeTick, Spell spell, int cooldown,
                                         Cue cue, @Nullable BiteBehavior.HitCallback onHit) {
         BiteBehavior blow = new BiteBehavior(ticks, strikeTick)
                 .reach(MELEE_REACH, MELEE_HALF_ANGLE)
-                .spell(spell, knockback)
+                .spell(spell)
                 .onHit((entity, target, hit) -> {
                     if (target instanceof Player player) {
                         ((IncarnamMobEntity) entity).engage(player);

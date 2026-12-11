@@ -3,6 +3,7 @@ package com.dofuscraft.entity;
 import com.dofuscraft.entity.ai.EntityState;
 import com.dofuscraft.registry.DofusEntityRegistry;
 import com.dofuscraft.registry.DofusSoundEventRegistry;
+import com.dofuscraft.spell.Cells;
 import com.dofuscraft.spell.Spell;
 import com.mojang.datafixers.util.Pair;
 import net.minecraft.sounds.SoundEvent;
@@ -31,12 +32,12 @@ public class SmallSunflowerEntity extends IncarnamMobEntity {
             new MobGrade(7, 160, 36, 5, 0, 0, 0, 0, 0, 14, 0, -6, 0, -11, 0, 0));
     private static final int MOVEMENT_POINTS = 2;
 
-    private static final double MIN_DISTANCE = 5;
-    private static final double MAX_DISTANCE = 12;
+    private static final double MIN_DISTANCE = 3.5;
+    private static final double MAX_DISTANCE = 6.5;
     // animation.model.attack (tools/models/incarnam_plants.py) spreads its petals at 0.4 s, a ring of light closing on it:
     // the root comes out under its target then, and whips a moment later (see FX barbed_root of incarnam_spell_fx.py)
     private static final double ROOT_MIN_DISTANCE = 2;
-    private static final double ROOT_MAX_DISTANCE = 16;
+    private static final double ROOT_MAX_DISTANCE = Cells.range(8);
     private static final int ROOT_TICKS = 17;
     private static final int ROOT_RELEASE_TICK = 10;
     private static final int ROOT_WHIP_TICKS = 12;
@@ -44,7 +45,7 @@ public class SmallSunflowerEntity extends IncarnamMobEntity {
     private static final double ROOT_LIFT = 0.35;
     // animation.model.cast spits at 0.45 s
     private static final double POISON_MIN_DISTANCE = 2;
-    private static final double POISON_MAX_DISTANCE = 12;
+    private static final double POISON_MAX_DISTANCE = Cells.range(6);
     private static final int POISON_TICKS = 20;
     private static final int POISON_RELEASE_TICK = 11;
     private static final int POISON_COOLDOWN = 3 * Spell.TURN_TICKS;
@@ -102,6 +103,7 @@ public class SmallSunflowerEntity extends IncarnamMobEntity {
                 this.hit(player, Spell.SMALL_SUNFLOWER_BARBED_ROOT);
                 player.setDeltaMovement(player.getDeltaMovement().add(0, ROOT_LIFT, 0));
                 player.needsSync = true;
+                player.syncVelocity = true;
             }
         });
     }

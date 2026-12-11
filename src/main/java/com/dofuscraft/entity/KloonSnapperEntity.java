@@ -6,6 +6,7 @@ import com.dofuscraft.entity.ai.brain.behavior.SkirmishBehavior;
 import com.dofuscraft.registry.DofusEntityRegistry;
 import com.dofuscraft.registry.DofusSoundEventRegistry;
 import com.dofuscraft.spell.ActionPoints;
+import com.dofuscraft.spell.Cells;
 import com.dofuscraft.spell.Spell;
 import com.mojang.datafixers.util.Pair;
 import net.minecraft.sounds.SoundEvent;
@@ -32,11 +33,11 @@ public class KloonSnapperEntity extends SnapperEntity {
             new MobGrade(20, 2800, 130, 6, 80, 80, 80, 80, 60, 20, 20, 20, 20, 20, -1, 2));
     public static final int MOVEMENT_POINTS = 4;
 
-    private static final double MIN_DISTANCE = 3;
-    private static final double MAX_DISTANCE = 5;
+    private static final double MIN_DISTANCE = 2.3;
+    private static final double MAX_DISTANCE = 3.9;
     private static final double SKIRMISH_SPEED = 1;
-    private static final double MIN_THROW_DISTANCE = 2.5;
-    private static final double MAX_THROW_DISTANCE = 8;
+    private static final double MIN_THROW_DISTANCE = 2;
+    private static final double MAX_THROW_DISTANCE = Cells.range(3);
     // animation.model.attack (a spit, tools/models/pichons.py) throws it at 0.35 s, on the server 2 ticks later
     private static final int ATTACK_TICKS = 18;
     private static final int ATTACK_RELEASE_TICK = 9;

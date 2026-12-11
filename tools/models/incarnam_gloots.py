@@ -330,7 +330,7 @@ def track(*keys):
 
 # --- the animations of the lil gloot --------------------------------------------------------------------------------
 
-LONG = 5.86  # how many times its spike is stretched, its point 53.6 units ahead
+LONG = 4.75  # how many times its spike is stretched, its point 42.5 units ahead
 
 
 def lil_idle(model, breath=2.4, length=7.2):

@@ -8,7 +8,7 @@ Generates the house of Kerubim in Astrub and, in its attic, the Cache de Kankreb
 In game: stand where the porch of the house should be, look where the house should go and run
     /function dofuscraft:cache_de_kankreblath
 
-The house, after its maps in Dofus 3 (dofus-tools/cartes/astrub: 3,-17 and its interiors): plaster and golden
+The house, after its maps in Dofus 3 (dofus-tools/cartes/astrub: 3,-17 and its interiors): smooth sandstone and golden
 timber below, chestnut planks above, a barrel roof of blue slate tiles, a porch with stalls, the white cat head of the
 shop hanging from its post. On the ground floor, the shop of Kerubim (the golden cat, shelves of potions, the counter),
 behind an arch his living room (the yellow armchair on its rug, the lamp on its small table, the red bookcases and
@@ -87,7 +87,7 @@ RIDGE = 16  # the top of the roof
 RESPAWN = (8, F, -5)  # in the attic, in front of the mouse hole
 
 # blocks: the woods of Dofus (golden oak floors, warm chestnut boards in the attic)
-PLASTER = "dofuscraft:plaster"
+WALL = "smooth_sandstone"
 POST = "dofuscraft:stripped_ash_log"
 RIB = "dofuscraft:stripped_ash_wood"
 RAFTER = "dofuscraft:stripped_chestnut_wood"
@@ -257,7 +257,7 @@ class House:
                     elif y == 1:
                         self.set(x, y, z, self.s.pick(STONE))
                     elif y < FLOOR:
-                        self.set(x, y, z, PLASTER)
+                        self.set(x, y, z, WALL)
                     elif y == FLOOR:
                         self.set(x, y, z, BEAM, axis="x" if z in (LEFT, RIGHT) else "z")
                     else:
@@ -530,7 +530,7 @@ class House:
                 if abs(z) <= wide and y <= 2 or abs(z) < wide and y == 3:
                     continue
                 post = abs(z) == wide + 1
-                self.set(x, y, z, POST if post else BEAM if y == 5 else PLASTER, axis="y" if post else "z")
+                self.set(x, y, z, POST if post else BEAM if y == 5 else WALL, axis="y" if post else "z")
         self.set(x, 3, -wide, ASH_STAIRS, **stair("north", "top"))
         self.set(x, 3, wide, ASH_STAIRS, **stair("south", "top"))
 
@@ -784,7 +784,7 @@ class House:
                 other = neighbour[0]
                 if fence and other.endswith("_fence") or not fence and other.endswith("glass_pane"):
                     joined[side] = "true"
-                elif other.endswith(("_log", "_planks", "_wood", "plaster", "stone_bricks", "concrete")):
+                elif other.endswith(("_log", "_planks", "_wood", "smooth_sandstone", "stone_bricks", "concrete")):
                     joined[side] = "true"
             joined["waterlogged"] = "false"
             blocks[(x, y, z)] = (name, joined)

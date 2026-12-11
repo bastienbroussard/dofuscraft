@@ -26,8 +26,8 @@ import java.util.List;
  * attic (a paperclip bow, a match, a pencil, a cotton bud), level 32 to 40. They are tiny, an eighth of a block like a
  * player with the Baguette Rikiki (see Miniature): their size, step, jump, gravity and falls are those of a mob shrunk
  * that much, their speed covers as many cells at their size (see DofusMobEntity#updateSpeed), and they find their way
- * between the small objects on a grid of pixels (see FinePathNavigation). Every distance of their spells is in cells at
- * their size, {@link #cells}: seen by a tiny player, they fight like the other mobs. They use the brain of the plants of
+ * between the small objects on a grid of pixels (see FinePathNavigation). Every distance of their spells is at their
+ * size, {@link #tiny}: seen by a tiny player, they fight like the other mobs. They use the brain of the plants of
  * the fields, two spells each (animation.model.attack and animation.model.cast, made by tools/models/&lt;id&gt;.py).
  * Peaceful outside their dungeon, like every mob.
  */
@@ -55,9 +55,9 @@ public abstract class VilinsektEntity extends FieldPlantEntity {
         this.refreshDimensions();
     }
 
-    /** This many cells of Dofus at their size, in blocks: an eighth of the cell of the other mobs. */
-    protected static double cells(double cells) {
-        return cells * CELL * SCALE;
+    /** This many blocks at their size: an eighth of them. */
+    protected static double tiny(double blocks) {
+        return blocks * SCALE;
     }
 
     /** Their grades, movement points and dodge (Fuite), at their size. */

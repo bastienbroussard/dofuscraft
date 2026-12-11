@@ -5,6 +5,7 @@ import com.dofuscraft.entity.ai.brain.behavior.CastAtTargetBehavior;
 import com.dofuscraft.entity.ai.brain.behavior.ChaseBehavior;
 import com.dofuscraft.registry.DofusEffectRegistry;
 import com.dofuscraft.registry.DofusSoundEventRegistry;
+import com.dofuscraft.spell.Cells;
 import com.dofuscraft.spell.Spell;
 import com.dofuscraft.spell.SpellDamage;
 import com.mojang.datafixers.util.Pair;
@@ -43,16 +44,16 @@ public class ScarecroEntity extends FieldPlantEntity {
     private static final double CHASE_SPEED = 1;
     // Protection des Champs, from 1 to 4 cells, twice a turn: animation.model.attack (tools/models/field_plants.py)
     // hooks at 0.4 s, on the server 2 ticks later; the target is pulled 3 cells, to its feet at most
-    private static final double HOOK_MIN_DISTANCE = 2.5;
-    private static final double HOOK_MAX_DISTANCE = 8;
+    private static final double HOOK_MIN_DISTANCE = 2;
+    private static final double HOOK_MAX_DISTANCE = Cells.range(4);
     private static final int HOOK_TICKS = 20;
     private static final int HOOK_RELEASE_TICK = 10;
     private static final int HOOK_COOLDOWN = Spell.TURN_TICKS / 2;
-    private static final double PULL_DISTANCE = 6;
+    private static final double PULL_DISTANCE = 3;
     private static final double PULL_STOP = 1.5;
     // Fuyez ! Pauvres fous !, around it (a cross of a cell in Dofus: a disc here), once a turn: animation.model.cast
     // frightens at 0.5 s
-    private static final double FLEE_RADIUS = 2.5;
+    private static final double FLEE_RADIUS = Cells.range(1);
     private static final int FLEE_TICKS = 24;
     private static final int FLEE_RELEASE_TICK = 12;
     private static final int FLEE_COLOR = 0x3C3350;

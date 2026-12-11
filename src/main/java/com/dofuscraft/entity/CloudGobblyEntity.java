@@ -4,6 +4,7 @@ import com.dofuscraft.entity.ai.EntityState;
 import com.dofuscraft.entity.ai.brain.behavior.SpitBehavior;
 import com.dofuscraft.registry.DofusEntityRegistry;
 import com.dofuscraft.registry.DofusSoundEventRegistry;
+import com.dofuscraft.spell.Cells;
 import com.dofuscraft.spell.Spell;
 import com.mojang.datafixers.util.Pair;
 import net.minecraft.sounds.SoundEvent;
@@ -40,10 +41,9 @@ public class CloudGobblyEntity extends IncarnamMobEntity {
     // animation.model.attack (tools/models/incarnam_gobballs.py) bites at 0.4 s, then munches
     private static final int BITE_TICKS = 28;
     private static final int BITE_TICK = 10;
-    private static final double BITE_KNOCKBACK = 0.25;
     // animation.model.cast spits at 0.4 s; its slobber flies as the one of the gobblies
-    private static final double SPIT_MIN_DISTANCE = 2;
-    private static final double SPIT_MAX_DISTANCE = 6.5;
+    private static final double SPIT_MIN_DISTANCE = 1.5;
+    private static final double SPIT_MAX_DISTANCE = Cells.range(3);
     private static final int SPIT_TICKS = 18;
     private static final int SPIT_RELEASE_TICK = 10;
     private static final int SPIT_COOLDOWN = Spell.TURN_TICKS;
@@ -87,7 +87,7 @@ public class CloudGobblyEntity extends IncarnamMobEntity {
         this.brain.setBehaviors(
                 lookForTarget(),
                 chase((entity, target) -> choose(entity, target, bite, slobber)),
-                Pair.of(EntityState.ATTACKING, melee(ATTACK_TRIGGER, BITE_TICKS, BITE_TICK, bite, BITE_KNOCKBACK, 0,
+                Pair.of(EntityState.ATTACKING, melee(ATTACK_TRIGGER, BITE_TICKS, BITE_TICK, bite, 0,
                         Cue.of(DofusSoundEventRegistry.GOBBALL_BITE),
                         (entity, target, hit) -> playSound(entity, DofusSoundEventRegistry.GOBBALL_BITE_HIT, 0.8f, 1.1f))),
                 Pair.of(EntityState.SPITTING, spit)

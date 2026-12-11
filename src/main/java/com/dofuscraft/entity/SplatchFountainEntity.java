@@ -3,6 +3,7 @@ package com.dofuscraft.entity;
 import com.dofuscraft.entity.ai.EntityState;
 import com.dofuscraft.registry.DofusEntityRegistry;
 import com.dofuscraft.registry.DofusSoundEventRegistry;
+import com.dofuscraft.spell.Cells;
 import com.dofuscraft.spell.Spell;
 import com.mojang.datafixers.util.Pair;
 import net.minecraft.sounds.SoundEvent;
@@ -30,11 +31,11 @@ public class SplatchFountainEntity extends GlootEntity {
             new MobGrade(8, 190, 40, 5, 0, 0, 0, 0, 0, 0, -6, 0, 24, 0, 5, 5));
     private static final int MOVEMENT_POINTS = 3;
 
-    private static final double MIN_DISTANCE = 3;
-    private static final double MAX_DISTANCE = 6;
+    private static final double MIN_DISTANCE = 2.3;
+    private static final double MAX_DISTANCE = 3.9;
     // animation.model.attack (tools/models/incarnam_gloots.py): it turns into a giant hand of water, raised, which slaps
     // at 1.05 s; the water bursts where it aimed
-    private static final double SLAP_MAX_DISTANCE = 6.5;
+    private static final double SLAP_MAX_DISTANCE = Cells.range(3);
     private static final int SLAP_TICKS = 36;
     private static final int SLAP_RELEASE_TICK = 23;
     private static final int SLAP_AIM_TICK = 5;

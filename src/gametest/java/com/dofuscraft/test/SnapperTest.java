@@ -219,8 +219,8 @@ public class SnapperTest implements FabricClientGameTest {
     }
 
     /**
-     * Waves sent at the player standing still: it is hit by the one ending on it and by the one ending 2 blocks beside
-     * it (the cell on the side of the T), not by the one ending 3.5 blocks beside it nor by the one ending 2.5 blocks
+     * Waves sent at the player standing still: it is hit by the one ending on it and by the one ending a block beside
+     * it (the cell on the side of the T), not by the one ending 2.2 blocks beside it nor by the one ending 1.2 blocks
      * short of it.
      */
     private void waveletZone(ClientGameTestContext context, TestServerContext server, List<String> failures) {
@@ -229,7 +229,7 @@ public class SnapperTest implements FabricClientGameTest {
         this.command(server, "summon dofuscraft:blue_snapper %.2f %d %.2f {Tags:[\"caster\"]}", this.ox - 10.5, this.oy, this.oz + 15.5);
         server.runCommand("effect give @e[tag=caster] slowness infinite 255 true");
         context.waitTicks(5);
-        double[][] waves = {{0, 0, 1}, {2, 0, 1}, {3.5, 0, 0}, {0, -2.5, 0}};
+        double[][] waves = {{0, 0, 1}, {1, 0, 1}, {2.2, 0, 0}, {0, -1.2, 0}};
         for (double[] wave : waves) {
             int before = resisted(server);
             server.runOnServer(minecraft -> {

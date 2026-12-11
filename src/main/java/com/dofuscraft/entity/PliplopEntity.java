@@ -4,6 +4,7 @@ import com.dofuscraft.entity.ai.EntityState;
 import com.dofuscraft.entity.ai.brain.behavior.ChaseBehavior;
 import com.dofuscraft.registry.DofusEntityRegistry;
 import com.dofuscraft.registry.DofusSoundEventRegistry;
+import com.dofuscraft.spell.Cells;
 import com.dofuscraft.spell.Spell;
 import com.mojang.datafixers.util.Pair;
 import net.minecraft.sounds.SoundEvent;
@@ -36,7 +37,7 @@ public class PliplopEntity extends GlootEntity {
     private static final int SPLASH_TICKS = 26;
     private static final int SPLASH_RELEASE_TICK = 16;
     private static final int SPLASH_SOUND_TICK = 4;
-    private static final double SPLASH_RADIUS = 3;
+    private static final double SPLASH_RADIUS = Cells.range(2);
 
     public PliplopEntity(EntityType<? extends PliplopEntity> entityType, Level world) {
         super(entityType, world);

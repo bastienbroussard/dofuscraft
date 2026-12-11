@@ -49,7 +49,6 @@ public class WhiteSnapperEntity extends SnapperEntity {
     private static final int PUFF_TICK = 10;
     private static final double PUFF_REACH = 1.4;
     private static final float PUFF_HALF_ANGLE = 60;
-    private static final double PUFF_KNOCKBACK = 0.5;
     // the movement points parry taken off by its puff, for 2 turns
     private static final int PARRY_LOSS_TICKS = 2 * Spell.TURN_TICKS;
 
@@ -83,7 +82,7 @@ public class WhiteSnapperEntity extends SnapperEntity {
     protected void initBrain() {
         BiteBehavior puff = new BiteBehavior(PUFF_TICKS, PUFF_TICK)
                 .reach(PUFF_REACH, PUFF_HALF_ANGLE)
-                .spell(Spell.WHITE_SNAPPER_PUFF, PUFF_KNOCKBACK)
+                .spell(Spell.WHITE_SNAPPER_PUFF)
                 .onBite((entity, blown) -> ((WhiteSnapperEntity) entity).puffed(blown));
         puff.onStart(entity -> {
             ((WhiteSnapperEntity) entity).triggerAnim(ATTACK_CONTROLLER, ATTACK_TRIGGER);

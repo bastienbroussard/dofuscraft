@@ -104,7 +104,7 @@ public class BoarEntity extends ForestMobEntity {
 
     @Override
     protected void initBrain() {
-        BiteBehavior tusks = strike(TUSKS_TICKS, TUSKS_TICK, Spell.BOAR_BLADDER_BURSTER, TUSKS_REACH, 0,
+        BiteBehavior tusks = strike(TUSKS_TICKS, TUSKS_TICK, Spell.BOAR_BLADDER_BURSTER, TUSKS_REACH,
                 DofusSoundEventRegistry.BOAR_TUSKS, DofusSoundEventRegistry.BOAR_ATTACK_VOICE,
                 (entity, target, hit) -> ((BoarEntity) entity).tusksHit(target, target.position().subtract(entity.position())));
         ChargeBehavior charge = new ChargeBehavior();

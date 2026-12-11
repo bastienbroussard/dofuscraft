@@ -57,7 +57,7 @@ public class KardoribEntity extends ChaferEntity {
 
     @Override
     protected void initBrain() {
-        BiteBehavior skewer = melee(ATTACK_TRIGGER, SKEWER_TICKS, SKEWER_TICK, Spell.KARDORIB_SKEWERING, 0, ONCE_A_TURN_TICKS,
+        BiteBehavior skewer = melee(ATTACK_TRIGGER, SKEWER_TICKS, SKEWER_TICK, Spell.KARDORIB_SKEWERING, ONCE_A_TURN_TICKS,
                 Cue.of(DofusSoundEventRegistry.KARDORIB_SKEWER, DofusSoundEventRegistry.KARDORIB_SKEWER_VOICE, 0), (entity, target, hit) -> {
                     KardoribEntity kardorib = (KardoribEntity) entity;
                     kardorib.playSoundAt(target.position(), DofusSoundEventRegistry.INCARNAM_SKEWERING, 1f, 1f);

@@ -4,6 +4,7 @@ import com.dofuscraft.entity.ai.EntityState;
 import com.dofuscraft.entity.ai.brain.behavior.ChaseBehavior;
 import com.dofuscraft.registry.DofusEntityRegistry;
 import com.dofuscraft.registry.DofusSoundEventRegistry;
+import com.dofuscraft.spell.Cells;
 import com.dofuscraft.spell.Spell;
 import com.geckolib.animation.AnimationController;
 import com.geckolib.animation.RawAnimation;
@@ -56,7 +57,7 @@ public class SewerArachneeEntity extends UndergroundMobEntity {
     private static final String BIRTH_TRIGGER = "birth";
     private static final RawAnimation BIRTH_ANIM = RawAnimation.begin().thenPlay("animation.model.birth");
     private static final double BIRTH_MIN_DISTANCE = 2.5;
-    private static final double BIRTH_MAX_DISTANCE = 7;
+    private static final double BIRTH_MAX_DISTANCE = Cells.range(3);
     private static final int BIRTH_TICKS = 32;
     private static final int BIRTH_RELEASE_TICK = 16;
     private static final double BIRTH_HEIGHT = 1.1;

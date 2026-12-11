@@ -33,6 +33,11 @@ public class ForestSpellFxEntity extends SpellFxEntity {
 
     /** Plays this effect at this spot, turned this way (its front, -z of its model, facing it). */
     public static void play(ServerLevel level, EntityType<ForestSpellFxEntity> type, Vec3 at, float yaw) {
+        play(level, type, at, yaw, 1);
+    }
+
+    /** The same, that many times its size. */
+    public static void play(ServerLevel level, EntityType<ForestSpellFxEntity> type, Vec3 at, float yaw, float size) {
         // made by its type, with its lifetime (see DofusEntityRegistry)
         ForestSpellFxEntity fx = type.create(level, EntitySpawnReason.TRIGGERED);
         if (fx == null) {
@@ -40,6 +45,7 @@ public class ForestSpellFxEntity extends SpellFxEntity {
         }
         fx.setPos(at);
         fx.setYRot(yaw);
+        fx.setSize(size);
         level.addFreshEntity(fx);
     }
 

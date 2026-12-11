@@ -26,8 +26,6 @@ public class ChaferNoviceEntity extends ChaferEntity {
             new MobGrade(9, 230, 44, 5, 60, 0, 0, 0, 50, 14, 0, 0, 0, 0, 0, 2));
     private static final int MOVEMENT_POINTS = 3;
 
-    private static final double SLICE_KNOCKBACK = 0.35;
-
     public ChaferNoviceEntity(EntityType<? extends ChaferNoviceEntity> entityType, Level world) {
         super(entityType, world);
     }
@@ -46,7 +44,7 @@ public class ChaferNoviceEntity extends ChaferEntity {
         this.brain.setBehaviors(
                 lookForTarget(),
                 chase(ChaferNoviceEntity::choose),
-                Pair.of(EntityState.ATTACKING, slice(SLICE_KNOCKBACK, DofusSoundEventRegistry.CHAFER_SLICE, DofusEntityRegistry.CHAFER_SLASH)),
+                Pair.of(EntityState.ATTACKING, slice(DofusSoundEventRegistry.CHAFER_SLICE, DofusEntityRegistry.CHAFER_SLASH)),
                 Pair.of(EntityState.SPITTING, breath())
         );
     }

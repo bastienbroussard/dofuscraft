@@ -36,7 +36,6 @@ public class AminitaEntity extends IncarnamMobEntity {
     private static final int SMASH_TICKS = 30;
     private static final int SMASH_TICK = 15;
     private static final Cue SMASH_CUE = new Cue(DofusSoundEventRegistry.AMINITA_SMASH, 2, DofusSoundEventRegistry.AMINITA_ATTACK_VOICE, 6);
-    private static final double SMASH_KNOCKBACK = 0.5;
     private static final int SMASH_BOOST = 2;
     private static final int SMASH_MAX_BOOST = 10;
     private static final int SMASH_BOOST_TICKS = 5 * Spell.TURN_TICKS;
@@ -66,7 +65,7 @@ public class AminitaEntity extends IncarnamMobEntity {
         this.brain.setBehaviors(
                 lookForTarget(),
                 chase(AminitaEntity::choose),
-                Pair.of(EntityState.ATTACKING, melee(ATTACK_TRIGGER, SMASH_TICKS, SMASH_TICK, Spell.AMINITA_CAP_SMASH, SMASH_KNOCKBACK, 0,
+                Pair.of(EntityState.ATTACKING, melee(ATTACK_TRIGGER, SMASH_TICKS, SMASH_TICK, Spell.AMINITA_CAP_SMASH, 0,
                         SMASH_CUE, (entity, target, hit) -> ((AminitaEntity) entity).smashed(target))),
                 Pair.of(EntityState.CASTING, cast(CAST_TRIGGER, SPORE_TICKS, SPORE_RELEASE_TICK, Spell.AMINITA_TENSIA_SPORE, SPORE_COOLDOWN,
                         SPORE_CUE, null,

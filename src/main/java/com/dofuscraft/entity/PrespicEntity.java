@@ -7,6 +7,7 @@ import com.dofuscraft.entity.ai.brain.behavior.SkirmishBehavior;
 import com.dofuscraft.fight.Fight;
 import com.dofuscraft.registry.DofusEntityRegistry;
 import com.dofuscraft.registry.DofusSoundEventRegistry;
+import com.dofuscraft.spell.Cells;
 import com.dofuscraft.spell.Spell;
 import com.geckolib.animation.AnimationController;
 import com.geckolib.animation.RawAnimation;
@@ -39,14 +40,14 @@ public class PrespicEntity extends ForestMobEntity {
             new MobGrade(30, 4800, 250, 6, 120, 120, 120, 120, 90, -5, -10, -15, -5, -10, -2, 0));
     public static final int MOVEMENT_POINTS = 3;
 
-    // the distances it keeps from its target, its quills flying 14 blocks at most
-    private static final double MIN_DISTANCE = 6;
-    private static final double MAX_DISTANCE = 10;
+    // the distances it keeps from its target, in range of its quills
+    private static final double MIN_DISTANCE = 4;
+    private static final double MAX_DISTANCE = 7;
     private static final double SKIRMISH_SPEED = 1;
-    // Moquerie: animation.model.attack (tools/models/prespic.py) flings the quill of its tail at its release, on the
+    // Moquerie, from 1 to 8 cells: animation.model.attack (tools/models/prespic.py) flings the quill of its tail at its release, on the
     // server 2 ticks later. It stops aiming a moment before
     private static final double QUILL_MIN_DISTANCE = 1.5;
-    private static final double QUILL_MAX_DISTANCE = 13;
+    private static final double QUILL_MAX_DISTANCE = Cells.range(8);
     private static final int QUILL_TICKS = 30;
     private static final int QUILL_RELEASE_TICK = 12;
     private static final int QUILL_AIM_LOCK_TICKS = 3;
@@ -57,15 +58,15 @@ public class PrespicEntity extends ForestMobEntity {
     // Cache-cache, every 3 turns but the first: animation.model.hide bursts at its release
     private static final String HIDE_TRIGGER = "hide";
     private static final RawAnimation HIDE_ANIM = RawAnimation.begin().thenPlay("animation.model.hide");
-    private static final double HIDE_DISTANCE = 4;
+    private static final double HIDE_DISTANCE = 3;
     private static final int HIDE_TICKS = 17;
     private static final int HIDE_RELEASE_TICK = 12;
     private static final int HIDE_COOLDOWN = 3 * Spell.TURN_TICKS;
     private static final int HIDDEN_TICKS = 80;
     // how far above the ground it jumped as it bursts, for the effect made around its feet
     private static final double HIDE_HEIGHT = 0.5;
-    private static final double HIDDEN_MIN_DISTANCE = 8;
-    private static final double HIDDEN_MAX_DISTANCE = 11;
+    private static final double HIDDEN_MIN_DISTANCE = 6;
+    private static final double HIDDEN_MAX_DISTANCE = 9;
 
     private final Concealment concealment = new Concealment(this);
 

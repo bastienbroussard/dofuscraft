@@ -2,6 +2,7 @@ package com.dofuscraft.entity;
 
 import com.dofuscraft.registry.DofusEntityRegistry;
 import com.dofuscraft.registry.DofusItemRegistry;
+import com.dofuscraft.spell.Cells;
 import com.dofuscraft.spell.Poisons;
 import com.dofuscraft.spell.Spell;
 import com.dofuscraft.spell.SpellDamage;
@@ -52,7 +53,7 @@ public class PlantProjectileEntity extends ThrowableItemProjectile {
     // in case it never lands
     private static final int MAX_AGE = 100;
     // the zone of the weed killer, a cross of a cell around where it breaks in Dofus: a disc here
-    public static final double WEED_KILLER_RADIUS = 1.8;
+    public static final double WEED_KILLER_RADIUS = Cells.zone(1);
     private static final int WEED_KILLER_COLOR = 0xB8C23A;
     private static final int POLLEN_COLOR = 0x9CB82E;
     private static final int PETAL_COLOR = 0xB8262A;

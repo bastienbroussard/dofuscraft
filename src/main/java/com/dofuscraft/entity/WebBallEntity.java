@@ -25,12 +25,12 @@ import org.jetbrains.annotations.Nullable;
 public class WebBallEntity extends UndergroundProjectileEntity {
     // the player caught, its id + 1, 0 for none: for the clients
     private static final EntityDataAccessor<Integer> CAUGHT = SynchedEntityData.defineId(WebBallEntity.class, EntityDataSerializers.INT);
-    // 11 blocks at its speed (see ArachnauseaEntity)
-    private static final int MAX_AGE = 9;
+    // nearly 8 blocks at its speed (see ArachnauseaEntity)
+    private static final int MAX_AGE = 6;
     // when it pulls, after it caught someone, and when it breaks by itself
     private static final int FIRST_TUG_TICK = 3;
     private static final int TUG_INTERVAL = 7;
-    private static final int TUGS = 3;
+    static final int TUGS = 3;
     private static final int END_TICK = FIRST_TUG_TICK + TUGS * TUG_INTERVAL;
 
     private int caughtTicks;

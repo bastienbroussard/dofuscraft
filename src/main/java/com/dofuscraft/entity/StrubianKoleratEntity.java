@@ -5,6 +5,7 @@ import com.dofuscraft.entity.ai.brain.behavior.ChaseBehavior;
 import com.dofuscraft.fight.Fight;
 import com.dofuscraft.registry.DofusEntityRegistry;
 import com.dofuscraft.registry.DofusSoundEventRegistry;
+import com.dofuscraft.spell.Cells;
 import com.dofuscraft.spell.Spell;
 import com.geckolib.animation.AnimationController;
 import com.geckolib.animation.RawAnimation;
@@ -42,14 +43,13 @@ public class StrubianKoleratEntity extends StrubianRatEntity {
     private static final RawAnimation BITE_ANIM = RawAnimation.begin().thenPlay("animation.model.bite");
     private static final double BITE_START_GAP = 0.9;
     private static final double BITE_REACH = 1.2;
-    private static final double BITE_KNOCKBACK = 0.2;
     private static final int BITE_TICKS = 25;
     private static final int BITE_RELEASE_TICK = 11;
     // Hypnose Brûlante, up to 8 cells: animation.model.hypnosis, then the ground glowing for a while before it burns,
     // 1.2 blocks around (burning_column in tools/models/sewers_spell_fx.py)
     private static final String HYPNOSIS_TRIGGER = "hypnosis";
     private static final RawAnimation HYPNOSIS_ANIM = RawAnimation.begin().thenPlay("animation.model.hypnosis");
-    private static final double HYPNOSIS_MAX_DISTANCE = 16;
+    private static final double HYPNOSIS_MAX_DISTANCE = Cells.range(8);
     private static final int HYPNOSIS_TICKS = 32;
     private static final int HYPNOSIS_RELEASE_TICK = 14;
     private static final int HYPNOSIS_COOLDOWN = 2 * Spell.TURN_TICKS;
@@ -79,7 +79,7 @@ public class StrubianKoleratEntity extends StrubianRatEntity {
                         .reach(0)
                         .until((entity, target) -> choose(entity, target) != null)
                         .onStop(entity -> act(entity, StrubianKoleratEntity::choose))),
-                Pair.of(EntityState.ATTACKING, strike(BITE_TRIGGER, BITE_TICKS, BITE_RELEASE_TICK, Spell.KOLERAT_BITE, BITE_REACH, BITE_KNOCKBACK,
+                Pair.of(EntityState.ATTACKING, strike(BITE_TRIGGER, BITE_TICKS, BITE_RELEASE_TICK, Spell.KOLERAT_BITE, BITE_REACH,
                         DofusSoundEventRegistry.STRUBIAN_KOLERAT_BITE, DofusSoundEventRegistry.STRUBIAN_RAT_HURT_VOICE,
                         (entity, target, hit) -> ((StrubianKoleratEntity) entity).playEffectOn(DofusEntityRegistry.MORSTRUBIAN_SNAP, target))),
                 Pair.of(EntityState.CASTING, cast(HYPNOSIS_TRIGGER, HYPNOSIS_TICKS, HYPNOSIS_RELEASE_TICK, Spell.KOLERAT_HYPNOSIS, HYPNOSIS_COOLDOWN,

@@ -7,7 +7,6 @@ import com.geckolib.model.GeoModel;
 import com.geckolib.renderer.GeoEntityRenderer;
 import com.geckolib.renderer.base.GeoRenderState;
 import com.geckolib.renderer.base.RenderPassInfo;
-import com.geckolib.renderer.layer.builtin.AutoGlowingGeoLayer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -35,8 +34,6 @@ public class SpellFxRenderer<T extends SpellFxEntity> extends GeoEntityRenderer<
     private final float reach;
     // it fades out over the end of its life, that many ticks: 0 for not
     private int fadeTicks;
-    // how much of it is seen before it fades
-    private float opacity = 1;
     // not drawn over the eyes of the player it is around, this close to its middle, in blocks at its size: 0 for drawn
     private float around;
 
@@ -48,19 +45,13 @@ public class SpellFxRenderer<T extends SpellFxEntity> extends GeoEntityRenderer<
         super(context, new Model<>(name));
         this.reach = reach;
         if (glows) {
-            this.withRenderLayer(AutoGlowingGeoLayer::new);
+            this.withRenderLayer(SpellGlowLayer::new);
         }
     }
 
     /** Fades the whole model out, to see-through, over its last ticks, that many, for an effect that doesn't end by itself. */
     public SpellFxRenderer<T> fadeOut(int ticks) {
         this.fadeTicks = ticks;
-        return this;
-    }
-
-    /** See-through all along, this much of it seen, for one that fades out: what is behind it matters. */
-    public SpellFxRenderer<T> seeThrough(float opacity) {
-        this.opacity = opacity;
         return this;
     }
 
@@ -88,14 +79,10 @@ public class SpellFxRenderer<T extends SpellFxEntity> extends GeoEntityRenderer<
 
     /** How much of it is seen, down to 0 as it fades out: gone a tick before the server removes it. */
     private float opacity(T fx, float partialTick) {
-        return this.opacity * this.fading(fx, partialTick);
-    }
-
-    private float fading(T fx, float partialTick) {
         return this.fadeTicks > 0 ? Mth.clamp((fx.getLifetimeTicks() - 1 - fx.tickCount - partialTick) / this.fadeTicks, 0, 1) : 1;
     }
 
-    // its glowing parts too (AutoGlowingGeoLayer)
+    // its glowing parts too (SpellGlowLayer)
     @Override
     public int getRenderColor(T fx, @Nullable Void relatedObject, float partialTick) {
         return ARGB.multiplyAlpha(super.getRenderColor(fx, relatedObject, partialTick), this.opacity(fx, partialTick));

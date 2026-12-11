@@ -1,6 +1,7 @@
 package com.dofuscraft.mixin.client;
 
 import com.dofuscraft.render.item.BowSpellItemRendering;
+import com.dofuscraft.render.item.ClockHandGears;
 import com.dofuscraft.render.item.PistolSpin;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.fabricmc.api.EnvType;
@@ -16,7 +17,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(ItemStackRenderState.LayerRenderState.class)
 public abstract class ItemLayerRenderStateMixin {
     // once placed where it is drawn, its model going from 0 to 1: where the head of the arrow of a drawn bow is; the
-    // blunderbuss of the Rogue spinning
+    // blunderbuss of the Rogue spinning; the gears around the hand of the clock of the Xélor
     @Inject(method = "submit", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/renderer/item/ItemStackRenderState$LayerRenderState;applyTransform(Lcom/mojang/blaze3d/vertex/PoseStack$Pose;)V",
             shift = At.Shift.AFTER))
@@ -24,5 +25,6 @@ public abstract class ItemLayerRenderStateMixin {
                                               CallbackInfo callback) {
         BowSpellItemRendering.onItemLayerRendered(matrices, queue);
         PistolSpin.onItemLayerPlaced(matrices, queue);
+        ClockHandGears.onItemLayerPlaced(matrices, queue);
     }
 }

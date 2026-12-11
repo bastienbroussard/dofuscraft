@@ -8,7 +8,7 @@ In game: stand where its gate should be, look where the courtyards should go and
     /function dofuscraft:cour_du_bouftou_royal
 They are built in front of you, the gate just ahead (the function says how far they go).
 
-Like in Dofus 3: courtyards of grass and of beaten earth and sand open to the sky, between walls of white plaster in a
+Like in Dofus 3: courtyards of grass and of beaten earth and sand open to the sky, between walls of smooth sandstone in a
 frame of dark wood under a coping of blue slate, houses of the same along the north side; orange lean-tos, bins of wool,
 sacks, crates, carts of wool, hammocks, hay; gobball statues to hide behind when the Bouftou Royal charges. One goes
 through them in a U:
@@ -131,7 +131,7 @@ DUST = 0x8B6B47
 TILES = "dofuscraft:blue_slate_tiles"
 TILE_STAIRS = "dofuscraft:blue_slate_tile_stairs"
 TILE_SLAB = "dofuscraft:blue_slate_tile_slab"
-PLASTER = "dofuscraft:plaster"
+WALL = "smooth_sandstone"
 STATUE = "dofuscraft:gobball_statue"
 LOG = "dofuscraft:chestnut_log"
 STRIPPED = "dofuscraft:stripped_chestnut_log"
@@ -151,7 +151,7 @@ GROUND = ("grass_block", "dirt_path", "coarse_dirt", "packed_mud", "sand", "dirt
 FLOWERS = ("dandelion", "poppy", "oxeye_daisy", "azure_bluet", "cornflower")
 PLANTS = ("short_grass", "fern") + FLOWERS
 # what a fence (or a pane) leans on
-SOLID = ("_log", "_planks", "_wood", "cobblestone", "hay_block", "bricks", "plaster", "_wool", "barrel")
+SOLID = ("_log", "_planks", "_wood", "cobblestone", "hay_block", "bricks", "smooth_sandstone", "_wool", "barrel")
 DIRS = {(0, -1): "north", (0, 1): "south", (-1, 0): "west", (1, 0): "east"}
 TREE_TYPES = [
     (("dofuscraft:ash_log", [("dofuscraft:ash_leaves", 5), ("dofuscraft:yew_leaves", 1)]), 4),
@@ -378,7 +378,7 @@ class Court:
 
     def build_walls(self):
         """
-        The walls: a footing of stone bricks, white plaster in a frame of dark posts every 4 blocks on their faces, a
+        The walls: a footing of stone bricks, smooth sandstone in a frame of dark posts every 4 blocks on their faces, a
         beam on top, a coping of slate slabs.
         """
         for (x, z) in self.walls:
@@ -394,7 +394,7 @@ class Court:
                 elif post:
                     self.set(x, y, z, POST, axis="y")
                 else:
-                    self.set(x, y, z, PLASTER)
+                    self.set(x, y, z, WALL)
             if corner or post:
                 self.set(x, WALL_TOP, z, POST, axis="y")
             elif face_x:
@@ -438,7 +438,7 @@ class Court:
                 tx, tz = x + dx, z + dz
                 if not inside(COURT, tx, tz) or not self.open(tx, tz):
                     continue
-                if (x if dz else z) % 6 == 3 and self.get(x, 3, z) in (PLASTER, POST):
+                if (x if dz else z) % 6 == 3 and self.get(x, 3, z) in (WALL, POST):
                     self.s.set_if_empty(tx, 3, tz, "wall_torch", facing=facing)
 
     def build_gates(self):
@@ -489,7 +489,7 @@ class Court:
 
     def build_houses(self):
         """
-        The houses along the north side, side by side: two storeys of plaster in a frame of dark posts, their roofs of
+        The houses along the north side, side by side: two storeys of smooth sandstone in a frame of dark posts, their roofs of
         slate, their ridges along x, every other one higher. Full inside (dark planks behind their windows).
         """
         for index, (x1, x2, eave) in enumerate(HOUSES):
@@ -502,7 +502,7 @@ class Court:
                     end = x in (x1, x2)
                     for y in range(1, eave + 1):
                         if not face:
-                            self.set(x, y, z, PLANKS if z in (HOUSE_FRONT - 1, HOUSE_BACK + 1) else PLASTER)
+                            self.set(x, y, z, PLANKS if z in (HOUSE_FRONT - 1, HOUSE_BACK + 1) else WALL)
                         elif y == 1:
                             self.set(x, y, z, self.stones())
                         elif end and z in (HOUSE_FRONT, HOUSE_BACK) or (x - x1) % 4 == 0 and z in (HOUSE_FRONT, HOUSE_BACK):
@@ -510,7 +510,7 @@ class Court:
                         elif y in (4, eave):
                             self.set(x, y, z, BEAM, axis="x" if z in (HOUSE_FRONT, HOUSE_BACK) else "z")
                         else:
-                            self.set(x, y, z, PLASTER)
+                            self.set(x, y, z, WALL)
             # windows, a door
             for front, facing in ((HOUSE_FRONT, "north"), (HOUSE_BACK, "south")):
                 for x in bays:
@@ -535,7 +535,7 @@ class Court:
     def house_roof(self, x1, x2, eave, first, last, chimney=None):
         """
         A roof of slate along x over z HOUSE_BACK to HOUSE_FRONT (one more on each side, and at the ends of the row),
-        its gables of plaster.
+        its gables of smooth sandstone.
         """
         middle = (HOUSE_BACK + HOUSE_FRONT) // 2
         for x in range(x1 - first, x2 + last + 1):
@@ -548,7 +548,7 @@ class Court:
                     self.set(x, y, z, TILE_STAIRS, **stair("south" if z < middle else "north"))
                 if HOUSE_BACK <= z <= HOUSE_FRONT and x1 <= x <= x2:
                     for gy in range(eave + 1, y):
-                        self.set(x, gy, z, PLASTER)
+                        self.set(x, gy, z, WALL)
         if chimney:
             for y in range(eave + 1, eave + 7):
                 self.set(chimney, y, HOUSE_BACK + 2, "bricks")
@@ -557,7 +557,7 @@ class Court:
 
     def build_royal_house(self):
         """
-        The house of the Bouftou Royal, east of his court: plaster in a frame of dark posts, a blue door between blue
+        The house of the Bouftou Royal, east of his court: smooth sandstone in a frame of dark posts, a blue door between blue
         banners, its roof of slate, its ridge along z, a giant gobball head on the front of it looking at the court.
         """
         x1, x2, z1, z2 = ROYAL
@@ -569,7 +569,7 @@ class Court:
                 post = corner or x in (x1, x2) and (z - z1) % 4 == 0 or z in (z1, z2) and (x - x1) % 4 == 0
                 for y in range(1, ROYAL_EAVE):
                     if not face:
-                        self.set(x, y, z, PLANKS if x == x1 + 1 else PLASTER)
+                        self.set(x, y, z, PLANKS if x == x1 + 1 else WALL)
                     elif y == 1:
                         self.set(x, y, z, self.stones())
                     elif post:
@@ -577,11 +577,11 @@ class Court:
                     elif y in (5, ROYAL_EAVE - 1):
                         self.set(x, y, z, BEAM, axis="z" if x in (x1, x2) else "x")
                     else:
-                        self.set(x, y, z, PLASTER)
+                        self.set(x, y, z, WALL)
         # its windows, its door
         for z in (z1 + 2, z1 + 3, z2 - 3, z2 - 2, door_z - 4, door_z + 4):
             for y in (2, 3, 6, 7):
-                if self.get(x1, y, z) == PLASTER:
+                if self.get(x1, y, z) == WALL:
                     self.set(x1, y, z, "glass_pane")
         for z in (door_z - 1, door_z + 1):
             for y in range(1, 5):
@@ -605,7 +605,7 @@ class Court:
                     self.set(x, y, z, TILE_STAIRS, **stair("east" if x < middle else "west"))
                 if x1 <= x <= x2 and z1 <= z <= z2:
                     for gy in range(ROYAL_EAVE, y):
-                        self.set(x, gy, z, PLASTER)
+                        self.set(x, gy, z, WALL)
         self.giant_head()
         for x in range(x1 - 1, x2 + 2):
             for z in range(z1 - 1, z2 + 2):

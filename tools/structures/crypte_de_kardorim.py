@@ -12,7 +12,7 @@ Everything comes from the maps of Dofus 3 (dofus-tools/cartes/crypte_de_kardorim
 chapel: a barrel roof of scales between two brick arches with stone studs, four thick pillars with painted flames, its
 round shutter with a golden vine, low iron fences, a heap of broken coffins, dead trees, dry golden grass. The rooms
 are hidden behind it in a hill of the same grass and ochre rock. Inside, five rooms with walls of big brick arches on
-pillars, over panels of ochre plaster, niches of skulls and dark bays, lit by braziers and candles:
+pillars, over ochre panels, niches of skulls and dark bays, lit by braziers and candles:
 
     z -10           (graves behind the arches)     z -14  +---------+        +----------+
                    +------------------+                   |  2.     |        | 3.       |  fences,
@@ -209,21 +209,18 @@ SEAL = "minecraft:iron_bars"
 GROUND_PARTICLES = "minecraft:packed_mud"
 DUST = 0xC79A4B
 
-# the light of the blocks at the feet of the players, at least (checked), in the rooms and in the dark bays; FILL: what
-# the hidden lights bring it to, HIDDEN: theirs (the light of the game is at its most golden from 8 to 12)
-LIGHT, LIGHT_DARK = 8, 4
-FILL, FILL_DARK = {5: 11}, 5
-FILL_ELSEWHERE = 10
-HIDDEN = 14
-GLOW = 11  # that of the lights under the arches, for their bricks
+# All the light comes from a fire, a torch, a candle or the orange light of a gate, never from an invisible block: as on
+# the maps, the floor is bright around the brazier and goes dark toward the walls. In each room (checked), the part of
+# the floor with that much light at least.
+BRIGHT, BRIGHT_PART = 4, 0.6
 
 MASS = "tmp:mass"  # the earth and the rock, chosen once everything is carved
-# The stones: the paving and the cream stone of the pillars, the bricks of the arches, the plaster of the walls (ochre
+# The stones: the paving and the cream stone of the pillars, the bricks of the arches, the panels of the walls (ochre
 # at the foot, flames painted on its edge, cream over them), the dark stone behind
 CREAM = "smooth_sandstone"
 ARCH, ARCH_BLOCK = "bricks", "cut_red_sandstone"
-LOW_PLASTER = "yellow_terracotta"
-HIGH_PLASTER = "dofuscraft:plaster"
+LOW_WALL = "yellow_terracotta"
+HIGH_WALL = CREAM
 FLAME = "orange_terracotta"
 FRAME = "mud_bricks"
 GATE = "cut_sandstone"  # the frame of the gates
@@ -256,7 +253,7 @@ SKULL_TURN = {"north": 0, "east": 4, "south": 8, "west": 12}  # the rotation of 
 GROUND = ("smooth_sandstone", "sandstone", "cut_sandstone", "end_stone_bricks", "quartz_bricks", "smooth_stone",
           "sulfur_bricks", "mud_bricks", "packed_mud", "coarse_dirt", "rooted_dirt", "bone_block")
 # what nobody bumps into
-THIN = ("air", "light", "cobweb", "short_dry_grass", "tall_dry_grass", "dead_bush", "leaf_litter", "short_grass",
+THIN = ("air", "cobweb", "short_dry_grass", "tall_dry_grass", "dead_bush", "leaf_litter", "short_grass",
         "torch", "wall_torch", "skeleton_wall_skull", "hanging_roots")
 # what isn't a whole block, besides those structure_kit knows
 NOT_WHOLE = ("skull", "candle", "chain", "bars", "spike", "dripstone", "rod", "shelf", "hanging", "bush")
@@ -628,19 +625,19 @@ class Crypt:
                 self.stairs(x, HIGH - 1, z, ARCH, room.side[facing], "top")
 
     def panels(self, wall):
-        """The plaster behind the arches: ochre, flames painted on its edge, cream over them."""
+        """The panels behind the arches: ochre, flames painted on its edge, cream over them."""
         for u in range(-1, wall.length + 1):
             x, z = wall.at(u, 3)
             if (x, z) in self.place and self.place[(x, z)] != "door":
                 continue
             for y in range(6 if (x, z) in self.place else 1, HIGH + 1):
-                self.set(x, y, z, self.plaster(wall, u, y))
+                self.set(x, y, z, self.panel(wall, u, y))
 
-    def plaster(self, wall, u, y):
+    def panel(self, wall, u, y):
         tongue = (0, 1, 2, 0, 1, 0, 2, 1)[(u + 3 * wall.room.number + len(wall.name)) % 8]
         if y <= 3 + (tongue == 0):
-            return LOW_PLASTER
-        return FLAME if y <= 3 + tongue else HIGH_PLASTER
+            return LOW_WALL
+        return FLAME if y <= 3 + tongue else HIGH_WALL
 
     def arches(self, wall):
         """
@@ -669,13 +666,11 @@ class Crypt:
                 x, z = wall.at(u, 2)
                 hole = quarters(u, y, lambda a, b: not inside(a, b, 0))
                 if not any(quarters(u, y, lambda a, b: inside(a, b, thick))) and not over_pillar:
-                    self.set(x, y, z, HIGH_PLASTER)
+                    self.set(x, y, z, HIGH_WALL)
                 elif not self.cut(x, y, z, stone, hole, wall.along):
                     self.set(x, y, z, "air")
         for middle, half, rise in arches:
             x, z = wall.at(math.floor(middle), 0)
-            if wall.room.number and self.is_empty(x, SPRING + 1, z):
-                self.set(x, SPRING + 1, z, "light", level=GLOW, waterlogged=False)
             for far in (-0.82, -0.3, 0.3, 0.82):
                 if half < 4 and abs(far) < 0.5:
                     continue
@@ -743,7 +738,7 @@ class Crypt:
             x, z = room.at(c + dc, r + dr)
             for y in range(1, HIGH + 1):
                 if y >= SPRING or dc or dr:
-                    self.set(x, y, z, CREAM if y < SPRING else ARCH if y <= SPRING + 2 else HIGH_PLASTER)
+                    self.set(x, y, z, CREAM if y < SPRING else ARCH if y <= SPRING + 2 else HIGH_WALL)
 
     # --- the doorways ----------------------------------------------------------------------------------------------
 
@@ -774,7 +769,7 @@ class Crypt:
                     elif not jamb:
                         self.stairs(x, 4, z, GATE, OPPOSITE[side] if o < opening[1] else side, "top")
                     else:
-                        self.set(x, 5, z, HIGH_PLASTER)  # the arch is round
+                        self.set(x, 5, z, HIGH_WALL)  # the arch is round
                 for o in opening:
                     x, z = at(o)
                     for y in (1, 2, 3):
@@ -879,7 +874,7 @@ class Crypt:
             self.web(x, 7, z) if hash01(x, z, 52) < 0.5 else None
 
     def bay_shelves(self, wall, u1, u2):
-        """A niche with its shelves in the plaster, skulls, bones and jars on them."""
+        """A niche with its shelves in the wall, skulls, bones and jars on them."""
         width = u2 - u1 + 1
         levels = 3 if wall.room.number == 4 else 2
         if width >= 11:
@@ -1097,13 +1092,12 @@ class Crypt:
             for y in range(1, 6):
                 self.set(x, y, z, GATE if jamb or y == 5 else "iron_bars")
             if jamb:
-                self.set(x, 5, z, HIGH_PLASTER)
+                self.set(x, 5, z, HIGH_WALL)
             elif u != middle:
                 self.stairs(x, 4, z, GATE, OPPOSITE[side] if u < middle else side, "top")
             for y in range(0, 6):
                 x, z = wall.at(u, 4)
-                self.set(x, y, z, FLAME if jamb or y in (0, 5) else "light", **({} if jamb or y in (0, 5) else
-                                                                           {"level": 9, "waterlogged": False}))
+                self.set(x, y, z, FLAME if jamb or y in (0, 5) else "air")
                 x, z = wall.at(u, 5)
                 self.set(x, y, z, "shroomlight" if y in (2, 3) and abs(u - middle) < 2 else FLAME)
 
@@ -1209,8 +1203,6 @@ class Crypt:
                     self.set(x, -1, z, CREAM)  # the stones one climbs out by
                 else:
                     self.skull(x, -1, z)
-                if (c - c1, r - r1) in ((1, 1), (4, 1), (1, 4), (4, 4)):
-                    self.set(x, 0, z, "light", level=13, waterlogged=False)
         for c in range(c1 - 1, c2 + 2):
             for r in range(r1 - 1, r2 + 2):
                 x, z = room.at(c, r)
@@ -1465,7 +1457,7 @@ class Crypt:
                 roof = quarters(x, y, lambda a, b: inside(a, b, 6.2, 4.7))
                 for z in range(z0 - 5, z0 + 6):
                     if all(roof) and all(quarters(x, y + 1, lambda a, b: inside(a, b, 6.2, 4.7))):
-                        self.set(x, y, z, VAULT if z not in (z0 - 5, z0 + 5) else HIGH_PLASTER)
+                        self.set(x, y, z, VAULT if z not in (z0 - 5, z0 + 5) else HIGH_WALL)
                     elif any(roof) and x >= 0:
                         self.cut(x, y, z, self.scale(x, y, z), roof, "east")
         for z in (z0 - 7, z0 + 6):
@@ -1483,9 +1475,9 @@ class Crypt:
         self.kept |= rect(-2, 13, z0 - 8, z0 + 8)
 
     def chapel_wall(self, u, y, outside):
-        """The plaster of the chapel: flames painted on it, golden at their heart."""
+        """The walls of the chapel: flames painted on it, golden at their heart."""
         flame = {-5: 4, -4: 2, -3: 3, -2: 1, 2: 2, 3: 4, 4: 1, 5: 3}.get(u - DOOR_Z, 0) if outside else (2, 1, 3)[u % 3]
-        return HIGH_PLASTER if y > flame else FLAME if y == flame else LOW_PLASTER
+        return HIGH_WALL if y > flame else FLAME if y == flame else LOW_WALL
 
     def scale(self, x, y, z):
         """The scales of the roof, in staggered rows of two browns."""
@@ -1502,7 +1494,7 @@ class Crypt:
                     self.set(x, y, z, "dofuscraft:oak_planks" if x % 3 else "dofuscraft:stripped_oak_log",
                              **({} if x % 3 else {"axis": "y"}))
                 elif y >= 5 or away > 4.4:
-                    self.set(x, y, z, HIGH_PLASTER if hash01(x, y, 90) < 0.7 else CREAM)
+                    self.set(x, y, z, CREAM)
                 else:
                     self.set(x, y, z, "cut_sandstone")
         # the vine, from the ground to the top of the shutter, curling
@@ -1616,7 +1608,7 @@ class Crypt:
     def rock(self, x, y, z):
         """The ochre rock, in beds."""
         n = noise(x + z * 0.6, y * 2.6, 6, 100) + (hash01(x * 3 + y, z, 101) - 0.5) * 0.12
-        beds = ("packed_mud", "coarse_dirt", LOW_PLASTER, LOW_PLASTER, "sulfur", "packed_mud")
+        beds = ("packed_mud", "coarse_dirt", LOW_WALL, LOW_WALL, "sulfur", "packed_mud")
         return pick(beds, max(0.0, (n - 0.2) * 1.5))
 
     def ground(self, x, z, rim):
@@ -1808,10 +1800,8 @@ class Crypt:
         if block is None:
             return 0
         name, properties = block[0].removeprefix("minecraft:"), block[1]
-        if name == "light":
-            return int(properties["level"])
         if name.endswith("candle"):
-            return 3 * int(properties["candles"])
+            return 3 * int(properties["candles"]) if properties["lit"] in (True, "true") else 0
         return LAMPS.get(name, 0)
 
     def shine(self, cell, level):
@@ -1832,20 +1822,6 @@ class Crypt:
         name = self.get(x, y, z)
         return name is None or not (self.solid(x, y, z) or name.endswith(("_stairs", "_slab")))
 
-    def lit_from(self, cell, far):
-        """The cells whose light gets to that cell, up to far blocks away."""
-        away, todo = {cell: 0}, deque([cell])
-        while todo:
-            x, y, z = at = todo.popleft()
-            if away[at] == far:
-                continue
-            for dx, dy, dz in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)):
-                n = (x + dx, y + dy, z + dz)
-                if n not in away and self.lets_light(*n):
-                    away[n] = away[at] + 1
-                    todo.append(n)
-        return away
-
     def feet_cells(self):
         """Where the feet of the players can be inside: the cell -> the place, "dark" in the dark bays."""
         cells = {}
@@ -1855,46 +1831,11 @@ class Crypt:
                 cells[(x, feet, z)] = "dark" if (x, z) in self.dark else place
         return cells
 
-    @staticmethod
-    def wanted(place):
-        return FILL_DARK if place == "dark" else FILL.get(place, FILL_ELSEWHERE)
-
-    def build_lights(self):
-        """
-        Hidden lights under the vaults, where the fires and the candles don't light the floor enough: next to them
-        when it can be, so that the light seems to be theirs.
-        """
+    def spread_light(self):
         lamps = [cell for cell in self.s.blocks if self.emits(cell)]
         for cell in lamps:
             self.shine(cell, self.emits(cell))
-        cells = self.feet_cells()
-        count = 0
-        while True:
-            dark = [(self.lit.get(cell, 0), cell) for cell, place in cells.items()
-                    if self.lit.get(cell, 0) < self.wanted(place)]
-            if not dark:
-                break
-            _, (x, y, z) = min(dark)
-            wanted = self.wanted(cells[(x, y, z)])
-            level = HIDDEN if cells[(x, y, z)] != "dark" else 8
-            best = None
-            for spot in self.lit_from((x, y, z), level - wanted):
-                if spot[1] not in ((3, 4) if level == HIDDEN else (2, 3, 4)) or self.get(*spot) != "air":
-                    continue
-                if self.place.get((spot[0], spot[2])) == "door":
-                    continue
-                near = min((sum(abs(a - b) for a, b in zip(lamp, spot)) for lamp in lamps), default=99)
-                score = (sum(1 for _, cell in dark if sum(abs(a - b) for a, b in zip(cell, spot)) <= level - wanted)
-                         + (6 if near <= 3 else 0) + (1 if spot[1] == 4 else 0))
-                if best is None or score > best[0]:
-                    best = (score, spot)
-            assert best is not None, (x, y, z)
-            spot = best[1]
-            self.set(*spot, "light", level=level, waterlogged=False)
-            self.shine(spot, level)
-            assert self.lit[(x, y, z)] >= wanted, (x, y, z, spot)
-            count += 1
-        print(f"light: {len(lamps)} gates, candles and fires, {count} hidden lights")
+        print(f"light: {len(lamps)} gates, candles and fires")
 
     # --- the end ---------------------------------------------------------------------------------------------------
 
@@ -2013,7 +1954,7 @@ def check_mobs(crypt):
         for index, (x, y, z) in enumerate(points):
             assert crypt.place[(x, z)] == room and crypt.get(x, y - 1, z) == EARTH, (room, x, z)
             high = 4 if (x, y, z) == BOSS else 3
-            assert all(crypt.get(x, cy, z) in ("air", "light") for cy in range(y, y + high)), (room, x, z)
+            assert all(crypt.get(x, cy, z) == "air" for cy in range(y, y + high)), (room, x, z)
             assert away[(x, z)] >= half or (x, y, z) == BOSS, (room, x, z)
             for ox, _, oz in points[:index]:
                 assert math.hypot(x - ox, z - oz) >= MIN_SPREAD, (room, x, z)
@@ -2064,12 +2005,16 @@ def check_tomb(crypt):
 
 
 def check_light(crypt):
-    lows = {}
+    """No invisible light, and enough of that of the fires to fight by."""
+    assert not any(name.removeprefix("minecraft:") == "light" for name, _ in crypt.s.blocks.values())
+    feet = {}
     for cell, place in crypt.feet_cells().items():
-        lows[place] = min(lows.get(place, 15), crypt.lit.get(cell, 0))
-    for place, low in lows.items():
-        assert low >= (LIGHT_DARK if place == "dark" else LIGHT), (place, low)
-    print("light at the feet, at least: " + ", ".join(f"{place} {low}" for place, low in sorted(lows.items(), key=str)))
+        feet.setdefault(place, []).append(crypt.lit.get(cell, 0))
+    for place, lights in sorted(feet.items(), key=str):
+        part = sum(light >= BRIGHT for light in lights) / len(lights)
+        print(f"light at the feet, {place}: {sorted(lights)[len(lights) // 2]} in the middle, "
+              f"{BRIGHT} or more on {part:.0%} of it")
+        assert place not in ROOMS or part >= BRIGHT_PART, (place, part)
 
 
 def check_supports(crypt):
@@ -2089,7 +2034,7 @@ def check_supports(crypt):
             held = crypt.solid(*other) or crypt.get(*other) == name
         elif name in ("short_dry_grass", "tall_dry_grass", "dead_bush"):
             other = (x, y - 1, z)
-            held = crypt.get(*other) in ("grass_block", "podzol", "coarse_dirt", "rooted_dirt", "dirt", LOW_PLASTER)
+            held = crypt.get(*other) in ("grass_block", "podzol", "coarse_dirt", "rooted_dirt", "dirt", LOW_WALL)
         else:
             continue
         assert held and tile(*other) == tile(x, y, z), (name, x, y, z, crypt.get(*other))
@@ -2250,7 +2195,7 @@ def write_plan(crypt):
     for room in range(1, 6):
         ex, ey, ez = ENTRIES[room]
         assert crypt.place[(ex, ez)] == room and crypt.get(ex, ey - 1, ez) in GROUND, room
-        assert all(crypt.get(ex, y, ez) in ("air", "light") for y in (ey, ey + 1)), room
+        assert all(crypt.get(ex, y, ez) == "air" for y in (ey, ey + 1)), room
         high = HIGH
         rooms.append({
             "name": f"dungeon.dofuscraft.{NAME}.room.{room}",
@@ -2277,7 +2222,7 @@ def write_plan(crypt):
             assert crypt.solid(x, 4, z) or crypt.get(x, 4, z).endswith(("bars", "_stairs")), (key, x, z)
     rx, ry, rz = RESPAWN
     assert crypt.place[(rx, rz)] == "sas" and crypt.solid(rx, ry - 1, rz)
-    assert all(crypt.get(rx, y, rz) in ("air", "light") for y in (ry, ry + 1))
+    assert all(crypt.get(rx, y, rz) == "air" for y in (ry, ry + 1))
     check_rooms(crypt, rooms)
     plan = {
         "_comment": f"made by tools/structures/{NAME}.py: local coordinates of the dungeon (x forward, "
@@ -2305,11 +2250,11 @@ def write_plan(crypt):
 # --- the previews ---------------------------------------------------------------------------------------------------
 
 COLORS = [
-    ("campfire", "#FFB347"), ("torch", "#FFB347"), ("shroomlight", "#F09246"), ("candle", "#F5D98A"), ("light", None),
+    ("campfire", "#FFB347"), ("torch", "#FFB347"), ("shroomlight", "#F09246"), ("candle", "#F5D98A"),
     ("cobweb", "#D9DEE2"), ("skull", "#F2EFE2"), ("bone_block", "#E1DCC4"), ("decorated_pot", "#A2573F"),
     ("chiseled_red", "#B7601B"), ("sandstone", "#DFD6AA"), ("sulfur", "#BCAA5B"), ("end_stone", "#DAE0A2"),
     ("red_terracotta", "#8F3D2E"), ("orange_terracotta", "#A15325"), ("yellow_terracotta", "#BA8523"),
-    ("brown_terracotta", "#4D3323"), ("black_terracotta", "#251610"), ("plaster", "#EFE2C8"), ("mud_brick", "#89674F"),
+    ("brown_terracotta", "#4D3323"), ("black_terracotta", "#251610"), ("mud_brick", "#89674F"),
     ("packed_mud", "#8E6A4F"), ("brick", "#966153"), ("granite", "#9A6A59"), ("walnut", "#83522A"), ("elm", "#9C621D"),
     ("oak", "#AB823A"), ("hazel", "#5C4920"), ("kaliptus", "#7A5B1C"), ("holy_bamboo", "#DFB33A"), ("iron", "#888B87"),
     ("blackstone", "#302A31"), ("andesite", "#848685"), ("grass_block", "#8E9A4E"), ("podzol", "#5B3F18"),
@@ -2381,7 +2326,7 @@ def build():
     crypt.build_passage()
     crypt.place_mobs()
     crypt.build_court()
-    crypt.build_lights()
+    crypt.spread_light()
     crypt.build_land()
     crypt.build_wilds()
     crypt.connect()

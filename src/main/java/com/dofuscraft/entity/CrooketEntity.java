@@ -5,6 +5,7 @@ import com.dofuscraft.entity.ai.brain.behavior.CastAtTargetBehavior;
 import com.dofuscraft.entity.ai.brain.behavior.ChaseBehavior;
 import com.dofuscraft.registry.DofusSoundEventRegistry;
 import com.dofuscraft.spell.ActionPoints;
+import com.dofuscraft.spell.Cells;
 import com.dofuscraft.spell.PushDamage;
 import com.dofuscraft.spell.Spell;
 import com.mojang.datafixers.util.Pair;
@@ -41,26 +42,26 @@ public class CrooketEntity extends VilinsektEntity {
     private static final int DODGE = 20;
 
     private static final double CHASE_SPEED = 1;
-    private static final double START_DISTANCE = cells(0.6);
+    private static final double START_DISTANCE = tiny(1.2);
     // Mini Empalement, twice a turn: animation.model.attack (tools/models/crooket.py) draws the pencil back at 0.25 s
-    // and thrusts it at 0.45 s, on the server 2 ticks later, through a line of 2 cells in front of it, a bit narrower
-    // than a cell. It aims until its pencil is drawn back: a tiny player moving aside gets out of the line in the 0.3 s
+    // and thrusts it at 0.45 s, on the server 2 ticks later, through a line of 2 cells in front of it, about as
+    // wide as one. It aims until its pencil is drawn back: a tiny player moving aside gets out of the line in the 0.3 s
     // left, one standing there is struck
     private static final int IMPALEMENT_TICKS = 20;
     private static final int IMPALEMENT_RELEASE_TICK = 11;
     private static final int IMPALEMENT_AIM_LOCK_TICKS = 6;
     private static final int IMPALEMENT_COOLDOWN = Spell.TURN_TICKS / 2;
-    private static final double IMPALEMENT_LENGTH = cells(2);
-    private static final double IMPALEMENT_HALF_WIDTH = cells(0.4);
+    private static final double IMPALEMENT_LENGTH = tiny(Cells.range(2));
+    private static final double IMPALEMENT_HALF_WIDTH = tiny(0.6);
     // Coup de Boutonclier, every other turn: animation.model.cast winds up at 0.23 s and bashes at 0.45 s, pushing back
     // a cell what is still in front of its button; it aims until it wound up
     private static final int BUTTONSHIELD_TICKS = 18;
     private static final int BUTTONSHIELD_RELEASE_TICK = 11;
     private static final int BUTTONSHIELD_AIM_LOCK_TICKS = 6;
     private static final int BUTTONSHIELD_COOLDOWN = Spell.TURN_TICKS;
-    private static final double BUTTONSHIELD_REACH = cells(0.9);
-    private static final double BUTTONSHIELD_HALF_WIDTH = cells(0.45);
-    private static final double PUSH = cells(1);
+    private static final double BUTTONSHIELD_REACH = tiny(1.8);
+    private static final double BUTTONSHIELD_HALF_WIDTH = tiny(0.9);
+    private static final double PUSH = tiny(1);
 
     public CrooketEntity(EntityType<? extends CrooketEntity> entityType, Level world) {
         super(entityType, world);
@@ -126,9 +127,9 @@ public class CrooketEntity extends VilinsektEntity {
             }
         }
         Vec3 tip = this.position().add(facing.scale(IMPALEMENT_LENGTH)).add(0, this.getBbHeight() * 0.4, 0);
-        world.sendParticles(ParticleTypes.CRIT, tip.x, tip.y, tip.z, 6, cells(0.2), cells(0.1), cells(0.2), 0.1);
+        world.sendParticles(ParticleTypes.CRIT, tip.x, tip.y, tip.z, 6, tiny(0.4), tiny(0.2), tiny(0.4), 0.1);
         world.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.DIRT.defaultBlockState()),
-                tip.x, this.getY(), tip.z, 5, cells(0.3), 0, cells(0.3), 0.02);
+                tip.x, this.getY(), tip.z, 5, tiny(0.6), 0, tiny(0.6), 0.02);
     }
 
     /**

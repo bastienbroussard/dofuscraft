@@ -7,6 +7,7 @@ import com.dofuscraft.entity.ai.brain.behavior.ChaseBehavior;
 import com.dofuscraft.entity.spell.WaxGlyphEntity;
 import com.dofuscraft.registry.DofusEffectRegistry;
 import com.dofuscraft.registry.DofusSoundEventRegistry;
+import com.dofuscraft.spell.Cells;
 import com.dofuscraft.spell.Spell;
 import com.geckolib.animation.AnimationController;
 import com.geckolib.animation.RawAnimation;
@@ -49,32 +50,31 @@ public class GluwaxEntity extends VilinsektEntity {
     private static final double CHASE_SPEED = 1;
     // Attrape Coton-tige, from 1 to 4 cells, twice a turn: animation.model.attack (tools/models/gluwax.py) twirls it
     // then harpoons at 0.55 s, on the server 2 ticks later; pulled 3 cells, to its feet at most
-    private static final double CATCH_MIN_DISTANCE = cells(0.8);
-    private static final double CATCH_MAX_DISTANCE = cells(4);
+    private static final double CATCH_MIN_DISTANCE = tiny(1.6);
+    private static final double CATCH_MAX_DISTANCE = tiny(Cells.range(4));
     private static final int CATCH_TICKS = 24;
     private static final int CATCH_RELEASE_TICK = 13;
     private static final int CATCH_COOLDOWN = Spell.TURN_TICKS / 2;
-    private static final double PULL = cells(3);
-    private static final double PULL_STOP = cells(0.7);
+    private static final double PULL = tiny(3);
+    private static final double PULL_STOP = tiny(1.4);
     // Badigeonnage de Cérumen, every 3 turns: animation.model.cast smears at 0.6 s, the puddle 2 cells away, on 2 cells
-    // around (a disc of 2.5 cells here, the cells at 2 included)
-    private static final double SMEAR_DISTANCE = cells(2);
-    private static final double SMEAR_MAX_DISTANCE = cells(4.5);
-    private static final double PUDDLE_RADIUS = cells(2.5);
+    // around
+    private static final double SMEAR_DISTANCE = tiny(Cells.range(2));
+    private static final double SMEAR_MAX_DISTANCE = tiny(5);
+    private static final double PUDDLE_RADIUS = tiny(Cells.zone(2));
     private static final int SMEAR_TICKS = 26;
     private static final int SMEAR_RELEASE_TICK = 14;
     private static final int SMEAR_COOLDOWN = 3 * Spell.TURN_TICKS;
     // Coup de Coton-tige, twice a turn on a player at its feet: animation.model.strike (tools/models/gluwax.py) lifts
     // the cotton bud over its head until 0.4 s and brings it down at 0.5 s, on the server 2 ticks later, on what is
-    // still in front of it within the reach of its cotton bud: nearly a cell
+    // still in front of it within the reach of its cotton bud
     private static final RawAnimation STRIKE_ANIM = RawAnimation.begin().thenPlay("animation.model.strike");
     private static final String STRIKE_TRIGGER = "strike";
-    private static final double STRIKE_START_DISTANCE = cells(0.6);
-    private static final double STRIKE_REACH = cells(0.9);
+    private static final double STRIKE_START_DISTANCE = tiny(1.2);
+    private static final double STRIKE_REACH = tiny(1.8);
     private static final int STRIKE_TICKS = 22;
     private static final int STRIKE_TICK = 12;
     private static final int STRIKE_COOLDOWN = Spell.TURN_TICKS / 2;
-    private static final double STRIKE_KNOCKBACK = 0.2;
     private static final int COTTON_COLOR = 0xF2EEE2;
     private static final int WAX_COLOR = 0xE0A040;
 
@@ -101,7 +101,7 @@ public class GluwaxEntity extends VilinsektEntity {
                 (GluwaxEntity gluwax, LivingEntity target) -> gluwax.smearwax(target));
         // heard with the sound of its smearing (Badigeonnage de Cérumen), its first squelch as the blow lands
         BiteBehavior cottonBudBlow = strike(STRIKE_TRIGGER, STRIKE_TICKS, STRIKE_TICK, Spell.GLUWAX_COTTON_BUD_BLOW, STRIKE_REACH,
-                STRIKE_KNOCKBACK, DofusSoundEventRegistry.GLUWAX_SMEARWAX, null,
+                DofusSoundEventRegistry.GLUWAX_SMEARWAX, null,
                 (entity, target, hit) -> ((GluwaxEntity) entity).waxSplash(target));
         cottonBudBlow.onStart(entity -> ((GluwaxEntity) entity).cooldown(Spell.GLUWAX_COTTON_BUD_BLOW, STRIKE_COOLDOWN));
         this.brain.setBehaviors(
@@ -149,12 +149,12 @@ public class GluwaxEntity extends VilinsektEntity {
     /** Attrape Coton-tige: its cotton bud harpoons its target, pulled toward it, its parry of movement points down. */
     private void cottonBudCatch(LivingEntity target) {
         ServerLevel world = this.serverLevel();
-        if (world == null || !(target instanceof Player player) || !canCastAt(this, target, 0, CATCH_MAX_DISTANCE + cells(1))) {
+        if (world == null || !(target instanceof Player player) || !canCastAt(this, target, 0, CATCH_MAX_DISTANCE + tiny(1))) {
             return;
         }
         Vec3 from = this.position().add(0, this.getBbHeight() * 0.6, 0);
         Vec3 to = player.position().add(0, player.getBbHeight() * 0.5, 0);
-        int steps = (int) Math.ceil(from.distanceTo(to) / cells(0.25));
+        int steps = (int) Math.ceil(from.distanceTo(to) / tiny(0.5));
         DustParticleOptions cotton = new DustParticleOptions(COTTON_COLOR, 0.6f);
         for (int k = 0; k <= steps; k++) {
             Vec3 at = from.lerp(to, k / (double) steps);
@@ -167,7 +167,7 @@ public class GluwaxEntity extends VilinsektEntity {
         // pulled 3 cells towards it, not past it
         Vec3 toward = this.position().subtract(player.position());
         double distance = Math.min(PULL, horizontalDistance(this.position(), player.position()) - PULL_STOP);
-        if (distance > cells(0.2)) {
+        if (distance > tiny(0.4)) {
             this.knock(player, toward, distance);
         }
     }
@@ -180,8 +180,8 @@ public class GluwaxEntity extends VilinsektEntity {
         }
         Vec3 at = this.toward(target.position(), SMEAR_DISTANCE);
         WaxGlyphEntity.smear(world, this, at, PUDDLE_RADIUS);
-        world.sendParticles(new DustParticleOptions(WAX_COLOR, 1f), at.x, at.y + cells(0.1), at.z, 20,
-                PUDDLE_RADIUS / 3, cells(0.1), PUDDLE_RADIUS / 3, 0);
+        world.sendParticles(new DustParticleOptions(WAX_COLOR, 1f), at.x, at.y + tiny(0.2), at.z, 20,
+                PUDDLE_RADIUS / 3, tiny(0.2), PUDDLE_RADIUS / 3, 0);
     }
 
     @Override

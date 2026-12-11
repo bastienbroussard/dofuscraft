@@ -29,7 +29,6 @@ public class ChaferSergeantEntity extends ChaferEntity {
             new MobGrade(11, 340, 54, 6, 100, 100, 0, 0, 40, 0, 0, 14, 0, 0, 6, 5));
     private static final int MOVEMENT_POINTS = 3;
 
-    private static final double SLICE_KNOCKBACK = 0.45;
     // animation.model.cast (tools/models/incarnam_chafers.py) stabs ahead again and again from 0.4 s, ghosts of its sword
     // drawn around it
     private static final int FRENZY_TICKS = 22;
@@ -60,7 +59,7 @@ public class ChaferSergeantEntity extends ChaferEntity {
         this.brain.setBehaviors(
                 lookForTarget(),
                 chase(ChaferSergeantEntity::choose),
-                Pair.of(EntityState.ATTACKING, slice(SLICE_KNOCKBACK, DofusSoundEventRegistry.CHAFER_SERGEANT_SLICE, DofusEntityRegistry.SERGEANT_SLASH)),
+                Pair.of(EntityState.ATTACKING, slice(DofusSoundEventRegistry.CHAFER_SERGEANT_SLICE, DofusEntityRegistry.SERGEANT_SLASH)),
                 Pair.of(EntityState.CASTING, cast(CAST_TRIGGER, FRENZY_TICKS, FRENZY_RELEASE_TICK, Spell.CHAFER_SERGEANT_FRENZY, FRENZY_COOLDOWN,
                         Cue.of(DofusSoundEventRegistry.CHAFER_SERGEANT_FRENZY, DofusSoundEventRegistry.CHAFER_SHOUT_VOICE, FRENZY_VOICE_TICK),
                         (ChaferSergeantEntity chafer, LivingEntity target) ->

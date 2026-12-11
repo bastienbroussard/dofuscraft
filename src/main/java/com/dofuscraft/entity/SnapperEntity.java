@@ -9,6 +9,7 @@ import com.dofuscraft.fight.Fights;
 import com.dofuscraft.particle.ShockwaveParticleEffect;
 import com.dofuscraft.registry.DofusSoundEventRegistry;
 import com.dofuscraft.spell.ActionPoints;
+import com.dofuscraft.spell.Cells;
 import com.dofuscraft.spell.Spell;
 import com.dofuscraft.spell.SpellDamage;
 import com.geckolib.animatable.GeoEntity;
@@ -75,7 +76,7 @@ public abstract class SnapperEntity extends DofusMobEntity implements GeoEntity 
     protected static final int MAX_WANDER_DELAY = 160;
     // the zone of its spell around it (2 cells in Dofus): the players there are weakened, its allies strengthened, it
     // included. It casts it again 3 turns later
-    public static final double ZONE_RADIUS = 4.5;
+    public static final double ZONE_RADIUS = Cells.range(2);
     protected static final int CAST_COOLDOWN_TICKS = 3 * Spell.TURN_TICKS;
     // its effects last 2 turns
     public static final int ZONE_EFFECT_TICKS = 2 * Spell.TURN_TICKS;
@@ -153,13 +154,15 @@ public abstract class SnapperEntity extends DofusMobEntity implements GeoEntity 
                 super.tick();
                 return;
             }
-            if (this.operation != Operation.MOVE_TO || this.mob.getNavigation().isDone()) {
+            // where it goes is told again every tick, by its path or by its chase, straight at its target once close
+            if (this.operation != Operation.MOVE_TO) {
                 this.mob.setSpeed(0);
                 this.mob.setXxa(0);
                 this.mob.setYya(0);
                 this.mob.setZza(0);
                 return;
             }
+            this.operation = Operation.WAIT;
             double dx = this.wantedX - this.mob.getX(), dy = this.wantedY - this.mob.getY(), dz = this.wantedZ - this.mob.getZ();
             double horizontal = Math.sqrt(dx * dx + dz * dz);
             if (horizontal * horizontal + dy * dy < MIN_SPEED_SQR) {
